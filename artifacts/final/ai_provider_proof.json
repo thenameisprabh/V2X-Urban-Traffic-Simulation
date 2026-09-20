@@ -1,0 +1,312 @@
+{
+  "status": {
+    "resolved_provider": "none",
+    "available": false,
+    "details": {
+      "provider": "none",
+      "available": false
+    },
+    "schema_fields": [
+      "clear_existing",
+      "duration",
+      "emergency_type",
+      "emergency_vehicle",
+      "location",
+      "pedestrian_count",
+      "requested_events",
+      "scenario_type",
+      "traffic_density",
+      "vehicle_count",
+      "weather"
+    ]
+  },
+  "pipeline": [
+    {
+      "prompt": "Spawn an ambulance near the central intersection and make nearby traffic yield.",
+      "interpreted_by": "ai",
+      "provider": "mock",
+      "notes": [],
+      "scenario": {
+        "scenario_type": "emergency_response",
+        "traffic_density": "moderate",
+        "vehicle_count": 25,
+        "pedestrian_count": 12,
+        "emergency_vehicle": true,
+        "emergency_type": "ambulance",
+        "location": "central intersection",
+        "duration": 120,
+        "weather": "clear",
+        "requested_events": [
+          "emergency_dispatch",
+          "vehicle_yielding"
+        ],
+        "clear_existing": false
+      },
+      "summary": "emergency response, 25 vehicles, 12 pedestrians, ambulance dispatched, at central intersection",
+      "execution_status": "ok",
+      "actions": [
+        "Set traffic to 25 vehicles (moderate density) and 12 pedestrians",
+        "Ambulance EV-01 dispatched to Keskustori Square",
+        "EVA broadcast active \u2014 nearby vehicles will yield"
+      ],
+      "warnings": [],
+      "engine_before": {
+        "vehicles": 0,
+        "pedestrians": 0,
+        "emergency": 0
+      },
+      "engine_after": {
+        "vehicles": 26,
+        "pedestrians": 12,
+        "emergency": 1
+      },
+      "engine_delta": {
+        "vehicles": 26,
+        "pedestrians": 12,
+        "emergency": 1
+      },
+      "raw_model_response": "{\"scenario_type\": \"emergency_response\", \"traffic_density\": \"moderate\", \"vehicle_count\": 25, \"pedestrian_count\": 12, \"emergency_vehicle\": true, \"emergency_type\": \"ambulance\", \"location\": \"central intersection\", \"duration\": 120, \"weather\": \"clear\", \"requested_events\": [\"emergency_dispatch\", \"vehicle_yielding\"], \"clear_existing\": false}"
+    },
+    {
+      "prompt": "Create heavy traffic around Keskustori with pedestrians.",
+      "interpreted_by": "ai",
+      "provider": "mock",
+      "notes": [],
+      "scenario": {
+        "scenario_type": "heavy_traffic",
+        "traffic_density": "heavy",
+        "vehicle_count": 60,
+        "pedestrian_count": 30,
+        "emergency_vehicle": false,
+        "emergency_type": "ambulance",
+        "location": "Keskustori",
+        "duration": 120,
+        "weather": "clear",
+        "requested_events": [
+          "pedestrian_crossing"
+        ],
+        "clear_existing": false
+      },
+      "summary": "heavy traffic, 60 vehicles, 30 pedestrians, at Keskustori",
+      "execution_status": "ok",
+      "actions": [
+        "Set traffic to 60 vehicles (heavy density) and 30 pedestrians"
+      ],
+      "warnings": [],
+      "engine_before": {
+        "vehicles": 26,
+        "pedestrians": 12,
+        "emergency": 1
+      },
+      "engine_after": {
+        "vehicles": 60,
+        "pedestrians": 30,
+        "emergency": 1
+      },
+      "engine_delta": {
+        "vehicles": 34,
+        "pedestrians": 18,
+        "emergency": 0
+      },
+      "raw_model_response": "{\"scenario_type\": \"heavy_traffic\", \"traffic_density\": \"heavy\", \"vehicle_count\": 60, \"pedestrian_count\": 30, \"emergency_vehicle\": false, \"emergency_type\": \"ambulance\", \"location\": \"Keskustori\", \"duration\": 120, \"weather\": \"clear\", \"requested_events\": [\"pedestrian_crossing\"], \"clear_existing\": false}"
+    },
+    {
+      "prompt": "Create a rainy rush hour in the city centre with heavy traffic, many pedestrians and an ambulance responding to an emergency.",
+      "interpreted_by": "ai",
+      "provider": "mock",
+      "notes": [],
+      "scenario": {
+        "scenario_type": "emergency_response",
+        "traffic_density": "heavy",
+        "vehicle_count": 70,
+        "pedestrian_count": 40,
+        "emergency_vehicle": true,
+        "emergency_type": "ambulance",
+        "location": "central intersection",
+        "duration": 180,
+        "weather": "rain",
+        "requested_events": [
+          "emergency_dispatch",
+          "vehicle_yielding",
+          "pedestrian_crossing"
+        ],
+        "clear_existing": true
+      },
+      "summary": "emergency response, 70 vehicles, 40 pedestrians, ambulance dispatched, at central intersection",
+      "execution_status": "ok",
+      "actions": [
+        "Cleared existing traffic",
+        "Set traffic to 70 vehicles (heavy density) and 40 pedestrians",
+        "Ambulance EV-01 dispatched to Keskustori Square",
+        "EVA broadcast active \u2014 nearby vehicles will yield"
+      ],
+      "warnings": [
+        "Weather 'rain' was recorded but is NOT simulated \u2014 this engine models no grip, visibility or braking-distance effects."
+      ],
+      "engine_before": {
+        "vehicles": 60,
+        "pedestrians": 30,
+        "emergency": 1
+      },
+      "engine_after": {
+        "vehicles": 71,
+        "pedestrians": 40,
+        "emergency": 1
+      },
+      "engine_delta": {
+        "vehicles": 11,
+        "pedestrians": 10,
+        "emergency": 0
+      },
+      "raw_model_response": "{\"scenario_type\": \"emergency_response\", \"traffic_density\": \"heavy\", \"vehicle_count\": 70, \"pedestrian_count\": 40, \"emergency_vehicle\": true, \"emergency_type\": \"ambulance\", \"location\": \"central intersection\", \"duration\": 180, \"weather\": \"rain\", \"requested_events\": [\"emergency_dispatch\", \"vehicle_yielding\", \"pedestrian_crossing\"], \"clear_existing\": true}"
+    }
+  ],
+  "fallback": [
+    {
+      "prompt": "Spawn an ambulance near the central intersection and make nearby traffic yield.",
+      "interpreted_by": "fallback",
+      "provider": "none",
+      "notes": [
+        "AI provider 'none' unavailable; used deterministic parser"
+      ],
+      "scenario": {
+        "scenario_type": "emergency_response",
+        "traffic_density": "moderate",
+        "vehicle_count": 45,
+        "pedestrian_count": 25,
+        "emergency_vehicle": true,
+        "emergency_type": "ambulance",
+        "location": "central intersection",
+        "duration": 120,
+        "weather": "clear",
+        "requested_events": [
+          "emergency_dispatch",
+          "vehicle_yielding"
+        ],
+        "clear_existing": false
+      },
+      "summary": "emergency response, 45 vehicles, 25 pedestrians, ambulance dispatched, at central intersection",
+      "execution_status": "ok",
+      "actions": [
+        "Set traffic to 45 vehicles (moderate density) and 25 pedestrians",
+        "Ambulance EV-01 dispatched to Keskustori Square",
+        "EVA broadcast active \u2014 nearby vehicles will yield"
+      ],
+      "warnings": [],
+      "engine_before": {
+        "vehicles": 0,
+        "pedestrians": 0,
+        "emergency": 0
+      },
+      "engine_after": {
+        "vehicles": 46,
+        "pedestrians": 25,
+        "emergency": 1
+      },
+      "engine_delta": {
+        "vehicles": 46,
+        "pedestrians": 25,
+        "emergency": 1
+      },
+      "raw_model_response": null
+    },
+    {
+      "prompt": "Create heavy traffic around Keskustori with pedestrians.",
+      "interpreted_by": "fallback",
+      "provider": "none",
+      "notes": [
+        "AI provider 'none' unavailable; used deterministic parser"
+      ],
+      "scenario": {
+        "scenario_type": "heavy_traffic",
+        "traffic_density": "heavy",
+        "vehicle_count": 70,
+        "pedestrian_count": 40,
+        "emergency_vehicle": false,
+        "emergency_type": "ambulance",
+        "location": "keskustori",
+        "duration": 120,
+        "weather": "clear",
+        "requested_events": [
+          "pedestrian_crossing"
+        ],
+        "clear_existing": false
+      },
+      "summary": "heavy traffic, 70 vehicles, 40 pedestrians, at keskustori",
+      "execution_status": "ok",
+      "actions": [
+        "Set traffic to 70 vehicles (heavy density) and 40 pedestrians"
+      ],
+      "warnings": [],
+      "engine_before": {
+        "vehicles": 46,
+        "pedestrians": 25,
+        "emergency": 1
+      },
+      "engine_after": {
+        "vehicles": 70,
+        "pedestrians": 40,
+        "emergency": 1
+      },
+      "engine_delta": {
+        "vehicles": 24,
+        "pedestrians": 15,
+        "emergency": 0
+      },
+      "raw_model_response": null
+    },
+    {
+      "prompt": "Create a rainy rush hour in the city centre with heavy traffic, many pedestrians and an ambulance responding to an emergency.",
+      "interpreted_by": "fallback",
+      "provider": "none",
+      "notes": [
+        "AI provider 'none' unavailable; used deterministic parser"
+      ],
+      "scenario": {
+        "scenario_type": "emergency_response",
+        "traffic_density": "heavy",
+        "vehicle_count": 80,
+        "pedestrian_count": 45,
+        "emergency_vehicle": true,
+        "emergency_type": "ambulance",
+        "location": "city centre",
+        "duration": 120,
+        "weather": "clear",
+        "requested_events": [
+          "emergency_dispatch",
+          "pedestrian_crossing"
+        ],
+        "clear_existing": false
+      },
+      "summary": "emergency response, 80 vehicles, 45 pedestrians, ambulance dispatched, at city centre",
+      "execution_status": "ok",
+      "actions": [
+        "Set traffic to 80 vehicles (heavy density) and 45 pedestrians",
+        "Ambulance EV-02 dispatched to Keskustori Square",
+        "EVA broadcast active \u2014 nearby vehicles will yield"
+      ],
+      "warnings": [],
+      "engine_before": {
+        "vehicles": 70,
+        "pedestrians": 40,
+        "emergency": 1
+      },
+      "engine_after": {
+        "vehicles": 81,
+        "pedestrians": 45,
+        "emergency": 2
+      },
+      "engine_delta": {
+        "vehicles": 11,
+        "pedestrians": 5,
+        "emergency": 1
+      },
+      "raw_model_response": null
+    }
+  ],
+  "live": {
+    "attempted": false,
+    "reason": "No AI credential is configured on this machine, so no request was sent to any model. This section is empty because nothing ran \u2014 not because anything failed.",
+    "results": []
+  }
+}

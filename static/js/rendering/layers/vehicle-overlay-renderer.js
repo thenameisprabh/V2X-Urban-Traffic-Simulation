@@ -19,9 +19,48 @@
 // Constants
 // ---------------------------------------------------------------------------
 
-const MIN_BODY_PX            = 5;
-const OUTLINE_ALPHA          = 0.72;
-const OUTLINE_WIDTH_FRACTION = 0.10;
+/**
+ * Minimum pixels-per-metre a vehicle body is drawn at.
+ *
+ * This replaces the previous absolute `MIN_BODY_PX = 15` floor, which was
+ * applied independently to every vehicle's half-length AND half-width. Below
+ * roughly 3 px/m that floor clamped a 4.5 m car, an 8 m truck, a 12 m bus and
+ * a 0.8 m pedestrian to the SAME 30 x 15 px rectangle — so at the default
+ * camera an evaluator could not tell a bus from a pedestrian, which is
+ * exactly the "everything is an identical blob" symptom.
+ *
+ * A minimum SCALE instead of a minimum SIZE keeps every type's real relative
+ * proportions intact at any zoom: a bus stays ~2.7x a car, a truck ~1.8x,
+ * because they are all measured with the same (floored) px/m.
+ */
+const MIN_VEHICLE_SCALE_PX_PER_M = 1.9;
+
+/** Pedestrians are ~0.6 m across — real proportions alone leave them
+ *  sub-pixel at any city-scale zoom. They get their own icon-size floor
+ *  (in px, applied to the body radius only) rather than being swept into
+ *  the vehicle scale floor, so they read as people without being drawn
+ *  the size of a car. See _drawPedestrianBody. */
+// Raised from 3.4 after measuring the default camera: at 300 m across a
+// 1600 px viewport a 0.6 m person is 3.2 px, and at a 3.4 px floor the
+// figure was a single dim dot that an evaluator could not pick out of the
+// pavement texture at all.
+//
+// Raised again from 4.6 for the demonstration pass. At 4.6 the figure was
+// ~9 px across, which on a top-down map is a DOT: measured against the
+// default camera it was indistinguishable in size and silhouette from a
+// compact traffic-signal marker, and an evaluator asking "are pedestrians
+// participating?" could not answer it. 6.6 px gives a ~13 x 10 px figure
+// with a readable head, torso and leg swing — still clearly smaller than a
+// 24 x 10 px car, and every type's relative proportions are unchanged.
+const MIN_PEDESTRIAN_BODY_PX = 6.6;
+
+// Visual-only enlargement — does not affect world position. Was 1.85, which
+// made a 2.4m-wide car render nearly 4.5m wide: at a close zoom it filled
+// almost the entire lane and read as an oversized toy rather than a real
+// car sized against its lane markings.
+const VEHICLE_SIZE_MULTIPLIER = 1.2;
+const OUTLINE_ALPHA          = 0.85;
+const OUTLINE_WIDTH_FRACTION = 0.13;
 const OUTLINE_MIN_PX         = 0.7;
 const LABEL_FONT_PX          = 10;
 const LABEL_OFFSET_PX        = -16;
@@ -40,15 +79,23 @@ const MAX_STEER_ANGLE        = 0.45;
 const FLASH_HZ               = 2.0;
 const LIGHT_BAR_H_FRAC       = 0.30;
 const LIGHT_BAR_W_FRAC       = 0.70;
-const BEAM_ALPHA             = 0.18;
-const BEAM_LENGTH_FRAC       = 3.5;
 
 const HEADLIGHT_R_FRAC       = 0.26;
 const TAILLIGHT_H_FRAC       = 0.55;
 const TAILLIGHT_W_FRAC       = 0.14;
 
-const EMERG_GLOW_ALPHA       = 0.45;
-const EMERG_GLOW_R_MUL       = 2.0;
+const EMERG_GLOW_ALPHA       = 0.38;
+const EMERG_GLOW_R_MUL       = 1.45;
+
+// Contact shadow. A top-down vehicle drawn flat on flat asphalt has no cue
+// that it is an object ON the road rather than a marking painted INTO it,
+// which is most of why dark-bodied cars disappeared against the carriageway.
+// A soft offset ellipse underneath restores that separation without adding
+// any colour to the scene. Purely visual: it is drawn from the same
+// interpolated display position, and nothing reads it back.
+const BODY_SHADOW_ALPHA           = 0.34;
+const BODY_SHADOW_OFFSET_FRAC     = 0.16;
+const BODY_SHADOW_GROW            = 1.10;
 
 // ---------------------------------------------------------------------------
 // VehicleOverlayRenderer
@@ -84,7 +131,12 @@ class VehicleOverlayRenderer {
 
         this._interpolate(timestamp);
 
-        const showLabels = proj.scale >= (this._zoomThresholds.vehicleLabels ?? 3.5);
+        // Vehicle ID + raw speed telemetry is implementation detail, not
+        // part of the simulated city — an evaluator should see traffic, not
+        // source-code internals. Off by default; flip window.DEBUG_VEHICLE_LABELS
+        // = true in the console for a developer debug overlay.
+        const showLabels = window.DEBUG_VEHICLE_LABELS === true
+            && proj.scale >= (this._zoomThresholds.vehicleLabels ?? 3.5);
         const showWheels = proj.scale >= 1.5;
 
         for (const uid of this._uidOrder) {
@@ -137,6 +189,11 @@ class VehicleOverlayRenderer {
                     x: pos[0], z: pos[1], rot: newRot, speed: newSpeed,
                     ts: now, angVel: 0,
                     type: (v.type ?? 'car').toLowerCase(),
+                    // Pedestrian FSM state (SIDEWALK / WAITING / CROSSING) —
+                    // drawn as a colour + halo so the crossing sequence is
+                    // readable on the map without opening a panel.
+                    pedState: v.ped_state ?? null,
+                    yielding: v.yielding === true,
                     is_emergency: v.is_emergency === true || (v.type ?? '').toLowerCase() === 'emergency'
                 });
                 this._display.set(uid, {
@@ -151,6 +208,8 @@ class VehicleOverlayRenderer {
                     x: pos[0], z: pos[1], rot: newRot, speed: newSpeed,
                     ts: now, angVel,
                     type: (v.type ?? 'car').toLowerCase(),
+                    pedState: v.ped_state ?? null,
+                    yielding: v.yielding === true,
                     is_emergency: v.is_emergency === true || (v.type ?? '').toLowerCase() === 'emergency'
                 });
             }
@@ -217,23 +276,42 @@ class VehicleOverlayRenderer {
               ? _variantColour(uid, this._colourVariants)
               : (style.colour ?? '#4a90d9');
 
-        const lengthM = style.lengthM ?? 4.5;
-        const widthM  = style.widthM  ?? 2.0;
+        const lengthM = (style.lengthM ?? 4.5) * VEHICLE_SIZE_MULTIPLIER;
+        const widthM  = (style.widthM  ?? 2.0) * VEHICLE_SIZE_MULTIPLIER;
 
-        const baseHL = Math.max(proj.metresToPixels(lengthM) / 2, MIN_BODY_PX);
-        const baseHW = Math.max(proj.metresToPixels(widthM)  / 2, MIN_BODY_PX * 0.5);
+        const isPed = (style.wheelbaseRatio === 0.0);
 
-        if (baseHL < MIN_BODY_PX) return;  // sub-pixel — skip
+        // One shared px/m for every vehicle in the frame, floored so nothing
+        // vanishes when zoomed out — but never per-axis clamped, so a bus
+        // stays visibly longer than a car and a car than a pedestrian at
+        // every zoom level. See MIN_VEHICLE_SCALE_PX_PER_M.
+        const drawScale = Math.max(proj.scale, MIN_VEHICLE_SCALE_PX_PER_M);
+
+        let baseHL = (lengthM * drawScale) / 2;
+        let baseHW = (widthM  * drawScale) / 2;
+
+        if (isPed) {
+            // Pedestrians alone get a pixel floor — a person really is a
+            // sub-pixel object at city scale, and an unmarked one-pixel dot
+            // is the same as not rendering them at all.
+            baseHL = Math.max(baseHL, MIN_PEDESTRIAN_BODY_PX);
+            baseHW = Math.max(baseHW, MIN_PEDESTRIAN_BODY_PX);
+        } else if (baseHL < 1.5) {
+            return;   // genuinely sub-pixel — nothing meaningful to draw
+        }
 
         const sq        = disp.squash ?? 0;
         const halfLenPx = baseHL * (1 + sq);
         const halfWidPx = baseHW * (1 - sq * 0.5);
-        const isPed     = (style.wheelbaseRatio === 0.0);
         const angVel    = disp.angVel ?? 0;
 
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(disp.rot);
+
+        // Contact shadow first, so every body sits ON the surface rather
+        // than looking painted into it. See BODY_SHADOW_ALPHA.
+        _drawContactShadow(ctx, halfLenPx, halfWidPx, isPed);
 
         if (snap.is_emergency) {
             _drawEmergencyGlow(ctx, halfLenPx, halfWidPx, timestamp, colour);
@@ -244,12 +322,13 @@ class VehicleOverlayRenderer {
         }
 
         if (isPed) {
-            _drawPedestrianBody(ctx, halfWidPx, colour);
+            _drawPedestrianBody(ctx, halfWidPx, colour, timestamp, snap.speed, snap.pedState);
         } else {
             _drawCarBody(ctx, halfLenPx, halfWidPx, colour, snap.type, angVel);
+            _drawDirectionArrow(ctx, halfLenPx, halfWidPx);
         }
 
-        _drawOutline(ctx, halfLenPx, halfWidPx, isPed);
+        _drawOutline(ctx, halfLenPx, halfWidPx, isPed, colour);
 
         if (!isPed && halfLenPx > 4) {
             _drawHeadlights(ctx, halfLenPx, halfWidPx);
@@ -258,6 +337,11 @@ class VehicleOverlayRenderer {
 
         if (snap.is_emergency && halfLenPx > 5) {
             _drawEmergencyLightBar(ctx, halfLenPx, halfWidPx, timestamp);
+        }
+
+        // Live V2X response marker — see _drawYieldMarker.
+        if (snap.yielding && !isPed) {
+            _drawYieldMarker(ctx, halfLenPx, halfWidPx, timestamp);
         }
 
         ctx.restore();
@@ -318,11 +402,150 @@ function _drawCarBody(ctx, halfLenPx, halfWidPx, colour, vType, angVel) {
     }
 }
 
-function _drawPedestrianBody(ctx, halfWidPx, colour) {
+/** Faint windshield-tint wedge at the nose — enough to read the direction of
+ *  travel up close without the vehicle looking like it has a giant white
+ *  play-button icon painted on its hood (a bright, near-opaque, near-half-
+ *  width wedge was the single biggest reason cars read as sprites rather
+ *  than vehicles at close zoom). */
+function _drawDirectionArrow(ctx, halfLenPx, halfWidPx) {
+    const tipX  = halfLenPx * 0.90;
+    const baseX = halfLenPx * 0.45;
+    const armY  = halfWidPx * 0.42;
     ctx.beginPath();
-    ctx.arc(0, 0, Math.max(halfWidPx, 2.0), 0, Math.PI * 2);
-    ctx.fillStyle = colour;
+    ctx.moveTo(tipX, 0);
+    ctx.lineTo(baseX, -armY);
+    ctx.lineTo(baseX,  armY);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(210,225,235,0.38)';
     ctx.fill();
+}
+
+/**
+ * Colour a pedestrian by its FSM state, so the crossing sequence is legible
+ * straight off the map:
+ *   SIDEWALK — amber, walking along the pavement
+ *   WAITING  — cyan, standing at a kerb waiting for a gap or a green
+ *   CROSSING — bright white-green, actually out on the carriageway
+ * These are the same three states the backend FSM uses
+ * (SimulationEngine._update_pedestrians), sent through as `ped_state`.
+ */
+const PEDESTRIAN_STATE_COLOUR = {
+    SIDEWALK: '#ff9f0a',
+    WAITING:  '#3fd0e8',
+    CROSSING: '#7cf98a',
+};
+
+/**
+ * Soft offset ellipse under a body, drawn in the body's own rotated frame.
+ *
+ * The 2D map has no lighting model, so this is the only depth cue available:
+ * without it a dark car on dark asphalt reads as a painted marking and a
+ * pedestrian reads as a road stud. Offset is a fraction of the body's own
+ * size so it stays proportional at every zoom, and alpha is low enough that
+ * a queue of stopped vehicles does not turn into a dark smear.
+ */
+function _drawContactShadow(ctx, halfLenPx, halfWidPx, isPed) {
+    // A pedestrian's shadow is NOT grown: at 13 px across, a shadow wider
+    // than the figure reads as a dark ring around a disc — a coin, not a
+    // person standing on pavement. Vehicles are big enough to carry one.
+    const grow = isPed ? 0.78 : BODY_SHADOW_GROW;
+    const rx = halfLenPx * grow;
+    const ry = halfWidPx * grow;
+    if (rx < 1.2 || ry < 1.2) return;
+    const off  = Math.max(0.6, Math.min(rx, ry) * BODY_SHADOW_OFFSET_FRAC);
+    const base = isPed ? BODY_SHADOW_ALPHA * 0.75 : BODY_SHADOW_ALPHA;
+    // Two flat ellipses rather than ctx.filter='blur()': the filter path is
+    // an offscreen compositing step per body, and at ~170 bodies x 60 fps it
+    // is the single most expensive thing in the frame. Two fills approximate
+    // the same falloff for free.
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,1)';
+    ctx.globalAlpha = base * 0.45;
+    ctx.beginPath();
+    ctx.ellipse(-off * 0.35, off, rx * 1.18, ry * 1.18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = base;
+    ctx.beginPath();
+    ctx.ellipse(-off * 0.35, off, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+/**
+ * Small top-down human figure: torso + head, oriented along the direction
+ * of travel (ctx is already rotated by disp.rot before this is called), with
+ * a subtle leg-swing so a stationary figure doesn't read as a road marker.
+ *
+ * A pedestrian is a ~0.6 m object on a map showing hundreds of metres, so
+ * contrast — not size — is what makes them findable: every figure gets a
+ * dark contrast ring against the pavement, and a WAITING or CROSSING one
+ * additionally gets a soft state-coloured halo, which is what makes "someone
+ * is about to step into the road here" visible at a glance.
+ */
+function _drawPedestrianBody(ctx, halfWidPx, colour, timestamp, speed, pedState) {
+    const r        = Math.max(halfWidPx, 2.0);
+    const stateCol = PEDESTRIAN_STATE_COLOUR[pedState] ?? colour;
+
+    // Real top-down proportions: a person is WIDER across the shoulders
+    // (~0.45 m) than they are deep front-to-back (~0.25 m). Drawing the
+    // torso that way, rather than as a circle, is what gives the figure a
+    // recognisable human silhouette and a readable facing direction at
+    // ~13 px. ctx is already rotated to the direction of travel.
+    const torsoX = r * 0.58;   // half-depth, along travel
+    const torsoY = r * 0.86;   // half-width, across the shoulders
+    const headR  = Math.max(r * 0.40, 1.2);
+    const headX  = r * 0.16;
+    const ink    = 'rgba(11,13,18,0.82)';
+    const lw     = Math.max(0.65, r * 0.15);
+
+    // Halo — only for the two states that matter to traffic, so ordinary
+    // sidewalk pedestrians never add clutter.
+    if (pedState === 'WAITING' || pedState === 'CROSSING') {
+        const pulse = 0.60 + 0.40 * Math.sin(timestamp * 0.006);
+        const haloR = r * (pedState === 'CROSSING' ? 2.9 : 2.3);
+        const grad  = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, haloR);
+        grad.addColorStop(0.0, _rgba(stateCol, 0.38 * pulse));
+        grad.addColorStop(1.0, _rgba(stateCol, 0));
+        ctx.beginPath();
+        ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+    }
+
+    // Legs trail BEHIND the torso and swing only while actually moving, so
+    // a figure standing at the kerb is visibly standing still.
+    const moving = (speed ?? 0) > 0.05;
+    const swing  = moving ? Math.sin(timestamp / 140) * r * 0.46 : r * 0.12;
+    if (r > 2.2) {
+        ctx.strokeStyle = _lightenColour(stateCol, -0.42);
+        ctx.lineWidth   = Math.max(0.7, r * 0.26);
+        ctx.lineCap     = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-torsoX * 0.3, -torsoY * 0.4);
+        ctx.lineTo(-torsoX - Math.abs(swing) * 0.9, -torsoY * 0.52 - swing * 0.25);
+        ctx.moveTo(-torsoX * 0.3, torsoY * 0.4);
+        ctx.lineTo(-torsoX - Math.abs(swing) * 0.5, torsoY * 0.52 + swing * 0.25);
+        ctx.stroke();
+    }
+
+    // Torso
+    ctx.beginPath();
+    ctx.ellipse(0, 0, torsoX, torsoY, 0, 0, Math.PI * 2);
+    ctx.fillStyle = stateCol;
+    ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth   = lw;
+    ctx.stroke();
+
+    // Head — skin tone, offset toward the facing direction so the figure
+    // has an unambiguous front even when stationary.
+    ctx.beginPath();
+    ctx.arc(headX, 0, headR, 0, Math.PI * 2);
+    ctx.fillStyle = '#f4ddc0';
+    ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth   = Math.max(0.5, lw * 0.8);
+    ctx.stroke();
 }
 
 function _drawWheels(ctx, halfLenPx, halfWidPx, style, angVel) {
@@ -354,14 +577,32 @@ function _drawWheels(ctx, halfLenPx, halfWidPx, style, angVel) {
     }
 }
 
-function _drawOutline(ctx, halfLenPx, halfWidPx, isPed) {
+/**
+ * Body outline, with the rim tone chosen against the BODY's own brightness.
+ *
+ * The rim was always black at 0.85 alpha. On this map's asphalt (a dark
+ * neutral grey) that is very close to the road tone, so the palette's dark
+ * cars -- black, dark grey, navy, which are deliberately the most common
+ * shades because they are the most common real ones -- were a dark shape
+ * with a dark edge on a dark surface, and effectively vanished at the
+ * default camera. A light rim on a dark body and a dark rim on a light one
+ * keeps every vehicle legible without brightening the palette itself.
+ */
+function _drawOutline(ctx, halfLenPx, halfWidPx, isPed, colour) {
     const lw = Math.max(OUTLINE_MIN_PX, halfWidPx * 2 * OUTLINE_WIDTH_FRACTION);
-    ctx.strokeStyle = `rgba(0,0,0,${OUTLINE_ALPHA})`;
+    const c = _parseHex(colour);
+    // Rec. 601 luma, which tracks perceived brightness closely enough here.
+    const luma = c ? (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255 : 1.0;
+    ctx.strokeStyle = luma < 0.42
+        ? `rgba(214,219,228,${(OUTLINE_ALPHA * 0.72).toFixed(3)})`
+        : `rgba(0,0,0,${OUTLINE_ALPHA})`;
     ctx.lineWidth   = lw;
     if (isPed) {
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.max(halfWidPx, 2.0), 0, Math.PI * 2);
-        ctx.stroke();
+        // Nothing: _drawPedestrianBody strokes the torso and head itself.
+        // A bounding CIRCLE around a human figure this small swallowed the
+        // silhouette whole and turned every pedestrian into a disc, which
+        // is what made them unreadable at the default camera.
+        return;
     } else {
         const r = Math.min(halfWidPx * 0.38, halfLenPx * 0.22, 4);
         ctx.beginPath();
@@ -389,6 +630,17 @@ function _drawTailLights(ctx, halfLenPx, halfWidPx) {
     ctx.fillRect(x - w,  yOff - h * 0.5, w * 1.5, h);
 }
 
+/**
+ * Roof light bar: two alternating red/blue LED blocks across the cab roof.
+ *
+ * The previous version also painted a forward-projecting light cone
+ * BEAM_LENGTH_FRAC (3.5x) the vehicle's own half-length ahead of it. On a
+ * city-scale map that beam was longer than the vehicle and swept over
+ * neighbouring lanes, which is the "giant neon aura" look — an emergency
+ * vehicle should be identifiable by its markings and flashing roof light,
+ * the way a real one is, not by a spotlight painted over the road. The
+ * beam is gone; the bar itself is unchanged.
+ */
 function _drawEmergencyLightBar(ctx, halfLenPx, halfWidPx, timestamp) {
     const cycle   = (timestamp * FLASH_HZ / 1000) % 1;
     const phaseA  = cycle < 0.5;
@@ -404,36 +656,53 @@ function _drawEmergencyLightBar(ctx, halfLenPx, halfWidPx, timestamp) {
     ctx.strokeStyle = 'rgba(255,255,255,0.30)';
     ctx.lineWidth   = 0.6;
     ctx.strokeRect(-barW, barTopY, barW * 2, barH);
-
-    const beamLen   = halfLenPx * BEAM_LENGTH_FRAC;
-    const beamOpen  = halfWidPx * 0.65;
-    const beamColour = phaseA ? `rgba(255,30,30,${BEAM_ALPHA})` : `rgba(40,70,255,${BEAM_ALPHA})`;
-    const gradF = ctx.createLinearGradient(halfLenPx, 0, halfLenPx + beamLen, 0);
-    gradF.addColorStop(0, beamColour);
-    gradF.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.beginPath();
-    ctx.moveTo(halfLenPx, -beamOpen);
-    ctx.lineTo(halfLenPx + beamLen, -beamOpen * 2.8);
-    ctx.lineTo(halfLenPx + beamLen,  beamOpen * 2.8);
-    ctx.lineTo(halfLenPx,  beamOpen);
-    ctx.closePath();
-    ctx.fillStyle = gradF;
-    ctx.fill();
 }
 
+/**
+ * A tight halo, just wide enough to pick the emergency vehicle out of dense
+ * traffic at a glance. Deliberately restrained: it stays close to the
+ * vehicle's own footprint (EMERG_GLOW_R_MUL) at a low alpha, rather than
+ * washing a coloured disc across the surrounding blocks.
+ */
 function _drawEmergencyGlow(ctx, halfLenPx, halfWidPx, timestamp, colour) {
     const pulse  = 0.5 + 0.5 * Math.sin(timestamp * 0.0075);
     const alpha  = EMERG_GLOW_ALPHA * pulse;
     const diag   = Math.sqrt(halfLenPx * halfLenPx + halfWidPx * halfWidPx);
     const radius = diag * EMERG_GLOW_R_MUL;
-    const grad   = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+    const grad   = ctx.createRadialGradient(0, 0, diag * 0.55, 0, 0, radius);
     grad.addColorStop(0.0, _rgba(colour, alpha));
-    grad.addColorStop(0.5, _rgba(colour, alpha * 0.4));
     grad.addColorStop(1.0, _rgba(colour, 0));
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, Math.PI * 2);
     ctx.fillStyle = grad;
     ctx.fill();
+}
+
+/**
+ * A short chevron on the flank of a vehicle that is currently yielding
+ * because of a V2X message it received this tick (see the `yielding` flag
+ * on /api/state, set from the engine's own EVA/ICA/PVM yield factors).
+ *
+ * This is the visible half of "message -> response": the V2X event panel
+ * names the vehicle, and this marks the same vehicle on the map. It appears
+ * only while the vehicle is actually yielding, and disappears the moment it
+ * resumes — there is no persistent decoration.
+ */
+function _drawYieldMarker(ctx, halfLenPx, halfWidPx, timestamp) {
+    // A thin arc across the vehicle's FRONT, not a full pulsing ring around
+    // it. The ring version was a bright amber circle roughly three times the
+    // car's width, and with several vehicles yielding at once the map read
+    // as a field of glowing halos rather than a street with traffic on it.
+    // An arc on the leading edge says the same thing — this vehicle is
+    // giving way, right now — while staying attached to the vehicle and
+    // inside its own footprint's neighbourhood.
+    const pulse = 0.7 + 0.3 * Math.sin(timestamp * 0.006);
+    ctx.beginPath();
+    ctx.arc(0, 0, halfWidPx * 1.25, -0.85, 0.85);
+    ctx.strokeStyle = `rgba(255,190,70,${(0.7 * pulse).toFixed(3)})`;
+    ctx.lineWidth   = Math.max(0.8, halfWidPx * 0.18);
+    ctx.lineCap     = 'round';
+    ctx.stroke();
 }
 
 function _drawLabels(ctx, cx, cy, uid, speed, halfWidPx) {

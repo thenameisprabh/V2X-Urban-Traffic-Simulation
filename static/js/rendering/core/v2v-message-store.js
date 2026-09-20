@@ -30,6 +30,7 @@ const TYPE_TTL = {
     MAP:  90,   // ✅ must match MAP_TTL_TICKS in simulation_engine.py
     EVA:  30,
     ICA:  6,
+    PVM:  6,
 };
 
 class V2VMessageStore {
@@ -87,13 +88,18 @@ class V2VMessageStore {
             this._currentTick = batchTick;
         }
 
-        // De-duplicate by id; re-stamp tick=0 messages so eviction works.
+        // De-duplicate by (type, sender) — not raw id — so a sender's repeated
+        // broadcasts replace their own prior message instead of piling up.
+        // Without this, a vehicle re-emitting the same alert every tick keeps
+        // every past copy alive for its full TTL, blanketing the map in
+        // overlapping rings (see: ICA flood at red-light queues).
         for (const msg of messages) {
             if (msg.id) {
                 if (!msg.tick || msg.tick === 0) {
                     msg.tick = this._currentTick;
                 }
-                this._messages.set(msg.id, msg);
+                const key = msg.sender_uid ? `${msg.type}:${msg.sender_uid}` : msg.id;
+                this._messages.set(key, msg);
             }
         }
 

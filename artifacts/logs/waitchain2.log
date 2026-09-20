@@ -1,0 +1,165 @@
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+{
+ "t": 250.0,
+ "target": "vehicle_0037",
+ "wait_for_chain": [
+  {
+   "depth": 0,
+   "id": "vehicle_0037",
+   "type": "car",
+   "world": [
+    327.22,
+    478.83
+   ],
+   "heading_deg": 78.7,
+   "lane": "lane_satama_2",
+   "lane_t": 0.98896,
+   "speed_mps": 0.0,
+   "stall_time_s": 157.5,
+   "deadlock_stall_trigger_s": 4.0,
+   "counts_as_stalled": true,
+   "following_factor": 0.0,
+   "pedestrian_factor": 1.0,
+   "signal": {
+    "intersection": "intersection_mid_n",
+    "dist_m": 1.7,
+    "state": "RED"
+   },
+   "gate_hold_s": null,
+   "crossing_gate_hold_s": null,
+   "creep_claim": null,
+   "deadlock_grants": 0,
+   "blocking_sources": {
+    "vehicle_0009": 0.324
+   }
+  },
+  {
+   "depth": 1,
+   "id": "vehicle_0009",
+   "type": "car",
+   "world": [
+    328.99,
+    482.5
+   ],
+   "heading_deg": 0.0,
+   "lane": "lane_aleks_1",
+   "lane_t": 0.67953,
+   "speed_mps": 0.0,
+   "stall_time_s": 154.1,
+   "deadlock_stall_trigger_s": 4.0,
+   "counts_as_stalled": true,
+   "following_factor": 0.0,
+   "pedestrian_factor": 1.0,
+   "signal": {
+    "intersection": "intersection_corner_ne",
+    "dist_m": 128.0,
+    "state": "RED"
+   },
+   "gate_hold_s": null,
+   "crossing_gate_hold_s": null,
+   "creep_claim": null,
+   "deadlock_grants": 2,
+   "blocking_sources": {
+    "vehicle_0023": 0.515
+   }
+  },
+  {
+   "depth": 2,
+   "id": "vehicle_0023",
+   "type": "car",
+   "world": [
+    332.68,
+    481.23
+   ],
+   "heading_deg": -97.4,
+   "lane": "lane_puisto_2",
+   "lane_t": 0.9909,
+   "speed_mps": 0.0,
+   "stall_time_s": 166.5,
+   "deadlock_stall_trigger_s": 4.0,
+   "counts_as_stalled": true,
+   "following_factor": 0.0,
+   "pedestrian_factor": 1.0,
+   "signal": null,
+   "gate_hold_s": null,
+   "crossing_gate_hold_s": null,
+   "creep_claim": null,
+   "deadlock_grants": 1,
+   "blocking_sources": {
+    "vehicle_0045": 0.456
+   }
+  },
+  {
+   "depth": 3,
+   "id": "vehicle_0045",
+   "type": "car",
+   "world": [
+    330.81,
+    477.5
+   ],
+   "heading_deg": 180.0,
+   "lane": "lane_aleks_2",
+   "lane_t": 0.31634,
+   "speed_mps": 0.0,
+   "stall_time_s": 167.8,
+   "deadlock_stall_trigger_s": 4.0,
+   "counts_as_stalled": true,
+   "following_factor": 0.0,
+   "pedestrian_factor": 1.0,
+   "signal": {
+    "intersection": "intersection_mid_n",
+    "dist_m": 0.8,
+    "state": "YELLOW"
+   },
+   "gate_hold_s": null,
+   "crossing_gate_hold_s": null,
+   "creep_claim": null,
+   "deadlock_grants": 1,
+   "blocking_sources": {
+    "vehicle_0037": 0.441
+   }
+  }
+ ],
+ "blocks_the_target_back (cycle)": [
+  "vehicle_0045"
+ ],
+ "deadlock_groups_this_tick": [
+  {
+   "members": [
+    "vehicle_0003",
+    "vehicle_0005",
+    "vehicle_0009",
+    "vehicle_0010",
+    "vehicle_0011",
+    "vehicle_0013",
+    "vehicle_0016",
+    "vehicle_0018",
+    "vehicle_0020",
+    "vehicle_0023",
+    "vehicle_0029",
+    "vehicle_0030",
+    "vehicle_0033",
+    "vehicle_0034",
+    "vehicle_0037",
+    "vehicle_0038",
+    "vehicle_0041",
+    "vehicle_0043",
+    "vehicle_0045"
+   ],
+   "winner": null,
+   "winner_creep_factor": null,
+   "closest_gap_m": 0.441,
+   "stall_s": 167.83
+  }
+ ],
+ "deadlocks_resolved_total": 25,
+ "creep_factor": 0.18
+}

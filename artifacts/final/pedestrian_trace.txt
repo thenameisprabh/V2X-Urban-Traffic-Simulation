@@ -1,0 +1,59 @@
+﻿
+config: 40 vehicles / 25 pedestrians / seed 1234 / 180 s
+crossings started (WAITING -> CROSSING)          : 50
+crossings completed to the opposite sidewalk     : 46
+vehicle/pedestrian collisions                    : 0
+maximum pedestrian WAITING time                  : 19.5 s
+wait-cap (60 s) activations                  : 0
+SIDEWALK/WAITING samples on a carriageway        : 6640 (WAITING: 0, SIDEWALK through a junction mouth: 6640)
+samples on the repaired island sidewalks         : 1216
+samples inside the four removed drift stretches (by state):
+   kauppakatu_a (62 m)        {}   sidewalk/waiting: 0
+   yliopistonkatu_b (65 m)    {}   sidewalk/waiting: 0
+   etelakaari_a west (62 m)   {}   sidewalk/waiting: 0
+   etelakaari_a east (65 m)   {}   sidewalk/waiting: 0
+
+=== CROSSING 1: ped_0016 ===
+   t (s)     state        x        z  onRoad  prog  sidewalk / crosswalk / vehicles yielding
+    0.02  SIDEWALK   493.66   328.83      no  0.00  sidewalk_torikatu_b | yields: -
+   11.02   WAITING   478.59   331.73      no  0.00  crosswalk_mid_e_ew | yields: vehicle_0002
+   11.03  CROSSING   478.59   331.73      no  0.00  crosswalk_mid_e_ew | yields: vehicle_0002
+   13.00  CROSSING   479.02   333.95     YES  0.17  crosswalk_mid_e_ew | yields: vehicle_0002
+   15.27  CROSSING   479.51   336.51     YES  0.38  crosswalk_mid_e_ew | yields: vehicle_0002
+   16.03  CROSSING   479.68   337.38      no  0.44  crosswalk_mid_e_ew | yields: vehicle_0002
+   17.35  CROSSING   479.96   338.86     YES  0.56  crosswalk_mid_e_ew | yields: vehicle_0002,vehicle_0039
+   19.62  CROSSING   480.46   341.42     YES  0.76  crosswalk_mid_e_ew | yields: vehicle_0002,vehicle_0039
+   20.38  CROSSING   480.62   342.29      no  0.83  crosswalk_mid_e_ew | yields: vehicle_0002,vehicle_0039
+   22.35  SIDEWALK   481.05   344.49      no  0.00  sidewalk_torikatu_a | yields: -
+
+=== CROSSING 2: ped_0004 ===
+   t (s)     state        x        z  onRoad  prog  sidewalk / crosswalk / vehicles yielding
+    0.02  SIDEWALK   315.60   374.86      no  0.00  sidewalk_satamakatu_a | yields: -
+   27.10   WAITING   308.33   338.54      no  0.00  crosswalk_lansi_b_ns | yields: vehicle_0020
+   27.12  CROSSING   308.33   338.54      no  0.00  crosswalk_lansi_b_ns | yields: vehicle_0020
+   29.08  CROSSING   306.11   338.98     YES  0.17  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   31.35  CROSSING   303.56   339.49     YES  0.38  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   32.12  CROSSING   302.69   339.66      no  0.44  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   33.42  CROSSING   301.23   339.96     YES  0.56  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   35.70  CROSSING   298.65   340.47     YES  0.76  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   36.47  CROSSING   297.79   340.64      no  0.83  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   38.42  SIDEWALK   295.59   341.08      no  0.00  sidewalk_satamakatu_b | yields: -
+
+=== CROSSING 3: ped_0004 ===
+   t (s)     state        x        z  onRoad  prog  sidewalk / crosswalk / vehicles yielding
+   38.42  SIDEWALK   295.59   341.08      no  0.00  sidewalk_satamakatu_b | yields: -
+   40.98   WAITING   295.59   341.08      no  0.00  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   41.00  CROSSING   295.59   341.08      no  0.00  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   42.97  CROSSING   297.81   340.64     YES  0.17  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   45.23  CROSSING   300.37   340.13     YES  0.38  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   46.00  CROSSING   301.23   339.96      no  0.44  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   47.30  CROSSING   302.70   339.66     YES  0.56  crosswalk_lansi_b_ns | yields: vehicle_0020,vehicle_0029
+   49.58  CROSSING   305.27   339.15     YES  0.76  crosswalk_lansi_b_ns | yields: 
+vehicle_0011,vehicle_0020,vehicle_0029
+   50.35  CROSSING   306.14   338.98      no  0.83  crosswalk_lansi_b_ns | yields: 
+vehicle_0011,vehicle_0020,vehicle_0029
+   52.30  SIDEWALK   308.33   338.54      no  0.00  sidewalk_satamakatu_a | yields: -
+
+written: artifacts/final/pedestrian_trace.json
+
+

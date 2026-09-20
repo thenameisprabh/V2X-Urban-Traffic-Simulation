@@ -1,0 +1,19 @@
+{
+ "t": 120.02,
+ "vehicle": {
+  "id": "vehicle_0045",
+  "world": [
+   331.38,
+   477.5
+  ],
+  "heading_deg": 180.0,
+  "lane": "lane_aleks_2",
+  "lane_t": 0.31503,
+  "speed_mps": 0.0,
+  "applied_pedestrian_factor": 1.0,
+  "pedestrian_stall_time_s": 0.0,
+  "crosswalk_factor": 1.0,
+  "in_lane_factor": 1.0
+ },
+ "pedestrians_within_14m": []
+}

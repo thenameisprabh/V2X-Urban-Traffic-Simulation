@@ -1,0 +1,40 @@
+﻿  done 25/25 seed 1 300s (1/13)
+  done 25/25 seed 2 300s (2/13)
+  done 25/25 seed 3 300s (3/13)
+  done 25/25 seed 1234 300s (4/13)
+  done 40/25 seed 1 300s (5/13)
+  done 40/25 seed 2 300s (6/13)
+  done 40/25 seed 3 300s (7/13)
+  done 40/25 seed 1234 300s (8/13)
+  done 50/25 seed 1 300s (9/13)
+  done 50/25 seed 2 300s (10/13)
+  done 50/25 seed 3 300s (11/13)
+  done 50/25 seed 1234 300s (12/13)
+  done 50/25 seed 1234 600s (13/13)
+
+ veh/ped  seed   dur VVcol VPcol  near  minsep    avg    min  final maxVstall maxPstall maxPwait  cap cycles  cross    Hz
+-------------------------------------------------------------------------------------------------------------------------
+ 25/25       1   300     0     0     1    0.72   6.55   2.99   6.33      17.6      33.5     22.2    0      0     82   201
+ 25/25       2   300     0     0     5    0.45   6.16   3.73   5.69      23.1      28.7     17.4    0      0     93   199
+ 25/25       3   300     0     0     1    0.71   6.06   3.81   6.16      25.4      35.2     23.9    0      0     79   198
+ 25/25    1234   300     0     0     1    0.72   6.66   3.98   5.65      26.5      39.4     28.0    0      0     83   200
+ 40/25       1   300     0     0     3    0.59   5.92   4.05   5.72      27.6      33.5     22.2    0      0     94   122
+ 40/25       2   300     0     0     3    0.62   5.87   4.04   5.83      24.1      39.0     27.7    0      0     78   121
+ 40/25       3   300     0     0     5    0.57   5.99   3.63   5.62      32.5      33.6     20.9    0      0     85   126
+ 40/25    1234   300     0     0     6    0.45   6.38   4.19   6.56      27.9      39.9     27.1    0      0     81   124
+ 50/25       1   300     0     0     2    0.37   5.76   3.92   5.31      27.7      32.9     21.6    0      0     83    98
+ 50/25       2   300     0     0     5    0.52   5.94   4.42   6.11      27.4      37.3     26.0    0      0     72    98
+ 50/25       3   300     0     0     4     0.7   5.74   3.87   5.34      29.9      39.3     29.7    0      0     78   104
+ 50/25    1234   300     0     0     9    0.46   6.23   3.82   5.20      26.3      41.2     29.9    0      0     84   101
+ 50/25    1234   600     0     0    13    0.46   6.17   3.82   6.40      27.3      41.2     29.9    0      0    164   128
+
+WORST vehicle stall : 32.5 s
+WORST ped wait/cross: 41.2 s
+TOTAL VV collisions : 0
+TOTAL VP collisions : 0
+OPEN wait-for cycles: 0
+WAIT-CAP activations: 0
+ERRORED jobs        : 0
+NOTE: Hz above is measured with 6 jobs in parallel -- not a capacity figure.
+written: C:\Users\asus\Desktop\experimental\keskustori-v2x\artifacts\final\verification_matrix.json
+MATRIX_EXIT=0 elapsed=00:08:35.2673415

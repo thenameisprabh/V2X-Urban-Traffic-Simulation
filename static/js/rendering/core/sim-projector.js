@@ -25,10 +25,10 @@
 // ---------------------------------------------------------------------------
 
 /** Minimum allowed zoom scale (pixels per metre). Prevents zooming out to nothing. */
-const MIN_SCALE = 0.05;
+const PROJECTOR_MIN_SCALE = 0.05;
 
 /** Maximum allowed zoom scale (pixels per metre). Prevents zooming in past usefulness. */
-const MAX_SCALE = 50.0;
+const PROJECTOR_MAX_SCALE = 50.0;
 
 /** Zoom sensitivity multiplier for mouse wheel delta. */
 const ZOOM_SENSITIVITY = 0.0012;
@@ -220,8 +220,8 @@ class SimProjector {
         const scaleY = (this._cssHeight * (1 - pad * 2)) / worldH;
 
         // Read constants safely — support both global scope and RENDER_CONSTANTS
-        const MIN_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MIN_SCALE) || MIN_SCALE;
-        const MAX_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MAX_SCALE) || MAX_SCALE;
+        const MIN_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MIN_SCALE) || PROJECTOR_MIN_SCALE;
+        const MAX_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MAX_SCALE) || PROJECTOR_MAX_SCALE;
 
         this._scale = Math.max(MIN_SC, Math.min(MAX_SC, Math.min(scaleX, scaleY)));
 
@@ -272,11 +272,11 @@ class SimProjector {
             return;
         }
 
-        // Collect centre points — support both {centre:{x,z}} and direct {x,z}
+        // Collect centre points — support {centre:{x,z}}, {pos:{x,z}}, and direct {x,z}
         const points = [];
         for (const ix of intersections) {
             if (!ix) continue;
-            const c = ix.centre ?? ix;
+            const c = ix.centre ?? ix.pos ?? ix;
             if (typeof c.x === 'number' && typeof c.z === 'number') {
                 points.push(c);
             }
@@ -313,8 +313,8 @@ class SimProjector {
         const scaleX = (this._cssWidth  * (1 - pad * 2)) / (maxX - minX);
         const scaleY = (this._cssHeight * (1 - pad * 2)) / (maxZ - minZ);
 
-        const MIN_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MIN_SCALE) || MIN_SCALE;
-        const MAX_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MAX_SCALE) || MAX_SCALE;
+        const MIN_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MIN_SCALE) || PROJECTOR_MIN_SCALE;
+        const MAX_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MAX_SCALE) || PROJECTOR_MAX_SCALE;
         const targetScale = Math.max(MIN_SC, Math.min(MAX_SC, Math.min(scaleX, scaleY)));
 
         const targetX = (minX + maxX) / 2;
@@ -342,8 +342,8 @@ class SimProjector {
         _assertFinite(targetZ,     'targetZ');
         _assertFinite(targetScale, 'targetScale');
 
-        const MIN_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MIN_SCALE) || MIN_SCALE;
-        const MAX_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MAX_SCALE) || MAX_SCALE;
+        const MIN_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MIN_SCALE) || PROJECTOR_MIN_SCALE;
+        const MAX_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MAX_SCALE) || PROJECTOR_MAX_SCALE;
 
         this._followUid = null; // cancel follow
 
@@ -378,7 +378,7 @@ class SimProjector {
 
         const before   = this.unproject(cx, cz);
         const factor   = 1 - delta * ZOOM_SENSITIVITY;
-        const newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, this._scale * factor));
+        const newScale = Math.max(PROJECTOR_MIN_SCALE, Math.min(PROJECTOR_MAX_SCALE, this._scale * factor));
 
         if (newScale === this._scale) return;
 
@@ -578,6 +578,17 @@ class SimProjector {
     get originX()   { return this._originX; }
     get originZ()   { return this._originZ; }
     get bounds()    { return { ...this._bounds }; }
+
+    /**
+     * Replaces the world bounds used by fit(). Does not re-fit automatically —
+     * callers that want the new bounds applied immediately must call fit()
+     * afterwards.
+     *
+     * @param {{min_x:number,max_x:number,min_z:number,max_z:number}} bounds
+     */
+    setBounds(bounds) {
+        this._bounds = bounds;
+    }
 
     // -----------------------------------------------------------------------
     // Private — Fit identity verification

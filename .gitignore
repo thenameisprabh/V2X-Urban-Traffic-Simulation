@@ -1,0 +1,10 @@
+# Python bytecode / test caches (generated)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Ad-hoc local run logs and scratch output (generated)
+scratch_*
+server_*.log
+server_log.txt
+.scrpath

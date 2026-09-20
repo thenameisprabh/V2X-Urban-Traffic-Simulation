@@ -1,0 +1,51 @@
+{
+ "t": 66.02,
+ "ped": {
+  "id": "ped_0009",
+  "state": "SIDEWALK",
+  "sidewalk": "sidewalk_kauppakatu_b",
+  "pos_t": 0.32326,
+  "walk_dir": 1,
+  "world": [
+   147.08,
+   756.69
+  ],
+  "sidewalk_len": 162.8,
+  "geom": [
+   [
+    198.8,
+    766.39
+   ],
+   [
+    38.8,
+    736.39
+   ]
+  ]
+ },
+ "vehicle": {
+  "id": "vehicle_0015",
+  "world": [
+   202.5,
+   754.68
+  ],
+  "heading_deg": -90.0,
+  "lane": "lane_main_ns_2",
+  "speed_mps": 8.02,
+  "ped_factor": 1.0
+ },
+ "gap_ped_to_vehicle_body_m": 54.471,
+ "blocked_ahead": false,
+ "point_in_road": false,
+ "step_blocked_here": false,
+ "step_blocked_ahead": false,
+ "road_mask_strict": [
+  [
+   0.0,
+   0.0309
+  ]
+ ],
+ "mask_interval_here": null,
+ "gap_here": 32.703,
+ "gap_fwd": 32.725,
+ "gap_back": 32.68
+}

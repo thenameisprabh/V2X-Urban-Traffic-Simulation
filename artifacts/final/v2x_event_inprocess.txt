@@ -1,0 +1,29 @@
+﻿
+🚑 [EMERGENCY] Ambulance EV-01 dispatched to intersection_main via lane_main_ew_1 @ t=0.108
+========================================================================
+LIVE V2X EVENT
+========================================================================
+  message_id       : msg_000042
+  sender_id        : vehicle_0040
+  receiver_id      : vehicle_0001
+  message_type     : EVA
+  timestamp        : 0.017
+  tick             : 1
+  distance_m       : 67.23
+  range_m          : 200.0
+  speed_before_mps : 12.511
+  speed_after_mps  : 4.379
+  response         : YIELD
+
+========================================================================
+DOES THE RESPONSE CORRESPOND TO ACTUAL VEHICLE STATE?
+========================================================================
+  receiver vehicle_0001 speed read back from live engine state : 4.379 m/s
+  speed_after_mps reported in the event                         : 4.379 m/s
+  match                                                         : True
+  response is YIELD and the vehicle actually slowed              : True (12.51 -> 4.38 m/s)
+  receiver was genuinely inside the sender's broadcast range     : True (67.23 m <= 200.0 m)
+
+VERDICT: PASS -- the reported response is the vehicle's real state
+
+

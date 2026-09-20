@@ -1,0 +1,476 @@
+{
+  "prompt": "Spawn an ambulance near the central intersection and make nearby traffic yield.",
+  "ai": {
+    "provider": "none",
+    "available": false,
+    "fallback": "deterministic keyword parser",
+    "fallback_active": true,
+    "supported_providers": [
+      "anthropic",
+      "openai",
+      "none"
+    ],
+    "configuration": {
+      "env_file": ".env (read at start-up, never overrides the shell)",
+      "anthropic": "ANTHROPIC_API_KEY=... , or ANTHROPIC_AUTH_TOKEN, or a signed-in `ant auth login` profile -- any of the credential sources the Anthropic SDK resolves. Optionally KESKUSTORI_AI_MODEL and KESKUSTORI_AI_EFFORT",
+      "openai": "OPENAI_API_KEY=... , optionally OPENAI_BASE_URL for any OpenAI-compatible server, and KESKUSTORI_AI_MODEL",
+      "force": "KESKUSTORI_AI_PROVIDER=anthropic|openai|none"
+    }
+  },
+  "interpretation": {
+    "scenario": {
+      "scenario_type": "emergency_response",
+      "traffic_density": "moderate",
+      "vehicle_count": 45,
+      "pedestrian_count": 25,
+      "emergency_vehicle": true,
+      "emergency_type": "ambulance",
+      "location": "central intersection",
+      "duration": 120,
+      "weather": "clear",
+      "requested_events": [
+        "emergency_dispatch",
+        "vehicle_yielding"
+      ],
+      "clear_existing": false
+    },
+    "summary": "emergency response, 45 vehicles, 25 pedestrians, ambulance dispatched, at central intersection",
+    "source": "fallback",
+    "provider": "none",
+    "notes": [
+      "AI provider 'none' unavailable; used deterministic parser"
+    ]
+  },
+  "execution": {
+    "status": "ok",
+    "actions": [
+      "Set traffic to 45 vehicles (moderate density) and 25 pedestrians",
+      "Ambulance EV-01 dispatched to Keskustori Square",
+      "EVA broadcast active \u2014 nearby vehicles will yield"
+    ],
+    "warnings": [],
+    "spawned": {
+      "vehicles": 5,
+      "pedestrians": 5,
+      "total": 10,
+      "removed_vehicles": 0,
+      "removed_pedestrians": 0,
+      "capacity": 195,
+      "clamped": false,
+      "active_vehicles": 46,
+      "active_pedestrians": 25,
+      "target_vehicles": 45,
+      "target_pedestrians": 25
+    },
+    "emergency": {
+      "status": "ok",
+      "vehicle_id": "vehicle_0045",
+      "label": "Ambulance EV-01",
+      "kind": "ambulance",
+      "target_id": "intersection_main",
+      "target_name": "Keskustori Square",
+      "target_pos": [
+        200,
+        200
+      ],
+      "lane_id": "lane_main_ew_1",
+      "spawn_position": 0.1081
+    },
+    "location": {
+      "id": "intersection_main",
+      "name": "Keskustori Square",
+      "position": [
+        200,
+        200
+      ]
+    },
+    "scenario": {
+      "scenario_type": "emergency_response",
+      "traffic_density": "moderate",
+      "vehicle_count": 45,
+      "pedestrian_count": 25,
+      "emergency_vehicle": true,
+      "emergency_type": "ambulance",
+      "location": "central intersection",
+      "duration": 120,
+      "weather": "clear",
+      "requested_events": [
+        "emergency_dispatch",
+        "vehicle_yielding"
+      ],
+      "clear_existing": false
+    },
+    "summary": "emergency response, 45 vehicles, 25 pedestrians, ambulance dispatched, at central intersection"
+  },
+  "eva_events": [
+    {
+      "id": "v2x_000011",
+      "type": "EVA",
+      "description": "Emergency Vehicle Alert",
+      "trigger_id": "vehicle_0045",
+      "trigger_label": "Ambulance EV-01",
+      "started_tick": 1801,
+      "started_time": 30.02,
+      "last_tick": 4244,
+      "last_time": 70.73,
+      "receivers": 16,
+      "closed": false,
+      "detail": {
+        "intersection_id": "intersection_main",
+        "approach_group": "EW"
+      },
+      "responders": [
+        {
+          "id": "vehicle_0040",
+          "response": "YIELD",
+          "speed_before_mps": 11.32,
+          "speed_after_mps": 3.96,
+          "first_tick": 1801,
+          "distance_m": 16.6
+        },
+        {
+          "id": "vehicle_0028",
+          "response": "YIELD",
+          "speed_before_mps": 3.96,
+          "speed_after_mps": 0.47,
+          "first_tick": 1853,
+          "distance_m": 54.6
+        },
+        {
+          "id": "vehicle_0009",
+          "response": "YIELD",
+          "speed_before_mps": 4.36,
+          "speed_after_mps": 0.05,
+          "first_tick": 1900,
+          "distance_m": 17.2
+        },
+        {
+          "id": "vehicle_0001",
+          "response": "YIELD",
+          "speed_before_mps": 4.71,
+          "speed_after_mps": 0.0,
+          "first_tick": 1937,
+          "distance_m": 82.5
+        },
+        {
+          "id": "vehicle_0031",
+          "response": "YIELD",
+          "speed_before_mps": 3.7,
+          "speed_after_mps": 0.0,
+          "first_tick": 2002,
+          "distance_m": 21.3
+        },
+        {
+          "id": "vehicle_0032",
+          "response": "YIELD",
+          "speed_before_mps": 4.81,
+          "speed_after_mps": 0.0,
+          "first_tick": 2012,
+          "distance_m": 28.3
+        },
+        {
+          "id": "vehicle_0041",
+          "response": "YIELD",
+          "speed_before_mps": 6.29,
+          "speed_after_mps": 0.0,
+          "first_tick": 2040,
+          "distance_m": 43.2
+        },
+        {
+          "id": "signal:intersection_main",
+          "response": "PREEMPT",
+          "speed_before_mps": 0.0,
+          "speed_after_mps": 0.0,
+          "first_tick": 2554,
+          "distance_m": null
+        },
+        {
+          "id": "vehicle_0002",
+          "response": "YIELD",
+          "speed_before_mps": 10.28,
+          "speed_after_mps": 3.6,
+          "first_tick": 2707,
+          "distance_m": 108.4
+        },
+        {
+          "id": "vehicle_0038",
+          "response": "YIELD",
+          "speed_before_mps": 6.51,
+          "speed_after_mps": 2.28,
+          "first_tick": 2809,
+          "distance_m": 122.3
+        },
+        {
+          "id": "vehicle_0014",
+          "response": "YIELD",
+          "speed_before_mps": 3.82,
+          "speed_after_mps": 0.0,
+          "first_tick": 3077,
+          "distance_m": 114.1
+        },
+        {
+          "id": "vehicle_0043",
+          "response": "YIELD",
+          "speed_before_mps": 2.74,
+          "speed_after_mps": 0.0,
+          "first_tick": 3218,
+          "distance_m": 101.7
+        },
+        {
+          "id": "vehicle_0044",
+          "response": "YIELD",
+          "speed_before_mps": 8.61,
+          "speed_after_mps": 3.01,
+          "first_tick": 3220,
+          "distance_m": 177.8
+        },
+        {
+          "id": "vehicle_0035",
+          "response": "YIELD",
+          "speed_before_mps": 2.81,
+          "speed_after_mps": 0.0,
+          "first_tick": 3291,
+          "distance_m": 109.6
+        },
+        {
+          "id": "vehicle_0004",
+          "response": "YIELD",
+          "speed_before_mps": 1.43,
+          "speed_after_mps": 0.07,
+          "first_tick": 3613,
+          "distance_m": 149.0
+        },
+        {
+          "id": "vehicle_0042",
+          "response": "YIELD",
+          "speed_before_mps": 0.36,
+          "speed_after_mps": 0.07,
+          "first_tick": 3667,
+          "distance_m": 168.1
+        },
+        {
+          "id": "vehicle_0005",
+          "response": "YIELD",
+          "speed_before_mps": 0.92,
+          "speed_after_mps": 0.01,
+          "first_tick": 3803,
+          "distance_m": 177.1
+        },
+        {
+          "id": "vehicle_0034",
+          "response": "YIELD",
+          "speed_before_mps": 2.37,
+          "speed_after_mps": 0.0,
+          "first_tick": 3947,
+          "distance_m": 186.7
+        },
+        {
+          "id": "vehicle_0024",
+          "response": "YIELD",
+          "speed_before_mps": 4.89,
+          "speed_after_mps": 3.48,
+          "first_tick": 4048,
+          "distance_m": 198.9
+        }
+      ]
+    }
+  ],
+  "first_yield": {
+    "vehicle_0040": {
+      "t": 30.02,
+      "tick": 1801,
+      "distance_m": 152.81
+    },
+    "vehicle_0028": {
+      "t": 30.88,
+      "tick": 1853,
+      "distance_m": 199.63
+    },
+    "vehicle_0009": {
+      "t": 31.67,
+      "tick": 1900,
+      "distance_m": 199.59
+    },
+    "vehicle_0001": {
+      "t": 32.28,
+      "tick": 1937,
+      "distance_m": 199.63
+    },
+    "vehicle_0031": {
+      "t": 33.37,
+      "tick": 2002,
+      "distance_m": 199.57
+    },
+    "vehicle_0032": {
+      "t": 33.53,
+      "tick": 2012,
+      "distance_m": 199.65
+    },
+    "vehicle_0041": {
+      "t": 34.0,
+      "tick": 2040,
+      "distance_m": 199.59
+    },
+    "vehicle_0002": {
+      "t": 45.12,
+      "tick": 2707,
+      "distance_m": 199.71
+    },
+    "vehicle_0038": {
+      "t": 46.82,
+      "tick": 2809,
+      "distance_m": 199.82
+    },
+    "vehicle_0014": {
+      "t": 51.28,
+      "tick": 3077,
+      "distance_m": 199.91
+    },
+    "vehicle_0043": {
+      "t": 53.63,
+      "tick": 3218,
+      "distance_m": 199.83
+    },
+    "vehicle_0044": {
+      "t": 53.67,
+      "tick": 3220,
+      "distance_m": 199.6
+    },
+    "vehicle_0035": {
+      "t": 54.85,
+      "tick": 3291,
+      "distance_m": 199.71
+    },
+    "vehicle_0004": {
+      "t": 60.22,
+      "tick": 3613,
+      "distance_m": 199.76
+    },
+    "vehicle_0042": {
+      "t": 61.12,
+      "tick": 3667,
+      "distance_m": 199.87
+    },
+    "vehicle_0005": {
+      "t": 63.38,
+      "tick": 3803,
+      "distance_m": 199.91
+    },
+    "vehicle_0034": {
+      "t": 65.78,
+      "tick": 3947,
+      "distance_m": 199.92
+    },
+    "vehicle_0024": {
+      "t": 67.47,
+      "tick": 4048,
+      "distance_m": 199.98
+    }
+  },
+  "timeline": [
+    {
+      "t": 30.02,
+      "ev_pos": [
+        -52.7,
+        202.5
+      ],
+      "ev_speed_mps": 15.59,
+      "vehicles_yielding_to_eva": 1,
+      "network_avg_mps": 4.96
+    },
+    {
+      "t": 35.02,
+      "ev_pos": [
+        25.2,
+        202.5
+      ],
+      "ev_speed_mps": 15.59,
+      "vehicles_yielding_to_eva": 7,
+      "network_avg_mps": 5.41
+    },
+    {
+      "t": 40.02,
+      "ev_pos": [
+        95.7,
+        202.5
+      ],
+      "ev_speed_mps": 15.59,
+      "vehicles_yielding_to_eva": 7,
+      "network_avg_mps": 5.24
+    },
+    {
+      "t": 45.02,
+      "ev_pos": [
+        141.6,
+        202.5
+      ],
+      "ev_speed_mps": 4.78,
+      "vehicles_yielding_to_eva": 7,
+      "network_avg_mps": 4.67
+    },
+    {
+      "t": 50.02,
+      "ev_pos": [
+        162.7,
+        202.5
+      ],
+      "ev_speed_mps": 4.0,
+      "vehicles_yielding_to_eva": 9,
+      "network_avg_mps": 4.05
+    },
+    {
+      "t": 55.02,
+      "ev_pos": [
+        197.5,
+        211.2
+      ],
+      "ev_speed_mps": 11.9,
+      "vehicles_yielding_to_eva": 13,
+      "network_avg_mps": 4.35
+    },
+    {
+      "t": 60.02,
+      "ev_pos": [
+        197.5,
+        277.8
+      ],
+      "ev_speed_mps": 7.82,
+      "vehicles_yielding_to_eva": 12,
+      "network_avg_mps": 4.23
+    },
+    {
+      "t": 65.02,
+      "ev_pos": [
+        197.5,
+        304.9
+      ],
+      "ev_speed_mps": 4.51,
+      "vehicles_yielding_to_eva": 15,
+      "network_avg_mps": 4.19
+    },
+    {
+      "t": 70.02,
+      "ev_pos": [
+        197.5,
+        326.9
+      ],
+      "ev_speed_mps": 4.37,
+      "vehicles_yielding_to_eva": 15,
+      "network_avg_mps": 4.84
+    },
+    {
+      "t": 70.73,
+      "note": "mission complete, EV left the network"
+    }
+  ],
+  "safety": {
+    "ica_conflicts": 404,
+    "ica_active": 0,
+    "signal_violations": 0,
+    "collisions": 0,
+    "vehicle_vehicle_collisions": 0,
+    "vehicle_pedestrian_collisions": 0,
+    "near_misses": 1,
+    "min_separation_m": 0.66
+  }
+}

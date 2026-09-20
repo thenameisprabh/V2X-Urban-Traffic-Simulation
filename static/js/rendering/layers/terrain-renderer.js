@@ -74,9 +74,6 @@ class TerrainRenderer {
             this._passGrid(ctx, projector, w, h);
         }
 
-        // Pass 4 — world-origin crosshair
-        this._passOriginMarker(ctx, projector);
-
         // Pass 5 — edge vignette (draws last — on top of terrain, under roads)
         this._passVignette(ctx, w, h);
     }
@@ -157,7 +154,7 @@ class TerrainRenderer {
         const STEP = 100; // metres
 
         ctx.save();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
         ctx.lineWidth   = 0.5;
 
         // Vertical lines — vary worldX, clamp to canvas
@@ -184,36 +181,6 @@ class TerrainRenderer {
             ctx.lineTo(w, cy);
             ctx.stroke();
         }
-
-        ctx.restore();
-    }
-
-    _passOriginMarker(ctx, proj) {
-        const { cx, cy } = proj.project(0, 0);
-        const w = proj.cssWidth;
-        const h = proj.cssHeight;
-
-        // Skip if off-screen
-        if (cx < -20 || cx > w + 20 || cy < -20 || cy > h + 20) return;
-
-        ctx.save();
-        ctx.strokeStyle = 'rgba(255, 100, 100, 0.4)';
-        ctx.lineWidth   = 1;
-
-        ctx.beginPath();
-        ctx.moveTo(cx - 12, cy);
-        ctx.lineTo(cx + 12, cy);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - 12);
-        ctx.lineTo(cx, cy + 12);
-        ctx.stroke();
-
-        ctx.fillStyle = 'rgba(255, 100, 100, 0.6)';
-        ctx.beginPath();
-        ctx.arc(cx, cy, 2, 0, Math.PI * 2);
-        ctx.fill();
 
         ctx.restore();
     }

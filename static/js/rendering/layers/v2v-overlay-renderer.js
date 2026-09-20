@@ -41,6 +41,67 @@ const _TTL_MAP     = 90;   // MAP_TTL_TICKS  — must match simulation_engine.py
 const _TTL_EVA     = 30;   // EVA TTL        — must match simulation_engine.py
 const _TTL_DEFAULT = 6;    // BSM/SPAT/ICA   — MSG_TTL_DEFAULT
 
+// Broadcast rings are a schematic indicator, not a to-scale radio range —
+// capped so dense traffic doesn't blanket the whole viewport in circles.
+// Kept small and low-alpha deliberately: this overlay is meant to read as a
+// thin information layer on top of the city, not the dominant visual (a
+// screen with a dozen BSM/SPAT rings this size used to bury the road/
+// building layers underneath them entirely).
+const _MIN_RING_PX = 6;
+const _MAX_RING_PX = 20;
+
+// BSM fires once per vehicle per get_state() call — with normal traffic
+// density that's by far the highest-frequency message type. Rendering a
+// ring + label for every single one is what produced a screen wallpapered
+// in "BSM" text. It still needs to be visible (V2V must be demonstrable),
+// so it keeps a small ring, but no label and a lighter stroke than the
+// rarer, more meaningful message types (EVA/ICA/PVM).
+const _BSM_LABEL = false;
+
+// SPAT (signal state) and MAP (topology) are the same story as BSM: SPAT
+// fires every tick for every signalized approach group, MAP is a long-TTL
+// per-intersection broadcast — both are constant ambient V2I chatter, not
+// a driver-visible "event", and every intersection already renders its own
+// real signal housing (traffic-signal-renderer.js) with the true light
+// colour. Labelling + ringing SPAT on top of that painted every junction
+// in floating "SPAT" text and a second glowing halo around the real light
+// — the map read as a dashboard, not a city. Per the "only show strong
+// visual communication when something important is happening" rule, both
+// are demoted to the same quiet treatment as BSM; EVA/ICA/PVM (genuine
+// events: an emergency vehicle, a real conflict, a pedestrian actually
+// waiting/crossing) keep their full label + decoration.
+const _SPAT_LABEL = false;
+const _MAP_LABEL  = false;
+
+// Below this zoom (pixels per metre) the whole overlay is suppressed
+// entirely — at a city-wide view a dozen broadcast rings and event labels
+// read as "network visualization", not a city with V2X operating quietly
+// inside it. Rings/labels only appear once a viewer has zoomed in far
+// enough to actually read them as an event happening at a specific car or
+// crossing, matching the "V2X is a secondary technology" presentation goal.
+const _MIN_VISIBLE_SCALE = 2.2;
+
+/**
+ * Message types this overlay draws at all.
+ *
+ * BSM, SPAT and MAP are ambient chatter: BSM fires once per vehicle per
+ * poll, SPAT once per signalised approach per poll, MAP once per
+ * intersection every 30 ticks. They are real messages and they are counted
+ * in the metrics — but drawing a coverage ring for each one puts a
+ * translucent circle on every vehicle and every junction, permanently.
+ * That is a network diagram laid over the city, and it is exactly the
+ * "decorative graphics" this overlay is supposed to avoid: it conveys
+ * nothing an evaluator can act on, because nothing is happening.
+ *
+ * Only genuine events are drawn — an emergency vehicle (EVA), a real
+ * predicted conflict (ICA), a pedestrian actually waiting or crossing
+ * (PVM) — and each only for its own short TTL. What communication CAUSED
+ * is shown properly in the Live V2X events panel, which lists the
+ * receiver and its measured speed change; this layer's job is only to say
+ * WHERE on the map that is happening.
+ */
+const _EVENT_TYPES = Object.freeze(new Set(['EVA', 'ICA', 'PVM']));
+
 class V2VOverlayRenderer {
 
     constructor() {
@@ -94,6 +155,13 @@ class V2VOverlayRenderer {
                 label:      '#dc00dc',
                 lineWidth:  1.5,
                 ttl:        _TTL_DEFAULT
+            },
+            PVM: {
+                fill:       'rgba(255, 210,  60, {a})',
+                stroke:     'rgba(255, 210,  60, {b})',
+                label:      '#ffd23c',
+                lineWidth:  1.5,
+                ttl:        _TTL_DEFAULT
             }
         };
 
@@ -132,6 +200,7 @@ class V2VOverlayRenderer {
      */
     render(ctx, proj, timestamp) {
         if (!this._store || !this._styles) return;
+        if (proj.scale < _MIN_VISIBLE_SCALE) return;
 
         const messages = this._store.getActive();
         if (messages.length === 0) return;
@@ -149,11 +218,13 @@ class V2VOverlayRenderer {
         for (let i = 0; i < messages.length; i++) {
             const msg = messages[i];
             if (!msg || !msg.pos) continue;
+            if (!_EVENT_TYPES.has(msg.type)) continue;   // ambient — see _EVENT_TYPES
 
             const style = this._styles[msg.type] || this._defaultStyle;
 
             const { cx, cy } = proj.project(msg.pos[0], msg.pos[1]);
-            const radiusPx   = proj.metresToPixels(msg.range_m);
+            const radiusPx   = Math.max(_MIN_RING_PX,
+                Math.min(proj.metresToPixels(msg.range_m), _MAX_RING_PX));
 
             // ── Frustum cull ─────────────────────────────────────────────
             if (cx + radiusPx < 0  || cx - radiusPx > cssW ||
@@ -173,13 +244,21 @@ class V2VOverlayRenderer {
             ctx.globalAlpha = fade;
 
             // ── 1. Transmission arc ──────────────────────────────────────
+            // BSM (the highest-frequency type, one per vehicle per tick) is
+            // rendered noticeably fainter than the rarer message types so a
+            // full vehicle population doesn't wash out the road/city layers.
+            const isBsm     = msg.type === 'BSM';
+            const isAmbient = isBsm || msg.type === 'SPAT' || msg.type === 'MAP';
+            const fillAlpha = isAmbient ? fade * 0.035 : fade * 0.07;
+            const lineAlpha = isAmbient ? fade * 0.22  : fade * 0.42;
+
             ctx.beginPath();
             ctx.arc(cx, cy, radiusPx, 0, Math.PI * 2);
-            ctx.fillStyle = this._resolveFill(style, fade * 0.10);
+            ctx.fillStyle = this._resolveFill(style, fillAlpha);
             ctx.fill();
 
             ctx.lineWidth   = style.lineWidth;
-            ctx.strokeStyle = this._resolveStroke(style, fade * 0.60);
+            ctx.strokeStyle = this._resolveStroke(style, lineAlpha);
 
             if (msg.type === 'MAP') {
                 ctx.setLineDash(_DASH_MAP_ARC);
@@ -188,10 +267,11 @@ class V2VOverlayRenderer {
             ctx.setLineDash(_DASH_CLEAR);
 
             // ── 2. Type-specific decoration ──────────────────────────────
+            // SPAT gets no extra ring: the intersection's real signal
+            // housing (traffic-signal-renderer.js) already shows the true
+            // light colour — a second decorative ring around it just read
+            // as a glowing halo duplicating information already on screen.
             switch (msg.type) {
-                case 'SPAT':
-                    this._drawSignalRing(ctx, cx, cy, radiusPx, style, fade);
-                    break;
                 case 'EVA':
                     this._drawPulseRing(ctx, cx, cy, radiusPx, style, fade);
                     break;
@@ -201,8 +281,16 @@ class V2VOverlayRenderer {
                 // BSM and MAP need no extra decoration beyond the arc
             }
 
-            // ── 3. Point-to-point beam (targeted messages only) ──────────
-            if (msg.receiver_uid !== null && msg.receiver_uid !== undefined) {
+            // ── 3. Point-to-point beam — genuine events only (EVA/ICA). ───
+            // BSM/SPAT/MAP are ambient chatter broadcast every tick to every
+            // nearby vehicle/intersection; drawing a beam line for each of
+            // those wallpapers the whole map in a permanent web of lines
+            // connecting every car to every signal — a network diagram, not
+            // a city. A beam only draws for an actual safety event, and only
+            // to a single specific receiver (not a list of nearby uids).
+            const isTargetableEvent = msg.type === 'EVA' || msg.type === 'ICA';
+            if (isTargetableEvent && msg.receiver_uid !== null && msg.receiver_uid !== undefined
+                && !Array.isArray(msg.receiver_uid)) {
                 const receiverPos = this._store.getVehiclePos
                     ? this._store.getVehiclePos(msg.receiver_uid)
                     : null;
@@ -219,10 +307,23 @@ class V2VOverlayRenderer {
                 }
             }
 
-            // ── 4. Type label ────────────────────────────────────────────
-            ctx.fillStyle = style.label;
-            ctx.font      = this._labelFont;
-            ctx.fillText(msg.type, cx, cy);
+            // ── 4. Type label — pinned above the ring's top edge so it tags
+            // the coverage circle without sitting on top of the vehicle/signal
+            // glyph that renders in a later, higher layer at this same (cx,cy).
+            // Skipped for the ambient/ubiquitous types (BSM/SPAT/MAP) — at
+            // normal traffic density these fire every tick for every vehicle
+            // or every intersection, and labelling every single one reads as
+            // the map being wallpapered in repeated text rather than useful
+            // information. Kept for EVA/ICA/PVM, which only ever appear when
+            // something the driver would actually notice is happening.
+            const skipLabel = (isBsm && !_BSM_LABEL) ||
+                (msg.type === 'SPAT' && !_SPAT_LABEL) ||
+                (msg.type === 'MAP'  && !_MAP_LABEL);
+            if (!skipLabel) {
+                ctx.fillStyle = style.label;
+                ctx.font      = this._smallFont;
+                ctx.fillText(msg.type, cx, cy - radiusPx - 5);
+            }
 
             ctx.restore(); // ← per-message restore
         }

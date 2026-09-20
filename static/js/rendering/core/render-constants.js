@@ -7,11 +7,16 @@
 'use strict';
 
 // ─── Road Visual Configuration ────────────────────────────────────────────────
+// Surface/casing tones are neutral asphalt greys. They were a saturated
+// blue-violet (#2a2a3e and darker), which is not a colour tarmac is and was
+// the single largest reason the rendered map read as a synthetic
+// visualisation surface rather than a street seen from above. Lane markings
+// and the vehicles themselves keep their contrast against these.
 
 const ROAD_STYLE = {
   major: {
-    surfaceColour:   '#2a2a3e',
-    casingColour:    '#14142a',
+    surfaceColour:   '#33343a',
+    casingColour:    '#1b1c20',
     shadowColour:    'rgba(0,0,0,0.65)',
     markingColour:   'rgba(255,255,255,0.85)',
     centreColour:    'rgba(255,210,40,0.90)',
@@ -24,8 +29,8 @@ const ROAD_STYLE = {
     zOrder:          40,
   },
   arterial: {
-    surfaceColour:   '#242438',
-    casingColour:    '#14142a',
+    surfaceColour:   '#2e2f35',
+    casingColour:    '#1b1c20',
     shadowColour:    'rgba(0,0,0,0.55)',
     markingColour:   'rgba(255,255,255,0.75)',
     centreColour:    'rgba(255,210,40,0.80)',
@@ -38,8 +43,8 @@ const ROAD_STYLE = {
     zOrder:          35,
   },
   collector: {
-    surfaceColour:   '#202036',
-    casingColour:    '#121228',
+    surfaceColour:   '#2a2b31',
+    casingColour:    '#18191d',
     shadowColour:    'rgba(0,0,0,0.40)',
     markingColour:   'rgba(255,255,255,0.60)',
     centreColour:    'rgba(255,210,40,0.65)',
@@ -52,8 +57,8 @@ const ROAD_STYLE = {
     zOrder:          30,
   },
   local: {
-    surfaceColour:   '#1c1c30',
-    casingColour:    '#10102a',
+    surfaceColour:   '#26272c',
+    casingColour:    '#16171b',
     shadowColour:    'rgba(0,0,0,0.30)',
     markingColour:   'rgba(255,255,255,0.45)',
     centreColour:    'rgba(255,210,40,0.50)',
@@ -66,8 +71,8 @@ const ROAD_STYLE = {
     zOrder:          20,
   },
   service: {
-    surfaceColour:   '#181826',
-    casingColour:    '#0e0e1e',
+    surfaceColour:   '#212227',
+    casingColour:    '#141519',
     shadowColour:    'rgba(0,0,0,0.20)',
     markingColour:   'rgba(200,200,200,0.25)',
     centreColour:    'rgba(200,200,200,0.25)',
@@ -112,16 +117,16 @@ const VEHICLE_STYLE = {
     zOrder:          60,
   },
   bus: {
-    colour:          '#ffd60a',
-    emergencyColour: '#ffd60a',
+    colour:          '#c4cdd6',
+    emergencyColour: '#c4cdd6',
     widthM:          3.2,
     lengthM:         14.0,
     wheelbaseRatio:  0.75,
     zOrder:          58,
   },
   truck: {
-    colour:          '#bf5af2',
-    emergencyColour: '#bf5af2',
+    colour:          '#8f96a3',
+    emergencyColour: '#8f96a3',
     widthM:          3.0,
     lengthM:         10.0,
     wheelbaseRatio:  0.65,
@@ -180,19 +185,22 @@ const VEHICLE_STYLE = {
 /**
  * Colour palette for car colour variation.
  * Vehicles cycle through these based on their uid hash so each car
- * has a stable, distinct colour across frames.
+ * has a stable, distinct colour across frames. Weighted toward the
+ * whites/greys/blacks/silvers that actually dominate real city traffic
+ * (a handful of muted colours in the mix, no saturated neon) rather than
+ * a rainbow of iOS accent colours cycling car to car.
  */
 const VEHICLE_COLOUR_VARIANTS = [
-  '#4a90d9',   // blue
-  '#5ac8fa',   // light blue
-  '#34c759',   // green
-  '#30d158',   // mint
-  '#ffd60a',   // yellow
-  '#ff9f0a',   // orange
-  '#bf5af2',   // purple
-  '#64d2ff',   // cyan
-  '#ff6b6b',   // coral
-  '#a8ff78',   // lime
+  '#e8e9ec',   // white
+  '#c8cad0',   // silver
+  '#8a8d94',   // grey
+  '#4a4d54',   // dark grey
+  '#242629',   // black
+  '#2c3e5c',   // navy
+  '#5a2a2a',   // dark red
+  '#5c5646',   // tan / beige
+  '#8a8d94',   // grey (repeat — most common real-world shade)
+  '#c8cad0',   // silver (repeat)
 ];
 
 // ─── Traffic Signal Configuration ────────────────────────────────────────────
@@ -201,7 +209,11 @@ const SIGNAL_STYLE = {
   housingColour:    '#1a1a22',
   housingStroke:    '#2e2e3c',
   housingPadding:   0.15,
-  glowMultiplier:   3.0,
+  // Restrained bloom behind the active light — enough to read as an LED
+  // signal head, not a neon halo. Was 3.0 (a blur radius 3x the light's own
+  // radius), which is what made every intersection read as a glowing node
+  // in a network diagram rather than physical infrastructure.
+  glowMultiplier:   0.9,
 
   phases: {
     GREEN:  {
@@ -224,12 +236,60 @@ const SIGNAL_STYLE = {
   defaultState: 'RED',
 };
 
+// ─── Building Visual Configuration ───────────────────────────────────────────
+// Muted Nordic townscape palette: brick-red and mustard wooden houses,
+// pale-render commercial blocks, dark slate industrial sheds — chosen to
+// read clearly against the dark asphalt/terrain background without
+// tipping into neon/sci-fi saturation.
+
+// windowColour/windowLitColour are deliberately low-alpha — a faint facade
+// grid, not a glowing V2X-style effect. doorColour marks a plausible
+// street-level entrance notch on the longest visible wall.
+const BUILDING_STYLE = {
+  commercial:  { wallColour: '#3a4250', roofColour: '#5b6577', outlineColour: '#20242c', shadowColour: 'rgba(0,0,0,0.45)', windowColour: 'rgba(220,230,240,0.20)', windowLitColour: 'rgba(255,214,150,0.32)', doorColour: 'rgba(16,18,22,0.70)' },
+  residential: { wallColour: '#5a3428', roofColour: '#8a5040', outlineColour: '#2a1810', shadowColour: 'rgba(0,0,0,0.38)', windowColour: 'rgba(235,225,215,0.18)', windowLitColour: 'rgba(255,214,150,0.32)', doorColour: 'rgba(20,12,8,0.70)' },
+  industrial:  { wallColour: '#383e3c', roofColour: '#4c554f', outlineColour: '#181c1a', shadowColour: 'rgba(0,0,0,0.50)', windowColour: 'rgba(210,220,215,0.14)', windowLitColour: 'rgba(255,214,150,0.24)', doorColour: 'rgba(12,14,12,0.70)' },
+  civic:       { wallColour: '#464338', roofColour: '#78704f', outlineColour: '#26241c', shadowColour: 'rgba(0,0,0,0.42)', windowColour: 'rgba(240,232,210,0.20)', windowLitColour: 'rgba(255,220,160,0.30)', doorColour: 'rgba(24,20,12,0.70)' },
+  default:     { wallColour: '#40404a', roofColour: '#5c5c68', outlineColour: '#202024', shadowColour: 'rgba(0,0,0,0.40)', windowColour: 'rgba(215,220,230,0.18)', windowLitColour: 'rgba(255,214,150,0.28)', doorColour: 'rgba(16,16,18,0.70)' },
+};
+
+// ─── Terrain / Ground Configuration ──────────────────────────────────────────
+// A muted asphalt/concrete ground tone, not a near-black "void" — the city
+// needs to read as sitting on real ground, not floating in empty space.
+// Kept dark enough that a night-capable "mission control" HUD still reads
+// clearly on top of it.
+
+const TERRAIN_STYLE = {
+  gradientStops: [
+    { pos: 0.0, colour: '#2b2e33' },
+    { pos: 0.5, colour: '#24262b' },
+    { pos: 1.0, colour: '#1d1f23' },
+  ],
+  noiseColour:  '#33363c',
+  noiseAlpha:   0.035,
+  noiseCellPx:  4,
+  noiseDensity: 0.45,
+};
+
+const VIGNETTE_STYLE = {
+  stops: [
+    { pos: 0.00, colour: 'rgba(0,0,0,0)'    },
+    { pos: 0.60, colour: 'rgba(0,0,0,0)'    },
+    { pos: 0.85, colour: 'rgba(0,0,0,0.10)' },
+    { pos: 1.00, colour: 'rgba(0,0,0,0.38)' },
+  ],
+};
+
 // ─── Sidewalk Configuration ───────────────────────────────────────────────────
 
 const SIDEWALK_STYLE = {
-  colour:       'rgba(160,160,180,0.28)',
+  colour:       'rgba(175,175,182,0.55)',
+  curbColour:   'rgba(225,225,220,0.65)',
   strokeColour: 'rgba(160,160,180,0.12)',
   minWidthPx:   1.0,
+  /** Sidewalks stay legible even where real data reports a very thin strip —
+   *  a real pavement never visually disappears next to its road. */
+  minDrawWidthPx: 2.2,
 };
 
 // ─── Crosswalk Configuration ──────────────────────────────────────────────────
@@ -260,9 +320,12 @@ const RENDER_CONSTANTS = {
   ROAD_STYLE,
   VEHICLE_STYLE,
   VEHICLE_COLOUR_VARIANTS,
+  BUILDING_STYLE,
   SIGNAL_STYLE,
   SIDEWALK_STYLE,
   CROSSWALK_STYLE,
+  TERRAIN_STYLE,
+  VIGNETTE_STYLE,
   ZOOM_THRESHOLDS,
   MIN_SCALE,
   MAX_SCALE,
@@ -272,9 +335,12 @@ window.RENDER_CONSTANTS  = RENDER_CONSTANTS;
 window.ROAD_STYLE        = ROAD_STYLE;
 window.VEHICLE_STYLE     = VEHICLE_STYLE;
 window.VEHICLE_COLOUR_VARIANTS = VEHICLE_COLOUR_VARIANTS;
+window.BUILDING_STYLE    = BUILDING_STYLE;
 window.SIGNAL_STYLE      = SIGNAL_STYLE;
 window.SIDEWALK_STYLE    = SIDEWALK_STYLE;
 window.CROSSWALK_STYLE   = CROSSWALK_STYLE;
+window.TERRAIN_STYLE     = TERRAIN_STYLE;
+window.VIGNETTE_STYLE    = VIGNETTE_STYLE;
 window.ZOOM_THRESHOLDS   = ZOOM_THRESHOLDS;
 window.MIN_SCALE         = MIN_SCALE;
 window.MAX_SCALE         = MAX_SCALE;

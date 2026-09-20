@@ -1,0 +1,4 @@
+﻿server only, no browser (25-ish)                     vehicles= 15 peds= 10 tick_rate_hz median= 59.8 min= 59.5 max= 60.6
+server + 1 headless Chromium dashboard (25-ish)      vehicles= 15 peds= 10 tick_rate_hz median= 60.2 min= 59.5 max= 60.7
+server only, no browser (70-ish)                     vehicles= 70 peds= 40 tick_rate_hz median= 52.4 min= 50.3 max= 53.5
+server + 1 headless Chromium dashboard (70-ish)      vehicles= 70 peds= 40 tick_rate_hz median= 53.5 min= 48.8 max= 54.4

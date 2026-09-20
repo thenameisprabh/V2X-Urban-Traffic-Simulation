@@ -1,0 +1,26 @@
+{
+  "seconds": 300.0,
+  "seed": 1234,
+  "population": {
+    "vehicles": 70,
+    "pedestrians": 40
+  },
+  "non_crossing_pedestrian_ticks": 627594,
+  "ticks_on_a_carriageway": 10389,
+  "fraction_of_non_crossing_time_on_a_carriageway": 0.01655,
+  "episodes": 69,
+  "longest_episode_s": 2.65,
+  "longest_episode_pedestrian": "ped_0007",
+  "longest_episode_sidewalk": "sidewalk_main_ew_b",
+  "longest_episode_position": [
+    758.0,
+    193.5
+  ],
+  "closest_vehicle_centre_during_an_episode_m": 3.18,
+  "closest_pair": [
+    "ped_0010",
+    "vehicle_0010"
+  ],
+  "vehicle_pedestrian_collisions_over_the_run": 0,
+  "near_misses_over_the_run": 13
+}

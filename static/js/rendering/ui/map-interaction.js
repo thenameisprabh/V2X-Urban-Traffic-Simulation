@@ -311,7 +311,14 @@ class MapInteraction {
     /** @private */
     _onDblClick(e) {
         e.preventDefault();
-        this._projector.fit();
+        // refitToNetwork() (installed in rendering-bootstrap.js) recomputes
+        // bounds from the live network/supplement data before fitting, so a
+        // reset never snaps back to a stale bounding box.
+        if (typeof this._projector.refitToNetwork === 'function') {
+            this._projector.refitToNetwork();
+        } else {
+            this._projector.fit();
+        }
         this._layerManager.markDirty();
         console.info('[MapInteraction] double-click → fit()');
     }

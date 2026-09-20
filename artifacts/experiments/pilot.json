@@ -1,0 +1,1957 @@
+{
+  "name": "pilot",
+  "base_config": {
+    "name": "pilot",
+    "condition": "custom",
+    "seed": 1234,
+    "vehicles": 30,
+    "pedestrians": 20,
+    "duration_s": 60.0,
+    "dt": 0.016666666666666666,
+    "weather": "clear",
+    "weather_intensity": 1.0,
+    "v2x": null,
+    "emergency_at_s": 15.0,
+    "emergency_location": "Keskustori Square",
+    "lidar_scan": false,
+    "ai_prompt": null,
+    "warmup_s": 10.0,
+    "map_path": null,
+    "notes": []
+  },
+  "seeds": [
+    1234,
+    5678
+  ],
+  "conditions": [
+    {
+      "name": "baseline",
+      "label": "Baseline (no V2X)",
+      "description": "Vehicles act only on what they can see. Awareness is limited to the perception range, weather-degraded.",
+      "differs_by": "\u2014",
+      "v2x": {
+        "enabled": false
+      },
+      "lidar_scan": false,
+      "use_ai": false,
+      "weather": null,
+      "caveat": null
+    },
+    {
+      "name": "v2x",
+      "label": "V2X",
+      "description": "Full V2X: EVA, ICA, PVM, SPAT, MAP, BSM over an ideal channel. Awareness reaches radio range.",
+      "differs_by": "V2X awareness (200 m EVA radio range vs 70 m line of sight), ICA cooperative yielding",
+      "v2x": {
+        "enabled": true
+      },
+      "lidar_scan": false,
+      "use_ai": false,
+      "weather": null,
+      "caveat": null
+    },
+    {
+      "name": "v2x_lossy",
+      "label": "V2X (lossy channel)",
+      "description": "V2X over a channel with packet loss, latency and distance-dependent degradation.",
+      "differs_by": "as V2X, but 20 % packet loss, 50 ms latency and distance-dependent loss",
+      "v2x": {
+        "enabled": true,
+        "packet_loss": 0.2,
+        "latency_ms": 50.0,
+        "distance_loss_exponent": 2.0,
+        "max_message_age_s": 1.0
+      },
+      "lidar_scan": false,
+      "use_ai": false,
+      "weather": null,
+      "caveat": null
+    }
+  ],
+  "caveats": [],
+  "runs": 6,
+  "aggregate": {
+    "baseline": {
+      "runs": 2,
+      "seeds": [
+        1234,
+        5678
+      ],
+      "duration_s": {
+        "mean": 60.0,
+        "stdev": 0.0,
+        "min": 60.0,
+        "max": 60.0,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.closest_distance_m": {
+        "mean": 3.4,
+        "stdev": 1.2728,
+        "min": 2.5,
+        "max": 4.3,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preempted_intersections": {
+        "mean": 1.0,
+        "stdev": 0.0,
+        "min": 1,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preemption_transition_s": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preemptions": {
+        "mean": 1.0,
+        "stdev": 0.0,
+        "min": 1,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preemptions_active": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.response_time_s": {
+        "mean": 18.28,
+        "stdev": 0.495,
+        "min": 17.93,
+        "max": 18.63,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.time_to_destination_s": {
+        "mean": 18.28,
+        "stdev": 0.495,
+        "min": 17.93,
+        "max": 18.63,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.yielding_vehicles": {
+        "mean": 4.5,
+        "stdev": 3.5355,
+        "min": 2,
+        "max": 7,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians": {
+        "mean": 20.0,
+        "stdev": 0.0,
+        "min": 20,
+        "max": 20,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.crossing": {
+        "mean": 3.5,
+        "stdev": 0.7071,
+        "min": 3,
+        "max": 4,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.final_active": {
+        "mean": 20.0,
+        "stdev": 0.0,
+        "min": 20,
+        "max": 20,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.pvm_yield_ticks": {
+        "mean": 4063.0,
+        "stdev": 1438.2552,
+        "min": 3046,
+        "max": 5080,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.vehicles_yielding": {
+        "mean": 2.5,
+        "stdev": 0.7071,
+        "min": 2,
+        "max": 3,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.waiting": {
+        "mean": 1.0,
+        "stdev": 0.0,
+        "min": 1,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.measured_s": {
+        "mean": 59.98,
+        "stdev": 0.0,
+        "min": 59.98,
+        "max": 59.98,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.realtime_factor": {
+        "mean": 5.185,
+        "stdev": 0.1061,
+        "min": 5.11,
+        "max": 5.26,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.simulated_s": {
+        "mean": 70.0,
+        "stdev": 0.0,
+        "min": 70.0,
+        "max": 70.0,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.ticks": {
+        "mean": 4200.0,
+        "stdev": 0.0,
+        "min": 4200,
+        "max": 4200,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.ticks_per_wall_s": {
+        "mean": 311.0,
+        "stdev": 6.364,
+        "min": 306.5,
+        "max": 315.5,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.wall_time_s": {
+        "mean": 13.5075,
+        "stdev": 0.2751,
+        "min": 13.313,
+        "max": 13.702,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.committed_yellow_crossings": {
+        "mean": 3.0,
+        "stdev": 0.0,
+        "min": 3,
+        "max": 3,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.deadlocks_resolved": {
+        "mean": 0.5,
+        "stdev": 0.7071,
+        "min": 0,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.green_releases": {
+        "mean": 11.5,
+        "stdev": 2.1213,
+        "min": 10,
+        "max": 13,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.ica_conflicts": {
+        "mean": 179.0,
+        "stdev": 127.2792,
+        "min": 89,
+        "max": 269,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.min_separation_m": {
+        "mean": 1.605,
+        "stdev": 1.4071,
+        "min": 0.61,
+        "max": 2.6,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.near_misses": {
+        "mean": 0.5,
+        "stdev": 0.7071,
+        "min": 0,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.progress_violations": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.signal_violations": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.stop_line_crossings": {
+        "mean": 57.0,
+        "stdev": 2.8284,
+        "min": 55,
+        "max": 59,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.valid_stops": {
+        "mean": 12.5,
+        "stdev": 3.5355,
+        "min": 10,
+        "max": 15,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.vehicle_pedestrian_collisions": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.vehicle_vehicle_collisions": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "seed": {
+        "mean": 3456.0,
+        "stdev": 3142.3825,
+        "min": 1234,
+        "max": 5678,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.average_speed_mps": {
+        "mean": 6.057,
+        "stdev": 0.1853,
+        "min": 5.926,
+        "max": 6.188,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.final_queue_length": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.final_vehicles": {
+        "mean": 30.0,
+        "stdev": 0.0,
+        "min": 30,
+        "max": 30,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.max_speed_mps": {
+        "mean": 13.2435,
+        "stdev": 0.606,
+        "min": 12.815,
+        "max": 13.672,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.min_speed_mps": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.stopped_fraction": {
+        "mean": 0.1077,
+        "stdev": 0.0043,
+        "min": 0.1047,
+        "max": 0.1108,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.vehicle_ticks": {
+        "mean": 109801.5,
+        "stdev": 40.3051,
+        "min": 109773,
+        "max": 109830,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.causal_events": {
+        "mean": 17.5,
+        "stdev": 3.5355,
+        "min": 15,
+        "max": 20,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.causal_responses": {
+        "mean": 24.0,
+        "stdev": 1.4142,
+        "min": 23,
+        "max": 25,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.channel_delivered": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.channel_offered": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.delivered": {
+        "mean": 27171.0,
+        "stdev": 326.6833,
+        "min": 26940,
+        "max": 27402,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.eva_yield_ticks": {
+        "mean": 2027.5,
+        "stdev": 1788.273,
+        "min": 763,
+        "max": 3292,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.eva_yielding_vehicles": {
+        "mean": 4.5,
+        "stdev": 3.5355,
+        "min": 2,
+        "max": 7,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.ica_yield_ticks": {
+        "mean": 179.0,
+        "stdev": 127.2792,
+        "min": 89,
+        "max": 269,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.messages_total": {
+        "mean": 34545.0,
+        "stdev": 418.6072,
+        "min": 34249,
+        "max": 34841,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.pdr": {
+        "mean": 0.7865,
+        "stdev": 0.0001,
+        "min": 0.7865,
+        "max": 0.7866,
+        "n": 2,
+        "missing": 0
+      },
+      "vehicles": {
+        "mean": 30.0,
+        "stdev": 0.0,
+        "min": 30,
+        "max": 30,
+        "n": 2,
+        "missing": 0
+      }
+    },
+    "v2x": {
+      "runs": 2,
+      "seeds": [
+        1234,
+        5678
+      ],
+      "duration_s": {
+        "mean": 60.0,
+        "stdev": 0.0,
+        "min": 60.0,
+        "max": 60.0,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.closest_distance_m": {
+        "mean": 3.4,
+        "stdev": 1.2728,
+        "min": 2.5,
+        "max": 4.3,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preempted_intersections": {
+        "mean": 1.0,
+        "stdev": 0.0,
+        "min": 1,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preemption_transition_s": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preemptions": {
+        "mean": 1.0,
+        "stdev": 0.0,
+        "min": 1,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preemptions_active": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.response_time_s": {
+        "mean": 20.24,
+        "stdev": 2.2769,
+        "min": 18.63,
+        "max": 21.85,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.time_to_destination_s": {
+        "mean": 20.24,
+        "stdev": 2.2769,
+        "min": 18.63,
+        "max": 21.85,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.yielding_vehicles": {
+        "mean": 8.5,
+        "stdev": 2.1213,
+        "min": 7,
+        "max": 10,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians": {
+        "mean": 20.0,
+        "stdev": 0.0,
+        "min": 20,
+        "max": 20,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.crossing": {
+        "mean": 3.5,
+        "stdev": 0.7071,
+        "min": 3,
+        "max": 4,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.final_active": {
+        "mean": 20.0,
+        "stdev": 0.0,
+        "min": 20,
+        "max": 20,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.pvm_yield_ticks": {
+        "mean": 3984.0,
+        "stdev": 1326.5323,
+        "min": 3046,
+        "max": 4922,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.vehicles_yielding": {
+        "mean": 2.5,
+        "stdev": 0.7071,
+        "min": 2,
+        "max": 3,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.waiting": {
+        "mean": 1.0,
+        "stdev": 0.0,
+        "min": 1,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.measured_s": {
+        "mean": 59.98,
+        "stdev": 0.0,
+        "min": 59.98,
+        "max": 59.98,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.realtime_factor": {
+        "mean": 4.935,
+        "stdev": 0.1202,
+        "min": 4.85,
+        "max": 5.02,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.simulated_s": {
+        "mean": 70.0,
+        "stdev": 0.0,
+        "min": 70.0,
+        "max": 70.0,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.ticks": {
+        "mean": 4200.0,
+        "stdev": 0.0,
+        "min": 4200,
+        "max": 4200,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.ticks_per_wall_s": {
+        "mean": 296.05,
+        "stdev": 6.8589,
+        "min": 291.2,
+        "max": 300.9,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.wall_time_s": {
+        "mean": 14.1895,
+        "stdev": 0.3302,
+        "min": 13.956,
+        "max": 14.423,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.committed_yellow_crossings": {
+        "mean": 4.0,
+        "stdev": 1.4142,
+        "min": 3,
+        "max": 5,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.deadlocks_resolved": {
+        "mean": 0.5,
+        "stdev": 0.7071,
+        "min": 0,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.green_releases": {
+        "mean": 11.5,
+        "stdev": 2.1213,
+        "min": 10,
+        "max": 13,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.ica_conflicts": {
+        "mean": 375.0,
+        "stdev": 446.8915,
+        "min": 59,
+        "max": 691,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.min_separation_m": {
+        "mean": 1.605,
+        "stdev": 1.4071,
+        "min": 0.61,
+        "max": 2.6,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.near_misses": {
+        "mean": 0.5,
+        "stdev": 0.7071,
+        "min": 0,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.progress_violations": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.signal_violations": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.stop_line_crossings": {
+        "mean": 55.0,
+        "stdev": 2.8284,
+        "min": 53,
+        "max": 57,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.valid_stops": {
+        "mean": 12.5,
+        "stdev": 3.5355,
+        "min": 10,
+        "max": 15,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.vehicle_pedestrian_collisions": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.vehicle_vehicle_collisions": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "seed": {
+        "mean": 3456.0,
+        "stdev": 3142.3825,
+        "min": 1234,
+        "max": 5678,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.average_speed_mps": {
+        "mean": 5.7575,
+        "stdev": 0.0629,
+        "min": 5.713,
+        "max": 5.802,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.final_queue_length": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.final_vehicles": {
+        "mean": 30.0,
+        "stdev": 0.0,
+        "min": 30,
+        "max": 30,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.max_speed_mps": {
+        "mean": 13.2435,
+        "stdev": 0.606,
+        "min": 12.815,
+        "max": 13.672,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.min_speed_mps": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.stopped_fraction": {
+        "mean": 0.1094,
+        "stdev": 0.0074,
+        "min": 0.1042,
+        "max": 0.1146,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.vehicle_ticks": {
+        "mean": 109919.5,
+        "stdev": 147.7853,
+        "min": 109815,
+        "max": 110024,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.causal_events": {
+        "mean": 17.5,
+        "stdev": 2.1213,
+        "min": 16,
+        "max": 19,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.causal_responses": {
+        "mean": 28.0,
+        "stdev": 5.6569,
+        "min": 24,
+        "max": 32,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.channel_delivered": {
+        "mean": 1560.0,
+        "stdev": 858.4276,
+        "min": 953,
+        "max": 2167,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.channel_offered": {
+        "mean": 1560.0,
+        "stdev": 858.4276,
+        "min": 953,
+        "max": 2167,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.channel_pdr": {
+        "mean": 1.0,
+        "stdev": 0.0,
+        "min": 1.0,
+        "max": 1.0,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.delivered": {
+        "mean": 27253.5,
+        "stdev": 72.832,
+        "min": 27202,
+        "max": 27305,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.eva_yield_ticks": {
+        "mean": 7784.0,
+        "stdev": 4615.9931,
+        "min": 4520,
+        "max": 11048,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.eva_yielding_vehicles": {
+        "mean": 8.5,
+        "stdev": 2.1213,
+        "min": 7,
+        "max": 10,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.ica_yield_ticks": {
+        "mean": 375.0,
+        "stdev": 446.8915,
+        "min": 59,
+        "max": 691,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.messages_total": {
+        "mean": 34618.0,
+        "stdev": 301.2275,
+        "min": 34405,
+        "max": 34831,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.pdr": {
+        "mean": 0.7873,
+        "stdev": 0.0089,
+        "min": 0.781,
+        "max": 0.7936,
+        "n": 2,
+        "missing": 0
+      },
+      "vehicles": {
+        "mean": 30.0,
+        "stdev": 0.0,
+        "min": 30,
+        "max": 30,
+        "n": 2,
+        "missing": 0
+      }
+    },
+    "v2x_lossy": {
+      "runs": 2,
+      "seeds": [
+        1234,
+        5678
+      ],
+      "duration_s": {
+        "mean": 60.0,
+        "stdev": 0.0,
+        "min": 60.0,
+        "max": 60.0,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.closest_distance_m": {
+        "mean": 3.4,
+        "stdev": 1.2728,
+        "min": 2.5,
+        "max": 4.3,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preempted_intersections": {
+        "mean": 1.0,
+        "stdev": 0.0,
+        "min": 1,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preemption_transition_s": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preemptions": {
+        "mean": 1.0,
+        "stdev": 0.0,
+        "min": 1,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.preemptions_active": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.response_time_s": {
+        "mean": 19.855,
+        "stdev": 1.7324,
+        "min": 18.63,
+        "max": 21.08,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.time_to_destination_s": {
+        "mean": 19.855,
+        "stdev": 1.7324,
+        "min": 18.63,
+        "max": 21.08,
+        "n": 2,
+        "missing": 0
+      },
+      "emergency.yielding_vehicles": {
+        "mean": 8.5,
+        "stdev": 2.1213,
+        "min": 7,
+        "max": 10,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians": {
+        "mean": 20.0,
+        "stdev": 0.0,
+        "min": 20,
+        "max": 20,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.crossing": {
+        "mean": 3.5,
+        "stdev": 0.7071,
+        "min": 3,
+        "max": 4,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.final_active": {
+        "mean": 20.0,
+        "stdev": 0.0,
+        "min": 20,
+        "max": 20,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.pvm_yield_ticks": {
+        "mean": 4018.0,
+        "stdev": 1374.6156,
+        "min": 3046,
+        "max": 4990,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.vehicles_yielding": {
+        "mean": 2.5,
+        "stdev": 0.7071,
+        "min": 2,
+        "max": 3,
+        "n": 2,
+        "missing": 0
+      },
+      "pedestrians.waiting": {
+        "mean": 1.0,
+        "stdev": 0.0,
+        "min": 1,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.measured_s": {
+        "mean": 59.98,
+        "stdev": 0.0,
+        "min": 59.98,
+        "max": 59.98,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.realtime_factor": {
+        "mean": 4.825,
+        "stdev": 0.0919,
+        "min": 4.76,
+        "max": 4.89,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.simulated_s": {
+        "mean": 70.0,
+        "stdev": 0.0,
+        "min": 70.0,
+        "max": 70.0,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.ticks": {
+        "mean": 4200.0,
+        "stdev": 0.0,
+        "min": 4200,
+        "max": 4200,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.ticks_per_wall_s": {
+        "mean": 289.35,
+        "stdev": 5.7276,
+        "min": 285.3,
+        "max": 293.4,
+        "n": 2,
+        "missing": 0
+      },
+      "performance.wall_time_s": {
+        "mean": 14.517,
+        "stdev": 0.2871,
+        "min": 14.314,
+        "max": 14.72,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.committed_yellow_crossings": {
+        "mean": 4.0,
+        "stdev": 0.0,
+        "min": 4,
+        "max": 4,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.deadlocks_resolved": {
+        "mean": 0.5,
+        "stdev": 0.7071,
+        "min": 0,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.green_releases": {
+        "mean": 11.5,
+        "stdev": 2.1213,
+        "min": 10,
+        "max": 13,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.ica_conflicts": {
+        "mean": 323.5,
+        "stdev": 374.0595,
+        "min": 59,
+        "max": 588,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.min_separation_m": {
+        "mean": 1.605,
+        "stdev": 1.4071,
+        "min": 0.61,
+        "max": 2.6,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.near_misses": {
+        "mean": 0.5,
+        "stdev": 0.7071,
+        "min": 0,
+        "max": 1,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.progress_violations": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.signal_violations": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.stop_line_crossings": {
+        "mean": 55.5,
+        "stdev": 3.5355,
+        "min": 53,
+        "max": 58,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.valid_stops": {
+        "mean": 12.5,
+        "stdev": 3.5355,
+        "min": 10,
+        "max": 15,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.vehicle_pedestrian_collisions": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "safety.vehicle_vehicle_collisions": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "seed": {
+        "mean": 3456.0,
+        "stdev": 3142.3825,
+        "min": 1234,
+        "max": 5678,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.average_speed_mps": {
+        "mean": 5.7985,
+        "stdev": 0.0714,
+        "min": 5.748,
+        "max": 5.849,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.final_queue_length": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0,
+        "max": 0,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.final_vehicles": {
+        "mean": 30.0,
+        "stdev": 0.0,
+        "min": 30,
+        "max": 30,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.max_speed_mps": {
+        "mean": 13.2435,
+        "stdev": 0.606,
+        "min": 12.815,
+        "max": 13.672,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.min_speed_mps": {
+        "mean": 0.0,
+        "stdev": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.stopped_fraction": {
+        "mean": 0.1094,
+        "stdev": 0.0073,
+        "min": 0.1042,
+        "max": 0.1145,
+        "n": 2,
+        "missing": 0
+      },
+      "traffic.vehicle_ticks": {
+        "mean": 109894.5,
+        "stdev": 116.6726,
+        "min": 109812,
+        "max": 109977,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.causal_events": {
+        "mean": 18.0,
+        "stdev": 2.8284,
+        "min": 16,
+        "max": 20,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.causal_responses": {
+        "mean": 28.5,
+        "stdev": 6.364,
+        "min": 24,
+        "max": 33,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.channel_delivered": {
+        "mean": 830.0,
+        "stdev": 521.8448,
+        "min": 461,
+        "max": 1199,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.channel_offered": {
+        "mean": 1531.5,
+        "stdev": 819.5368,
+        "min": 952,
+        "max": 2111,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.channel_pdr": {
+        "mean": 0.5261,
+        "stdev": 0.0593,
+        "min": 0.4842,
+        "max": 0.568,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.delivered": {
+        "mean": 27237.0,
+        "stdev": 52.3259,
+        "min": 27200,
+        "max": 27274,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.eva_yield_ticks": {
+        "mean": 6125.5,
+        "stdev": 4077.8848,
+        "min": 3242,
+        "max": 9009,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.eva_yielding_vehicles": {
+        "mean": 8.5,
+        "stdev": 2.1213,
+        "min": 7,
+        "max": 10,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.ica_yield_ticks": {
+        "mean": 323.5,
+        "stdev": 374.0595,
+        "min": 59,
+        "max": 588,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.messages_total": {
+        "mean": 34600.5,
+        "stdev": 323.1478,
+        "min": 34372,
+        "max": 34829,
+        "n": 2,
+        "missing": 0
+      },
+      "v2x.pdr": {
+        "mean": 0.7873,
+        "stdev": 0.0088,
+        "min": 0.781,
+        "max": 0.7935,
+        "n": 2,
+        "missing": 0
+      },
+      "vehicles": {
+        "mean": 30.0,
+        "stdev": 0.0,
+        "min": 30,
+        "max": 30,
+        "n": 2,
+        "missing": 0
+      }
+    }
+  },
+  "comparison": {
+    "reference": "baseline",
+    "conditions": {
+      "v2x": {
+        "caveat": null,
+        "metrics": {
+          "safety.vehicle_vehicle_collisions": {
+            "reference_mean": 0.0,
+            "condition_mean": 0.0,
+            "difference": 0.0,
+            "relative": null,
+            "pooled_spread": 0.0,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "safety.vehicle_pedestrian_collisions": {
+            "reference_mean": 0.0,
+            "condition_mean": 0.0,
+            "difference": 0.0,
+            "relative": null,
+            "pooled_spread": 0.0,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "safety.near_misses": {
+            "reference_mean": 0.5,
+            "condition_mean": 0.5,
+            "difference": 0.0,
+            "relative": 0.0,
+            "pooled_spread": 0.7071,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "safety.signal_violations": {
+            "reference_mean": 0.0,
+            "condition_mean": 0.0,
+            "difference": 0.0,
+            "relative": null,
+            "pooled_spread": 0.0,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "safety.deadlocks_resolved": {
+            "reference_mean": 0.5,
+            "condition_mean": 0.5,
+            "difference": 0.0,
+            "relative": 0.0,
+            "pooled_spread": 0.7071,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "safety.min_separation_m": {
+            "reference_mean": 1.605,
+            "condition_mean": 1.605,
+            "difference": 0.0,
+            "relative": 0.0,
+            "pooled_spread": 1.4071,
+            "within_noise": true,
+            "direction": "higher"
+          },
+          "traffic.average_speed_mps": {
+            "reference_mean": 6.057,
+            "condition_mean": 5.7575,
+            "difference": -0.2995,
+            "relative": -0.0494,
+            "pooled_spread": 0.1853,
+            "within_noise": false,
+            "direction": null
+          },
+          "traffic.stopped_fraction": {
+            "reference_mean": 0.1077,
+            "condition_mean": 0.1094,
+            "difference": 0.0017,
+            "relative": 0.0158,
+            "pooled_spread": 0.0074,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "emergency.response_time_s": {
+            "reference_mean": 18.28,
+            "condition_mean": 20.24,
+            "difference": 1.96,
+            "relative": 0.1072,
+            "pooled_spread": 2.2769,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "emergency.yielding_vehicles": {
+            "reference_mean": 4.5,
+            "condition_mean": 8.5,
+            "difference": 4.0,
+            "relative": 0.8889,
+            "pooled_spread": 3.5355,
+            "within_noise": false,
+            "direction": "higher",
+            "better": true
+          },
+          "v2x.eva_yield_ticks": {
+            "reference_mean": 2027.5,
+            "condition_mean": 7784.0,
+            "difference": 5756.5,
+            "relative": 2.8392,
+            "pooled_spread": 4615.9931,
+            "within_noise": false,
+            "direction": null
+          }
+        }
+      },
+      "v2x_lossy": {
+        "caveat": null,
+        "metrics": {
+          "safety.vehicle_vehicle_collisions": {
+            "reference_mean": 0.0,
+            "condition_mean": 0.0,
+            "difference": 0.0,
+            "relative": null,
+            "pooled_spread": 0.0,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "safety.vehicle_pedestrian_collisions": {
+            "reference_mean": 0.0,
+            "condition_mean": 0.0,
+            "difference": 0.0,
+            "relative": null,
+            "pooled_spread": 0.0,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "safety.near_misses": {
+            "reference_mean": 0.5,
+            "condition_mean": 0.5,
+            "difference": 0.0,
+            "relative": 0.0,
+            "pooled_spread": 0.7071,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "safety.signal_violations": {
+            "reference_mean": 0.0,
+            "condition_mean": 0.0,
+            "difference": 0.0,
+            "relative": null,
+            "pooled_spread": 0.0,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "safety.deadlocks_resolved": {
+            "reference_mean": 0.5,
+            "condition_mean": 0.5,
+            "difference": 0.0,
+            "relative": 0.0,
+            "pooled_spread": 0.7071,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "safety.min_separation_m": {
+            "reference_mean": 1.605,
+            "condition_mean": 1.605,
+            "difference": 0.0,
+            "relative": 0.0,
+            "pooled_spread": 1.4071,
+            "within_noise": true,
+            "direction": "higher"
+          },
+          "traffic.average_speed_mps": {
+            "reference_mean": 6.057,
+            "condition_mean": 5.7985,
+            "difference": -0.2585,
+            "relative": -0.0427,
+            "pooled_spread": 0.1853,
+            "within_noise": false,
+            "direction": null
+          },
+          "traffic.stopped_fraction": {
+            "reference_mean": 0.1077,
+            "condition_mean": 0.1094,
+            "difference": 0.0017,
+            "relative": 0.0158,
+            "pooled_spread": 0.0073,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "emergency.response_time_s": {
+            "reference_mean": 18.28,
+            "condition_mean": 19.855,
+            "difference": 1.575,
+            "relative": 0.0862,
+            "pooled_spread": 1.7324,
+            "within_noise": true,
+            "direction": "lower"
+          },
+          "emergency.yielding_vehicles": {
+            "reference_mean": 4.5,
+            "condition_mean": 8.5,
+            "difference": 4.0,
+            "relative": 0.8889,
+            "pooled_spread": 3.5355,
+            "within_noise": false,
+            "direction": "higher",
+            "better": true
+          },
+          "v2x.eva_yield_ticks": {
+            "reference_mean": 2027.5,
+            "condition_mean": 6125.5,
+            "difference": 4098.0,
+            "relative": 2.0212,
+            "pooled_spread": 4077.8848,
+            "within_noise": false,
+            "direction": null
+          }
+        }
+      }
+    },
+    "interpretation": "`within_noise` is true when the difference between condition means is no larger than the larger of the two standard deviations across seeds. Treat those rows as showing no measured effect, whatever the sign of the difference."
+  },
+  "rows": [
+    {
+      "name": "pilot:baseline:1234",
+      "condition": "baseline",
+      "seed": 1234,
+      "vehicles": 30,
+      "pedestrians": 20,
+      "weather": "clear",
+      "duration_s": 60.0,
+      "safety.vehicle_vehicle_collisions": 0,
+      "safety.vehicle_pedestrian_collisions": 0,
+      "safety.near_misses": 1,
+      "safety.min_separation_m": 0.61,
+      "safety.signal_violations": 0,
+      "safety.valid_stops": 15,
+      "safety.green_releases": 13,
+      "safety.stop_line_crossings": 55,
+      "safety.committed_yellow_crossings": 3,
+      "safety.ica_conflicts": 269,
+      "safety.deadlocks_resolved": 1,
+      "safety.progress_violations": 0,
+      "traffic.average_speed_mps": 6.188,
+      "traffic.min_speed_mps": 0.0,
+      "traffic.max_speed_mps": 13.672,
+      "traffic.stopped_fraction": 0.1108,
+      "traffic.final_vehicles": 30,
+      "traffic.final_queue_length": 0,
+      "traffic.vehicle_ticks": 109773,
+      "v2x.enabled": false,
+      "v2x.messages_total": 34249,
+      "v2x.delivered": 26940,
+      "v2x.pdr": 0.7866,
+      "v2x.channel_offered": 0,
+      "v2x.channel_delivered": 0,
+      "v2x.channel_pdr": null,
+      "v2x.eva_yield_ticks": 3292,
+      "v2x.eva_yielding_vehicles": 7,
+      "v2x.ica_yield_ticks": 269,
+      "v2x.causal_events": 15,
+      "v2x.causal_responses": 25,
+      "emergency.dispatched": true,
+      "emergency.vehicle_id": "vehicle_0030",
+      "emergency.mission_state": "CLEARED",
+      "emergency.arrived": true,
+      "emergency.response_time_s": 17.93,
+      "emergency.time_to_destination_s": 17.93,
+      "emergency.closest_distance_m": 2.5,
+      "emergency.yielding_vehicles": 7,
+      "emergency.preemptions": 1,
+      "emergency.preemptions_active": 0,
+      "emergency.preemption_transition_s": 0.0,
+      "emergency.preempted_intersections": 1,
+      "pedestrians.final_active": 20,
+      "pedestrians.crossing": 4,
+      "pedestrians.waiting": 1,
+      "pedestrians.vehicles_yielding": 3,
+      "pedestrians.pvm_yield_ticks": 3046,
+      "performance.wall_time_s": 13.702,
+      "performance.simulated_s": 70.0,
+      "performance.measured_s": 59.98,
+      "performance.ticks": 4200,
+      "performance.ticks_per_wall_s": 306.5,
+      "performance.realtime_factor": 5.11
+    },
+    {
+      "name": "pilot:baseline:5678",
+      "condition": "baseline",
+      "seed": 5678,
+      "vehicles": 30,
+      "pedestrians": 20,
+      "weather": "clear",
+      "duration_s": 60.0,
+      "safety.vehicle_vehicle_collisions": 0,
+      "safety.vehicle_pedestrian_collisions": 0,
+      "safety.near_misses": 0,
+      "safety.min_separation_m": 2.6,
+      "safety.signal_violations": 0,
+      "safety.valid_stops": 10,
+      "safety.green_releases": 10,
+      "safety.stop_line_crossings": 59,
+      "safety.committed_yellow_crossings": 3,
+      "safety.ica_conflicts": 89,
+      "safety.deadlocks_resolved": 0,
+      "safety.progress_violations": 0,
+      "traffic.average_speed_mps": 5.926,
+      "traffic.min_speed_mps": 0.0,
+      "traffic.max_speed_mps": 12.815,
+      "traffic.stopped_fraction": 0.1047,
+      "traffic.final_vehicles": 30,
+      "traffic.final_queue_length": 0,
+      "traffic.vehicle_ticks": 109830,
+      "v2x.enabled": false,
+      "v2x.messages_total": 34841,
+      "v2x.delivered": 27402,
+      "v2x.pdr": 0.7865,
+      "v2x.channel_offered": 0,
+      "v2x.channel_delivered": 0,
+      "v2x.channel_pdr": null,
+      "v2x.eva_yield_ticks": 763,
+      "v2x.eva_yielding_vehicles": 2,
+      "v2x.ica_yield_ticks": 89,
+      "v2x.causal_events": 20,
+      "v2x.causal_responses": 23,
+      "emergency.dispatched": true,
+      "emergency.vehicle_id": "vehicle_0030",
+      "emergency.mission_state": "CLEARED",
+      "emergency.arrived": true,
+      "emergency.response_time_s": 18.63,
+      "emergency.time_to_destination_s": 18.63,
+      "emergency.closest_distance_m": 4.3,
+      "emergency.yielding_vehicles": 2,
+      "emergency.preemptions": 1,
+      "emergency.preemptions_active": 0,
+      "emergency.preemption_transition_s": 0.0,
+      "emergency.preempted_intersections": 1,
+      "pedestrians.final_active": 20,
+      "pedestrians.crossing": 3,
+      "pedestrians.waiting": 1,
+      "pedestrians.vehicles_yielding": 2,
+      "pedestrians.pvm_yield_ticks": 5080,
+      "performance.wall_time_s": 13.313,
+      "performance.simulated_s": 70.0,
+      "performance.measured_s": 59.98,
+      "performance.ticks": 4200,
+      "performance.ticks_per_wall_s": 315.5,
+      "performance.realtime_factor": 5.26
+    },
+    {
+      "name": "pilot:v2x:1234",
+      "condition": "v2x",
+      "seed": 1234,
+      "vehicles": 30,
+      "pedestrians": 20,
+      "weather": "clear",
+      "duration_s": 60.0,
+      "safety.vehicle_vehicle_collisions": 0,
+      "safety.vehicle_pedestrian_collisions": 0,
+      "safety.near_misses": 1,
+      "safety.min_separation_m": 0.61,
+      "safety.signal_violations": 0,
+      "safety.valid_stops": 15,
+      "safety.green_releases": 13,
+      "safety.stop_line_crossings": 53,
+      "safety.committed_yellow_crossings": 5,
+      "safety.ica_conflicts": 691,
+      "safety.deadlocks_resolved": 1,
+      "safety.progress_violations": 0,
+      "traffic.average_speed_mps": 5.802,
+      "traffic.min_speed_mps": 0.0,
+      "traffic.max_speed_mps": 13.672,
+      "traffic.stopped_fraction": 0.1146,
+      "traffic.final_vehicles": 30,
+      "traffic.final_queue_length": 0,
+      "traffic.vehicle_ticks": 110024,
+      "v2x.enabled": true,
+      "v2x.messages_total": 34405,
+      "v2x.delivered": 27305,
+      "v2x.pdr": 0.7936,
+      "v2x.channel_offered": 2167,
+      "v2x.channel_delivered": 2167,
+      "v2x.channel_pdr": 1.0,
+      "v2x.eva_yield_ticks": 11048,
+      "v2x.eva_yielding_vehicles": 10,
+      "v2x.ica_yield_ticks": 691,
+      "v2x.causal_events": 19,
+      "v2x.causal_responses": 32,
+      "emergency.dispatched": true,
+      "emergency.vehicle_id": "vehicle_0030",
+      "emergency.mission_state": "CLEARED",
+      "emergency.arrived": true,
+      "emergency.response_time_s": 21.85,
+      "emergency.time_to_destination_s": 21.85,
+      "emergency.closest_distance_m": 2.5,
+      "emergency.yielding_vehicles": 10,
+      "emergency.preemptions": 1,
+      "emergency.preemptions_active": 0,
+      "emergency.preemption_transition_s": 0.0,
+      "emergency.preempted_intersections": 1,
+      "pedestrians.final_active": 20,
+      "pedestrians.crossing": 4,
+      "pedestrians.waiting": 1,
+      "pedestrians.vehicles_yielding": 3,
+      "pedestrians.pvm_yield_ticks": 3046,
+      "performance.wall_time_s": 13.956,
+      "performance.simulated_s": 70.0,
+      "performance.measured_s": 59.98,
+      "performance.ticks": 4200,
+      "performance.ticks_per_wall_s": 300.9,
+      "performance.realtime_factor": 5.02
+    },
+    {
+      "name": "pilot:v2x:5678",
+      "condition": "v2x",
+      "seed": 5678,
+      "vehicles": 30,
+      "pedestrians": 20,
+      "weather": "clear",
+      "duration_s": 60.0,
+      "safety.vehicle_vehicle_collisions": 0,
+      "safety.vehicle_pedestrian_collisions": 0,
+      "safety.near_misses": 0,
+      "safety.min_separation_m": 2.6,
+      "safety.signal_violations": 0,
+      "safety.valid_stops": 10,
+      "safety.green_releases": 10,
+      "safety.stop_line_crossings": 57,
+      "safety.committed_yellow_crossings": 3,
+      "safety.ica_conflicts": 59,
+      "safety.deadlocks_resolved": 0,
+      "safety.progress_violations": 0,
+      "traffic.average_speed_mps": 5.713,
+      "traffic.min_speed_mps": 0.0,
+      "traffic.max_speed_mps": 12.815,
+      "traffic.stopped_fraction": 0.1042,
+      "traffic.final_vehicles": 30,
+      "traffic.final_queue_length": 0,
+      "traffic.vehicle_ticks": 109815,
+      "v2x.enabled": true,
+      "v2x.messages_total": 34831,
+      "v2x.delivered": 27202,
+      "v2x.pdr": 0.781,
+      "v2x.channel_offered": 953,
+      "v2x.channel_delivered": 953,
+      "v2x.channel_pdr": 1.0,
+      "v2x.eva_yield_ticks": 4520,
+      "v2x.eva_yielding_vehicles": 7,
+      "v2x.ica_yield_ticks": 59,
+      "v2x.causal_events": 16,
+      "v2x.causal_responses": 24,
+      "emergency.dispatched": true,
+      "emergency.vehicle_id": "vehicle_0030",
+      "emergency.mission_state": "CLEARED",
+      "emergency.arrived": true,
+      "emergency.response_time_s": 18.63,
+      "emergency.time_to_destination_s": 18.63,
+      "emergency.closest_distance_m": 4.3,
+      "emergency.yielding_vehicles": 7,
+      "emergency.preemptions": 1,
+      "emergency.preemptions_active": 0,
+      "emergency.preemption_transition_s": 0.0,
+      "emergency.preempted_intersections": 1,
+      "pedestrians.final_active": 20,
+      "pedestrians.crossing": 3,
+      "pedestrians.waiting": 1,
+      "pedestrians.vehicles_yielding": 2,
+      "pedestrians.pvm_yield_ticks": 4922,
+      "performance.wall_time_s": 14.423,
+      "performance.simulated_s": 70.0,
+      "performance.measured_s": 59.98,
+      "performance.ticks": 4200,
+      "performance.ticks_per_wall_s": 291.2,
+      "performance.realtime_factor": 4.85
+    },
+    {
+      "name": "pilot:v2x_lossy:1234",
+      "condition": "v2x_lossy",
+      "seed": 1234,
+      "vehicles": 30,
+      "pedestrians": 20,
+      "weather": "clear",
+      "duration_s": 60.0,
+      "safety.vehicle_vehicle_collisions": 0,
+      "safety.vehicle_pedestrian_collisions": 0,
+      "safety.near_misses": 1,
+      "safety.min_separation_m": 0.61,
+      "safety.signal_violations": 0,
+      "safety.valid_stops": 15,
+      "safety.green_releases": 13,
+      "safety.stop_line_crossings": 53,
+      "safety.committed_yellow_crossings": 4,
+      "safety.ica_conflicts": 588,
+      "safety.deadlocks_resolved": 1,
+      "safety.progress_violations": 0,
+      "traffic.average_speed_mps": 5.849,
+      "traffic.min_speed_mps": 0.0,
+      "traffic.max_speed_mps": 13.672,
+      "traffic.stopped_fraction": 0.1145,
+      "traffic.final_vehicles": 30,
+      "traffic.final_queue_length": 0,
+      "traffic.vehicle_ticks": 109977,
+      "v2x.enabled": true,
+      "v2x.messages_total": 34372,
+      "v2x.delivered": 27274,
+      "v2x.pdr": 0.7935,
+      "v2x.channel_offered": 2111,
+      "v2x.channel_delivered": 1199,
+      "v2x.channel_pdr": 0.568,
+      "v2x.eva_yield_ticks": 9009,
+      "v2x.eva_yielding_vehicles": 10,
+      "v2x.ica_yield_ticks": 588,
+      "v2x.causal_events": 20,
+      "v2x.causal_responses": 33,
+      "emergency.dispatched": true,
+      "emergency.vehicle_id": "vehicle_0030",
+      "emergency.mission_state": "CLEARED",
+      "emergency.arrived": true,
+      "emergency.response_time_s": 21.08,
+      "emergency.time_to_destination_s": 21.08,
+      "emergency.closest_distance_m": 2.5,
+      "emergency.yielding_vehicles": 10,
+      "emergency.preemptions": 1,
+      "emergency.preemptions_active": 0,
+      "emergency.preemption_transition_s": 0.0,
+      "emergency.preempted_intersections": 1,
+      "pedestrians.final_active": 20,
+      "pedestrians.crossing": 4,
+      "pedestrians.waiting": 1,
+      "pedestrians.vehicles_yielding": 3,
+      "pedestrians.pvm_yield_ticks": 3046,
+      "performance.wall_time_s": 14.72,
+      "performance.simulated_s": 70.0,
+      "performance.measured_s": 59.98,
+      "performance.ticks": 4200,
+      "performance.ticks_per_wall_s": 285.3,
+      "performance.realtime_factor": 4.76
+    },
+    {
+      "name": "pilot:v2x_lossy:5678",
+      "condition": "v2x_lossy",
+      "seed": 5678,
+      "vehicles": 30,
+      "pedestrians": 20,
+      "weather": "clear",
+      "duration_s": 60.0,
+      "safety.vehicle_vehicle_collisions": 0,
+      "safety.vehicle_pedestrian_collisions": 0,
+      "safety.near_misses": 0,
+      "safety.min_separation_m": 2.6,
+      "safety.signal_violations": 0,
+      "safety.valid_stops": 10,
+      "safety.green_releases": 10,
+      "safety.stop_line_crossings": 58,
+      "safety.committed_yellow_crossings": 4,
+      "safety.ica_conflicts": 59,
+      "safety.deadlocks_resolved": 0,
+      "safety.progress_violations": 0,
+      "traffic.average_speed_mps": 5.748,
+      "traffic.min_speed_mps": 0.0,
+      "traffic.max_speed_mps": 12.815,
+      "traffic.stopped_fraction": 0.1042,
+      "traffic.final_vehicles": 30,
+      "traffic.final_queue_length": 0,
+      "traffic.vehicle_ticks": 109812,
+      "v2x.enabled": true,
+      "v2x.messages_total": 34829,
+      "v2x.delivered": 27200,
+      "v2x.pdr": 0.781,
+      "v2x.channel_offered": 952,
+      "v2x.channel_delivered": 461,
+      "v2x.channel_pdr": 0.4842,
+      "v2x.eva_yield_ticks": 3242,
+      "v2x.eva_yielding_vehicles": 7,
+      "v2x.ica_yield_ticks": 59,
+      "v2x.causal_events": 16,
+      "v2x.causal_responses": 24,
+      "emergency.dispatched": true,
+      "emergency.vehicle_id": "vehicle_0030",
+      "emergency.mission_state": "CLEARED",
+      "emergency.arrived": true,
+      "emergency.response_time_s": 18.63,
+      "emergency.time_to_destination_s": 18.63,
+      "emergency.closest_distance_m": 4.3,
+      "emergency.yielding_vehicles": 7,
+      "emergency.preemptions": 1,
+      "emergency.preemptions_active": 0,
+      "emergency.preemption_transition_s": 0.0,
+      "emergency.preempted_intersections": 1,
+      "pedestrians.final_active": 20,
+      "pedestrians.crossing": 3,
+      "pedestrians.waiting": 1,
+      "pedestrians.vehicles_yielding": 2,
+      "pedestrians.pvm_yield_ticks": 4990,
+      "performance.wall_time_s": 14.314,
+      "performance.simulated_s": 70.0,
+      "performance.measured_s": 59.98,
+      "performance.ticks": 4200,
+      "performance.ticks_per_wall_s": 293.4,
+      "performance.realtime_factor": 4.89
+    }
+  ],
+  "notes": []
+}

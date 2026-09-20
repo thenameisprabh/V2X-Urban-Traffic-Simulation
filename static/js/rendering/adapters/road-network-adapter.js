@@ -475,12 +475,12 @@ function _adaptSignal(rawSignal, seenIds) {
     // Normalise state: GREEN → 'green', YELLOW → 'amber', RED → 'red'
     const state = _normaliseSignalState(rawSignal.state || 'RED');
 
-    return Object.freeze({
+    return Object.seal({
         id,
         pos,
-        // _clientState: mutable placeholder updated by polling loop (Phase 6)
-        // Stored outside the frozen object so Phase 6 can replace it without
-        // reconstructing the entire signal structure.
+        // _clientState: mutable placeholder updated by polling loop (Phase 6).
+        // Object.seal (not freeze) so this property stays writable while
+        // id/pos/state remain non-configurable/non-addable.
         _clientState: state,
         state         // initial state from backend
     });
@@ -518,7 +518,18 @@ function _adaptSidewalk(rawSw, seenIds) {
 
     const widthM = Number(rawSw.width) || DEFAULT_SIDEWALK_WIDTH_M;
 
-    return Object.freeze({ id, geometry, widthM });
+    // The [start, end] fractions along this polyline that are genuinely
+    // footway rather than carriageway, as the backend computes them
+    // (RoadNetwork.sidewalk_paved_segments). Absent on an older backend, in
+    // which case the renderer falls back to drawing the whole polyline.
+    const pavedSegments = Array.isArray(rawSw.paved_segments)
+        ? Object.freeze(rawSw.paved_segments
+            .filter(seg => Array.isArray(seg) && seg.length >= 2
+                && Number.isFinite(Number(seg[0])) && Number.isFinite(Number(seg[1])))
+            .map(seg => Object.freeze([Number(seg[0]), Number(seg[1])])))
+        : null;
+
+    return Object.freeze({ id, geometry, widthM, pavedSegments });
 }
 
 // ---------------------------------------------------------------------------
@@ -565,13 +576,60 @@ function _adaptCrosswalk(rawCw, seenIds) {
         console.warn(`[RoadNetworkAdapter] Crosswalk "${id}" has unknown direction "${direction}", defaulting to 0 rad.`);
     }
 
+    // The backend resolves, from the real sidewalk network, the two kerb
+    // points a pedestrian actually walks between (RoadNetwork
+    // ._build_crosswalk_geometry). When they are present the renderer uses
+    // them directly, so the painted zebra and the walked path can never
+    // disagree; rotationRad/pos remain as the fallback for a backend that
+    // does not send them.
+    const kerbA = Array.isArray(rawCw.a) && rawCw.a.length >= 2
+        ? _toPoint(rawCw.a, `crosswalk(${id}).a`) : null;
+    const kerbB = Array.isArray(rawCw.b) && rawCw.b.length >= 2
+        ? _toPoint(rawCw.b, `crosswalk(${id}).b`) : null;
+
     return Object.freeze({
         id,
         pos,
         signalId:    rawCw.signal_id || null,
+        roadId:      rawCw.road_id   || null,
+        kind:        String(rawCw.kind || 'junction'),
+        kerbA,
+        kerbB,
         direction,
         rotationRad  // 0 = NS (along Z axis), π/2 = EW (along X axis)
     });
+}
+
+// ---------------------------------------------------------------------------
+// STOP LINE ADAPTATION
+// ---------------------------------------------------------------------------
+
+/**
+ * Adapts the backend's stop-line list. Each entry is already a world
+ * position + heading in simulation metres; only shape validation happens
+ * here, because re-deriving the position would defeat the point of
+ * publishing it.
+ *
+ * @param {Array} rawStopLines
+ * @returns {Array<Readonly<{laneId:string,intersectionId:string,pos:{x:number,z:number},headingRad:number,widthM:number}>>}
+ */
+function _adaptStopLines(rawStopLines) {
+    if (!Array.isArray(rawStopLines)) return [];
+    const out = [];
+    for (const raw of rawStopLines) {
+        if (!raw || !Array.isArray(raw.pos) || raw.pos.length < 2) continue;
+        const x = Number(raw.pos[0]);
+        const z = Number(raw.pos[1]);
+        if (!isFinite(x) || !isFinite(z)) continue;
+        out.push(Object.freeze({
+            laneId:         String(raw.lane_id || ''),
+            intersectionId: String(raw.intersection_id || ''),
+            pos:            Object.freeze({ x, z }),
+            headingRad:     Number(raw.heading) || 0,
+            widthM:         Number(raw.width) || 3.5,
+        }));
+    }
+    return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -810,6 +868,11 @@ function roadNetworkAdapter(apiJson) {
         signals:       Object.freeze([...signals]),
         sidewalks:     Object.freeze([...sidewalks]),
         crosswalks:    Object.freeze([...crosswalks]),
+        // The REAL stop-line positions the simulation enforces, published by
+        // the backend (see server.py /api/road-network "stop_lines"). Drawn
+        // verbatim by RoadRenderer so the painted line and the line vehicles
+        // actually stop at are the same line.
+        stopLines:     Object.freeze(_adaptStopLines(apiJson.stop_lines)),
         spawnPoints:   Object.freeze([...spawnPoints]),
 
         // O(1) index maps for fast downstream lookup
@@ -840,6 +903,7 @@ function _emptyNetwork() {
         signals:        Object.freeze([]),
         sidewalks:      Object.freeze([]),
         crosswalks:     Object.freeze([]),
+        stopLines:      Object.freeze([]),
         spawnPoints:    Object.freeze([]),
         wayById:        Object.freeze({}),
         intersectionById: Object.freeze({}),

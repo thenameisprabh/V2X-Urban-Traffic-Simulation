@@ -1,0 +1,172 @@
+{
+ "plazas": [
+  {
+   "id": "plaza_kauppatori",
+   "name": "Kauppatori",
+   "geometry": [
+    [
+     216.0,
+     216.0
+    ],
+    [
+     308.0,
+     216.0
+    ],
+    [
+     308.0,
+     308.0
+    ],
+    [
+     216.0,
+     308.0
+    ]
+   ]
+  }
+ ],
+ "parking": [
+  {
+   "id": "parking_torikatu",
+   "geometry": [
+    [
+     284.0,
+     236.0
+    ],
+    [
+     376.0,
+     236.0
+    ],
+    [
+     376.0,
+     264.0
+    ],
+    [
+     284.0,
+     264.0
+    ]
+   ],
+   "baysAlongX": true
+  },
+  {
+   "id": "parking_hallitus",
+   "geometry": [
+    [
+     489.0,
+     256.0
+    ],
+    [
+     521.0,
+     256.0
+    ],
+    [
+     521.0,
+     344.0
+    ],
+    [
+     489.0,
+     344.0
+    ]
+   ],
+   "baysAlongX": false
+  },
+  {
+   "id": "parking_asema",
+   "geometry": [
+    [
+     100.0,
+     44.0
+    ],
+    [
+     180.0,
+     44.0
+    ],
+    [
+     180.0,
+     76.0
+    ],
+    [
+     100.0,
+     76.0
+    ]
+   ],
+   "baysAlongX": true
+  },
+  {
+   "id": "parking_pohjois",
+   "geometry": [
+    [
+     208.0,
+     545.0
+    ],
+    [
+     292.0,
+     545.0
+    ],
+    [
+     292.0,
+     575.0
+    ],
+    [
+     208.0,
+     575.0
+    ]
+   ],
+   "baysAlongX": true
+  }
+ ],
+ "bus_stops": [
+  {
+   "id": "stop_keskuskatu_n",
+   "pos": {
+    "x": 208.5,
+    "z": 300.0
+   },
+   "orientation": "NS",
+   "name": "Keskuskatu"
+  },
+  {
+   "id": "stop_keskuskatu_s",
+   "pos": {
+    "x": 191.5,
+    "z": 120.0
+   },
+   "orientation": "NS",
+   "name": "Keskuskatu"
+  },
+  {
+   "id": "stop_satakunnan_e",
+   "pos": {
+    "x": 330.0,
+    "z": 208.5
+   },
+   "orientation": "EW",
+   "name": "Satakunnankatu"
+  },
+  {
+   "id": "stop_satakunnan_w",
+   "pos": {
+    "x": 90.0,
+    "z": 191.5
+   },
+   "orientation": "EW",
+   "name": "Satakunnankatu"
+  },
+  {
+   "id": "stop_aleksanterin",
+   "pos": {
+    "x": 250.0,
+    "z": 488.5
+   },
+   "orientation": "EW",
+   "name": "Aleksanterinkatu"
+  },
+  {
+   "id": "stop_hallituskatu",
+   "pos": {
+    "x": 478.5,
+    "z": 300.0
+   },
+   "orientation": "NS",
+   "name": "Hallituskatu"
+  }
+ ]
+}

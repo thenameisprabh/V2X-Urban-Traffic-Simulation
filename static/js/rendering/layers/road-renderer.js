@@ -40,8 +40,10 @@ const GRASS_STROKE_COLOUR    = '#1a2814';
 
 /** Stop-line depth in metres (perpendicular to travel direction). */
 const STOP_LINE_DEPTH_M      = 0.8;
-/** Stop-line setback from physical intersection centre in metres. */
-const STOP_LINE_SETBACK_M    = 18;
+/** Stop-line setback from the intersection centre in metres — tuned to sit
+ *  just outside the paved intersection box (TrafficSignalRenderer draws
+ *  that box at roughly half the crossing road's width from centre). */
+const STOP_LINE_SETBACK_M    = 7;
 
 /** Arrow chevron size in metres (half-length along lane axis). */
 const ARROW_HALF_LEN_M       = 3.5;
@@ -83,9 +85,20 @@ class RoadRenderer {
     }
 
     render(ctx, projector, timestamp) {
-        if (!this._cacheValid) {
+        // Roads are projected into a cache for performance, but the cache is
+        // only valid for the camera state it was built with. Rebuild whenever
+        // scale/origin change (camera animation, zoom, pan, follow) — not just
+        // on canvas resize — otherwise roads freeze while everything else
+        // (vehicles, signals, crosswalks) keeps re-projecting live.
+        if (!this._cacheValid ||
+            this._lastScale   !== projector.scale ||
+            this._lastOriginX !== projector.originX ||
+            this._lastOriginZ !== projector.originZ) {
             this._projector = projector;
             this._buildProjectedCache();
+            this._lastScale   = projector.scale;
+            this._lastOriginX = projector.originX;
+            this._lastOriginZ = projector.originZ;
         }
         if (this._projected.length === 0) return;
 
@@ -352,30 +365,69 @@ class RoadRenderer {
     }
 
     // -----------------------------------------------------------------------
-    // Pass 8 — Stop lines (at intersection approaches)
+    // Pass 8 — Stop lines (one per incoming lane, at each intersection)
     // -----------------------------------------------------------------------
+    //
+    // A road can pass through more than one intersection (e.g. Main Street
+    // runs through both the Main and North intersections), so stop lines
+    // are derived per (intersection, incoming lane) pair rather than once
+    // per road — each lane gets its own bar, positioned by walking backward
+    // from the intersection centre along that lane's own centreline. This
+    // keeps stop lines correctly anchored even where roads extend well
+    // beyond the junction they approach.
 
     _passStopLines(ctx) {
         const proj = this._projector;
-        ctx.save();
+        const intersections = this._network.intersections ?? [];
+        const roads         = this._network.roads ?? [];
+        if (intersections.length === 0 || roads.length === 0) return;
 
+        const laneIndex = new Map();
+        for (const road of roads) {
+            for (const lane of road.lanes ?? []) {
+                laneIndex.set(lane.id, { lane, road });
+            }
+        }
+        if (laneIndex.size === 0) return;
+
+        ctx.save();
         ctx.strokeStyle = 'rgba(255,255,255,0.92)';
         ctx.lineCap     = 'butt';
         ctx.lineJoin    = 'miter';
         ctx.setLineDash([]);
+        ctx.lineWidth   = Math.max(1.5, proj.metresToPixels(STOP_LINE_DEPTH_M));
 
-        for (const { road, pts, widthPx, style } of this._projected) {
-            if (!style.drawMarkings) continue;
-            if (pts.length < 2) continue;
+        // The backend publishes the REAL stop-line positions it enforces
+        // (network.stopLines — see server.py /api/road-network). Those are
+        // drawn verbatim. Re-deriving them here from a fixed setback is what
+        // used to paint the bar on top of the zebra on approaches whose stop
+        // line had been pulled back behind a pedestrian crossing.
+        const published = this._network?.stopLines ?? [];
+        if (published.length > 0) {
+            for (const sl of published) {
+                const entry = laneIndex.get(sl.laneId);
+                if (entry && !_styleFor(entry.road, this._roadStyle).drawMarkings) continue;
+                _drawStopLineAt(ctx, proj, sl.pos, sl.headingRad, sl.widthM);
+            }
+        } else {
+            // Fallback for a backend that does not publish stop lines.
+            for (const ix of intersections) {
+                if (!ix.pos) continue;
+                for (const laneId of ix.incomingLanes ?? []) {
+                    const entry = laneIndex.get(laneId);
+                    if (!entry) continue;
+                    const { lane, road } = entry;
+                    const style = _styleFor(road, this._roadStyle);
+                    if (!style.drawMarkings) continue;
 
-            // Stop lines only on roads approaching an intersection
-            // We place one stop line near each end of the road
-            const stopDepthPx  = proj.metresToPixels(STOP_LINE_DEPTH_M);
-            const setbackPx    = proj.metresToPixels(STOP_LINE_SETBACK_M);
-            ctx.lineWidth      = stopDepthPx;
+                    const centreline = (Array.isArray(lane.centreline) && lane.centreline.length >= 2)
+                        ? lane.centreline
+                        : road.geometry;
+                    if (!Array.isArray(centreline) || centreline.length < 2) continue;
 
-            // Near the end of the road (approaching intersection)
-            _drawStopLine(ctx, pts, widthPx, setbackPx, false);
+                    _drawLaneStopLine(ctx, proj, centreline, ix.pos, lane.widthM ?? 3.5);
+                }
+            }
         }
 
         ctx.restore();
@@ -480,70 +532,86 @@ function _segNorm(from, to) {
     return { nx: dy/len, ny: -dx/len };
 }
 
+/**
+ * road-network-adapter.js infers OSM-style highway types (primary/secondary/
+ * tertiary/residential/living_street/service) but ROAD_STYLE is keyed by
+ * visual class (major/arterial/collector/local/service/path). Without this
+ * map every road falls through to 'service' — nearly invisible, no markings.
+ */
+const _HIGHWAY_TO_STYLE_KEY = {
+    primary:       'major',
+    secondary:     'arterial',
+    tertiary:      'collector',
+    residential:   'local',
+    living_street: 'local',
+    service:       'service',
+    path:          'path',
+};
+
 function _styleFor(road, roadStyle) {
     if (!roadStyle) return {};
-    return roadStyle[road.highway] ?? roadStyle['service'] ?? {};
+    const key = _HIGHWAY_TO_STYLE_KEY[road.highway] ?? road.highway;
+    return roadStyle[key] ?? roadStyle['service'] ?? {};
 }
 
 /**
- * Draws a stop-line perpendicular to a polyline at a given pixel setback from one end.
+ * Draws a single lane's stop line: walks backward from the intersection
+ * centre along the lane's world-space centreline by STOP_LINE_SETBACK_M,
+ * then strokes a bar perpendicular to travel direction spanning the lane
+ * width. Works for both "forward" and "backward" lanes because centreline
+ * point order always encodes true travel direction (the adapter guarantees
+ * this), so walking toward the polyline start is always walking toward
+ * where approaching traffic comes from.
+ *
  * @param {CanvasRenderingContext2D} ctx
- * @param {Array<{x,y}>} pts   — projected road centreline
- * @param {number} widthPx     — road width in pixels
- * @param {number} setbackPx   — distance from end to place the line
- * @param {boolean} fromStart  — true = setback from start, false = from end
+ * @param {SimProjector} proj
+ * @param {Array<{x,z}>} centreline  — lane centreline, world-space metres
+ * @param {{x,z}} ixPos              — intersection centre, world-space metres
+ * @param {number} laneWidthM
  */
-function _drawStopLine(ctx, pts, widthPx, setbackPx, fromStart) {
-    const n = pts.length;
-    if (n < 2) return;
+/**
+ * Draws a stop bar at an explicit world position + heading (the direction of
+ * travel), spanning one lane width perpendicular to it.
+ *
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {SimProjector} proj
+ * @param {{x:number,z:number}} pos     world position of the stop line
+ * @param {number} headingRad           direction of travel at that point
+ * @param {number} laneWidthM
+ */
+function _drawStopLineAt(ctx, proj, pos, headingRad, laneWidthM) {
+    const tx = Math.cos(headingRad);
+    const tz = Math.sin(headingRad);
+    const nx = -tz, nz = tx;
+    const halfW = (laneWidthM ?? 3.5) * 0.5;
 
-    // Walk from the chosen end toward the interior, accumulating arc length
-    let accumulated = 0;
-    let px = null, py = null, dx = 0, dy = 0;
-
-    if (fromStart) {
-        for (let i = 0; i < n - 1; i++) {
-            const segDx = pts[i+1].x - pts[i].x;
-            const segDy = pts[i+1].y - pts[i].y;
-            const segLen = Math.sqrt(segDx*segDx + segDy*segDy);
-            if (accumulated + segLen >= setbackPx) {
-                const t = (setbackPx - accumulated) / segLen;
-                px = pts[i].x + segDx * t;
-                py = pts[i].y + segDy * t;
-                dx = segDx / segLen;
-                dy = segDy / segLen;
-                break;
-            }
-            accumulated += segLen;
-        }
-    } else {
-        for (let i = n - 1; i > 0; i--) {
-            const segDx = pts[i-1].x - pts[i].x;
-            const segDy = pts[i-1].y - pts[i].y;
-            const segLen = Math.sqrt(segDx*segDx + segDy*segDy);
-            if (accumulated + segLen >= setbackPx) {
-                const t = (setbackPx - accumulated) / segLen;
-                px = pts[i].x + segDx * t;
-                py = pts[i].y + segDy * t;
-                // Normal direction (perpendicular to travel)
-                dx = segDx / segLen;
-                dy = segDy / segLen;
-                break;
-            }
-            accumulated += segLen;
-        }
-    }
-
-    if (px === null) return;  // road shorter than setback
-
-    // Perpendicular to travel direction
-    const nx =  dy;
-    const ny = -dx;
-    const halfW = widthPx * 0.48;
+    const p1 = proj.project(pos.x - nx * halfW, pos.z - nz * halfW);
+    const p2 = proj.project(pos.x + nx * halfW, pos.z + nz * halfW);
 
     ctx.beginPath();
-    ctx.moveTo(px - nx * halfW, py - ny * halfW);
-    ctx.lineTo(px + nx * halfW, py + ny * halfW);
+    ctx.moveTo(p1.cx, p1.cy);
+    ctx.lineTo(p2.cx, p2.cy);
+    ctx.stroke();
+}
+
+function _drawLaneStopLine(ctx, proj, centreline, ixPos, laneWidthM) {
+    const GU = window.GeometryUtils;
+    if (!GU) return;
+
+    const closest = GU.closestPointOnPolylineXZ(centreline, ixPos);
+    if (!closest) return;
+
+    const stop = GU.walkPolylineXZ(centreline, closest.segIndex, closest, STOP_LINE_SETBACK_M, true);
+    const t = stop.tangent;
+    const normal = { x: -t.z, z: t.x };
+    const halfW  = laneWidthM * 0.5;
+
+    const p1 = proj.project(stop.x - normal.x * halfW, stop.z - normal.z * halfW);
+    const p2 = proj.project(stop.x + normal.x * halfW, stop.z + normal.z * halfW);
+
+    ctx.beginPath();
+    ctx.moveTo(p1.cx, p1.cy);
+    ctx.lineTo(p2.cx, p2.cy);
     ctx.stroke();
 }
 

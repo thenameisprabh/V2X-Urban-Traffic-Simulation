@@ -1,0 +1,93 @@
+[
+  {
+    "seed": 1,
+    "seconds": 300.0,
+    "dispatches": 0,
+    "vv": 0,
+    "vp": 0,
+    "near": 9,
+    "minsep": 0.33,
+    "avg": 4.778,
+    "min_avg": 3.68,
+    "active": 70,
+    "collision_debug": []
+  },
+  {
+    "seed": 2,
+    "seconds": 300.0,
+    "dispatches": 0,
+    "vv": 0,
+    "vp": 0,
+    "near": 10,
+    "minsep": 0.6,
+    "avg": 5.002,
+    "min_avg": 3.81,
+    "active": 70,
+    "collision_debug": []
+  },
+  {
+    "seed": 3,
+    "seconds": 300.0,
+    "dispatches": 0,
+    "vv": 0,
+    "vp": 0,
+    "near": 8,
+    "minsep": 0.22,
+    "avg": 4.843,
+    "min_avg": 3.86,
+    "active": 70,
+    "collision_debug": []
+  },
+  {
+    "seed": 1234,
+    "seconds": 300.0,
+    "dispatches": 0,
+    "vv": 0,
+    "vp": 0,
+    "near": 13,
+    "minsep": 0.46,
+    "avg": 4.971,
+    "min_avg": 3.47,
+    "active": 70,
+    "collision_debug": []
+  },
+  {
+    "seed": 1,
+    "seconds": 300.0,
+    "dispatches": 3,
+    "vv": 0,
+    "vp": 0,
+    "near": 9,
+    "minsep": 0.54,
+    "avg": 4.766,
+    "min_avg": 3.68,
+    "active": 70,
+    "collision_debug": []
+  },
+  {
+    "seed": 1234,
+    "seconds": 300.0,
+    "dispatches": 3,
+    "vv": 0,
+    "vp": 0,
+    "near": 11,
+    "minsep": 0.59,
+    "avg": 4.879,
+    "min_avg": 3.82,
+    "active": 71,
+    "collision_debug": []
+  },
+  {
+    "seed": 1234,
+    "seconds": 600.0,
+    "dispatches": 3,
+    "vv": 0,
+    "vp": 0,
+    "near": 19,
+    "minsep": 0.58,
+    "avg": 5.041,
+    "min_avg": 3.82,
+    "active": 70,
+    "collision_debug": []
+  }
+]

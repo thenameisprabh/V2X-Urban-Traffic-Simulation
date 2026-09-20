@@ -1,0 +1,29 @@
+{
+  "config": {
+    "vehicles": 50,
+    "pedestrians": 25,
+    "seconds": 600.0,
+    "seed": 1234
+  },
+  "average_speed_mps": 6.407,
+  "min_average_speed_mps": 4.12,
+  "min_moving_vehicles": 37,
+  "final_30s_average_speed_mps": 6.339,
+  "final_30s_moving_vehicles": 46.07,
+  "vehicles_active": 50,
+  "pedestrians_active": 25,
+  "max_vehicle_stall_s": 22.0,
+  "max_vehicle_stall_id": "vehicle_0028",
+  "max_pedestrian_wait_or_cross_s": 36.88,
+  "max_pedestrian_stall_id": "ped_0037",
+  "pedestrian_crossings_completed": 168,
+  "deadlock_groups_arbitrated": 1,
+  "wait_for_cycles_open_at_end": 0,
+  "vehicle_vehicle_collisions": 0,
+  "vehicle_pedestrian_collisions": 0,
+  "near_misses": 13,
+  "min_separation_m": 0.07,
+  "sim_seconds": 600.0,
+  "wall_seconds": 232.74,
+  "tick_rate_hz": 154.7
+}

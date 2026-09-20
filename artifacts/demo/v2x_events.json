@@ -1,0 +1,236 @@
+{
+  "status": "ok",
+  "tick": 2218,
+  "time": 36.97,
+  "summary": {
+    "total_events": 11,
+    "total_responses": 13,
+    "active_events": 3,
+    "window_size": 11
+  },
+  "events": [
+    {
+      "id": "v2x_000011",
+      "type": "PVM",
+      "description": "Pedestrian Presence Message",
+      "trigger_id": "ped_0018",
+      "trigger_label": "Pedestrian ped_0018",
+      "started_tick": 2200,
+      "started_time": 36.67,
+      "last_tick": 2218,
+      "last_time": 36.97,
+      "receivers": 3,
+      "closed": false,
+      "detail": {
+        "crossing_id": "crosswalk_far_east_ew",
+        "ped_state": "CROSSING"
+      },
+      "responders": [
+        {
+          "id": "vehicle_0031",
+          "response": "YIELD",
+          "speed_before_mps": 5.19,
+          "speed_after_mps": 4.23,
+          "first_tick": 2200
+        }
+      ]
+    },
+    {
+      "id": "v2x_000010",
+      "type": "PVM",
+      "description": "Pedestrian Presence Message",
+      "trigger_id": "ped_0010",
+      "trigger_label": "Pedestrian ped_0010",
+      "started_tick": 2136,
+      "started_time": 35.6,
+      "last_tick": 2217,
+      "last_time": 36.95,
+      "receivers": 2,
+      "closed": false,
+      "detail": {
+        "crossing_id": "crosswalk_etelakatu_b_ew",
+        "ped_state": "WAITING"
+      },
+      "responders": [
+        {
+          "id": "vehicle_0018",
+          "response": "YIELD",
+          "speed_before_mps": 3.98,
+          "speed_after_mps": 0.72,
+          "first_tick": 2136
+        }
+      ]
+    },
+    {
+      "id": "v2x_000009",
+      "type": "EVA",
+      "description": "Emergency Vehicle Alert",
+      "trigger_id": "vehicle_0042",
+      "trigger_label": "Ambulance EV-01",
+      "started_tick": 2098,
+      "started_time": 34.97,
+      "last_tick": 2218,
+      "last_time": 36.97,
+      "receivers": 3,
+      "closed": false,
+      "detail": {},
+      "responders": [
+        {
+          "id": "vehicle_0016",
+          "response": "YIELD",
+          "speed_before_mps": 12.05,
+          "speed_after_mps": 4.22,
+          "first_tick": 2098
+        },
+        {
+          "id": "vehicle_0026",
+          "response": "YIELD",
+          "speed_before_mps": 13.38,
+          "speed_after_mps": 4.68,
+          "first_tick": 2098
+        },
+        {
+          "id": "vehicle_0034",
+          "response": "YIELD",
+          "speed_before_mps": 13.29,
+          "speed_after_mps": 4.65,
+          "first_tick": 2098
+        }
+      ]
+    },
+    {
+      "id": "v2x_000008",
+      "type": "ICA",
+      "description": "Intersection Collision Alert",
+      "trigger_id": "vehicle_0020",
+      "trigger_label": "Vehicle vehicle_0020",
+      "started_tick": 1491,
+      "started_time": 24.85,
+      "last_tick": 1495,
+      "last_time": 24.92,
+      "receivers": 0,
+      "closed": true,
+      "detail": {
+        "intersection_id": "intersection_main",
+        "ttc_s": 5.61,
+        "severity": 0.3
+      },
+      "responders": [
+        {
+          "id": "vehicle_0014",
+          "response": "YIELD",
+          "speed_before_mps": 4.19,
+          "speed_after_mps": 3.11,
+          "first_tick": 1491
+        }
+      ]
+    },
+    {
+      "id": "v2x_000007",
+      "type": "PVM",
+      "description": "Pedestrian Presence Message",
+      "trigger_id": "ped_0013",
+      "trigger_label": "Pedestrian ped_0013",
+      "started_tick": 1387,
+      "started_time": 23.12,
+      "last_tick": 1999,
+      "last_time": 33.32,
+      "receivers": 2,
+      "closed": true,
+      "detail": {
+        "crossing_id": "crosswalk_mid_n_ew",
+        "ped_state": "CROSSING"
+      },
+      "responders": [
+        {
+          "id": "vehicle_0010",
+          "response": "YIELD",
+          "speed_before_mps": 8.09,
+          "speed_after_mps": 0,
+          "first_tick": 1387
+        }
+      ]
+    },
+    {
+      "id": "v2x_000006",
+      "type": "ICA",
+      "description": "Intersection Collision Alert",
+      "trigger_id": "vehicle_0010",
+      "trigger_label": "Vehicle vehicle_0010",
+      "started_tick": 1372,
+      "started_time": 22.87,
+      "last_tick": 1386,
+      "last_time": 23.1,
+      "receivers": 0,
+      "closed": true,
+      "detail": {
+        "intersection_id": "intersection_mid_n",
+        "ttc_s": 3.98,
+        "severity": 0.37
+      },
+      "responders": [
+        {
+          "id": "vehicle_0013",
+          "response": "YIELD",
+          "speed_before_mps": 7.29,
+          "speed_after_mps": 5.26,
+          "first_tick": 1372
+        }
+      ]
+    },
+    {
+      "id": "v2x_000005",
+      "type": "ICA",
+      "description": "Intersection Collision Alert",
+      "trigger_id": "vehicle_0011",
+      "trigger_label": "Vehicle vehicle_0011",
+      "started_tick": 1322,
+      "started_time": 22.03,
+      "last_tick": 1400,
+      "last_time": 23.33,
+      "receivers": 0,
+      "closed": true,
+      "detail": {
+        "intersection_id": "intersection_mid_e",
+        "ttc_s": 4.37,
+        "severity": 0.35
+      },
+      "responders": [
+        {
+          "id": "vehicle_0004",
+          "response": "YIELD",
+          "speed_before_mps": 3.53,
+          "speed_after_mps": 1.62,
+          "first_tick": 1322
+        }
+      ]
+    },
+    {
+      "id": "v2x_000004",
+      "type": "ICA",
+      "description": "Intersection Collision Alert",
+      "trigger_id": "vehicle_0020",
+      "trigger_label": "Vehicle vehicle_0020",
+      "started_tick": 1121,
+      "started_time": 18.68,
+      "last_tick": 1409,
+      "last_time": 23.48,
+      "receivers": 0,
+      "closed": true,
+      "detail": {
+        "intersection_id": "intersection_main",
+        "ttc_s": 3.18,
+        "severity": 0.4
+      },
+      "responders": [
+        {
+          "id": "vehicle_0014",
+          "response": "YIELD",
+          "speed_before_mps": 12.65,
+          "speed_after_mps": 6.99,
+          "first_tick": 1121
+        }
+      ]
+    }
+  ]
+}

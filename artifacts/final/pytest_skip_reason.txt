@@ -1,0 +1,5 @@
+﻿
+SKIPPED [1] tests\test_geometry_and_lifecycle.py:107: no vehicle reached a dead end in this window
+16 passed, 1 skipped in 402.33s (0:06:42)
+
+

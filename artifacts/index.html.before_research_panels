@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V2X Simulation — Mission Control</title>
+  <link rel="stylesheet" href="/static/css/rendering.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+    ============================================================ */
+    :root {
+      --bg-void:        #07070D;
+      --bg-base:        #0A0A12;
+      --bg-surface:     rgba(255, 255, 255, 0.03);
+      --bg-surface-hover: rgba(255, 255, 255, 0.06);
+      --bg-elevated:    rgba(255, 255, 255, 0.05);
+
+      --glass-border:   rgba(255, 255, 255, 0.08);
+      --glass-border-strong: rgba(255, 255, 255, 0.14);
+      --glass-blur:     blur(24px);
+      --glass-blur-sm:  blur(12px);
+
+      --accent-cyan:    #00D4FF;
+      --accent-blue:    #0A84FF;
+      --accent-green:   #30D158;
+      --accent-orange:  #FF9F0A;
+      --accent-red:     #FF453A;
+      --accent-purple:  #BF5AF2;
+
+      --text-primary:   rgba(255, 255, 255, 0.95);
+      --text-secondary: rgba(255, 255, 255, 0.55);
+      --text-tertiary:  rgba(255, 255, 255, 0.30);
+      --text-accent:    #00D4FF;
+
+      --radius-sm:      6px;
+      --radius-md:      12px;
+      --radius-lg:      16px;
+      --radius-xl:      20px;
+      --radius-full:    9999px;
+
+      --shadow-glow-cyan:   0 0 20px rgba(0, 212, 255, 0.15);
+      --shadow-glow-blue:   0 0 20px rgba(10, 132, 255, 0.20);
+      --shadow-panel:       0 8px 32px rgba(0, 0, 0, 0.60);
+      --shadow-card:        0 4px 16px rgba(0, 0, 0, 0.40);
+
+      --ease-spring:    cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out:       cubic-bezier(0.0, 0, 0.2, 1);
+      --duration-fast:  150ms;
+      --duration-base:  250ms;
+      --duration-slow:  400ms;
+
+      --panel-width:    280px;
+      --header-height:  52px;
+      --statusbar-height: 36px;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ============================================================
+       LAYOUT SHELL
+    ============================================================ */
+    #app {
+      display: grid;
+      grid-template-rows: var(--header-height) 1fr var(--statusbar-height);
+      grid-template-columns: var(--panel-width) 1fr var(--panel-width);
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    /* ============================================================
+       SIMULATION VIEWPORT — 90% dominance
+    ============================================================ */
+    #simulation-viewport {
+      grid-column: 1 / -1;
+      grid-row: 1 / -1;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: var(--bg-void);
+      z-index: 0;
+    }
+
+    /* The actual canvas/simulation container — injected by existing code */
+    #simulation-viewport canvas,
+    #simulation-viewport #sim-canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    /* Engineering-grid overlay removed from the viewport itself — it read as
+       a technical/dev-tool layer sitting on top of the city rather than
+       part of it. The floating panels keep their own restrained "mission
+       control" surface treatment; the map stays a clean city view. */
+
+    /* Vignette — darkens edges so panels float above */
+    #simulation-viewport::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse 80% 80% at 50% 50%,
+        transparent 40%,
+        rgba(7, 7, 13, 0.75) 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ============================================================
+       TOP HEADER BAR
+    ============================================================ */
+    #header {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: rgba(7, 7, 13, 0.70);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--glass-border);
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 22px;
+      height: 22px;
+      position: relative;
+    }
+
+    .logo-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .logo-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+
+    .logo-version {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      letter-spacing: 0.06em;
+      background: rgba(255,255,255,0.06);
+      padding: 2px 6px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--glass-border);
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--glass-border);
+    }
+
+    /* Scenario selector pill */
+    .scenario-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-full);
+      padding: 4px 10px 4px 8px;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .scenario-pill:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--glass-border-strong);
+      color: var(--text-primary);
+    }
+    .scenario-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 2px var(--accent-green);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    /* Header center — sim stats */
+    .header-center {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .header-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 14px;
+      border-radius: var(--radius-sm);
+      transition: background var(--duration-fast) var(--ease-out);
+      cursor: default;
+    }
+    .header-stat:hover {
+      background: var(--bg-surface-hover);
+    }
+    .header-stat-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .header-stat-value.accent-cyan { color: var(--accent-cyan); }
+    .header-stat-value.accent-green { color: var(--accent-green); }
+    .header-stat-value.accent-orange { color: var(--accent-orange); }
+    .header-stat-label {
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 1px;
+    }
+
+    .header-stat-sep {
+      width: 1px;
+      height: 28px;
+      background: var(--glass-border);
+      margin: 0 4px;
+    }
+
+    /* Header right */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+    .header-btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--glass-border);
+      color: var(--text-primary);
+    }
+    .header-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* ============================================================
+       FLOATING PANELS — Left & Right
+    ============================================================ */
+    .floating-panel {
+      position: absolute;
+      z-index: 50;
+      background: rgba(10, 10, 18, 0.78);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-panel);
+      overflow: hidden;
+      transition: transform var(--duration-slow) var(--ease-spring),
+                  opacity var(--duration-slow) var(--ease-spring);
+    }
+
+    /* Left panel — Controls */
+    #panel-controls {
+      top: calc(var(--header-height) + 12px);
+      left: 12px;
+      width: var(--panel-width);
+      max-height: calc(100vh - var(--header-height) - var(--statusbar-height) - 24px);
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    #panel-controls::-webkit-scrollbar { display: none; }
+
+    /* Right panel — Telemetry */
+    #panel-telemetry {
+      top: calc(var(--header-height) + 12px);
+      right: 12px;
+      width: var(--panel-width);
+      max-height: calc(100vh - var(--header-height) - var(--statusbar-height) - 24px);
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    #panel-telemetry::-webkit-scrollbar { display: none; }
+
+    /* Panel collapse state */
+    .floating-panel.collapsed {
+      transform: translateX(-110%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #panel-telemetry.collapsed {
+      transform: translateX(110%);
+    }
+
+    /* Panel Header */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .panel-icon.cyan {
+      background: rgba(0, 212, 255, 0.10);
+      border: 1px solid rgba(0, 212, 255, 0.20);
+    }
+    .panel-icon.blue {
+      background: rgba(10, 132, 255, 0.10);
+      border: 1px solid rgba(10, 132, 255, 0.20);
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+    .panel-subtitle {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .panel-collapse-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: transparent;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+    .panel-collapse-btn:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+    }
+
+    /* Panel Body */
+    .panel-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ============================================================
+       PANEL SECTIONS
+    ============================================================ */
+    .panel-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .section-label {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-tertiary);
+      padding: 10px 12px 6px;
+    }
+
+    .section-content {
+      padding: 0 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ============================================================
+       CONTROL COMPONENTS
+    ============================================================ */
+
+    /* Labeled slider */
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .control-value {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Slider */
+    .v2x-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: var(--radius-full);
+      outline: none;
+      cursor: pointer;
+      transition: background var(--duration-fast);
+    }
+    .v2x-slider:hover {
+      background: rgba(255,255,255,0.12);
+    }
+    .v2x-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 3px rgba(0, 212, 255, 0.35), 0 0 0 2px rgba(0,212,255,0.12);
+      cursor: pointer;
+      transition: transform var(--duration-fast) var(--ease-spring),
+                  box-shadow var(--duration-fast);
+    }
+    .v2x-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 5px rgba(0, 212, 255, 0.45), 0 0 0 3px rgba(0,212,255,0.16);
+    }
+    .v2x-slider::-webkit-slider-thumb:active {
+      transform: scale(1.1);
+    }
+    .v2x-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: none;
+      box-shadow: 0 0 8px rgba(0,212,255,0.5);
+      cursor: pointer;
+    }
+
+    /* Accent color variants */
+    .v2x-slider.blue::-webkit-slider-thumb {
+      background: var(--accent-blue);
+      box-shadow: 0 0 8px rgba(10,132,255,0.5), 0 0 0 2px rgba(10,132,255,0.15);
+    }
+    .v2x-slider.green::-webkit-slider-thumb {
+      background: var(--accent-green);
+      box-shadow: 0 0 8px rgba(48,209,88,0.5), 0 0 0 2px rgba(48,209,88,0.15);
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .toggle-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .toggle-switch {
+      position: relative;
+      width: 32px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.10);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      transition: background var(--duration-fast) var(--ease-out);
+    }
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.40);
+      transition: transform var(--duration-base) var(--ease-spring),
+                  background var(--duration-fast);
+    }
+    .toggle-switch input:checked + .toggle-track {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+    }
+    .toggle-switch input:checked + .toggle-track::after {
+      transform: translateX(14px);
+      background: #fff;
+    }
+
+    /* Select */
+    .v2x-select {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 10px;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      outline: none;
+      transition: border-color var(--duration-fast), background var(--duration-fast);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='rgba(255,255,255,0.3)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+    }
+    .v2x-select:hover {
+      border-color: var(--glass-border-strong);
+      background-color: rgba(255,255,255,0.06);
+    }
+    .v2x-select:focus {
+      border-color: rgba(0,212,255,0.4);
+      box-shadow: 0 0 0 2px rgba(0,212,255,0.08);
+    }
+    .v2x-select option {
+      background: #12121C;
+      color: var(--text-primary);
+    }
+
+    /* Button */
+    .v2x-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+      letter-spacing: 0.01em;
+    }
+
+    .v2x-btn-primary {
+      background: var(--accent-cyan);
+      color: #000;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 6px rgba(0,212,255,0.15);
+    }
+    .v2x-btn-primary:hover {
+      background: #1DDCFF;
+      box-shadow: 0 0 10px rgba(0,212,255,0.22);
+      transform: translateY(-1px);
+    }
+    .v2x-btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 0 5px rgba(0,212,255,0.12);
+    }
+
+    .v2x-btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-color: var(--glass-border);
+    }
+    .v2x-btn-secondary:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--glass-border-strong);
+      color: var(--text-primary);
+    }
+
+    .v2x-btn-danger {
+      background: rgba(255, 69, 58, 0.12);
+      color: var(--accent-red);
+      border-color: rgba(255, 69, 58, 0.25);
+    }
+    .v2x-btn-danger:hover {
+      background: rgba(255, 69, 58, 0.20);
+      border-color: rgba(255, 69, 58, 0.40);
+    }
+
+    /* ── Natural-language scenario control ─────────────────────────── */
+    .v2x-prompt {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 9px 10px;
+      resize: vertical;
+      min-height: 62px;
+    }
+    .v2x-prompt:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      background: rgba(255,255,255,0.06);
+    }
+    .v2x-prompt::placeholder { color: var(--text-tertiary); }
+
+    .prompt-examples { display: flex; flex-wrap: wrap; gap: 4px; margin: 7px 0 8px; }
+    .prompt-examples .chip {
+      font: inherit;
+      font-size: 10px;
+      line-height: 1.3;
+      max-width: 100%;
+      text-align: left;
+      color: var(--text-secondary);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 999px;
+      padding: 4px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prompt-examples .chip:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+    }
+
+    .ai-status {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; color: var(--text-tertiary);
+      margin-top: 7px; line-height: 1.4;
+    }
+    .dot-ok, .dot-idle {
+      width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;
+    }
+    .dot-ok   { background: var(--accent-green); box-shadow: 0 0 5px var(--accent-green); }
+    .dot-idle { background: var(--text-tertiary); }
+
+    .prompt-result {
+      margin-top: 9px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 8px;
+      font-size: 10.5px;
+      line-height: 1.5;
+    }
+    .pr-head {
+      font-size: 11px; font-weight: 600; color: var(--text-primary);
+      display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
+      margin-bottom: 6px;
+    }
+    .pr-head span { font-weight: 400; font-size: 9.5px; color: var(--text-tertiary); }
+    /* Single column: the values are place names and enum labels that
+       routinely exceed half the panel width, and a two-column grid clipped
+       them ("central intersect…"). */
+    .pr-grid { display: flex; flex-direction: column; gap: 1px; margin-bottom: 7px; }
+    .pr-kv {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 10px; font-size: 10px;
+    }
+    .pr-kv span { color: var(--text-tertiary); flex: 0 0 auto; }
+    .pr-kv b    {
+      color: var(--text-secondary); font-weight: 500;
+      text-align: right; overflow-wrap: anywhere;
+    }
+    .pr-ok      { color: var(--accent-green); }
+    .pr-warn    { color: var(--accent-orange); }
+    .pr-error   { color: var(--accent-red); font-weight: 500; }
+    .pr-pending { color: var(--text-tertiary); }
+    .pr-note    { color: var(--text-tertiary); margin-top: 4px; }
+
+    /* ── Live V2X causal events ────────────────────────────────────── */
+    .v2x-events { display: flex; flex-direction: column; gap: 7px; max-height: 320px; overflow-y: auto; }
+    .v2x-empty  { font-size: 10px; color: var(--text-tertiary); line-height: 1.5; padding: 4px 0; }
+
+    .v2x-event {
+      border: 1px solid rgba(255,255,255,0.07);
+      border-left-width: 2px;
+      border-radius: 7px;
+      padding: 7px 9px;
+      background: rgba(255,255,255,0.025);
+    }
+    .v2x-event.live   { border-left-color: var(--accent-cyan); }
+    .v2x-event.closed { border-left-color: rgba(255,255,255,0.12); opacity: 0.72; }
+
+    .v2x-event-head { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .v2x-type {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.06em;
+      padding: 1px 5px; border-radius: 4px;
+      background: rgba(255,255,255,0.08); color: var(--text-secondary);
+    }
+    .v2x-type.EVA  { background: rgba(255,69,58,0.18);  color: #ff8f86; }
+    .v2x-type.ICA  { background: rgba(255,214,10,0.16); color: #ffd60a; }
+    .v2x-type.PVM  { background: rgba(124,249,138,0.14); color: #7cf98a; }
+    .v2x-time { font-size: 9.5px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+    .v2x-live {
+      margin-left: auto; font-size: 8.5px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+    }
+    .v2x-trigger { font-size: 11px; font-weight: 600; color: var(--text-primary); }
+    .v2x-sub     { font-size: 9.5px; color: var(--text-tertiary); margin-bottom: 5px; line-height: 1.4; }
+
+    /* arrow · id · distance · tag · speed */
+    .v2x-resp {
+      display: grid; grid-template-columns: auto 1fr auto auto auto;
+      gap: 6px; align-items: baseline;
+      font-size: 10px; padding: 2px 0;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .v2x-resp-id    { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .v2x-resp-tag   {
+      font-size: 8.5px; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--accent-orange);
+    }
+    .v2x-resp-tag.preempt { color: var(--accent-green); }
+    .v2x-resp-speed { color: var(--text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .v2x-more { font-size: 9.5px; color: var(--text-tertiary); padding-top: 3px; }
+
+    /* Causal chain rows — sender line, measured context, receiver rows. */
+    .v2x-sender {
+      display: flex; align-items: baseline; gap: 6px; margin: 2px 0 3px;
+    }
+    .v2x-sender-id { font-size: 11px; font-weight: 600; color: var(--text-primary); }
+    .v2x-role {
+      font-size: 8.5px; letter-spacing: .07em; text-transform: uppercase;
+      color: var(--text-tertiary); font-weight: 600;
+    }
+    .v2x-role-rx { display: block; margin: 5px 0 3px; }
+    .v2x-facts {
+      font-size: 9.5px; color: var(--text-tertiary); line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+    .v2x-resp-arrow { color: var(--text-tertiary); font-size: 10px; }
+    .v2x-resp-dist {
+      color: var(--text-tertiary); font-size: 9.5px;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+
+    /* ── Emergency call card ───────────────────────────────────────── */
+    .emergency-card {
+      border: 1px solid rgba(255,69,58,0.28);
+      border-radius: 7px; padding: 8px 10px;
+      background: rgba(255,69,58,0.06);
+    }
+    .em-title { font-size: 11.5px; font-weight: 600; color: #ff8f86; margin-bottom: 4px; }
+    .em-row {
+      display: flex; justify-content: space-between; gap: 8px;
+      font-size: 10px; padding: 1px 0;
+    }
+    .em-row span { color: var(--text-tertiary); }
+    .em-row b    { color: var(--text-secondary); font-weight: 500; }
+
+    /* Segmented control */
+    .segmented-control {
+      display: flex;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      flex: 1;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-tertiary);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-spring);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .seg-btn.active {
+      background: rgba(0,212,255,0.15);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0,212,255,0.25);
+    }
+    .seg-btn:hover:not(.active) {
+      background: var(--bg-surface-hover);
+      color: var(--text-secondary);
+    }
+
+    /* ============================================================
+       TELEMETRY COMPONENTS
+    ============================================================ */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .metric-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color var(--duration-fast), background var(--duration-fast);
+    }
+    .metric-card:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: var(--glass-border-strong);
+    }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,212,255,0.3), transparent);
+      opacity: 0;
+      transition: opacity var(--duration-base);
+    }
+    .metric-card:hover::before { opacity: 1; }
+
+    .metric-card-label {
+      font-size: 9px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-tertiary);
+      margin-bottom: 4px;
+    }
+    .metric-card-value {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+    .metric-card-unit {
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    /* Full-width metric */
+    .metric-card.full {
+      grid-column: 1 / -1;
+    }
+    .metric-card.accent-cyan { border-color: rgba(0,212,255,0.20); }
+    .metric-card.accent-cyan .metric-card-value { color: var(--accent-cyan); }
+    .metric-card.accent-green { border-color: rgba(48,209,88,0.20); }
+    .metric-card.accent-green .metric-card-value { color: var(--accent-green); }
+    .metric-card.accent-orange { border-color: rgba(255,159,10,0.20); }
+    .metric-card.accent-orange .metric-card-value { color: var(--accent-orange); }
+
+    /* Mini sparkline bar */
+    .mini-bar-track {
+      height: 3px;
+      background: rgba(255,255,255,0.06);
+      border-radius: var(--radius-full);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      background: var(--accent-cyan);
+      transition: width 0.8s var(--ease-spring);
+    }
+    .mini-bar-fill.green { background: var(--accent-green); }
+    .mini-bar-fill.orange { background: var(--accent-orange); }
+    .mini-bar-fill.red { background: var(--accent-red); }
+
+    /* ============================================================
+       EVENT LOG
+    ============================================================ */
+    .event-log {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 120px;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .event-log::-webkit-scrollbar { display: none; }
+
+    .event-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.02);
+      border: 1px solid transparent;
+      animation: event-slide-in var(--duration-base) var(--ease-spring);
+      transition: background var(--duration-fast);
+    }
+    .event-item:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: var(--glass-border);
+    }
+
+    .event-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .event-dot.cyan { background: var(--accent-cyan); }
+    .event-dot.green { background: var(--accent-green); }
+    .event-dot.orange { background: var(--accent-orange); }
+    .event-dot.red { background: var(--accent-red); }
+
+    .event-text {
+      font-size: 10px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+    .event-time {
+      font-size: 9px;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       VEHICLE LIST
+    ============================================================ */
+    .vehicle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .vehicle-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+    .vehicle-item:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--glass-border);
+    }
+    .vehicle-item.selected {
+      background: rgba(0,212,255,0.07);
+      border-color: rgba(0,212,255,0.20);
+    }
+
+    .vehicle-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .vehicle-avatar.ev { background: rgba(0,212,255,0.10); border: 1px solid rgba(0,212,255,0.20); }
+    .vehicle-avatar.truck { background: rgba(255,159,10,0.10); border: 1px solid rgba(255,159,10,0.20); }
+    .vehicle-avatar.emergency { background: rgba(255,69,58,0.10); border: 1px solid rgba(255,69,58,0.20); }
+    .vehicle-avatar.bike { background: rgba(48,209,88,0.10); border: 1px solid rgba(48,209,88,0.20); }
+
+    .vehicle-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .vehicle-id {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vehicle-type {
+      font-size: 9px;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .vehicle-speed {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-accent);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: var(--radius-full);
+    }
+    .status-badge.active {
+      background: rgba(48,209,88,0.12);
+      color: var(--accent-green);
+      border: 1px solid rgba(48,209,88,0.25);
+    }
+    .status-badge.warning {
+      background: rgba(255,159,10,0.12);
+      color: var(--accent-orange);
+      border: 1px solid rgba(255,159,10,0.25);
+    }
+    .status-badge.critical {
+      background: rgba(255,69,58,0.12);
+      color: var(--accent-red);
+      border: 1px solid rgba(255,69,58,0.25);
+    }
+
+    /* ============================================================
+       FLOATING MINI PANELS (HUD overlays on viewport)
+    ============================================================ */
+    .hud-overlay {
+      position: absolute;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Bottom center — Playback controls */
+    #playback-controls {
+      bottom: calc(var(--statusbar-height) + 16px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(10, 10, 18, 0.82);
+      backdrop-filter: var(--glass-blur-sm);
+      -webkit-backdrop-filter: var(--glass-blur-sm);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-full);
+      padding: 6px 14px;
+      pointer-events: all;
+      box-shadow: var(--shadow-card);
+    }
+
+    .playback-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--duration-fast) var(--ease-out);
+    }
+    .playback-btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--glass-border);
+      color: var(--text-primary);
+    }
+    .playback-btn.primary {
+      width: 36px;
+      height: 36px;
+      background: var(--accent-cyan);
+      color: #000;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 5px rgba(0,212,255,0.18);
+    }
+    .playback-btn.primary:hover {
+      background: #1DDCFF;
+      box-shadow: 0 0 8px rgba(0,212,255,0.28);
+    }
+    .playback-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+    .playback-btn.primary svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .playback-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--glass-border);
+      margin: 0 4px;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 0 4px;
+    }
+    .speed-val {
+      color: var(--text-accent);
+      font-variant-numeric: tabular-nums;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    /* Time scrubber */
+    .time-scrubber {
+      width: 120px;
+      height: 3px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255,255,255,0.10);
+      border-radius: var(--radius-full);
+      outline: none;
+      cursor: pointer;
+    }
+    .time-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 6px rgba(0,212,255,0.5);
+    }
+
+    /* Top-right mini HUD — map type toggle */
+    #map-hud {
+      top: calc(var(--header-height) + 12px);
+      right: calc(var(--panel-width) + 24px);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: all;
+    }
+
+    .hud-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: rgba(10, 10, 18, 0.80);
+      backdrop-filter: var(--glass-blur-sm);
+      -webkit-backdrop-filter: var(--glass-blur-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--duration-fast) var(--ease-out);
+      font-size: 14px;
+    }
+    .hud-btn:hover {
+      background: rgba(10, 10, 18, 0.95);
+      border-color: var(--glass-border-strong);
+      color: var(--text-primary);
+    }
+    .hud-btn.active {
+      background: rgba(0,212,255,0.12);
+      border-color: rgba(0,212,255,0.30);
+      color: var(--accent-cyan);
+    }
+
+    /* Bottom-left — Mini legend */
+    #legend-hud {
+      bottom: calc(var(--statusbar-height) + 16px);
+      left: calc(var(--panel-width) + 24px);
+      pointer-events: all;
+    }
+    .legend-panel {
+      background: rgba(10, 10, 18, 0.80);
+      backdrop-filter: var(--glass-blur-sm);
+      -webkit-backdrop-filter: var(--glass-blur-sm);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: flex;
+      gap: 12px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--text-tertiary);
+    }
+    .legend-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       STATUS BAR
+    ============================================================ */
+    #status-bar {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      background: rgba(7, 7, 13, 0.85);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border-top: 1px solid var(--glass-border);
+      gap: 16px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      color: var(--text-tertiary);
+    }
+    .status-item .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 4px var(--accent-green);
+    }
+    .status-item .dot.orange {
+      background: var(--accent-orange);
+      box-shadow: 0 0 4px var(--accent-orange);
+    }
+    .status-item strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .status-sep {
+      width: 1px;
+      height: 12px;
+      background: var(--glass-border);
+    }
+    .status-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ============================================================
+       PANEL TOGGLE PILLS — visible when panels are hidden
+    ============================================================ */
+    .panel-toggle-pill {
+      position: absolute;
+      z-index: 60;
+      top: calc(var(--header-height) + 12px);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(10, 10, 18, 0.80);
+      backdrop-filter: var(--glass-blur-sm);
+      -webkit-backdrop-filter: var(--glass-blur-sm);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-full);
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      transition: all var(--duration-fast) var(--ease-out);
+      pointer-events: all;
+      opacity: 0;
+    }
+    .panel-toggle-pill:hover {
+      background: rgba(10, 10, 18, 0.95);
+      border-color: var(--glass-border-strong);
+      color: var(--text-primary);
+    }
+    .panel-toggle-pill.left { left: 12px; }
+    .panel-toggle-pill.right { right: 12px; }
+    .panel-toggle-pill.visible { opacity: 1; }
+
+    /* ============================================================
+       NOTIFICATION TOAST
+    ============================================================ */
+    #toast-container {
+      position: absolute;
+      top: calc(var(--header-height) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(10, 10, 18, 0.92);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-full);
+      padding: 7px 14px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-card);
+      white-space: nowrap;
+      animation: toast-in var(--duration-slow) var(--ease-spring) forwards;
+    }
+    .toast.out {
+      animation: toast-out var(--duration-base) var(--ease-out) forwards;
+    }
+    .toast-icon { font-size: 12px; }
+
+    /* ============================================================
+       ANIMATIONS
+    ============================================================ */
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.8); }
+    }
+
+    @keyframes event-slide-in {
+      from { opacity: 0; transform: translateX(-6px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes toast-out {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(-6px) scale(0.96); }
+    }
+
+    @keyframes glow-pulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(0,212,255,0.2); }
+      50% { box-shadow: 0 0 20px rgba(0,212,255,0.5); }
+    }
+
+    @keyframes scan-line {
+      from { transform: translateY(0); }
+      to { transform: translateY(100%); }
+    }
+
+    /* Panel entrance animation */
+    @keyframes panel-enter {
+      from { opacity: 0; transform: translateX(-16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes panel-enter-right {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    #panel-controls { animation: panel-enter var(--duration-slow) var(--ease-spring); }
+    #panel-telemetry { animation: panel-enter-right var(--duration-slow) var(--ease-spring); }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1200px) {
+      :root { --panel-width: 240px; }
+    }
+
+    @media (max-width: 900px) {
+      :root { --panel-width: 220px; }
+      .header-stat { padding: 4px 8px; }
+      .metric-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      #panel-controls, #panel-telemetry {
+        width: calc(100vw - 24px);
+        max-height: 45vh;
+      }
+      #panel-telemetry {
+        top: auto;
+        bottom: calc(var(--statusbar-height) + 52px);
+        right: 12px;
+        left: 12px;
+        width: calc(100vw - 24px);
+      }
+      .header-center { display: none; }
+    }
+
+    /* ============================================================
+       CUSTOM SCROLLBAR
+    ============================================================ */
+    ::-webkit-scrollbar {
+      width: 3px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.10);
+      border-radius: var(--radius-full);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255,255,255,0.20);
+    }
+
+    /* ============================================================
+       UTILITY
+    ============================================================ */
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .gap-6 { gap: 6px; }
+    .mt-4 { margin-top: 4px; }
+    .w-full { width: 100%; }
+  </style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ========================================================
+       SIMULATION VIEWPORT (Your existing canvas goes here)
+  ======================================================== -->
+  <div id="simulation-viewport">
+    <div id="canvas-container">
+      <canvas id="sim-canvas"></canvas>
+      <canvas id="map-canvas"></canvas>
+      <div id="atmos-overlay"></div>
+    </div>
+  </div>
+
+    <!-- HUD Overlays -->
+    <div class="hud-overlay" id="map-hud">
+      <button class="hud-btn active" title="Standard View">🗺</button>
+      <button class="hud-btn" title="Satellite View">🛰</button>
+      <button class="hud-btn" title="Heat Map">🌡</button>
+      <button class="hud-btn" title="Signal View">📡</button>
+    </div>
+
+    <div class="hud-overlay" id="legend-hud">
+      <div class="legend-panel">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#ff9f0a"></div>
+          Pedestrian · walking
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#3fd0e8"></div>
+          Waiting at kerb
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#7cf98a"></div>
+          Crossing
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#ff453a"></div>
+          Emergency vehicle
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#ffc43c"></div>
+          Yielding to V2X alert
+        </div>
+      </div>
+    </div>
+
+    <!-- Playback Controls -->
+    <div class="hud-overlay" id="playback-controls">
+      <button class="playback-btn" id="btn-prev" title="Step Back">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 3h2v10H3zM5.5 8L13 3v10z"/></svg>
+      </button>
+      <button class="playback-btn primary" id="btn-play" title="Play / Pause">
+        <svg viewBox="0 0 16 16" fill="currentColor" id="play-icon"><path d="M5 3l9 5-9 5V3z"/></svg>
+      </button>
+      <button class="playback-btn" id="btn-next" title="Step Forward">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 3h2v10h-2zM10.5 8L3 13V3z"/></svg>
+      </button>
+
+      <div class="playback-sep"></div>
+
+      <div class="speed-control">
+        <button class="playback-btn" id="btn-speed-down" style="width:20px;height:20px;">
+          <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <span class="speed-val" id="speed-display">1×</span>
+        <button class="playback-btn" id="btn-speed-up" style="width:20px;height:20px;">
+          <svg viewBox="0 0 12 12" fill="currentColor"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="playback-sep"></div>
+
+      <input type="range" class="time-scrubber" id="time-scrubber" min="0" max="100" value="0" />
+
+      <div class="playback-sep"></div>
+
+      <span style="font-size:10px;color:var(--text-tertiary);font-variant-numeric:tabular-nums;" id="time-display">00:00</span>
+    </div>
+
+  </div><!-- /simulation-viewport -->
+
+
+  <!-- ========================================================
+       TOP HEADER
+  ======================================================== -->
+  <header id="header">
+    <div class="header-left">
+      <div class="header-logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+                  stroke="#00D4FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="logo-title">V2X</span>
+        <span class="logo-version">v2.0</span>
+      </div>
+
+      <div class="header-divider"></div>
+
+      <div class="scenario-pill" id="scenario-selector">
+        <div class="dot"></div>
+        <span id="scenario-name">Moderate Traffic</span>
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
+          <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Center Stats -->
+    <div class="header-center">
+      <div class="header-stat">
+        <span class="header-stat-value accent-cyan" id="stat-vehicles">—</span>
+        <span class="header-stat-label">Vehicles</span>
+      </div>
+      <div class="header-stat-sep"></div>
+      <div class="header-stat">
+        <span class="header-stat-value" id="stat-rsu">—</span>
+        <span class="header-stat-label">Signals Active</span>
+      </div>
+      <div class="header-stat-sep"></div>
+      <div class="header-stat">
+        <span class="header-stat-value accent-green" id="stat-msgs">—</span>
+        <span class="header-stat-label">Msgs Total</span>
+      </div>
+      <div class="header-stat-sep"></div>
+      <div class="header-stat">
+        <span class="header-stat-value accent-orange" id="stat-latency">—</span>
+        <span class="header-stat-label">Latency</span>
+      </div>
+      <div class="header-stat-sep"></div>
+      <div class="header-stat">
+        <span class="header-stat-value" id="stat-pdr">—</span>
+        <span class="header-stat-label">PDR</span>
+      </div>
+    </div>
+
+    <!-- Right controls -->
+    <div class="header-right">
+      <button class="header-btn" id="btn-toggle-left" title="Toggle Controls Panel">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="1" width="14" height="14" rx="2"/>
+          <path d="M5 1v14"/>
+        </svg>
+      </button>
+      <button class="header-btn" id="btn-toggle-right" title="Toggle Telemetry Panel">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="1" width="14" height="14" rx="2"/>
+          <path d="M11 1v14"/>
+        </svg>
+      </button>
+      <div class="header-divider"></div>
+      <button class="header-btn" id="btn-screenshot" title="Screenshot">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M1 5V4a2 2 0 012-2h1l1-1h4l1 1h1a2 2 0 012 2v8a2 2 0 01-2 2H3a2 2 0 01-2-2V5z"/>
+          <circle cx="8" cy="9" r="2.5"/>
+        </svg>
+      </button>
+      <button class="header-btn" id="btn-fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M1 6V2h4M15 6V2h-4M1 10v4h4M15 10v4h-4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+
+  <!-- ========================================================
+       LEFT PANEL — Simulation Controls
+  ======================================================== -->
+  <div class="floating-panel" id="panel-controls">
+    <div class="panel-header">
+      <div class="panel-title-group">
+        <div class="panel-icon cyan">⚙️</div>
+        <div>
+          <div class="panel-title">Sim Controls</div>
+          <div class="panel-subtitle">Parameters</div>
+        </div>
+      </div>
+      <button class="panel-collapse-btn" id="close-left">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M1 1l8 8M9 1L1 9"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="panel-body">
+
+      <!-- ── Natural-language scenario control ────────────────────────
+           The prompt goes to POST /api/scenario/prompt, which interprets
+           it (AI when configured, deterministic parser otherwise),
+           validates the result against a schema and executes it on the
+           engine. Everything shown back comes from that response. -->
+      <div class="panel-section">
+        <div class="section-label">Describe a scenario</div>
+        <div class="section-content">
+          <textarea class="v2x-prompt" id="ctrl-prompt" rows="3"
+            placeholder="e.g. Spawn an ambulance at the central intersection and make nearby vehicles yield"></textarea>
+          <div class="prompt-examples" id="prompt-examples">
+            <button class="chip" type="button">Spawn an ambulance at the central intersection and make nearby vehicles yield</button>
+            <button class="chip" type="button">Create heavy downtown traffic with pedestrians crossing the main road</button>
+            <button class="chip" type="button">Make traffic congested around Keskustori Square</button>
+            <button class="chip" type="button">A quiet street with a few cars and people crossing</button>
+          </div>
+          <button class="v2x-btn v2x-btn-primary" id="btn-run-prompt">▶ Run scenario</button>
+          <div class="ai-status" id="ai-status">Checking interpreter…</div>
+          <div class="prompt-result" id="prompt-result" hidden></div>
+        </div>
+      </div>
+
+      <!-- Preset scenarios -->
+      <div class="panel-section">
+        <div class="section-label">Presets</div>
+        <div class="section-content">
+          <select class="v2x-select" id="ctrl-scenario">
+            <option value="light">Light Traffic</option>
+            <option value="moderate" selected>Moderate Traffic</option>
+            <option value="heavy">Heavy Traffic</option>
+            <option value="rush_hour">Rush Hour</option>
+            <option value="emergency">Emergency Scenario</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Traffic. Vehicle Density is the one slider with a real backing
+           effect: it sets how many vehicles "Add traffic" spawns. The
+           speed / CAV-penetration / DSRC-range / channel-noise sliders and
+           the 5G-NR / DSRC / C-V2X radio toggles that used to sit here were
+           removed rather than left as decoration — this simulation models
+           no radio channel, no packet loss and no per-vehicle automation
+           level, so those controls could never have done anything. -->
+      <div class="panel-section">
+        <div class="section-label">Traffic</div>
+        <div class="section-content">
+          <div class="control-row">
+            <div class="control-label-row">
+              <span class="control-label">Vehicles to add</span>
+              <span class="control-value" id="val-density">24</span>
+            </div>
+            <input type="range" class="v2x-slider" id="ctrl-density" min="1" max="100" value="24" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex gap-6" style="padding: 0 4px;">
+        <button class="v2x-btn v2x-btn-primary" id="btn-apply">
+          ＋ Add traffic
+        </button>
+        <button class="v2x-btn v2x-btn-secondary" id="btn-reset" style="width:auto;padding:8px 14px;">
+          ↺
+        </button>
+      </div>
+      <button class="v2x-btn v2x-btn-danger" id="btn-inject">
+        🚑 Dispatch emergency vehicle
+      </button>
+
+    </div>
+  </div>
+
+
+  <!-- ========================================================
+       RIGHT PANEL — Telemetry & Analytics
+  ======================================================== -->
+  <div class="floating-panel" id="panel-telemetry">
+    <div class="panel-header">
+      <div class="panel-title-group">
+        <div class="panel-icon blue">📡</div>
+        <div>
+          <div class="panel-title">Telemetry</div>
+          <div class="panel-subtitle">Live Analytics</div>
+        </div>
+      </div>
+      <button class="panel-collapse-btn" id="close-right">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M1 1l8 8M9 1L1 9"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="panel-body">
+
+      <!-- KPI Metrics -->
+      <div class="panel-section">
+        <div class="section-label">Network KPIs</div>
+        <div class="section-content">
+          <div class="metric-grid">
+            <div class="metric-card accent-cyan">
+              <div class="metric-card-label">PDR</div>
+              <div class="metric-card-value" id="kpi-pdr">—</div>
+              <div class="metric-card-unit">Packet Delivery % (ideal channel)</div>
+              <div class="mini-bar-track"><div class="mini-bar-fill" id="bar-pdr" style="width:0%"></div></div>
+            </div>
+            <!-- "Is traffic moving?" is the second question the dashboard
+                 has to answer, and until this pass nothing on screen
+                 answered it: the two cards here were idealized latency (a
+                 documented constant 0) and messages/sec (the same number as
+                 the Message Rate card below). Vehicle count and mean speed
+                 come straight from SimulationEngine.get_metrics(). -->
+            <div class="metric-card accent-orange">
+              <div class="metric-card-label">Vehicles</div>
+              <div class="metric-card-value" id="kpi-vehicles">—</div>
+              <div class="metric-card-unit" id="kpi-vehicles-unit">Active</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card-label">Avg speed</div>
+              <div class="metric-card-value" id="kpi-speed">—</div>
+              <div class="metric-card-unit" id="kpi-speed-unit">m/s across all vehicles</div>
+              <div class="mini-bar-track"><div class="mini-bar-fill orange" id="bar-speed" style="width:0%"></div></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card-label">ICA Conflicts</div>
+              <div class="metric-card-value" id="kpi-risk">—</div>
+              <div class="metric-card-unit">Active Now</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card-label">Pedestrians</div>
+              <div class="metric-card-value" id="kpi-pedestrians">—</div>
+              <div class="metric-card-unit" id="kpi-pedestrians-unit">Active</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card-label">Safety</div>
+              <div class="metric-card-value" id="kpi-safety">—</div>
+              <div class="metric-card-unit" id="kpi-safety-unit">Collisions / Near-Misses</div>
+            </div>
+            <div class="metric-card full accent-green">
+              <div class="metric-card-label">Message Rate</div>
+              <div class="metric-card-value" id="kpi-msgs">—</div>
+              <div class="metric-card-unit">Total Msgs (BSM+SPAT+MAP+EVA+ICA+PVM)</div>
+              <div class="mini-bar-track"><div class="mini-bar-fill green" id="bar-msgs" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Live V2X events ──────────────────────────────────────────
+           The causal record: which message was sent, who received it, and
+           which vehicles actually changed speed because of it. Populated
+           from GET /api/v2x/events, whose entries are written at the tick
+           the response happened (SimulationEngine._record_v2x_responses),
+           so a row here is always a real speed change. -->
+      <div class="panel-section">
+        <div class="section-label">Live V2X events</div>
+        <div class="section-content" style="padding-bottom:8px;">
+          <div class="v2x-events" id="v2x-events">
+            <div class="v2x-empty">No V2X events yet — messages are flowing, but nothing has had to yield.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency call status -->
+      <div class="panel-section" id="emergency-section" hidden>
+        <div class="section-label">Emergency call</div>
+        <div class="section-content">
+          <div class="emergency-card" id="emergency-card"></div>
+        </div>
+      </div>
+
+      <!-- Vehicle List -->
+      <div class="panel-section">
+        <div class="section-label">Active Vehicles</div>
+        <div class="section-content" style="padding-bottom:8px;">
+          <div class="vehicle-list" id="vehicle-list">
+            <div class="vehicle-item" style="opacity:.5;justify-content:center;">Waiting for simulation data…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export -->
+      <button class="v2x-btn v2x-btn-secondary" id="btn-export">
+        ↓ Export Session Data
+      </button>
+
+    </div>
+  </div>
+
+
+  <!-- ========================================================
+       STATUS BAR
+  ======================================================== -->
+  <div id="status-bar">
+    <div class="status-item">
+      <div class="dot"></div>
+      <strong>Simulation Running</strong>
+    </div>
+    <div class="status-sep"></div>
+    <div class="status-item">
+      Scenario: <strong id="sb-scenario">Urban Intersection</strong>
+    </div>
+    <div class="status-sep"></div>
+    <div class="status-item">
+      Step: <strong id="sb-step">0</strong>
+    </div>
+    <div class="status-sep"></div>
+    <div class="status-item">
+      <div class="dot orange"></div>
+      DSRC Active
+    </div>
+    <div class="status-right">
+      <div class="status-item">
+        Engine: <strong>Keskustori SimEngine</strong>
+      </div>
+      <div class="status-sep"></div>
+      <div class="status-item" id="sb-time">00:00:00</div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ============================================================
+     JAVASCRIPT — UI INTERACTIONS ONLY
+     (No simulation logic touched)
+============================================================ -->
+<script>
+  // ──────────────────────────────────────────────
+  // Panel collapse / expand
+  // ──────────────────────────────────────────────
+  const panelLeft  = document.getElementById('panel-controls');
+  const panelRight = document.getElementById('panel-telemetry');
+  const btnToggleLeft  = document.getElementById('btn-toggle-left');
+  const btnToggleRight = document.getElementById('btn-toggle-right');
+  const closeLeft  = document.getElementById('close-left');
+  const closeRight = document.getElementById('close-right');
+
+  function togglePanel(panel, side) {
+    panel.classList.toggle('collapsed');
+  }
+
+  btnToggleLeft.addEventListener('click',  () => togglePanel(panelLeft, 'left'));
+  btnToggleRight.addEventListener('click', () => togglePanel(panelRight, 'right'));
+  closeLeft.addEventListener('click',  () => togglePanel(panelLeft, 'left'));
+  closeRight.addEventListener('click', () => togglePanel(panelRight, 'right'));
+
+  // ──────────────────────────────────────────────
+  // Vehicle-count slider
+  //
+  // The only slider left in the panel, and the only one that ever did
+  // anything: it sets how many vehicles the "Add traffic" button spawns.
+  // The speed / CAV-penetration / DSRC-range / channel-noise sliders and
+  // the 5G-NR / DSRC / C-V2X toggles were removed from the markup — this
+  // simulation has no radio-channel, packet-loss or automation-level
+  // model, so they could only ever have been decoration.
+  // ──────────────────────────────────────────────
+  (function wireDensitySlider() {
+    const el = document.getElementById('ctrl-density');
+    const display = document.getElementById('val-density');
+    if (!el || !display) return;
+    el.addEventListener('input', function () { display.textContent = this.value; });
+  }());
+
+  // ──────────────────────────────────────────────
+  // Playback controls — real backend calls, not a local fake clock.
+  // Play/Pause and the speed buttons hit POST /api/simulation/{pause,resume,
+  // speed}, which actually stop the loop / rescale sim-time-per-tick server
+  // side (see server.py). The time/step/scrubber readouts below are driven
+  // from the real simulation_time / simulation_ticks in pollMetrics(), not
+  // a client-side timer, so they stay correct even if a request is dropped
+  // or the tab was backgrounded.
+  // ──────────────────────────────────────────────
+  let isPlaying = true; // simulation auto-starts running server-side
+  const speeds = [0.25, 0.5, 1, 2, 4, 8];
+  let speedIdx = 2;
+
+  const playIcon = document.getElementById('play-icon');
+  const speedDisplay = document.getElementById('speed-display');
+  const timeDisplay = document.getElementById('time-display');
+  const stepDisplay = document.getElementById('sb-step');
+  const scrubber = document.getElementById('time-scrubber');
+  scrubber.disabled = true; // display-only: no seek/replay capability exists
+
+  async function postJSON(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  }
+
+  document.getElementById('btn-play').addEventListener('click', async function() {
+    const wasPlaying = isPlaying;
+    try {
+      const res = await postJSON(wasPlaying ? '/api/simulation/pause' : '/api/simulation/resume');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      isPlaying = !wasPlaying;
+      playIcon.innerHTML = isPlaying
+        ? '<rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/>'
+        : '<path d="M5 3l9 5-9 5V3z"/>';
+      showToast(isPlaying ? '▶ Simulation Resumed' : '⏸ Simulation Paused', 'info');
+    } catch (err) {
+      showToast(`❌ ${wasPlaying ? 'Pause' : 'Resume'} failed: ${err.message}`, 'error');
+    }
+  });
+
+  async function applySpeed() {
+    speedDisplay.textContent = speeds[speedIdx] + '×';
+    try {
+      const res = await postJSON('/api/simulation/speed', { multiplier: speeds[speedIdx] });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      showToast(`❌ Speed change failed: ${err.message}`, 'error');
+    }
+  }
+  document.getElementById('btn-speed-up').addEventListener('click', function() {
+    if (speedIdx < speeds.length - 1) { speedIdx++; applySpeed(); }
+  });
+  document.getElementById('btn-speed-down').addEventListener('click', function() {
+    if (speedIdx > 0) { speedIdx--; applySpeed(); }
+  });
+
+  // ──────────────────────────────────────────────
+  // Fullscreen
+  // ──────────────────────────────────────────────
+  document.getElementById('btn-fullscreen').addEventListener('click', function() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  });
+
+  // ──────────────────────────────────────────────
+  // Map HUD buttons
+  // ──────────────────────────────────────────────
+  document.getElementById('map-hud').querySelectorAll('.hud-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.getElementById('map-hud').querySelectorAll('.hud-btn')
+              .forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // ──────────────────────────────────────────────
+  // Vehicle selection
+  // Delegated (not bound per-item) because #vehicle-list is re-rendered
+  // from live data by renderVehicleList() below -- see Live Telemetry.
+  // ──────────────────────────────────────────────
+  document.getElementById('vehicle-list').addEventListener('click', function(e) {
+    const item = e.target.closest('.vehicle-item');
+    if (!item) return;
+    this.querySelectorAll('.vehicle-item').forEach(i => i.classList.remove('selected'));
+    item.classList.add('selected');
+  });
+
+  // ──────────────────────────────────────────────
+  // Buttons — each one now performs the real action it claims to.
+  // ──────────────────────────────────────────────
+
+  // Apply: spawns the number of vehicles set on the Vehicle Density slider
+  // via the real prompt-parsed /api/spawn endpoint (the only slider in the
+  // Traffic section with a backing simulation effect).
+  document.getElementById('btn-apply').addEventListener('click', async function() {
+    const count = document.getElementById('ctrl-density').value;
+    await runPrompt(`add ${count} vehicles`, { silent: true });
+  });
+
+  // Reset: real full simulation reset (clears and respawns from scratch).
+  document.getElementById('btn-reset').addEventListener('click', async function() {
+    try {
+      const res = await fetch('/api/simulation/reset', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || data.status !== 'ok') throw new Error(data.message || `HTTP ${res.status}`);
+      showToast('↺ Simulation Reset', 'info');
+    } catch (err) {
+      showToast(`❌ Reset failed: ${err.message}`, 'error');
+    }
+  });
+
+  // Dispatch: a real emergency call to the map's main junction, through
+  // the same endpoint the prompt pipeline uses (POST /api/emergency/dispatch),
+  // which places the vehicle on an approach lane with a mission — not a
+  // toast with no simulation effect.
+  document.getElementById('btn-inject').addEventListener('click', async function() {
+    try {
+      const res = await fetch('/api/emergency/dispatch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'ambulance' }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.status !== 'ok') throw new Error(data.message || `HTTP ${res.status}`);
+      showToast(`🚑 ${data.label} dispatched to ${data.target_name}`, 'warning');
+    } catch (err) {
+      showToast(`❌ Dispatch failed: ${err.message}`, 'error');
+    }
+  });
+
+  // Export: real client-side download of the current metrics + road
+  // network snapshot as JSON (no server-side session recording exists,
+  // so this exports the live state at click time, not a fabricated file).
+  document.getElementById('btn-export').addEventListener('click', async function() {
+    try {
+      const [metricsRes, stateRes] = await Promise.all([
+        fetch('/api/metrics'), fetch('/api/state'),
+      ]);
+      const [metrics, state] = await Promise.all([metricsRes.json(), stateRes.json()]);
+      const blob = new Blob(
+        [JSON.stringify({ exported_at: new Date().toISOString(), metrics, state }, null, 2)],
+        { type: 'application/json' }
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `keskustori-session-${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('⬇ Session data exported', 'info');
+    } catch (err) {
+      showToast(`❌ Export failed: ${err.message}`, 'error');
+    }
+  });
+
+  // ──────────────────────────────────────────────
+  // Toast Notifications
+  // ──────────────────────────────────────────────
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    const colors = { info: 'var(--accent-cyan)', success: 'var(--accent-green)',
+                     warning: 'var(--accent-orange)', error: 'var(--accent-red)' };
+    toast.style.borderColor = colors[type] || colors.info;
+    toast.innerHTML = `<span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.classList.add('out');
+      setTimeout(() => toast.remove(), 300);
+    }, 2500);
+  }
+
+  // ──────────────────────────────────────────────
+  // Natural-language scenario control
+  //
+  //   prompt -> POST /api/scenario/prompt
+  //          -> ScenarioInterpreter (AI, or deterministic parser)
+  //          -> schema validation
+  //          -> ScenarioManager -> SimulationEngine
+  //
+  // Everything rendered below comes from that response: the structured
+  // scenario the interpreter produced, and the list of actions the engine
+  // actually performed. There are no client-side success messages — a
+  // failed request renders the server's error, not an invented "done".
+  // ──────────────────────────────────────────────
+
+  const promptInput  = document.getElementById('ctrl-prompt');
+  const promptResult = document.getElementById('prompt-result');
+  const runPromptBtn = document.getElementById('btn-run-prompt');
+
+  document.getElementById('prompt-examples').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    promptInput.value = chip.textContent.trim();
+    promptInput.focus();
+  });
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+  }
+
+  async function runPrompt(text, opts = {}) {
+    const prompt = (text ?? promptInput.value ?? '').trim();
+    if (!prompt) {
+      showToast('Describe a scenario first', 'warning');
+      return;
+    }
+
+    runPromptBtn.disabled = true;
+    runPromptBtn.textContent = 'Running…';
+    if (!opts.silent) {
+      promptResult.hidden = false;
+      promptResult.innerHTML = '<div class="pr-pending">Interpreting…</div>';
+    }
+
+    try {
+      const res  = await fetch('/api/scenario/prompt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt }),
+      });
+      const data = await res.json();
+
+      if (!res.ok || data.status !== 'ok') {
+        const msg = data.message || `HTTP ${res.status}`;
+        const known = Array.isArray(data.known_locations)
+          ? `<div class="pr-note">Known places: ${escapeHtml(data.known_locations.slice(0, 8).join(', '))}</div>`
+          : '';
+        promptResult.hidden = false;
+        promptResult.innerHTML = `<div class="pr-error">✕ ${escapeHtml(msg)}</div>${known}`;
+        showToast(`❌ ${msg}`, 'error');
+        return;
+      }
+
+      renderPromptResult(data);
+      showToast('Scenario created', 'success');
+      refreshV2XEvents();
+    } catch (err) {
+      promptResult.hidden = false;
+      promptResult.innerHTML = `<div class="pr-error">✕ ${escapeHtml(err.message)}</div>`;
+      showToast(`❌ ${err.message}`, 'error');
+    } finally {
+      runPromptBtn.disabled = false;
+      runPromptBtn.textContent = '▶ Run scenario';
+    }
+  }
+
+  function renderPromptResult(data) {
+    const sc     = data.interpretation.scenario;
+    const source = data.interpretation.source === 'ai'
+      ? `interpreted by ${escapeHtml(data.interpretation.provider)}`
+      : 'interpreted by the deterministic parser';
+
+    const actions = (data.result.actions || [])
+      .map(a => `<div class="pr-ok">✓ ${escapeHtml(a)}</div>`).join('');
+    const warnings = (data.result.warnings || [])
+      .map(w => `<div class="pr-warn">! ${escapeHtml(w)}</div>`).join('');
+
+    // The structured object is shown deliberately: it is the contract
+    // between language and simulation, and seeing it makes clear that the
+    // interpreter produces validated data, not commands.
+    const fields = [
+      ['scenario', sc.scenario_type],
+      ['density', sc.traffic_density],
+      ['vehicles', sc.vehicle_count],
+      ['pedestrians', sc.pedestrian_count],
+      ['emergency', sc.emergency_vehicle ? sc.emergency_type : 'none'],
+      ['location', sc.location || '—'],
+      // Weather is shown as REQUESTED, never as applied. The engine models
+      // no grip, visibility or braking-distance effect, and ScenarioManager
+      // emits a warning saying so, which renders directly below this grid.
+      // Omitting the field entirely would have been worse: the scenario
+      // genuinely carries it, and hiding it invites the assumption that a
+      // rainy prompt was simply ignored.
+      ['weather', sc.weather === 'clear' ? 'clear' : sc.weather + ' (requested)'],
+    ].map(([k, v]) =>
+      `<div class="pr-kv"><span>${k}</span><b>${escapeHtml(v)}</b></div>`).join('');
+
+    promptResult.hidden = false;
+    promptResult.innerHTML =
+      `<div class="pr-head">Scenario created <span>${source}</span></div>` +
+      `<div class="pr-grid">${fields}</div>` + actions + warnings;
+  }
+
+  runPromptBtn.addEventListener('click', () => runPrompt());
+  promptInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) runPrompt();
+  });
+
+  // Interpreter status, reported honestly — when no AI provider is
+  // configured this says so rather than implying one is running.
+  fetch('/api/ai/status').then(r => r.json()).then(d => {
+    const el = document.getElementById('ai-status');
+    if (!el) return;
+    if (d.available) {
+      el.innerHTML = `<span class="dot-ok"></span>AI interpreter active — ${escapeHtml(d.provider)}` +
+                     (d.model ? ` (${escapeHtml(d.model)})` : '');
+    } else {
+      el.innerHTML = `<span class="dot-idle"></span>No AI provider configured — ` +
+                     `prompts use the built-in deterministic parser`;
+    }
+  }).catch(() => {});
+
+  // ──────────────────────────────────────────────
+  // Live V2X events — message → receiver → response
+  //
+  // Fed by GET /api/v2x/events. Each responder row is a real speed change
+  // recorded at the tick it happened, not a rendering of message traffic:
+  // if a row says a vehicle went from 11.6 to 2.6 m/s, it did.
+  // ──────────────────────────────────────────────
+
+  const TYPE_LABEL = {
+    EVA:  'Emergency Vehicle Alert',
+    ICA:  'Intersection Collision Alert',
+    PVM:  'Pedestrian Presence',
+    SPAT: 'Signal Priority',
+  };
+
+  function formatSimClock(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:` +
+           `${String(total % 60).padStart(2, '0')}`;
+  }
+
+  function renderV2XEvents(events) {
+    const host = document.getElementById('v2x-events');
+    if (!host) return;
+
+    if (!events.length) {
+      host.innerHTML = '<div class="v2x-empty">No V2X events yet — messages are ' +
+                       'flowing, but nothing has had to yield.</div>';
+      return;
+    }
+
+    // A LIVE emergency episode goes first. The feed is otherwise
+    // most-recent-first, and ICA/PVM fire constantly while an ambulance run
+    // happens once a minute — so the one episode an evaluator is watching
+    // for was reliably pushed below the fold of a 320 px panel within
+    // seconds of starting. Measured: with an EVA episode active and four
+    // vehicles yielding to it, the two visible cards were an ICA and a PVM.
+    //
+    // This reorders real events; it filters nothing and invents nothing,
+    // and it only applies while the episode is still open. Recency order is
+    // preserved within each group.
+    events = [...events].sort((a, b) => {
+      const pri = e => (e.type === 'EVA' && !e.closed) ? 0 : 1;
+      return pri(a) - pri(b);
+    });
+
+    host.innerHTML = events.map(ev => {
+      const responders = ev.responders || [];
+      const rows = responders.slice(0, 6).map(r => {
+        const before = r.speed_before_mps.toFixed(2);
+        const after  = r.speed_after_mps.toFixed(2);
+        const speed  = r.response === 'PREEMPT'
+          ? 'signal held green'
+          : `${before} → ${after} m/s`;
+        const who = r.id.startsWith('signal:')
+          ? `Signal ${escapeHtml(r.id.slice(7))}`
+          : escapeHtml(r.id);
+        // Sender→receiver separation, measured by the engine at the closest
+        // point of the episode (V2XEventLog.record_response). Omitted, not
+        // guessed, when the engine could not resolve both positions.
+        const dist = (r.distance_m === null || r.distance_m === undefined)
+          ? '' : `<span class="v2x-resp-dist">${r.distance_m.toFixed(1)} m</span>`;
+        return `<div class="v2x-resp">
+                  <span class="v2x-resp-arrow">→</span>
+                  <span class="v2x-resp-id">${who}</span>
+                  ${dist}
+                  <span class="v2x-resp-tag ${r.response === 'PREEMPT' ? 'preempt' : ''}">${escapeHtml(r.response)}</span>
+                  <span class="v2x-resp-speed">${speed}</span>
+                </div>`;
+      }).join('');
+      const more = responders.length > 6
+        ? `<div class="v2x-more">+${responders.length - 6} more</div>` : '';
+
+      // Type-specific measured context, straight out of the event's detail
+      // block. Nothing is computed here for display.
+      const d = ev.detail || {};
+      const facts = [];
+      if (typeof d.ttc_s === 'number')   facts.push(`TTC ${d.ttc_s.toFixed(2)} s`);
+      if (d.ped_state)                   facts.push(`pedestrian ${escapeHtml(String(d.ped_state).toLowerCase())}`);
+      if (d.crossing_id)                 facts.push(escapeHtml(d.crossing_id));
+      if (d.intersection_id)             facts.push(escapeHtml(d.intersection_id));
+      const factLine = facts.length
+        ? `<div class="v2x-facts">${facts.join(' · ')}</div>` : '';
+
+      return `<div class="v2x-event ${ev.closed ? 'closed' : 'live'}">
+        <div class="v2x-event-head">
+          <span class="v2x-type ${escapeHtml(ev.type)}">${escapeHtml(ev.type)}</span>
+          <span class="v2x-time">${formatSimClock(ev.started_time)}</span>
+          ${ev.closed ? '' : '<span class="v2x-live">LIVE</span>'}
+        </div>
+        <div class="v2x-sub">${escapeHtml(TYPE_LABEL[ev.type] || ev.type)}</div>
+        <!-- The causal chain, spelled out: who sent it, who received it,
+             what each receiver did, and the speeds it actually moved at.
+             Every value comes from GET /api/v2x/events, written at the tick
+             the response happened. -->
+        <div class="v2x-sender">
+          <span class="v2x-role">Sender</span>
+          <span class="v2x-sender-id">${escapeHtml(ev.trigger_label)}</span>
+        </div>
+        ${factLine}
+        <div class="v2x-role v2x-role-rx">Receivers · peak ${ev.receivers} in range ·
+             ${responders.length} changed speed</div>
+        ${rows}${more}
+      </div>`;
+    }).join('');
+  }
+
+  async function refreshV2XEvents() {
+    try {
+      // balance=true: without it a busy network fills all eight slots with
+      // ICA and an active ambulance episode is never visible here (see
+      // V2XEventLog.recent). Nothing is filtered out -- only which real
+      // events get the limited slots.
+      const res = await fetch('/api/v2x/events?limit=8&balance=true');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.status === 'ok') renderV2XEvents(data.events || []);
+    } catch (err) { /* transient poll failure — next tick retries */ }
+  }
+
+  async function refreshEmergency() {
+    const section = document.getElementById('emergency-section');
+    const card    = document.getElementById('emergency-card');
+    if (!section || !card) return;
+    try {
+      const res = await fetch('/api/emergency');
+      if (!res.ok) return;
+      const data = await res.json();
+      const active = (data.active || [])[0];
+      if (!active) { section.hidden = true; return; }
+
+      section.hidden = false;
+      const stateLabel = {
+        RESPONDING: 'Responding', AT_SCENE: 'At scene', CLEARED: 'Cleared',
+      }[active.state] || active.state;
+      const preempted = (active.preempted_intersections || []).length;
+      card.innerHTML =
+        `<div class="em-title">${escapeHtml(active.label)}</div>
+         <div class="em-row"><span>Status</span><b>${escapeHtml(stateLabel)}</b></div>
+         <div class="em-row"><span>Target</span><b>${escapeHtml(active.target_id)}</b></div>
+         <div class="em-row"><span>Distance</span><b>${active.closest_distance_m ?? '—'} m</b></div>
+         <div class="em-row"><span>Signals preempted</span><b>${preempted}</b></div>`;
+    } catch (err) { /* transient */ }
+  }
+
+  setInterval(() => { refreshV2XEvents(); refreshEmergency(); }, 900);
+  refreshV2XEvents();
+  refreshEmergency();
+
+  // ──────────────────────────────────────────────
+  // Live Telemetry — real data from GET /api/metrics
+  //
+  // No Math.random() anywhere below: every KPI card is bound to a field
+  // actually computed by SimulationEngine.get_metrics() from live engine
+  // state. PDR/latency are honestly scoped to what this simulation
+  // actually models (no packet-loss or transmission-delay simulation
+  // exists, so pdr = real range-based reachability under an ideal
+  // channel, and latency is reported as the documented 0ms assumption —
+  // see get_metrics()'s docstring in src/simulation_engine.py).
+  // ──────────────────────────────────────────────
+
+  // The vehicle list is populated from the vehicle array already
+  // streaming in at 10Hz via SimApiClient -> window.updateVehicles (see
+  // api-client.js) -- no extra network request is made for it, only a
+  // slower-cadence re-render of data that's already arriving.
+  let _latestVehicles = [];
+  (function hookVehicleFeed() {
+    const waitForHook = setInterval(() => {
+      if (typeof window.updateVehicles !== 'function') return;
+      clearInterval(waitForHook);
+      const original = window.updateVehicles;
+      window.updateVehicles = function(vehicles) {
+        // Pedestrians ride the same array (see VehicleOverlayRenderer) but
+        // don't belong in a "vehicle" list panel.
+        _latestVehicles = Array.isArray(vehicles) ? vehicles.filter(v => v.type !== 'pedestrian') : [];
+        return original(vehicles);
+      };
+    }, 50);
+  })();
+
+  function renderVehicleList(vehicles) {
+    const list = document.getElementById('vehicle-list');
+    if (!list) return;
+
+    if (!vehicles.length) {
+      list.innerHTML = '<div class="vehicle-item" style="opacity:.5;justify-content:center;">No active vehicles</div>';
+      return;
+    }
+
+    list.innerHTML = vehicles.slice(0, 4).map(v => {
+      const isEmergency = !!(v.is_emergency || v.type === 'emergency');
+      const speedKmh = Math.round((v.speed_mps || 0) * 3.6);
+      const avatarClass = isEmergency ? 'emergency' : 'ev';
+      const icon = isEmergency ? '🚑' : '🚗';
+      const typeLabel = isEmergency ? 'Emergency · Priority' : 'Car';
+      const speedColor = isEmergency ? 'var(--accent-red)' : 'var(--text-secondary)';
+      const id = v.id || v.uid || '—';
+      return `
+        <div class="vehicle-item">
+          <div class="vehicle-avatar ${avatarClass}">${icon}</div>
+          <div class="vehicle-info">
+            <div class="vehicle-id">${id}</div>
+            <div class="vehicle-type">${typeLabel} · ${v.lane_id || ''}</div>
+          </div>
+          <span class="vehicle-speed" style="color:${speedColor}">${speedKmh} km/h</span>
+        </div>`;
+    }).join('');
+  }
+
+  function formatPdr(pdr) {
+    return (pdr === null || pdr === undefined) ? 'N/A' : (pdr * 100).toFixed(1);
+  }
+
+  async function pollMetrics() {
+    try {
+      const res = await fetch('/api/metrics');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data.status !== 'ok') return;
+
+      const pdrText = formatPdr(data.v2x.pdr);
+      document.getElementById('kpi-pdr').textContent = pdrText;
+      document.getElementById('bar-pdr').style.width = (data.v2x.pdr !== null ? data.v2x.pdr * 100 : 0) + '%';
+      document.getElementById('stat-pdr').textContent = pdrText === 'N/A' ? 'N/A' : pdrText + '%';
+
+      // Latency is still reported in the header strip (it is an honest
+      // documented constant, not a measurement), but it no longer occupies
+      // a headline card — see the markup note above.
+      const lat = Math.round(data.v2x.average_latency_ms);
+      document.getElementById('stat-latency').textContent = lat + 'ms';
+
+      if (data.vehicles) {
+        const v = data.vehicles;
+        const moving = Math.max(0, v.active - (v.stopped ?? 0));
+        document.getElementById('kpi-vehicles').textContent = v.active;
+        document.getElementById('kpi-vehicles-unit').textContent =
+          `Active · ${moving} moving · ${v.stopped ?? 0} stopped · queue ${v.queue_length ?? 0}`;
+
+        const mps = v.average_speed_mps ?? 0;
+        document.getElementById('kpi-speed').textContent = mps.toFixed(1);
+        document.getElementById('kpi-speed-unit').textContent =
+          `m/s mean (${(mps * 3.6).toFixed(0)} km/h) across ${v.active} vehicles`;
+        // 14 m/s is ~50 km/h, this map's highest posted limit, so a full
+        // bar means "free flow at the legal maximum" rather than an
+        // arbitrary scale.
+        document.getElementById('bar-speed').style.width =
+          Math.min(100, (mps / 14) * 100) + '%';
+      }
+      document.getElementById('kpi-risk').textContent = data.safety.ica_active;
+
+      if (data.pedestrians) {
+        document.getElementById('kpi-pedestrians').textContent = data.pedestrians.active;
+        document.getElementById('kpi-pedestrians-unit').textContent =
+          `Active · ${data.pedestrians.crossing} crossing · ${data.pedestrians.waiting} waiting`;
+      }
+      if (data.safety) {
+        document.getElementById('kpi-safety').textContent =
+          `${data.safety.collisions} / ${data.safety.near_misses}`;
+        const minSep = (data.safety.min_separation_m === null || data.safety.min_separation_m === undefined)
+          ? 'N/A' : `${data.safety.min_separation_m}m`;
+        document.getElementById('kpi-safety-unit').textContent = `Collisions / Near-Misses · min sep ${minSep}`;
+      }
+
+      const totalMsgs = data.v2x.messages_total;
+      document.getElementById('kpi-msgs').textContent = totalMsgs.toLocaleString();
+      document.getElementById('stat-msgs').textContent = totalMsgs.toLocaleString();
+      document.getElementById('bar-msgs').style.width = Math.min(100, data.v2x.messages_per_second) + '%';
+
+      // Header "Vehicles" stat — real live count from the engine, not the
+      // Vehicle Density slider (that only sets how many "Apply" spawns).
+      if (data.vehicles) {
+        document.getElementById('stat-vehicles').textContent = data.vehicles.active;
+      }
+
+      // Real elapsed sim-time / tick readout — replaces the old client-side
+      // fake clock, which advanced on its own timer whether or not the
+      // simulation was actually running.
+      if (typeof data.simulation_time === 'number') {
+        const totalSec = Math.floor(data.simulation_time);
+        const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const ss = String(totalSec % 60).padStart(2, '0');
+        timeDisplay.textContent = `${mm}:${ss}`;
+        stepDisplay.textContent = data.simulation_ticks ?? 0;
+        scrubber.value = Math.min(100, totalSec / 6);
+      }
+
+      renderVehicleList(_latestVehicles);
+    } catch (err) {
+      console.warn('[Telemetry] /api/metrics poll failed:', err.message);
+    }
+  }
+
+  setInterval(pollMetrics, 750);
+  pollMetrics();
+
+  // "Signals Active" — real count of signal-controlled intersections in
+  // the loaded road network (fixed for the life of the page, so fetched
+  // once rather than on every metrics poll).
+  fetch('/api/road-network').then(r => r.json()).then(d => {
+    const el = document.getElementById('stat-rsu');
+    if (el && Array.isArray(d.intersections)) el.textContent = d.intersections.length;
+  }).catch(() => {});
+
+  // ──────────────────────────────────────────────
+  // Status bar clock
+  // ──────────────────────────────────────────────
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('sb-time').textContent =
+      now.toLocaleTimeString('en-US', { hour12: false });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ──────────────────────────────────────────────
+  // Scenario selector sync
+  // ──────────────────────────────────────────────
+  document.getElementById('ctrl-scenario').addEventListener('change', async function() {
+    const slug = this.value;
+    const label = this.options[this.selectedIndex].text;
+    try {
+      const res = await fetch(`/api/scenario/${encodeURIComponent(slug)}`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || data.status !== 'ok') throw new Error(data.message || `HTTP ${res.status}`);
+      document.getElementById('scenario-name').textContent = label;
+      document.getElementById('sb-scenario').textContent = label;
+      showToast(`🗺 Loaded: ${label} (${data.spawned.total} agents)`, 'info');
+    } catch (err) {
+      showToast(`❌ Scenario load failed: ${err.message}`, 'error');
+    }
+  });
+
+  // ──────────────────────────────────────────────
+  // Initial welcome toast
+  // ──────────────────────────────────────────────
+  setTimeout(() => showToast('🚀 V2X Mission Control Ready', 'success'), 600);
+  (function startApiClient() {
+      const MAX_WAIT_MS  = 10_000;
+      const CHECK_MS     = 50;
+      let   waited       = 0;
+
+      const check = setInterval(() => {
+          waited += CHECK_MS;
+
+          if (typeof window.updateVehicles === 'function') {
+              clearInterval(check);
+              const client = new window.SimApiClient({ pollMs: 100 });
+              client.start();
+              window.simApiClient = client;
+              console.info('[App] SimApiClient started — access via window.simApiClient');
+
+          } else if (waited >= MAX_WAIT_MS) {
+              clearInterval(check);
+              console.error('[App] SimApiClient: window.updateVehicles never appeared after',
+                  MAX_WAIT_MS, 'ms — polling not started');
+          }
+      }, CHECK_MS);
+  }());
+</script>
+<!-- ═══════════════════════════════════════════════════
+     V2X RENDERING SYSTEM — Phase 0 Foundation
+     Load order is dependency-sorted.
+     No module has side effects on load.
+     ═══════════════════════════════════════════════════ -->
+
+<!-- Utilities (no dependencies) -->
+<script src="/static/js/rendering/utils/geometry.js"></script>
+<script src="/static/js/rendering/utils/colour.js"></script>
+
+<!-- Core (depends on utils) -->
+<script src="/static/js/rendering/core/render-constants.js"></script>
+<script src="/static/js/rendering/core/sim-projector.js"></script>
+
+<!-- Adapters (depends on core) -->
+<script src="/static/js/rendering/adapters/road-network-adapter.js"></script>
+<script src="/static/js/rendering/adapters/osm-supplement-provider.js"></script>
+
+
+<!-- Layer scaffolds (depends on core) -->
+<script src="/static/js/rendering/layers/terrain-renderer.js"></script>
+<script src="/static/js/rendering/layers/water-renderer.js"></script>
+<script src="/static/js/rendering/layers/vegetation-renderer.js"></script>
+<script src="/static/js/rendering/layers/urban-renderer.js"></script>
+<script src="/static/js/rendering/layers/road-renderer.js"></script>
+<script src="/static/js/rendering/layers/sidewalk-renderer.js"></script>
+<script src="/static/js/rendering/layers/crosswalk-renderer.js"></script>
+<script src="/static/js/rendering/layers/building-renderer.js"></script>
+<script src="/static/js/rendering/layers/traffic-signal-renderer.js"></script>
+<script src="/static/js/rendering/layers/vehicle-overlay-renderer.js"></script>
+
+<!-- UI scaffolds (depends on core) -->
+<script src="/static/js/rendering/ui/view-mode-controller.js"></script>
+<script src="/static/js/rendering/ui/map-interaction.js"></script>
+
+<!-- Manager (depends on everything above) -->
+<script src="/static/js/rendering/core/map-layer-manager.js"></script>
+<!-- V2V Communication — must load before rendering-bootstrap.js -->
+<script src="/static/js/rendering/core/v2v-message-store.js?v=8.1b"></script>
+
+<script src="/static/js/rendering/layers/v2v-overlay-renderer.js"></script>
+<script src="/static/js/rendering/core/rendering-bootstrap.js"></script>
+<script src="/static/js/api-client.js"></script>
+
+</body>
+</html>

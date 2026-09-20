@@ -1,0 +1,162 @@
+..........................FF...............s.........................F.. [ 41%]
+........................................................................ [ 83%]
+.............................                                            [100%]
+================================== FAILURES ===================================
+___________ test_no_vehicle_rests_on_a_crossing_indefinitely[1234] ____________
+
+seed = 1234
+
+    @pytest.mark.parametrize("seed", [1234, 2])
+    def test_no_vehicle_rests_on_a_crossing_indefinitely(seed):
+        """
+        No vehicle may sit with its footprint on a crossing band for longer than
+        a normal stop. Standing there is what makes the crossing impassable and
+        is the precondition for the trapped-pedestrian deadlock.
+    
+        The bound is generous (12 s): a vehicle braking across the band on its
+        way to a stop line, or easing off it at a creep, is legitimate. What is
+        not legitimate is parking there.
+        """
+        engine = _engine(seed, 50, 25)
+        dwell_since = {}
+        worst = (0.0, None)
+    
+        for _ in range(int(120 / DT)):
+            engine.update(DT)
+            live = set()
+            for v in engine.vehicles:
+                live.add(v.id)
+                state = engine._crossing_band_state(v)
+                on_band = False
+                if state is not None:
+                    _cw, _t, d_center, half_len, _rl = state
+                    on_band = abs(d_center) < CROSSING_BAND_HALF_DEPTH_M + half_len
+                if on_band and engine._vehicle_speed_mps(v) < 0.15:
+                    dwell_since.setdefault(v.id, engine.time)
+                    held = engine.time - dwell_since[v.id]
+                    if held > worst[0]:
+                        worst = (held, v.id)
+                else:
+                    dwell_since.pop(v.id, None)
+            for gone in [k for k in dwell_since if k not in live]:
+                dwell_since.pop(gone, None)
+    
+>       assert worst[0] < 12.0, (
+            f"{worst[1]} stood still on a pedestrian crossing for {worst[0]:.1f}s")
+E       AssertionError: vehicle_0009 stood still on a pedestrian crossing for 24.5s
+E       assert 24.549999999998604 < 12.0
+
+tests\test_crossing_clearance.py:125: AssertionError
+---------------------------- Captured stdout call -----------------------------
+   \u2705 Loaded 16 roads\n   \u2705 Loaded 32 lanes\n   \u2705 Loaded 18 intersections\n   \u2705 Loaded 23 spawn points\n\U0001f6a6 IntersectionManager initialized with 18 intersections\n\U0001f3ae SimulationEngine initialized\n   \U0001f4cd Road Network: 16 roads, 32 lanes\n   \U0001f6a6 Intersections: 18\n   \U0001f4cd Spawn Points: 23
+_____________ test_no_vehicle_rests_on_a_crossing_indefinitely[2] _____________
+
+seed = 2
+
+    @pytest.mark.parametrize("seed", [1234, 2])
+    def test_no_vehicle_rests_on_a_crossing_indefinitely(seed):
+        """
+        No vehicle may sit with its footprint on a crossing band for longer than
+        a normal stop. Standing there is what makes the crossing impassable and
+        is the precondition for the trapped-pedestrian deadlock.
+    
+        The bound is generous (12 s): a vehicle braking across the band on its
+        way to a stop line, or easing off it at a creep, is legitimate. What is
+        not legitimate is parking there.
+        """
+        engine = _engine(seed, 50, 25)
+        dwell_since = {}
+        worst = (0.0, None)
+    
+        for _ in range(int(120 / DT)):
+            engine.update(DT)
+            live = set()
+            for v in engine.vehicles:
+                live.add(v.id)
+                state = engine._crossing_band_state(v)
+                on_band = False
+                if state is not None:
+                    _cw, _t, d_center, half_len, _rl = state
+                    on_band = abs(d_center) < CROSSING_BAND_HALF_DEPTH_M + half_len
+                if on_band and engine._vehicle_speed_mps(v) < 0.15:
+                    dwell_since.setdefault(v.id, engine.time)
+                    held = engine.time - dwell_since[v.id]
+                    if held > worst[0]:
+                        worst = (held, v.id)
+                else:
+                    dwell_since.pop(v.id, None)
+            for gone in [k for k in dwell_since if k not in live]:
+                dwell_since.pop(gone, None)
+    
+>       assert worst[0] < 12.0, (
+            f"{worst[1]} stood still on a pedestrian crossing for {worst[0]:.1f}s")
+E       AssertionError: vehicle_0009 stood still on a pedestrian crossing for 13.8s
+E       assert 13.833333333332547 < 12.0
+
+tests\test_crossing_clearance.py:125: AssertionError
+---------------------------- Captured stdout call -----------------------------
+   \u2705 Loaded 16 roads\n   \u2705 Loaded 32 lanes\n   \u2705 Loaded 18 intersections\n   \u2705 Loaded 23 spawn points\n\U0001f6a6 IntersectionManager initialized with 18 intersections\n\U0001f3ae SimulationEngine initialized\n   \U0001f4cd Road Network: 16 roads, 32 lanes\n   \U0001f6a6 Intersections: 18\n   \U0001f4cd Spawn Points: 23
+________________ test_no_permanent_stall_at_any_density[50-25] ________________
+
+vehicles = 50, pedestrians = 25
+
+    @pytest.mark.soak
+    @pytest.mark.parametrize("vehicles,pedestrians", [
+        (10, 0), (25, 0), (25, 25), (40, 25), (50, 25),
+    ])
+    def test_no_permanent_stall_at_any_density(vehicles, pedestrians):
+        """
+        The headline property, at every density the scenario presets use.
+    
+        Real congestion is allowed — a jam is a legitimate traffic state and a
+        vehicle in one may wait a long time. A vehicle that is STILL waiting
+        after every blocker has had time to clear is not congestion.
+        """
+        engine = build(vehicles, pedestrians)
+        worst = run(engine, 180)
+        offenders = {vid: round(s, 1) for vid, s in worst.items()
+                     if s > MAX_TOLERABLE_STALL_S}
+>       assert not offenders, (
+            f"{len(offenders)} vehicle(s) stalled beyond {MAX_TOLERABLE_STALL_S}s "
+            f"at {vehicles}v/{pedestrians}p: {offenders}")
+E       AssertionError: 5 vehicle(s) stalled beyond 75.0s at 50v/25p: {'vehicle_0023': 96.5, 'vehicle_0037': 87.5, 'vehicle_0009': 84.1, 'vehicle_0033': 92.4, 'vehicle_0045': 97.8}
+E       assert not {'vehicle_0023': 96.5, 'vehicle_0037': 87.5, 'vehicle_0009': 84.1, 'vehicle_0033': 92.4, ...}
+
+tests\test_intersection_progression.py:240: AssertionError
+---------------------------- Captured stdout call -----------------------------
+   \u2705 Loaded 16 roads\n   \u2705 Loaded 32 lanes\n   \u2705 Loaded 18 intersections\n   \u2705 Loaded 23 spawn points\n\U0001f6a6 IntersectionManager initialized with 18 intersections\n\U0001f3ae SimulationEngine initialized\n   \U0001f4cd Road Network: 16 roads, 32 lanes\n   \U0001f6a6 Intersections: 18\n   \U0001f4cd Spawn Points: 23
+============================== warnings summary ===============================
+server.py:143
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:143: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+  C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:244
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:244: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_crossing_clearance.py::test_no_vehicle_rests_on_a_crossing_indefinitely[1234]
+FAILED tests/test_crossing_clearance.py::test_no_vehicle_rests_on_a_crossing_indefinitely[2]
+FAILED tests/test_intersection_progression.py::test_no_permanent_stall_at_any_density[50-25]
+3 failed, 169 passed, 1 skipped, 4 warnings in 2859.79s (0:47:39)

@@ -1,0 +1,527 @@
+INFO:     Started server process [34196]
+INFO:     Waiting for application startup.
+2026-09-01 19:58:28 INFO [keskustori] Booting application context
+2026-09-01 19:58:28 INFO [keskustori] Application context booted
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+✅ Static files mounted at /static (no-cache mode)
+
+======================================================================
+🚀 KESKUSTORI V2X - TRAFFIC SIMULATION ENGINE v2.0
+======================================================================
+
+📍 [STARTUP] Loading road network...
+   ✅ Found: data/maps/keskustori.json
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+   ✅ Loaded: 16 roads
+
+🎯 [STARTUP] Initializing application context...
+
+🎮 [STARTUP] Initializing simulation engine...
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+📊 [STARTUP] Initializing utilities...
+🧠 [STARTUP] AI scenario interpreter: {'provider': 'none', 'available': False, 'fallback': 'deterministic keyword parser'}
+
+✅ [STARTUP] Server initialization complete
+======================================================================
+🌐 API available at http://localhost:8000/api
+🎨 Dashboard available at http://localhost:8000
+======================================================================
+
+🚗 [STARTUP] Auto-spawned 22 vehicles, 20 pedestrians
+▶️  [STARTUP] Simulation loop started automatically
+🔄 [LOOP] Starting simulation loop...
+   ⏱️  Tick: 60 | Vehicles: 22 | Emergency: 0
+   ⏱️  Tick: 120 | Vehicles: 22 | Emergency: 0
+   ⏱️  Tick: 180 | Vehicles: 22 | Emergency: 0
+   ⏱️  Tick: 240 | Vehicles: 22 | Emergency: 0
+   ⏱️  Tick: 300 | Vehicles: 22 | Emergency: 0
+INFO:     127.0.0.1:53978 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62863 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62863 - "GET /static/css/rendering.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /static/js/rendering/utils/geometry.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /static/js/rendering/utils/colour.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58065 - "GET /static/js/rendering/core/render-constants.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /static/js/rendering/core/sim-projector.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65041 - "GET /static/js/rendering/adapters/road-network-adapter.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62863 - "GET /static/js/rendering/adapters/osm-supplement-provider.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /static/js/rendering/layers/terrain-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /static/js/rendering/layers/water-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58065 - "GET /static/js/rendering/layers/vegetation-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /static/js/rendering/layers/urban-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65041 - "GET /static/js/rendering/layers/road-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62863 - "GET /static/js/rendering/layers/sidewalk-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /static/js/rendering/layers/crosswalk-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58065 - "GET /static/js/rendering/layers/traffic-signal-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /static/js/rendering/layers/building-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /static/js/rendering/layers/vehicle-overlay-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65041 - "GET /static/js/rendering/ui/view-mode-controller.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62863 - "GET /static/js/rendering/ui/map-interaction.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /static/js/rendering/core/map-layer-manager.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58065 - "GET /static/js/rendering/core/v2v-message-store.js?v=8.1b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /static/js/rendering/core/rendering-bootstrap.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /static/js/rendering/layers/v2v-overlay-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65041 - "GET /static/js/api-client.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 360 | Vehicles: 22 | Emergency: 0
+INFO:     127.0.0.1:65041 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58065 - "GET /api/road-network HTTP/1.1" 200 OK
+   ⏱️  Tick: 420 | Vehicles: 22 | Emergency: 0
+INFO:     127.0.0.1:58065 - "GET /api/road-network HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58065 - "GET /static/data/static/buildings.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /static/data/static/water.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /static/data/static/vegetation.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /static/data/static/urban.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 480 | Vehicles: 22 | Emergency: 0
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+   ⏱️  Tick: 540 | Vehicles: 22 | Emergency: 0
+INFO:     127.0.0.1:58564 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 600 | Vehicles: 22 | Emergency: 0
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 660 | Vehicles: 22 | Emergency: 0
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 720 | Vehicles: 22 | Emergency: 0
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 780 | Vehicles: 22 | Emergency: 0
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 840 | Vehicles: 22 | Emergency: 0
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+🧠 [PROMPT] 'Spawn an emergency vehicle near the central intersection and make nearby vehicles yield.'
+   interpreted via fallback: emergency response, 20 vehicles, 12 pedestrians, ambulance dispatched, at central intersection
+🚑 [EMERGENCY] Ambulance EV-01 dispatched to intersection_main via lane_main_ew_1 @ t=0.121
+INFO:     127.0.0.1:58564 - "POST /api/scenario/prompt HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 900 | Vehicles: 43 | Emergency: 1
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58564 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/emergency HTTP/1.1" 200 OK
+   ⏱️  Tick: 960 | Vehicles: 43 | Emergency: 1
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+   ⏱️  Tick: 1020 | Vehicles: 43 | Emergency: 1
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58190 - "GET /api/v2x/events?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65200 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60965 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 1080 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1140 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1200 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1260 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1320 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1380 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1440 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1500 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1560 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1620 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1680 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1740 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1800 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1860 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1920 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 1980 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2040 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2100 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2160 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2220 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2280 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2340 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2400 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2460 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2520 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2580 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2640 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2700 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2760 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2820 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2880 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 2940 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3000 | Vehicles: 43 | Emergency: 1
+🚑 [EMERGENCY] Ambulance EV-01 reached intersection_main after 35.3s
+   ⏱️  Tick: 3060 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3120 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3180 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3240 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3300 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3360 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3420 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3480 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3540 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3600 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3660 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3720 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3780 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3840 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3900 | Vehicles: 43 | Emergency: 1
+   ⏱️  Tick: 3960 | Vehicles: 43 | Emergency: 1
+🚑 [EMERGENCY] Ambulance EV-01 cleared after 51.8s — traffic resuming
+   ⏱️  Tick: 4020 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4080 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4140 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4200 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4260 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4320 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4380 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4440 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4500 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4560 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4620 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4680 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4740 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4800 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4860 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4920 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 4980 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5040 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5100 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5160 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5220 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5280 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5340 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5400 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5460 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5520 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5580 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5640 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5700 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5760 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5820 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5880 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 5940 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6000 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6060 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6120 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6180 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6240 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6300 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6360 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6420 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6480 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6540 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6600 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6660 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6720 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6780 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6840 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6900 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 6960 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7020 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7080 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7140 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7200 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7260 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7320 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7380 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7440 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7500 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7560 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7620 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7680 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7740 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7800 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7860 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7920 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 7980 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8040 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8100 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8160 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8220 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8280 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8340 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8400 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8460 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8520 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8580 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8640 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8700 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8760 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8820 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8880 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 8940 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9000 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9060 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9120 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9180 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9240 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9300 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9360 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9420 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9480 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9540 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9600 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9660 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9720 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9780 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9840 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9900 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 9960 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 10020 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 10080 | Vehicles: 42 | Emergency: 0
+   ⏱️  Tick: 10140 | Vehicles: 42 | Emergency: 0

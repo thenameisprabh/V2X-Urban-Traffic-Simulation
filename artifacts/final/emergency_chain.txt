@@ -1,0 +1,104 @@
+﻿
+PROMPT: Spawn an ambulance near the central intersection and make nearby traffic yield.
+AI provider: {"provider": "none", "available": false, "fallback": "deterministic keyword parser", "fallback_active": 
+true, "supported_providers": ["anthropic", "openai", "none"], "configuration": {"env_file": ".env (read at start-up, 
+never overrides the shell)", "anthropic": "ANTHROPIC_API_KEY=... (optionally KESKUSTORI_AI_MODEL)", "openai": 
+"OPENAI_API_KEY=... , optionally OPENAI_BASE_URL for any OpenAI-compatible server, and KESKUSTORI_AI_MODEL", "force": 
+"KESKUSTORI_AI_PROVIDER=anthropic|openai|none"}}
+
+STRUCTURED REQUEST (validated ScenarioRequest):
+{
+  "scenario_type": "emergency_response",
+  "traffic_density": "moderate",
+  "vehicle_count": 45,
+  "pedestrian_count": 25,
+  "emergency_vehicle": true,
+  "emergency_type": "ambulance",
+  "location": "central intersection",
+  "duration": 120,
+  "weather": "clear",
+  "requested_events": [
+    "emergency_dispatch",
+    "vehicle_yielding"
+  ],
+  "clear_existing": false
+}
+interpretation source: fallback | notes: ["AI provider 'none' unavailable; used deterministic parser"]
+🚑 [EMERGENCY] Ambulance EV-01 dispatched to intersection_main via lane_main_ew_1 @ t=0.108
+
+SCENARIO EXECUTION:
+{
+  "status": "ok",
+  "actions": [
+    "Set traffic to 45 vehicles (moderate density) and 25 pedestrians",
+    "Ambulance EV-01 dispatched to Keskustori Square",
+    "EVA broadcast active \u2014 nearby vehicles will yield"
+  ],
+  "warnings": [],
+  "emergency": {
+    "status": "ok",
+    "vehicle_id": "vehicle_0045",
+    "label": "Ambulance EV-01",
+    "kind": "ambulance",
+    "target_id": "intersection_main",
+    "target_name": "Keskustori Square",
+    "target_pos": [
+      200,
+      200
+    ],
+    "lane_id": "lane_main_ew_1",
+    "spawn_position": 0.1081
+  }
+}
+
+EMERGENCY VEHICLE: vehicle_0045  (EVA broadcast range 200 m)
+🚑 [EMERGENCY] Ambulance EV-01 reached intersection_main after 27.4s
+🚑 [EMERGENCY] Ambulance EV-01 cleared after 47.1s — traffic resuming
+
+EVA EVENT (from the causal ledger — same numbers the engine applied):
+  message type : EVA — Emergency Vehicle Alert
+  sender       : vehicle_0045 (Ambulance EV-01)
+  reached      : 17 vehicles in range
+  responded    : 19
+
+  receiver        action      before    after  first seen at  distance
+  vehicle_0010    YIELD      12.22 m/s   4.28 m/s        30.02 s    30.59 m
+  vehicle_0025    YIELD       4.06 m/s   0.76 m/s        30.02 s   188.09 m
+  vehicle_0028    YIELD       5.96 m/s   1.38 m/s        30.02 s   165.48 m
+  vehicle_0001    YIELD       4.71 m/s   0.00 m/s         30.3 s   199.65 m
+  vehicle_0035    YIELD       4.10 m/s   0.00 m/s        31.03 s   199.68 m
+  vehicle_0037    YIELD       4.74 m/s   0.00 m/s        31.67 s   199.72 m
+  vehicle_0007    YIELD       3.92 m/s   0.00 m/s        32.28 s   199.63 m
+  vehicle_0031    YIELD       3.70 m/s   0.00 m/s        33.38 s   199.56 m
+  vehicle_0032    YIELD       4.81 m/s   0.00 m/s        33.58 s   199.61 m
+  vehicle_0040    YIELD       6.83 m/s   0.00 m/s         34.0 s    199.7 m
+  signal:intersection_mainPREEMPT     0.00 m/s   0.00 m/s            — s        — m
+  vehicle_0002    YIELD      10.28 m/s   0.79 m/s        44.17 s   199.86 m
+  vehicle_0008    YIELD       8.81 m/s   1.66 m/s        48.75 s   199.81 m
+  vehicle_0042    YIELD       6.59 m/s   2.31 m/s        50.87 s   199.84 m
+  vehicle_0044    YIELD       4.74 m/s   3.01 m/s        54.82 s   199.89 m
+  vehicle_0034    YIELD       6.76 m/s   2.37 m/s        56.35 s   199.81 m
+  vehicle_0024    YIELD       7.32 m/s   3.02 m/s        61.42 s   199.84 m
+  vehicle_0014    YIELD       8.18 m/s   2.86 m/s        71.22 s    199.7 m
+  vehicle_0018    YIELD       2.58 m/s   0.90 m/s        74.15 s   199.73 m
+
+MISSION TIMELINE (traffic recovery):
+  {"t": 30.02, "ev_pos": [-52.7, 202.5], "ev_speed_mps": 15.59, "vehicles_yielding_to_eva": 3, "network_avg_mps": 5.99}
+  {"t": 35.02, "ev_pos": [25.2, 202.5], "ev_speed_mps": 15.59, "vehicles_yielding_to_eva": 10, "network_avg_mps": 5.71}
+  {"t": 40.02, "ev_pos": [101.5, 202.5], "ev_speed_mps": 15.59, "vehicles_yielding_to_eva": 9, "network_avg_mps": 6.29}
+  {"t": 45.02, "ev_pos": [134.2, 202.5], "ev_speed_mps": 3.08, "vehicles_yielding_to_eva": 10, "network_avg_mps": 5.88}
+  {"t": 50.02, "ev_pos": [147.2, 202.5], "ev_speed_mps": 2.24, "vehicles_yielding_to_eva": 11, "network_avg_mps": 5.71}
+  {"t": 55.02, "ev_pos": [162.6, 202.5], "ev_speed_mps": 3.77, "vehicles_yielding_to_eva": 14, "network_avg_mps": 5.58}
+  {"t": 60.02, "ev_pos": [197.5, 203.5], "ev_speed_mps": 0.0, "vehicles_yielding_to_eva": 15, "network_avg_mps": 4.89}
+  {"t": 65.02, "ev_pos": [197.5, 203.5], "ev_speed_mps": 0.0, "vehicles_yielding_to_eva": 16, "network_avg_mps": 4.55}
+  {"t": 70.02, "ev_pos": [197.5, 219.6], "ev_speed_mps": 15.59, "vehicles_yielding_to_eva": 16, "network_avg_mps": 
+6.06}
+  {"t": 75.02, "ev_pos": [197.5, 297.5], "ev_speed_mps": 15.59, "vehicles_yielding_to_eva": 16, "network_avg_mps": 5.8}
+  {"t": 77.1, "note": "mission complete, EV left the network"}
+
+SAFETY DURING EPISODE: {"ica_conflicts": 612, "ica_active": 0, "signal_violations": 0, "collisions": 0, 
+"vehicle_vehicle_collisions": 0, "vehicle_pedestrian_collisions": 0, "near_misses": 3, "min_separation_m": 0.66}
+
+written: artifacts/final/emergency_chain.json
+
+

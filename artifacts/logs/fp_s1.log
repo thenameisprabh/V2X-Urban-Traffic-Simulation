@@ -1,0 +1,70 @@
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+{
+ "t": 185.0,
+ "vehicle": {
+  "id": "vehicle_0034",
+  "world": [
+   327.97,
+   483.79
+  ],
+  "heading_deg": 82.6,
+  "lane": "lane_puisto_1",
+  "lane_t": 0.02042,
+  "speed_mps": 0.0,
+  "applied_pedestrian_factor": 0.0,
+  "pedestrian_stall_time_s": 59.7,
+  "crosswalk_factor": 1.0,
+  "in_lane_factor": 0.0
+ },
+ "pedestrians_within_14m": [
+  {
+   "id": "ped_0007",
+   "state": "SIDEWALK",
+   "sidewalk": "sidewalk_aleksanterinkatu_a",
+   "pos_t": 0.677531,
+   "walk_dir": 1,
+   "world": [
+    328.11,
+    486.5
+   ],
+   "centre_dist_m": 2.71,
+   "body_gap_to_vehicle_m": 0.455,
+   "blocked_ahead": true,
+   "point_in_road_strict": true,
+   "step_blocked_here": false,
+   "step_blocked_ahead": false,
+   "mask_interval_here": [
+    0.67273,
+    0.69773
+   ],
+   "full_road_mask": [
+    [
+     0.375,
+     0.4
+    ],
+    [
+     0.67273,
+     0.69773
+    ],
+    [
+     0.98864,
+     1.0
+    ]
+   ],
+   "gap_here": 0.455,
+   "gap_fwd": 0.458,
+   "gap_back": 0.452,
+   "fwd_clamped": false,
+   "back_clamped": false,
+   "nearby_all_stopped_fwd": true
+  }
+ ]
+}

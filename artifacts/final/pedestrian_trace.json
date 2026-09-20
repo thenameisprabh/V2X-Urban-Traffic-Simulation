@@ -1,0 +1,692 @@
+{
+  "seed": 1234,
+  "seconds": 180.0,
+  "crossings_started": 56,
+  "crossings_completed": 52,
+  "vehicle_pedestrian_collisions": 0,
+  "max_pedestrian_wait_s": 18.98,
+  "wait_cap_activations": 0,
+  "sidewalk_or_waiting_samples_on_carriageway": 6574,
+  "carriageway_samples_by_state": {
+    "SIDEWALK": 6574
+  },
+  "island_sidewalk_samples": 2049,
+  "old_drift_region_samples": {
+    "kauppakatu_a (62 m)": {},
+    "yliopistonkatu_b (65 m)": {},
+    "etelakaari_a west (62 m)": {},
+    "etelakaari_a east (65 m)": {}
+  },
+  "examples": [
+    {
+      "ped": "ped_0012",
+      "track": [
+        {
+          "t": 0.02,
+          "state": "SIDEWALK",
+          "x": 501.1,
+          "z": 340.64,
+          "sidewalk": "sidewalk_torikatu_a",
+          "crosswalk": null,
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": []
+        },
+        {
+          "t": 14.78,
+          "state": "WAITING",
+          "x": 481.05,
+          "z": 344.49,
+          "sidewalk": "sidewalk_torikatu_a",
+          "crosswalk": "crosswalk_mid_e_ew",
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0002"
+          ]
+        },
+        {
+          "t": 14.8,
+          "state": "CROSSING",
+          "x": 481.05,
+          "z": 344.49,
+          "sidewalk": "sidewalk_torikatu_a",
+          "crosswalk": "crosswalk_mid_e_ew",
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0002"
+          ]
+        },
+        {
+          "t": 16.77,
+          "state": "CROSSING",
+          "x": 480.62,
+          "z": 342.27,
+          "sidewalk": "sidewalk_torikatu_a",
+          "crosswalk": "crosswalk_mid_e_ew",
+          "progress": 0.174,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0002"
+          ]
+        },
+        {
+          "t": 19.03,
+          "state": "CROSSING",
+          "x": 480.13,
+          "z": 339.71,
+          "sidewalk": "sidewalk_torikatu_a",
+          "crosswalk": "crosswalk_mid_e_ew",
+          "progress": 0.375,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0002",
+            "vehicle_0039"
+          ]
+        },
+        {
+          "t": 19.8,
+          "state": "CROSSING",
+          "x": 479.96,
+          "z": 338.85,
+          "sidewalk": "sidewalk_torikatu_a",
+          "crosswalk": "crosswalk_mid_e_ew",
+          "progress": 0.442,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0002",
+            "vehicle_0039"
+          ]
+        },
+        {
+          "t": 21.12,
+          "state": "CROSSING",
+          "x": 479.68,
+          "z": 337.36,
+          "sidewalk": "sidewalk_torikatu_a",
+          "crosswalk": "crosswalk_mid_e_ew",
+          "progress": 0.559,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0002",
+            "vehicle_0039"
+          ]
+        },
+        {
+          "t": 23.38,
+          "state": "CROSSING",
+          "x": 479.18,
+          "z": 334.8,
+          "sidewalk": "sidewalk_torikatu_a",
+          "crosswalk": "crosswalk_mid_e_ew",
+          "progress": 0.76,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0002",
+            "vehicle_0039"
+          ]
+        },
+        {
+          "t": 24.15,
+          "state": "CROSSING",
+          "x": 479.02,
+          "z": 333.93,
+          "sidewalk": "sidewalk_torikatu_a",
+          "crosswalk": "crosswalk_mid_e_ew",
+          "progress": 0.827,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0002",
+            "vehicle_0039"
+          ]
+        },
+        {
+          "t": 26.12,
+          "state": "SIDEWALK",
+          "x": 478.59,
+          "z": 331.73,
+          "sidewalk": "sidewalk_torikatu_b",
+          "crosswalk": null,
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": []
+        }
+      ]
+    },
+    {
+      "ped": "ped_0017",
+      "track": [
+        {
+          "t": 0.02,
+          "state": "SIDEWALK",
+          "x": 353.05,
+          "z": 607.42,
+          "sidewalk": "sidewalk_puistokatu_b",
+          "crosswalk": null,
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": []
+        },
+        {
+          "t": 23.43,
+          "state": "WAITING",
+          "x": 357.17,
+          "z": 639.25,
+          "sidewalk": "sidewalk_puistokatu_b",
+          "crosswalk": "crosswalk_pohjois_b_ns",
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0024"
+          ]
+        },
+        {
+          "t": 23.45,
+          "state": "CROSSING",
+          "x": 357.17,
+          "z": 639.25,
+          "sidewalk": "sidewalk_puistokatu_b",
+          "crosswalk": "crosswalk_pohjois_b_ns",
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0024"
+          ]
+        },
+        {
+          "t": 25.42,
+          "state": "CROSSING",
+          "x": 354.92,
+          "z": 639.54,
+          "sidewalk": "sidewalk_puistokatu_b",
+          "crosswalk": "crosswalk_pohjois_b_ns",
+          "progress": 0.174,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0024"
+          ]
+        },
+        {
+          "t": 27.68,
+          "state": "CROSSING",
+          "x": 352.34,
+          "z": 639.87,
+          "sidewalk": "sidewalk_puistokatu_b",
+          "crosswalk": "crosswalk_pohjois_b_ns",
+          "progress": 0.374,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0024"
+          ]
+        },
+        {
+          "t": 28.47,
+          "state": "CROSSING",
+          "x": 351.44,
+          "z": 639.99,
+          "sidewalk": "sidewalk_puistokatu_b",
+          "crosswalk": "crosswalk_pohjois_b_ns",
+          "progress": 0.444,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0024"
+          ]
+        },
+        {
+          "t": 29.77,
+          "state": "CROSSING",
+          "x": 349.96,
+          "z": 640.18,
+          "sidewalk": "sidewalk_puistokatu_b",
+          "crosswalk": "crosswalk_pohjois_b_ns",
+          "progress": 0.559,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0024"
+          ]
+        },
+        {
+          "t": 32.05,
+          "state": "CROSSING",
+          "x": 347.36,
+          "z": 640.51,
+          "sidewalk": "sidewalk_puistokatu_b",
+          "crosswalk": "crosswalk_pohjois_b_ns",
+          "progress": 0.76,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0024"
+          ]
+        },
+        {
+          "t": 32.82,
+          "state": "CROSSING",
+          "x": 346.48,
+          "z": 640.63,
+          "sidewalk": "sidewalk_puistokatu_b",
+          "crosswalk": "crosswalk_pohjois_b_ns",
+          "progress": 0.828,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0024"
+          ]
+        },
+        {
+          "t": 34.77,
+          "state": "SIDEWALK",
+          "x": 344.27,
+          "z": 640.91,
+          "sidewalk": "sidewalk_puistokatu_a",
+          "crosswalk": null,
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": []
+        }
+      ]
+    },
+    {
+      "ped": "ped_0013",
+      "track": [
+        {
+          "t": 0.02,
+          "state": "SIDEWALK",
+          "x": 327.98,
+          "z": 515.07,
+          "sidewalk": "sidewalk_puistokatu_a",
+          "crosswalk": null,
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": []
+        },
+        {
+          "t": 23.75,
+          "state": "WAITING",
+          "x": 324.83,
+          "z": 490.75,
+          "sidewalk": "sidewalk_puistokatu_a",
+          "crosswalk": "crosswalk_mid_n_ns",
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0003"
+          ]
+        },
+        {
+          "t": 23.77,
+          "state": "CROSSING",
+          "x": 324.83,
+          "z": 490.75,
+          "sidewalk": "sidewalk_puistokatu_a",
+          "crosswalk": "crosswalk_mid_n_ns",
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0003"
+          ]
+        },
+        {
+          "t": 25.73,
+          "state": "CROSSING",
+          "x": 327.08,
+          "z": 490.46,
+          "sidewalk": "sidewalk_puistokatu_a",
+          "crosswalk": "crosswalk_mid_n_ns",
+          "progress": 0.174,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0003"
+          ]
+        },
+        {
+          "t": 28.0,
+          "state": "CROSSING",
+          "x": 329.66,
+          "z": 490.13,
+          "sidewalk": "sidewalk_puistokatu_a",
+          "crosswalk": "crosswalk_mid_n_ns",
+          "progress": 0.374,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0003"
+          ]
+        },
+        {
+          "t": 28.78,
+          "state": "CROSSING",
+          "x": 330.56,
+          "z": 490.01,
+          "sidewalk": "sidewalk_puistokatu_a",
+          "crosswalk": "crosswalk_mid_n_ns",
+          "progress": 0.444,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0003"
+          ]
+        },
+        {
+          "t": 30.08,
+          "state": "CROSSING",
+          "x": 332.04,
+          "z": 489.82,
+          "sidewalk": "sidewalk_puistokatu_a",
+          "crosswalk": "crosswalk_mid_n_ns",
+          "progress": 0.559,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0003"
+          ]
+        },
+        {
+          "t": 32.37,
+          "state": "CROSSING",
+          "x": 334.64,
+          "z": 489.49,
+          "sidewalk": "sidewalk_puistokatu_a",
+          "crosswalk": "crosswalk_mid_n_ns",
+          "progress": 0.76,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0003"
+          ]
+        },
+        {
+          "t": 33.13,
+          "state": "CROSSING",
+          "x": 335.52,
+          "z": 489.37,
+          "sidewalk": "sidewalk_puistokatu_a",
+          "crosswalk": "crosswalk_mid_n_ns",
+          "progress": 0.828,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0003"
+          ]
+        },
+        {
+          "t": 35.08,
+          "state": "SIDEWALK",
+          "x": 337.73,
+          "z": 489.08,
+          "sidewalk": "sidewalk_puistokatu_b",
+          "crosswalk": null,
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": []
+        }
+      ]
+    },
+    {
+      "ped": "ped_0003",
+      "track": [
+        {
+          "t": 0.02,
+          "state": "SIDEWALK",
+          "x": 123.32,
+          "z": 752.24,
+          "sidewalk": "sidewalk_kauppakatu_b",
+          "crosswalk": null,
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": []
+        },
+        {
+          "t": 49.13,
+          "state": "WAITING",
+          "x": 188.97,
+          "z": 764.55,
+          "sidewalk": "sidewalk_kauppakatu_b",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0014"
+          ]
+        },
+        {
+          "t": 49.15,
+          "state": "CROSSING",
+          "x": 188.97,
+          "z": 764.55,
+          "sidewalk": "sidewalk_kauppakatu_b",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0014"
+          ]
+        },
+        {
+          "t": 51.12,
+          "state": "CROSSING",
+          "x": 189.39,
+          "z": 762.33,
+          "sidewalk": "sidewalk_kauppakatu_b",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.174,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0014"
+          ]
+        },
+        {
+          "t": 53.38,
+          "state": "CROSSING",
+          "x": 189.87,
+          "z": 759.76,
+          "sidewalk": "sidewalk_kauppakatu_b",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.374,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0014"
+          ]
+        },
+        {
+          "t": 54.15,
+          "state": "CROSSING",
+          "x": 190.03,
+          "z": 758.9,
+          "sidewalk": "sidewalk_kauppakatu_b",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.442,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0014"
+          ]
+        },
+        {
+          "t": 55.47,
+          "state": "CROSSING",
+          "x": 190.31,
+          "z": 757.41,
+          "sidewalk": "sidewalk_kauppakatu_b",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.559,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0014"
+          ]
+        },
+        {
+          "t": 57.75,
+          "state": "CROSSING",
+          "x": 190.79,
+          "z": 754.83,
+          "sidewalk": "sidewalk_kauppakatu_b",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.761,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0014",
+            "vehicle_0030"
+          ]
+        },
+        {
+          "t": 58.52,
+          "state": "CROSSING",
+          "x": 190.96,
+          "z": 753.96,
+          "sidewalk": "sidewalk_kauppakatu_b",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.828,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0014",
+            "vehicle_0030"
+          ]
+        },
+        {
+          "t": 60.47,
+          "state": "SIDEWALK",
+          "x": 191.37,
+          "z": 751.77,
+          "sidewalk": "sidewalk_kauppakatu_a",
+          "crosswalk": null,
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": []
+        }
+      ]
+    },
+    {
+      "ped": "ped_0003",
+      "track": [
+        {
+          "t": 60.47,
+          "state": "SIDEWALK",
+          "x": 191.37,
+          "z": 751.77,
+          "sidewalk": "sidewalk_kauppakatu_a",
+          "crosswalk": null,
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": []
+        },
+        {
+          "t": 63.03,
+          "state": "WAITING",
+          "x": 191.37,
+          "z": 751.77,
+          "sidewalk": "sidewalk_kauppakatu_a",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0014",
+            "vehicle_0030"
+          ]
+        },
+        {
+          "t": 63.05,
+          "state": "CROSSING",
+          "x": 191.37,
+          "z": 751.77,
+          "sidewalk": "sidewalk_kauppakatu_a",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0014",
+            "vehicle_0030"
+          ]
+        },
+        {
+          "t": 65.02,
+          "state": "CROSSING",
+          "x": 190.95,
+          "z": 753.99,
+          "sidewalk": "sidewalk_kauppakatu_a",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.174,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0014",
+            "vehicle_0030"
+          ]
+        },
+        {
+          "t": 67.28,
+          "state": "CROSSING",
+          "x": 190.47,
+          "z": 756.55,
+          "sidewalk": "sidewalk_kauppakatu_a",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.374,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0014",
+            "vehicle_0030"
+          ]
+        },
+        {
+          "t": 68.05,
+          "state": "CROSSING",
+          "x": 190.31,
+          "z": 757.42,
+          "sidewalk": "sidewalk_kauppakatu_a",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.442,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0014",
+            "vehicle_0030"
+          ]
+        },
+        {
+          "t": 69.37,
+          "state": "CROSSING",
+          "x": 190.03,
+          "z": 758.91,
+          "sidewalk": "sidewalk_kauppakatu_a",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.559,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0014",
+            "vehicle_0030"
+          ]
+        },
+        {
+          "t": 71.65,
+          "state": "CROSSING",
+          "x": 189.55,
+          "z": 761.49,
+          "sidewalk": "sidewalk_kauppakatu_a",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.761,
+          "on_carriageway": true,
+          "yielders": [
+            "vehicle_0014",
+            "vehicle_0030"
+          ]
+        },
+        {
+          "t": 72.42,
+          "state": "CROSSING",
+          "x": 189.38,
+          "z": 762.35,
+          "sidewalk": "sidewalk_kauppakatu_a",
+          "crosswalk": "crosswalk_far_north_ew",
+          "progress": 0.828,
+          "on_carriageway": false,
+          "yielders": [
+            "vehicle_0014",
+            "vehicle_0030"
+          ]
+        },
+        {
+          "t": 74.37,
+          "state": "SIDEWALK",
+          "x": 188.97,
+          "z": 764.55,
+          "sidewalk": "sidewalk_kauppakatu_b",
+          "crosswalk": null,
+          "progress": 0.0,
+          "on_carriageway": false,
+          "yielders": []
+        }
+      ]
+    }
+  ]
+}

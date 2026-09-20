@@ -35,6 +35,7 @@ const SUPPLEMENT_PATHS = {
     buildings  : '/static/data/static/buildings.json',
     vegetation : '/static/data/static/vegetation.json',
     water      : '/static/data/static/water.json',
+    urban      : '/static/data/static/urban.json',
 };
 
 // ---------------------------------------------------------------------------
@@ -98,6 +99,7 @@ async function _boot() {
         signals       : Array.isArray(rawNetwork.signals)       ? rawNetwork.signals             : [],
         sidewalks     : Array.isArray(rawNetwork.sidewalks)     ? rawNetwork.sidewalks           : [],
         crosswalks    : Array.isArray(rawNetwork.crosswalks)    ? rawNetwork.crosswalks          : [],
+        stopLines     : Array.isArray(rawNetwork.stopLines)     ? rawNetwork.stopLines           : [],
         spawnPoints   : Array.isArray(rawNetwork.spawnPoints)   ? rawNetwork.spawnPoints         : [],
         bounds        : rawNetwork.bounds || { min_x: 0, max_x: 800, min_z: 0, max_z: 800 },
         meta          : rawNetwork.meta   || {},
@@ -126,14 +128,49 @@ async function _boot() {
     if (typeof window.SimProjector !== 'function') {
         throw new Error('[Bootstrap] SimProjector not loaded — check script order');
     }
-    const projector = new window.SimProjector(mapCanvas, network.bounds);
+    // Bounds must cover every rendered feature, not just road centrelines —
+    // buildings (and, when present, vegetation/water) can extend past the
+    // road network's own extent, so they're folded into the fit bounds here.
+    // This is recomputed from live data on every call, so a fit/reset control
+    // always reflects whatever is actually loaded, not a cached snapshot.
+    const computeDisplayBounds = () => _computeDisplayBounds(network, supplement);
+
+    const projector = new window.SimProjector(mapCanvas, computeDisplayBounds());
     projector.resize();   // set physical pixel buffer from real CSS dimensions
-    projector.fit();      // fit world into canvas — origin and scale now valid
+    projector.fit();      // fit the FULL world bounds into the canvas — origin/scale valid
 
-    if (typeof projector.fitIntersections === 'function') {
-        projector.fitIntersections(network.intersections);
-    }
+    // ── Default view ───────────────────────────────────────────────────────
+    // fit() frames the WHOLE 1100 x 1180 m network, which puts a 4.5 m car
+    // at about 3 px and every building under a pixel of wall height — the
+    // city collapses into a network diagram and nothing in it is
+    // identifiable without zooming. The application instead opens on the
+    // view the map itself declares (metadata.default_view: the main square
+    // junction, framed to a stated width in metres), so the opening frame
+    // shows a real street scene at a scale where vehicles, pedestrians,
+    // crossings and building frontages are all legible.
+    //
+    // The full-city view is never lost: double-click (map-interaction.js)
+    // calls refitToNetwork() below, and scrolling out reaches it too.
+    const defaultView = _resolveDefaultView(network, computeDisplayBounds(), projector);
+    projector.animateTo(defaultView.x, defaultView.z, defaultView.scale, 0);
+    projector.defaultView = defaultView;
 
+    // NOTE: fitIntersections() used to be called here to "nicely" frame the
+    // intersection cluster. That crops the view to only the bounding box of
+    // intersection *centres*, which excludes every road's far end (spawn
+    // approaches) and any block lying outside that tight box — the city
+    // reads as a handful of disconnected line fragments floating in empty
+    // space instead of a connected network. fit() over the full network
+    // bounds is what makes the whole connected city visible on load.
+    //
+    // refitToNetwork() re-derives bounds from the live network/supplement
+    // data and re-fits — this is what the existing double-click-to-reset
+    // interaction (map-interaction.js) calls, so "reset view" never falls
+    // back to a stale bounding box.
+    projector.refitToNetwork = () => {
+        projector.setBounds(computeDisplayBounds());
+        projector.fit();
+    };
     window._simProjector = projector;
 
     console.info('[Bootstrap] Step 5 ✓ — SimProjector ready, scale:', projector.scale.toFixed(4));
@@ -271,13 +308,19 @@ function _registerLayers(mgr, network, supplement) {
         ['TerrainRenderer',        window.TerrainRenderer,          1],
         ['WaterRenderer',          window.WaterRenderer,            4],
         ['VegetationRenderer',     window.VegetationRenderer,       4],
+        // Street furniture sits UNDER the roads so paving/parking can never
+        // cover a carriageway.
+        ['UrbanRenderer',          window.UrbanRenderer,            4],
         ['RoadRenderer',           window.RoadRenderer,             2],
         ['SidewalkRenderer',       window.SidewalkRenderer,         2],
         ['CrosswalkRenderer',      window.CrosswalkRenderer,        2],
         ['BuildingRenderer',       window.BuildingRenderer,         3],
+        // V2VOverlayRenderer draws BEFORE signals/vehicles so broadcast rings
+        // read as ground-level coverage context instead of painting over the
+        // signal housings and vehicle bodies that must stay legible on top.
+        ['V2VOverlayRenderer',     window.V2VOverlayRenderer,       4],
         ['TrafficSignalRenderer',  window.TrafficSignalRenderer,    2],
         ['VehicleOverlayRenderer', window.VehicleOverlayRenderer,   5],
-        ['V2VOverlayRenderer',     window.V2VOverlayRenderer,       7],
     ];
 
     for (const [name, Ctor, phase] of layerDefs) {
@@ -320,6 +363,111 @@ async function _fetchRoadNetwork() {
         throw new Error(`[Bootstrap] Failed to parse road network JSON: ${err.message}`);
     }
     return json;
+}
+
+/** Breathing room, in metres, added beyond the outermost real feature. */
+const DISPLAY_BOUNDS_PADDING_M = 30;
+
+/** Fallback framing width (metres of world across the canvas) when the map
+ *  declares no default_view. Chosen so a 3.5 m lane is several pixels wide
+ *  and a 4.5 m car is ~15 px long on a typical desktop canvas. */
+const FALLBACK_VIEW_WIDTH_M = 460;
+
+/**
+ * Resolves the camera pose the application opens on.
+ *
+ * Prefers `metadata.default_view` from the map itself ({ center: [x, z],
+ * width_m }), which is what lets the MAP decide which junction is its hero
+ * shot rather than the renderer guessing. Falls back to the centroid of the
+ * road network's own bounds at FALLBACK_VIEW_WIDTH_M.
+ *
+ * @param {object} network
+ * @param {{min_x:number,max_x:number,min_z:number,max_z:number}} bounds
+ * @param {SimProjector} projector  supplies the real canvas width in CSS px
+ * @returns {{ x:number, z:number, scale:number, widthM:number, name:string }}
+ */
+function _resolveDefaultView(network, bounds, projector) {
+    const view = network?.metadata?.default_view ?? null;
+
+    let x = (bounds.min_x + bounds.max_x) / 2;
+    let z = (bounds.min_z + bounds.max_z) / 2;
+    let widthM = FALLBACK_VIEW_WIDTH_M;
+    let name = 'network centre';
+
+    if (view && Array.isArray(view.center) && view.center.length >= 2 &&
+        isFinite(view.center[0]) && isFinite(view.center[1])) {
+        x = view.center[0];
+        z = view.center[1];
+        name = view.name || 'default_view';
+    }
+    if (view && isFinite(view.width_m) && view.width_m > 0) {
+        widthM = view.width_m;
+    }
+
+    const canvasW = projector.cssWidth || window.innerWidth || 1440;
+    const scale = canvasW / widthM;
+
+    console.info('[Bootstrap] default view:', name,
+        `centre (${x}, ${z}) — ${widthM} m across → ${scale.toFixed(2)} px/m`);
+
+    return { x, z, scale, widthM, name };
+}
+
+/**
+ * Extends [minX, maxX, minZ, maxZ] (mutated in the returned accumulator)
+ * to include one {x, z} point, tolerating [x, z] array points too.
+ * @private
+ */
+function _extendBounds(acc, p) {
+    if (!p) return;
+    const x = Array.isArray(p) ? p[0] : p.x;
+    const z = Array.isArray(p) ? p[1] : p.z;
+    if (typeof x !== 'number' || typeof z !== 'number' || !isFinite(x) || !isFinite(z)) return;
+    if (x < acc.minX) acc.minX = x;
+    if (x > acc.maxX) acc.maxX = x;
+    if (z < acc.minZ) acc.minZ = z;
+    if (z > acc.maxZ) acc.maxZ = z;
+}
+
+/**
+ * Computes the camera-fit bounds from every currently-loaded geometry
+ * source: the road network's own bounds (roads/intersections, computed
+ * server-side) plus building, vegetation, and water footprints, so the
+ * initial view and any later "fit" never clip real content.
+ *
+ * @param {object} network    RenderNetwork (has .bounds from the backend)
+ * @param {OSMSupplementProvider} supplement
+ * @returns {{min_x:number,max_x:number,min_z:number,max_z:number}}
+ */
+function _computeDisplayBounds(network, supplement) {
+    const b = network.bounds || { min_x: 0, max_x: 800, min_z: 0, max_z: 800 };
+    const acc = { minX: b.min_x, maxX: b.max_x, minZ: b.min_z, maxZ: b.max_z };
+
+    const buildings = supplement.getBuildings().buildings || [];
+    for (const bldg of buildings) {
+        for (const p of (bldg.footprint || bldg.geometry || [])) _extendBounds(acc, p);
+    }
+
+    const vegetation = supplement.getVegetation();
+    for (const area of (vegetation.areas || [])) {
+        for (const p of (area.polygon || [])) _extendBounds(acc, p);
+    }
+    for (const tree of (vegetation.trees || [])) _extendBounds(acc, tree.pos);
+
+    const water = supplement.getWater();
+    for (const body of (water.bodies || [])) {
+        for (const p of (body.polygon || [])) _extendBounds(acc, p);
+    }
+    for (const way of (water.ways || [])) {
+        for (const p of (way.polyline || [])) _extendBounds(acc, p);
+    }
+
+    return {
+        min_x: acc.minX - DISPLAY_BOUNDS_PADDING_M,
+        max_x: acc.maxX + DISPLAY_BOUNDS_PADDING_M,
+        min_z: acc.minZ - DISPLAY_BOUNDS_PADDING_M,
+        max_z: acc.maxZ + DISPLAY_BOUNDS_PADDING_M,
+    };
 }
 
 /**

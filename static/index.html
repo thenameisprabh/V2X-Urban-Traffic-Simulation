@@ -113,18 +113,10 @@
       display: block;
     }
 
-    /* Subtle grid overlay — gives the viewport a "mission control" feel */
-    #simulation-viewport::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(0, 212, 255, 0.015) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 212, 255, 0.015) 1px, transparent 1px);
-      background-size: 48px 48px;
-      pointer-events: none;
-      z-index: 1;
-    }
+    /* Engineering-grid overlay removed from the viewport itself — it read as
+       a technical/dev-tool layer sitting on top of the city rather than
+       part of it. The floating panels keep their own restrained "mission
+       control" surface treatment; the map stays a clean city view. */
 
     /* Vignette — darkens edges so panels float above */
     #simulation-viewport::after {
@@ -231,7 +223,7 @@
       height: 6px;
       border-radius: 50%;
       background: var(--accent-green);
-      box-shadow: 0 0 6px var(--accent-green);
+      box-shadow: 0 0 2px var(--accent-green);
       animation: pulse-dot 2s ease-in-out infinite;
     }
 
@@ -513,14 +505,14 @@
       height: 14px;
       border-radius: 50%;
       background: var(--accent-cyan);
-      box-shadow: 0 0 8px rgba(0, 212, 255, 0.5), 0 0 0 2px rgba(0,212,255,0.15);
+      box-shadow: 0 0 3px rgba(0, 212, 255, 0.35), 0 0 0 2px rgba(0,212,255,0.12);
       cursor: pointer;
       transition: transform var(--duration-fast) var(--ease-spring),
                   box-shadow var(--duration-fast);
     }
     .v2x-slider::-webkit-slider-thumb:hover {
       transform: scale(1.2);
-      box-shadow: 0 0 12px rgba(0, 212, 255, 0.7), 0 0 0 3px rgba(0,212,255,0.20);
+      box-shadow: 0 0 5px rgba(0, 212, 255, 0.45), 0 0 0 3px rgba(0,212,255,0.16);
     }
     .v2x-slider::-webkit-slider-thumb:active {
       transform: scale(1.1);
@@ -654,16 +646,16 @@
       background: var(--accent-cyan);
       color: #000;
       border-color: var(--accent-cyan);
-      box-shadow: 0 0 16px rgba(0,212,255,0.25);
+      box-shadow: 0 0 6px rgba(0,212,255,0.15);
     }
     .v2x-btn-primary:hover {
       background: #1DDCFF;
-      box-shadow: 0 0 24px rgba(0,212,255,0.40);
+      box-shadow: 0 0 10px rgba(0,212,255,0.22);
       transform: translateY(-1px);
     }
     .v2x-btn-primary:active {
       transform: translateY(0);
-      box-shadow: 0 0 12px rgba(0,212,255,0.20);
+      box-shadow: 0 0 5px rgba(0,212,255,0.12);
     }
 
     .v2x-btn-secondary {
@@ -686,6 +678,173 @@
       background: rgba(255, 69, 58, 0.20);
       border-color: rgba(255, 69, 58, 0.40);
     }
+
+    /* ── Natural-language scenario control ─────────────────────────── */
+    .v2x-prompt {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font: inherit;
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 9px 10px;
+      resize: vertical;
+      min-height: 62px;
+    }
+    .v2x-prompt:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+      background: rgba(255,255,255,0.06);
+    }
+    .v2x-prompt::placeholder { color: var(--text-tertiary); }
+
+    .prompt-examples { display: flex; flex-wrap: wrap; gap: 4px; margin: 7px 0 8px; }
+    .prompt-examples .chip {
+      font: inherit;
+      font-size: 10px;
+      line-height: 1.3;
+      max-width: 100%;
+      text-align: left;
+      color: var(--text-secondary);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 999px;
+      padding: 4px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prompt-examples .chip:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+    }
+
+    .ai-status {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; color: var(--text-tertiary);
+      margin-top: 7px; line-height: 1.4;
+    }
+    .dot-ok, .dot-idle {
+      width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;
+    }
+    .dot-ok   { background: var(--accent-green); box-shadow: 0 0 5px var(--accent-green); }
+    .dot-idle { background: var(--text-tertiary); }
+
+    .prompt-result {
+      margin-top: 9px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 8px;
+      font-size: 10.5px;
+      line-height: 1.5;
+    }
+    .pr-head {
+      font-size: 11px; font-weight: 600; color: var(--text-primary);
+      display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
+      margin-bottom: 6px;
+    }
+    .pr-head span { font-weight: 400; font-size: 9.5px; color: var(--text-tertiary); }
+    /* Single column: the values are place names and enum labels that
+       routinely exceed half the panel width, and a two-column grid clipped
+       them ("central intersect…"). */
+    .pr-grid { display: flex; flex-direction: column; gap: 1px; margin-bottom: 7px; }
+    .pr-kv {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 10px; font-size: 10px;
+    }
+    .pr-kv span { color: var(--text-tertiary); flex: 0 0 auto; }
+    .pr-kv b    {
+      color: var(--text-secondary); font-weight: 500;
+      text-align: right; overflow-wrap: anywhere;
+    }
+    .pr-ok      { color: var(--accent-green); }
+    .pr-warn    { color: var(--accent-orange); }
+    .pr-error   { color: var(--accent-red); font-weight: 500; }
+    .pr-pending { color: var(--text-tertiary); }
+    .pr-note    { color: var(--text-tertiary); margin-top: 4px; }
+
+    /* ── Live V2X causal events ────────────────────────────────────── */
+    .v2x-events { display: flex; flex-direction: column; gap: 7px; max-height: 320px; overflow-y: auto; }
+    .v2x-empty  { font-size: 10px; color: var(--text-tertiary); line-height: 1.5; padding: 4px 0; }
+
+    .v2x-event {
+      border: 1px solid rgba(255,255,255,0.07);
+      border-left-width: 2px;
+      border-radius: 7px;
+      padding: 7px 9px;
+      background: rgba(255,255,255,0.025);
+    }
+    .v2x-event.live   { border-left-color: var(--accent-cyan); }
+    .v2x-event.closed { border-left-color: rgba(255,255,255,0.12); opacity: 0.72; }
+
+    .v2x-event-head { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+    .v2x-type {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.06em;
+      padding: 1px 5px; border-radius: 4px;
+      background: rgba(255,255,255,0.08); color: var(--text-secondary);
+    }
+    .v2x-type.EVA  { background: rgba(255,69,58,0.18);  color: #ff8f86; }
+    .v2x-type.ICA  { background: rgba(255,214,10,0.16); color: #ffd60a; }
+    .v2x-type.PVM  { background: rgba(124,249,138,0.14); color: #7cf98a; }
+    .v2x-time { font-size: 9.5px; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+    .v2x-live {
+      margin-left: auto; font-size: 8.5px; font-weight: 700; letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+    }
+    .v2x-trigger { font-size: 11px; font-weight: 600; color: var(--text-primary); }
+    .v2x-sub     { font-size: 9.5px; color: var(--text-tertiary); margin-bottom: 5px; line-height: 1.4; }
+
+    /* arrow · id · distance · tag · speed */
+    .v2x-resp {
+      display: grid; grid-template-columns: auto 1fr auto auto auto;
+      gap: 6px; align-items: baseline;
+      font-size: 10px; padding: 2px 0;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .v2x-resp-id    { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .v2x-resp-tag   {
+      font-size: 8.5px; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--accent-orange);
+    }
+    .v2x-resp-tag.preempt { color: var(--accent-green); }
+    .v2x-resp-speed { color: var(--text-tertiary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .v2x-more { font-size: 9.5px; color: var(--text-tertiary); padding-top: 3px; }
+
+    /* Causal chain rows — sender line, measured context, receiver rows. */
+    .v2x-sender {
+      display: flex; align-items: baseline; gap: 6px; margin: 2px 0 3px;
+    }
+    .v2x-sender-id { font-size: 11px; font-weight: 600; color: var(--text-primary); }
+    .v2x-role {
+      font-size: 8.5px; letter-spacing: .07em; text-transform: uppercase;
+      color: var(--text-tertiary); font-weight: 600;
+    }
+    .v2x-role-rx { display: block; margin: 5px 0 3px; }
+    .v2x-facts {
+      font-size: 9.5px; color: var(--text-tertiary); line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+    .v2x-resp-arrow { color: var(--text-tertiary); font-size: 10px; }
+    .v2x-resp-dist {
+      color: var(--text-tertiary); font-size: 9.5px;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+
+    /* ── Emergency call card ───────────────────────────────────────── */
+    .emergency-card {
+      border: 1px solid rgba(255,69,58,0.28);
+      border-radius: 7px; padding: 8px 10px;
+      background: rgba(255,69,58,0.06);
+    }
+    .em-title { font-size: 11.5px; font-weight: 600; color: #ff8f86; margin-bottom: 4px; }
+    .em-row {
+      display: flex; justify-content: space-between; gap: 8px;
+      font-size: 10px; padding: 1px 0;
+    }
+    .em-row span { color: var(--text-tertiary); }
+    .em-row b    { color: var(--text-secondary); font-weight: 500; }
 
     /* Segmented control */
     .segmented-control {
@@ -809,6 +968,64 @@
     /* ============================================================
        EVENT LOG
     ============================================================ */
+    /* ── Research readouts ────────────────────────────────────────────
+       Compact label/value rows for the measurement panels. Deliberately
+       plain: these are figures a supervisor reads, not status lights.
+       Anything that cannot be measured right now shows an em dash and,
+       where it matters, says why — a zero in these panels always means a
+       measured zero. */
+    .research-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .research-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .research-row .rr-label {
+      color: var(--text-dim, #8a94a6);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .research-row .rr-value {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .research-row .rr-value.ok    { color: var(--accent-green,  #4ade80); }
+    .research-row .rr-value.warn  { color: var(--accent-orange, #fbbf24); }
+    .research-row .rr-value.alert { color: var(--accent-red,    #f87171); }
+    .research-row .rr-value.muted { color: var(--text-dim,      #8a94a6); font-weight: 500; }
+
+    .research-note {
+      margin-top: 6px;
+      font-size: 10px;
+      line-height: 1.4;
+      color: var(--text-dim, #8a94a6);
+      opacity: .85;
+    }
+
+    .research-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      border: 1px solid currentColor;
+      opacity: .9;
+    }
+
     .event-log {
       display: flex;
       flex-direction: column;
@@ -842,10 +1059,10 @@
       margin-top: 4px;
       flex-shrink: 0;
     }
-    .event-dot.cyan { background: var(--accent-cyan); box-shadow: 0 0 4px var(--accent-cyan); }
-    .event-dot.green { background: var(--accent-green); box-shadow: 0 0 4px var(--accent-green); }
-    .event-dot.orange { background: var(--accent-orange); box-shadow: 0 0 4px var(--accent-orange); }
-    .event-dot.red { background: var(--accent-red); box-shadow: 0 0 4px var(--accent-red); }
+    .event-dot.cyan { background: var(--accent-cyan); }
+    .event-dot.green { background: var(--accent-green); }
+    .event-dot.orange { background: var(--accent-orange); }
+    .event-dot.red { background: var(--accent-red); }
 
     .event-text {
       font-size: 10px;
@@ -1009,11 +1226,11 @@
       background: var(--accent-cyan);
       color: #000;
       border-color: var(--accent-cyan);
-      box-shadow: 0 0 12px rgba(0,212,255,0.30);
+      box-shadow: 0 0 5px rgba(0,212,255,0.18);
     }
     .playback-btn.primary:hover {
       background: #1DDCFF;
-      box-shadow: 0 0 20px rgba(0,212,255,0.50);
+      box-shadow: 0 0 8px rgba(0,212,255,0.28);
     }
     .playback-btn svg {
       width: 14px;
@@ -1380,24 +1597,24 @@
     <div class="hud-overlay" id="legend-hud">
       <div class="legend-panel">
         <div class="legend-item">
-          <div class="legend-dot" style="background:var(--accent-cyan)"></div>
-          EV / CAV
+          <div class="legend-dot" style="background:#ff9f0a"></div>
+          Pedestrian · walking
         </div>
         <div class="legend-item">
-          <div class="legend-dot" style="background:var(--accent-orange)"></div>
-          RSU Zone
+          <div class="legend-dot" style="background:#3fd0e8"></div>
+          Waiting at kerb
         </div>
         <div class="legend-item">
-          <div class="legend-dot" style="background:var(--accent-red)"></div>
-          Alert
+          <div class="legend-dot" style="background:#7cf98a"></div>
+          Crossing
         </div>
         <div class="legend-item">
-          <div class="legend-dot" style="background:var(--accent-green)"></div>
-          V2V Link
+          <div class="legend-dot" style="background:#ff453a"></div>
+          Emergency vehicle
         </div>
         <div class="legend-item">
-          <div class="legend-dot" style="background:var(--accent-purple)"></div>
-          V2I Link
+          <div class="legend-dot" style="background:#ffc43c"></div>
+          Yielding to V2X alert
         </div>
       </div>
     </div>
@@ -1458,7 +1675,7 @@
 
       <div class="scenario-pill" id="scenario-selector">
         <div class="dot"></div>
-        <span id="scenario-name">Urban Intersection</span>
+        <span id="scenario-name">Moderate Traffic</span>
         <svg width="10" height="6" viewBox="0 0 10 6" fill="none">
           <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
@@ -1468,27 +1685,27 @@
     <!-- Center Stats -->
     <div class="header-center">
       <div class="header-stat">
-        <span class="header-stat-value accent-cyan" id="stat-vehicles">24</span>
+        <span class="header-stat-value accent-cyan" id="stat-vehicles">—</span>
         <span class="header-stat-label">Vehicles</span>
       </div>
       <div class="header-stat-sep"></div>
       <div class="header-stat">
-        <span class="header-stat-value" id="stat-rsu">8</span>
-        <span class="header-stat-label">RSU Active</span>
+        <span class="header-stat-value" id="stat-rsu">—</span>
+        <span class="header-stat-label">Signals Active</span>
       </div>
       <div class="header-stat-sep"></div>
       <div class="header-stat">
-        <span class="header-stat-value accent-green" id="stat-msgs">1,247</span>
-        <span class="header-stat-label">Msgs/s</span>
+        <span class="header-stat-value accent-green" id="stat-msgs">—</span>
+        <span class="header-stat-label">Msgs Total</span>
       </div>
       <div class="header-stat-sep"></div>
       <div class="header-stat">
-        <span class="header-stat-value accent-orange" id="stat-latency">12ms</span>
+        <span class="header-stat-value accent-orange" id="stat-latency">—</span>
         <span class="header-stat-label">Latency</span>
       </div>
       <div class="header-stat-sep"></div>
       <div class="header-stat">
-        <span class="header-stat-value" id="stat-pdr">98.4%</span>
+        <span class="header-stat-value" id="stat-pdr">—</span>
         <span class="header-stat-label">PDR</span>
       </div>
     </div>
@@ -1544,119 +1761,58 @@
 
     <div class="panel-body">
 
-      <!-- Scenario -->
+      <!-- ── Natural-language scenario control ────────────────────────
+           The prompt goes to POST /api/scenario/prompt, which interprets
+           it (AI when configured, deterministic parser otherwise),
+           validates the result against a schema and executes it on the
+           engine. Everything shown back comes from that response. -->
       <div class="panel-section">
-        <div class="section-label">Scenario</div>
+        <div class="section-label">Describe a scenario</div>
         <div class="section-content">
-          <select class="v2x-select" id="ctrl-scenario">
-            <option>Urban Intersection</option>
-            <option>Highway Merging</option>
-            <option>Emergency Corridor</option>
-            <option>Roundabout</option>
-            <option>Custom Import</option>
-          </select>
-          <div class="segmented-control">
-            <button class="seg-btn active" data-mode="v2v">V2V</button>
-            <button class="seg-btn" data-mode="v2i">V2I</button>
-            <button class="seg-btn" data-mode="v2x">V2X</button>
+          <textarea class="v2x-prompt" id="ctrl-prompt" rows="3"
+            placeholder="e.g. Spawn an ambulance at the central intersection and make nearby vehicles yield"></textarea>
+          <div class="prompt-examples" id="prompt-examples">
+            <button class="chip" type="button">Spawn an ambulance at the central intersection and make nearby vehicles yield</button>
+            <button class="chip" type="button">Create heavy downtown traffic with pedestrians crossing the main road</button>
+            <button class="chip" type="button">Make traffic congested around Keskustori Square</button>
+            <button class="chip" type="button">A quiet street with a few cars and people crossing</button>
           </div>
+          <button class="v2x-btn v2x-btn-primary" id="btn-run-prompt">▶ Run scenario</button>
+          <div class="ai-status" id="ai-status">Checking interpreter…</div>
+          <div class="prompt-result" id="prompt-result" hidden></div>
         </div>
       </div>
 
-      <!-- Traffic -->
+      <!-- Preset scenarios -->
+      <div class="panel-section">
+        <div class="section-label">Presets</div>
+        <div class="section-content">
+          <select class="v2x-select" id="ctrl-scenario">
+            <option value="light">Light Traffic</option>
+            <option value="moderate" selected>Moderate Traffic</option>
+            <option value="heavy">Heavy Traffic</option>
+            <option value="rush_hour">Rush Hour</option>
+            <option value="emergency">Emergency Scenario</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Traffic. Vehicle Density is the one slider with a real backing
+           effect: it sets how many vehicles "Add traffic" spawns. The
+           speed / CAV-penetration / DSRC-range / channel-noise sliders and
+           the 5G-NR / DSRC / C-V2X radio toggles that used to sit here were
+           removed rather than left as decoration — this simulation models
+           no radio channel, no packet loss and no per-vehicle automation
+           level, so those controls could never have done anything. -->
       <div class="panel-section">
         <div class="section-label">Traffic</div>
         <div class="section-content">
           <div class="control-row">
             <div class="control-label-row">
-              <span class="control-label">Vehicle Density</span>
+              <span class="control-label">Vehicles to add</span>
               <span class="control-value" id="val-density">24</span>
             </div>
             <input type="range" class="v2x-slider" id="ctrl-density" min="1" max="100" value="24" />
-          </div>
-          <div class="control-row">
-            <div class="control-label-row">
-              <span class="control-label">Avg. Speed</span>
-              <span class="control-value" id="val-speed">60 km/h</span>
-            </div>
-            <input type="range" class="v2x-slider blue" id="ctrl-speed" min="10" max="140" value="60" />
-          </div>
-          <div class="control-row">
-            <div class="control-label-row">
-              <span class="control-label">CAV Penetration</span>
-              <span class="control-value" id="val-cav">65%</span>
-            </div>
-            <input type="range" class="v2x-slider green" id="ctrl-cav" min="0" max="100" value="65" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Communication -->
-      <div class="panel-section">
-        <div class="section-label">Communication</div>
-        <div class="section-content">
-          <div class="control-row">
-            <div class="control-label-row">
-              <span class="control-label">DSRC Range</span>
-              <span class="control-value" id="val-range">300m</span>
-            </div>
-            <input type="range" class="v2x-slider" id="ctrl-range" min="50" max="1000" value="300" />
-          </div>
-          <div class="control-row">
-            <div class="control-label-row">
-              <span class="control-label">Channel Noise</span>
-              <span class="control-value" id="val-noise">5%</span>
-            </div>
-            <input type="range" class="v2x-slider" id="ctrl-noise" min="0" max="100" value="5" />
-          </div>
-          <div class="toggle-row">
-            <span class="toggle-label">5G-NR Mode</span>
-            <label class="toggle-switch">
-              <input type="checkbox" id="toggle-5g" />
-              <div class="toggle-track"></div>
-            </label>
-          </div>
-          <div class="toggle-row">
-            <span class="toggle-label">DSRC (802.11p)</span>
-            <label class="toggle-switch">
-              <input type="checkbox" id="toggle-dsrc" checked />
-              <div class="toggle-track"></div>
-            </label>
-          </div>
-          <div class="toggle-row">
-            <span class="toggle-label">C-V2X (PC5)</span>
-            <label class="toggle-switch">
-              <input type="checkbox" id="toggle-cv2x" />
-              <div class="toggle-track"></div>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Safety -->
-      <div class="panel-section">
-        <div class="section-label">Safety Events</div>
-        <div class="section-content">
-          <div class="toggle-row">
-            <span class="toggle-label">Collision Warnings</span>
-            <label class="toggle-switch">
-              <input type="checkbox" id="toggle-collision" checked />
-              <div class="toggle-track"></div>
-            </label>
-          </div>
-          <div class="toggle-row">
-            <span class="toggle-label">Emergency Preemption</span>
-            <label class="toggle-switch">
-              <input type="checkbox" id="toggle-emergency" checked />
-              <div class="toggle-track"></div>
-            </label>
-          </div>
-          <div class="toggle-row">
-            <span class="toggle-label">Road Hazard Alerts</span>
-            <label class="toggle-switch">
-              <input type="checkbox" id="toggle-hazard" />
-              <div class="toggle-track"></div>
-            </label>
           </div>
         </div>
       </div>
@@ -1664,14 +1820,14 @@
       <!-- Actions -->
       <div class="flex gap-6" style="padding: 0 4px;">
         <button class="v2x-btn v2x-btn-primary" id="btn-apply">
-          ▶ Apply
+          ＋ Add traffic
         </button>
         <button class="v2x-btn v2x-btn-secondary" id="btn-reset" style="width:auto;padding:8px 14px;">
           ↺
         </button>
       </div>
       <button class="v2x-btn v2x-btn-danger" id="btn-inject">
-        ⚡ Inject Event
+        🚑 Dispatch emergency vehicle
       </button>
 
     </div>
@@ -1706,33 +1862,140 @@
           <div class="metric-grid">
             <div class="metric-card accent-cyan">
               <div class="metric-card-label">PDR</div>
-              <div class="metric-card-value" id="kpi-pdr">98.4</div>
-              <div class="metric-card-unit">Packet Delivery %</div>
-              <div class="mini-bar-track"><div class="mini-bar-fill" id="bar-pdr" style="width:98.4%"></div></div>
+              <div class="metric-card-value" id="kpi-pdr">—</div>
+              <div class="metric-card-unit">Packet Delivery % (ideal channel)</div>
+              <div class="mini-bar-track"><div class="mini-bar-fill" id="bar-pdr" style="width:0%"></div></div>
             </div>
+            <!-- "Is traffic moving?" is the second question the dashboard
+                 has to answer, and until this pass nothing on screen
+                 answered it: the two cards here were idealized latency (a
+                 documented constant 0) and messages/sec (the same number as
+                 the Message Rate card below). Vehicle count and mean speed
+                 come straight from SimulationEngine.get_metrics(). -->
             <div class="metric-card accent-orange">
-              <div class="metric-card-label">Latency</div>
-              <div class="metric-card-value" id="kpi-latency">12</div>
-              <div class="metric-card-unit">Milliseconds</div>
-              <div class="mini-bar-track"><div class="mini-bar-fill orange" id="bar-latency" style="width:12%"></div></div>
+              <div class="metric-card-label">Vehicles</div>
+              <div class="metric-card-value" id="kpi-vehicles">—</div>
+              <div class="metric-card-unit" id="kpi-vehicles-unit">Active</div>
             </div>
             <div class="metric-card">
-              <div class="metric-card-label">Throughput</div>
-              <div class="metric-card-value" id="kpi-throughput">2.4</div>
-              <div class="metric-card-unit">Mbps</div>
+              <div class="metric-card-label">Avg speed</div>
+              <div class="metric-card-value" id="kpi-speed">—</div>
+              <div class="metric-card-unit" id="kpi-speed-unit">m/s across all vehicles</div>
+              <div class="mini-bar-track"><div class="mini-bar-fill orange" id="bar-speed" style="width:0%"></div></div>
             </div>
             <div class="metric-card">
-              <div class="metric-card-label">Collision Risk</div>
-              <div class="metric-card-value" id="kpi-risk">0.3</div>
-              <div class="metric-card-unit">Index</div>
+              <div class="metric-card-label">ICA Conflicts</div>
+              <div class="metric-card-value" id="kpi-risk">—</div>
+              <div class="metric-card-unit">Active Now</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card-label">Pedestrians</div>
+              <div class="metric-card-value" id="kpi-pedestrians">—</div>
+              <div class="metric-card-unit" id="kpi-pedestrians-unit">Active</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card-label">Safety</div>
+              <div class="metric-card-value" id="kpi-safety">—</div>
+              <div class="metric-card-unit" id="kpi-safety-unit">Collisions / Near-Misses</div>
             </div>
             <div class="metric-card full accent-green">
               <div class="metric-card-label">Message Rate</div>
-              <div class="metric-card-value" id="kpi-msgs">1,247</div>
-              <div class="metric-card-unit">Msgs/sec (BSM + SPaT + RSA)</div>
-              <div class="mini-bar-track"><div class="mini-bar-fill green" id="bar-msgs" style="width:62%"></div></div>
+              <div class="metric-card-value" id="kpi-msgs">—</div>
+              <div class="metric-card-unit">Total Msgs (BSM+SPAT+MAP+EVA+ICA+PVM)</div>
+              <div class="mini-bar-track"><div class="mini-bar-fill green" id="bar-msgs" style="width:0%"></div></div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- ── Live V2X events ──────────────────────────────────────────
+           The causal record: which message was sent, who received it, and
+           which vehicles actually changed speed because of it. Populated
+           from GET /api/v2x/events, whose entries are written at the tick
+           the response happened (SimulationEngine._record_v2x_responses),
+           so a row here is always a real speed change. -->
+      <div class="panel-section">
+        <div class="section-label">Live V2X events</div>
+        <div class="section-content" style="padding-bottom:8px;">
+          <div class="v2x-events" id="v2x-events">
+            <div class="v2x-empty">No V2X events yet — messages are flowing, but nothing has had to yield.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency call status -->
+      <div class="panel-section" id="emergency-section" hidden>
+        <div class="section-label">Emergency call</div>
+        <div class="section-content">
+          <div class="emergency-card" id="emergency-card"></div>
+        </div>
+      </div>
+
+      <!-- ── Research panels ────────────────────────────────────────────
+           Four measurement readouts, all fed from endpoints that report
+           what is actually running rather than what was requested:
+             conditions  -> /api/metrics .weather
+             compliance  -> /api/metrics .safety.signal_compliance
+                            (INDEPENDENTLY detected; see src/safety/)
+             channel     -> /api/metrics .v2x.channel
+             lidar       -> /api/lidar/status
+           Every one of them shows an em dash rather than a zero when a
+           figure has not been measured. -->
+
+      <div class="panel-section">
+        <div class="section-label">Conditions</div>
+        <div class="section-content">
+          <div class="research-rows" id="rows-conditions">
+            <div class="research-row"><span class="rr-label">Weather</span><span class="rr-value muted" id="wx-condition">—</span></div>
+            <div class="research-row"><span class="rr-label">Visibility</span><span class="rr-value muted" id="wx-visibility">—</span></div>
+            <div class="research-row"><span class="rr-label">Target speed</span><span class="rr-value muted" id="wx-speed">—</span></div>
+            <div class="research-row"><span class="rr-label">Following gaps</span><span class="rr-value muted" id="wx-gaps">—</span></div>
+            <div class="research-row"><span class="rr-label">Perception range</span><span class="rr-value muted" id="wx-perception">—</span></div>
+          </div>
+          <div class="research-note" id="wx-note"></div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-label">Signal compliance <span class="research-pill" style="color:var(--accent-cyan,#22d3ee)">independent</span></div>
+        <div class="section-content">
+          <div class="research-rows">
+            <div class="research-row"><span class="rr-label">Red-light violations</span><span class="rr-value muted" id="sc-violations">—</span></div>
+            <div class="research-row"><span class="rr-label">Stop lines crossed</span><span class="rr-value muted" id="sc-crossings">—</span></div>
+            <div class="research-row"><span class="rr-label">Valid stops / releases</span><span class="rr-value muted" id="sc-stops">—</span></div>
+            <div class="research-row"><span class="rr-label">Committed on yellow</span><span class="rr-value muted" id="sc-yellow">—</span></div>
+            <div class="research-row"><span class="rr-label">Emergency exceptions</span><span class="rr-value muted" id="sc-emergency">—</span></div>
+            <div class="research-row"><span class="rr-label">Signal pre-emption</span><span class="rr-value muted" id="sc-preempt">—</span></div>
+          </div>
+          <div class="research-note">Measured by watching vehicles cross stop lines, not read back from the logic that keeps them compliant.</div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-label">V2X channel</div>
+        <div class="section-content">
+          <div class="research-rows">
+            <div class="research-row"><span class="rr-label">State</span><span class="rr-value muted" id="ch-state">—</span></div>
+            <div class="research-row"><span class="rr-label">Awareness range</span><span class="rr-value muted" id="ch-awareness">—</span></div>
+            <div class="research-row"><span class="rr-label">Packet loss</span><span class="rr-value muted" id="ch-loss">—</span></div>
+            <div class="research-row"><span class="rr-label">Measured PDR</span><span class="rr-value muted" id="ch-pdr">—</span></div>
+            <div class="research-row"><span class="rr-label">Causal episodes</span><span class="rr-value muted" id="ch-events">—</span></div>
+          </div>
+          <div class="research-note" id="ch-note"></div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-label">LiDAR environment</div>
+        <div class="section-content">
+          <div class="research-rows">
+            <div class="research-row"><span class="rr-label">Dataset</span><span class="rr-value muted" id="ld-dataset">—</span></div>
+            <div class="research-row"><span class="rr-label">Points</span><span class="rr-value muted" id="ld-points">—</span></div>
+            <div class="research-row"><span class="rr-label">Objects detected</span><span class="rr-value muted" id="ld-objects">—</span></div>
+            <div class="research-row"><span class="rr-label">Road graph</span><span class="rr-value muted" id="ld-graph">—</span></div>
+            <div class="research-row"><span class="rr-label">Candidate map</span><span class="rr-value muted" id="ld-map">—</span></div>
+          </div>
+          <div class="research-note" id="ld-note">No scan ingested this session.</div>
         </div>
       </div>
 
@@ -1741,67 +2004,7 @@
         <div class="section-label">Active Vehicles</div>
         <div class="section-content" style="padding-bottom:8px;">
           <div class="vehicle-list" id="vehicle-list">
-            <div class="vehicle-item selected">
-              <div class="vehicle-avatar ev">🚗</div>
-              <div class="vehicle-info">
-                <div class="vehicle-id">EV-0012</div>
-                <div class="vehicle-type">EV · CAV</div>
-              </div>
-              <span class="vehicle-speed">64 km/h</span>
-            </div>
-            <div class="vehicle-item">
-              <div class="vehicle-avatar truck">🚛</div>
-              <div class="vehicle-info">
-                <div class="vehicle-id">TRK-0005</div>
-                <div class="vehicle-type">Heavy · Manual</div>
-              </div>
-              <span class="vehicle-speed" style="color:var(--text-secondary)">48 km/h</span>
-            </div>
-            <div class="vehicle-item">
-              <div class="vehicle-avatar emergency">🚑</div>
-              <div class="vehicle-info">
-                <div class="vehicle-id">EMG-0001</div>
-                <div class="vehicle-type">Emergency · Priority</div>
-              </div>
-              <span class="vehicle-speed" style="color:var(--accent-red)">82 km/h</span>
-            </div>
-            <div class="vehicle-item">
-              <div class="vehicle-avatar bike">🛵</div>
-              <div class="vehicle-info">
-                <div class="vehicle-id">MTR-0034</div>
-                <div class="vehicle-type">Motorcycle · IoT</div>
-              </div>
-              <span class="vehicle-speed" style="color:var(--accent-green)">38 km/h</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Event Log -->
-      <div class="panel-section">
-        <div class="section-label">Event Log</div>
-        <div class="section-content">
-          <div class="event-log" id="event-log">
-            <div class="event-item">
-              <div class="event-dot cyan"></div>
-              <span class="event-text">BSM broadcast from EV-0012</span>
-              <span class="event-time">00:04</span>
-            </div>
-            <div class="event-item">
-              <div class="event-dot green"></div>
-              <span class="event-text">RSU-3 SPaT phase change → Green</span>
-              <span class="event-time">00:03</span>
-            </div>
-            <div class="event-item">
-              <div class="event-dot orange"></div>
-              <span class="event-text">FCW triggered for TRK-0005</span>
-              <span class="event-time">00:02</span>
-            </div>
-            <div class="event-item">
-              <div class="event-dot red"></div>
-              <span class="event-text">Emergency preemption activated</span>
-              <span class="event-time">00:01</span>
-            </div>
+            <div class="vehicle-item" style="opacity:.5;justify-content:center;">Waiting for simulation data…</div>
           </div>
         </div>
       </div>
@@ -1838,7 +2041,7 @@
     </div>
     <div class="status-right">
       <div class="status-item">
-        Engine: <strong>SUMO 1.18</strong>
+        Engine: <strong>Keskustori SimEngine</strong>
       </div>
       <div class="status-sep"></div>
       <div class="status-item" id="sb-time">00:00:00</div>
@@ -1875,80 +2078,80 @@
   closeRight.addEventListener('click', () => togglePanel(panelRight, 'right'));
 
   // ──────────────────────────────────────────────
-  // Segmented control
+  // Vehicle-count slider
+  //
+  // The only slider left in the panel, and the only one that ever did
+  // anything: it sets how many vehicles the "Add traffic" button spawns.
+  // The speed / CAV-penetration / DSRC-range / channel-noise sliders and
+  // the 5G-NR / DSRC / C-V2X toggles were removed from the markup — this
+  // simulation has no radio-channel, packet-loss or automation-level
+  // model, so they could only ever have been decoration.
   // ──────────────────────────────────────────────
-  document.querySelectorAll('.seg-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-      this.closest('.segmented-control').querySelectorAll('.seg-btn')
-          .forEach(b => b.classList.remove('active'));
-      this.classList.add('active');
-    });
-  });
-
-  // ──────────────────────────────────────────────
-  // Slider live value updates
-  // ──────────────────────────────────────────────
-  const sliders = [
-    { id: 'ctrl-density', valId: 'val-density', fmt: v => v,           statId: 'stat-vehicles' },
-    { id: 'ctrl-speed',   valId: 'val-speed',   fmt: v => `${v} km/h` },
-    { id: 'ctrl-cav',     valId: 'val-cav',     fmt: v => `${v}%` },
-    { id: 'ctrl-range',   valId: 'val-range',   fmt: v => `${v}m` },
-    { id: 'ctrl-noise',   valId: 'val-noise',   fmt: v => `${v}%` },
-  ];
-
-  sliders.forEach(({ id, valId, fmt, statId }) => {
-    const el = document.getElementById(id);
-    const display = document.getElementById(valId);
+  (function wireDensitySlider() {
+    const el = document.getElementById('ctrl-density');
+    const display = document.getElementById('val-density');
     if (!el || !display) return;
-    el.addEventListener('input', function() {
-      display.textContent = fmt(this.value);
-      if (statId) document.getElementById(statId).textContent = this.value;
-    });
-  });
+    el.addEventListener('input', function () { display.textContent = this.value; });
+  }());
 
   // ──────────────────────────────────────────────
-  // Playback controls
+  // Playback controls — real backend calls, not a local fake clock.
+  // Play/Pause and the speed buttons hit POST /api/simulation/{pause,resume,
+  // speed}, which actually stop the loop / rescale sim-time-per-tick server
+  // side (see server.py). The time/step/scrubber readouts below are driven
+  // from the real simulation_time / simulation_ticks in pollMetrics(), not
+  // a client-side timer, so they stay correct even if a request is dropped
+  // or the tab was backgrounded.
   // ──────────────────────────────────────────────
-  let isPlaying = false;
-  let simSpeed = 1;
+  let isPlaying = true; // simulation auto-starts running server-side
   const speeds = [0.25, 0.5, 1, 2, 4, 8];
   let speedIdx = 2;
 
   const playIcon = document.getElementById('play-icon');
   const speedDisplay = document.getElementById('speed-display');
-
-  document.getElementById('btn-play').addEventListener('click', function() {
-    isPlaying = !isPlaying;
-    playIcon.innerHTML = isPlaying
-      ? '<rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/>'
-      : '<path d="M5 3l9 5-9 5V3z"/>';
-    showToast(isPlaying ? '▶ Simulation Playing' : '⏸ Simulation Paused', 'info');
-  });
-
-  document.getElementById('btn-speed-up').addEventListener('click', function() {
-    if (speedIdx < speeds.length - 1) speedIdx++;
-    speedDisplay.textContent = speeds[speedIdx] + '×';
-  });
-  document.getElementById('btn-speed-down').addEventListener('click', function() {
-    if (speedIdx > 0) speedIdx--;
-    speedDisplay.textContent = speeds[speedIdx] + '×';
-  });
-
-  // Time display
-  let simStep = 0;
   const timeDisplay = document.getElementById('time-display');
   const stepDisplay = document.getElementById('sb-step');
   const scrubber = document.getElementById('time-scrubber');
+  scrubber.disabled = true; // display-only: no seek/replay capability exists
 
-  setInterval(() => {
-    if (!isPlaying) return;
-    simStep++;
-    const mm = String(Math.floor(simStep / 60)).padStart(2, '0');
-    const ss = String(simStep % 60).padStart(2, '0');
-    timeDisplay.textContent = `${mm}:${ss}`;
-    stepDisplay.textContent = simStep;
-    scrubber.value = Math.min(100, simStep / 6);
-  }, 1000 / speeds[speedIdx]);
+  async function postJSON(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  }
+
+  document.getElementById('btn-play').addEventListener('click', async function() {
+    const wasPlaying = isPlaying;
+    try {
+      const res = await postJSON(wasPlaying ? '/api/simulation/pause' : '/api/simulation/resume');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      isPlaying = !wasPlaying;
+      playIcon.innerHTML = isPlaying
+        ? '<rect x="3" y="2" width="3" height="12" rx="1"/><rect x="10" y="2" width="3" height="12" rx="1"/>'
+        : '<path d="M5 3l9 5-9 5V3z"/>';
+      showToast(isPlaying ? '▶ Simulation Resumed' : '⏸ Simulation Paused', 'info');
+    } catch (err) {
+      showToast(`❌ ${wasPlaying ? 'Pause' : 'Resume'} failed: ${err.message}`, 'error');
+    }
+  });
+
+  async function applySpeed() {
+    speedDisplay.textContent = speeds[speedIdx] + '×';
+    try {
+      const res = await postJSON('/api/simulation/speed', { multiplier: speeds[speedIdx] });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      showToast(`❌ Speed change failed: ${err.message}`, 'error');
+    }
+  }
+  document.getElementById('btn-speed-up').addEventListener('click', function() {
+    if (speedIdx < speeds.length - 1) { speedIdx++; applySpeed(); }
+  });
+  document.getElementById('btn-speed-down').addEventListener('click', function() {
+    if (speedIdx > 0) { speedIdx--; applySpeed(); }
+  });
 
   // ──────────────────────────────────────────────
   // Fullscreen
@@ -1974,30 +2177,84 @@
 
   // ──────────────────────────────────────────────
   // Vehicle selection
+  // Delegated (not bound per-item) because #vehicle-list is re-rendered
+  // from live data by renderVehicleList() below -- see Live Telemetry.
   // ──────────────────────────────────────────────
-  document.getElementById('vehicle-list').querySelectorAll('.vehicle-item').forEach(item => {
-    item.addEventListener('click', function() {
-      document.getElementById('vehicle-list').querySelectorAll('.vehicle-item')
-              .forEach(i => i.classList.remove('selected'));
-      this.classList.add('selected');
-    });
+  document.getElementById('vehicle-list').addEventListener('click', function(e) {
+    const item = e.target.closest('.vehicle-item');
+    if (!item) return;
+    this.querySelectorAll('.vehicle-item').forEach(i => i.classList.remove('selected'));
+    item.classList.add('selected');
   });
 
   // ──────────────────────────────────────────────
-  // Buttons
+  // Buttons — each one now performs the real action it claims to.
   // ──────────────────────────────────────────────
-  document.getElementById('btn-apply').addEventListener('click', function() {
-    showToast('✅ Parameters Applied', 'success');
+
+  // Apply: spawns the number of vehicles set on the Vehicle Density slider
+  // via the real prompt-parsed /api/spawn endpoint (the only slider in the
+  // Traffic section with a backing simulation effect).
+  document.getElementById('btn-apply').addEventListener('click', async function() {
+    const count = document.getElementById('ctrl-density').value;
+    await runPrompt(`add ${count} vehicles`, { silent: true });
   });
-  document.getElementById('btn-reset').addEventListener('click', function() {
-    showToast('↺ Parameters Reset', 'info');
+
+  // Reset: real full simulation reset (clears and respawns from scratch).
+  document.getElementById('btn-reset').addEventListener('click', async function() {
+    try {
+      const res = await fetch('/api/simulation/reset', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || data.status !== 'ok') throw new Error(data.message || `HTTP ${res.status}`);
+      showToast('↺ Simulation Reset', 'info');
+    } catch (err) {
+      showToast(`❌ Reset failed: ${err.message}`, 'error');
+    }
   });
-  document.getElementById('btn-inject').addEventListener('click', function() {
-    showToast('⚡ Event Injected into Simulation', 'warning');
-    addEvent('red', 'Manual event injection triggered');
+
+  // Dispatch: a real emergency call to the map's main junction, through
+  // the same endpoint the prompt pipeline uses (POST /api/emergency/dispatch),
+  // which places the vehicle on an approach lane with a mission — not a
+  // toast with no simulation effect.
+  document.getElementById('btn-inject').addEventListener('click', async function() {
+    try {
+      const res = await fetch('/api/emergency/dispatch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'ambulance' }),
+      });
+      const data = await res.json();
+      if (!res.ok || data.status !== 'ok') throw new Error(data.message || `HTTP ${res.status}`);
+      showToast(`🚑 ${data.label} dispatched to ${data.target_name}`, 'warning');
+    } catch (err) {
+      showToast(`❌ Dispatch failed: ${err.message}`, 'error');
+    }
   });
-  document.getElementById('btn-export').addEventListener('click', function() {
-    showToast('⬇ Exporting session data...', 'info');
+
+  // Export: real client-side download of the current metrics + road
+  // network snapshot as JSON (no server-side session recording exists,
+  // so this exports the live state at click time, not a fabricated file).
+  document.getElementById('btn-export').addEventListener('click', async function() {
+    try {
+      const [metricsRes, stateRes] = await Promise.all([
+        fetch('/api/metrics'), fetch('/api/state'),
+      ]);
+      const [metrics, state] = await Promise.all([metricsRes.json(), stateRes.json()]);
+      const blob = new Blob(
+        [JSON.stringify({ exported_at: new Date().toISOString(), metrics, state }, null, 2)],
+        { type: 'application/json' }
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `keskustori-session-${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('⬇ Session data exported', 'info');
+    } catch (err) {
+      showToast(`❌ Export failed: ${err.message}`, 'error');
+    }
   });
 
   // ──────────────────────────────────────────────
@@ -2019,70 +2276,601 @@
   }
 
   // ──────────────────────────────────────────────
-  // Event Log
+  // Natural-language scenario control
+  //
+  //   prompt -> POST /api/scenario/prompt
+  //          -> ScenarioInterpreter (AI, or deterministic parser)
+  //          -> schema validation
+  //          -> ScenarioManager -> SimulationEngine
+  //
+  // Everything rendered below comes from that response: the structured
+  // scenario the interpreter produced, and the list of actions the engine
+  // actually performed. There are no client-side success messages — a
+  // failed request renders the server's error, not an invented "done".
   // ──────────────────────────────────────────────
-  function addEvent(color, text) {
-    const log = document.getElementById('event-log');
-    const mm = String(Math.floor(simStep / 60)).padStart(2, '0');
-    const ss = String(simStep % 60).padStart(2, '0');
-    const item = document.createElement('div');
-    item.className = 'event-item';
-    item.innerHTML = `
-      <div class="event-dot ${color}"></div>
-      <span class="event-text">${text}</span>
-      <span class="event-time">${mm}:${ss}</span>
-    `;
-    log.insertBefore(item, log.firstChild);
-    if (log.children.length > 12) log.lastChild.remove();
+
+  const promptInput  = document.getElementById('ctrl-prompt');
+  const promptResult = document.getElementById('prompt-result');
+  const runPromptBtn = document.getElementById('btn-run-prompt');
+
+  document.getElementById('prompt-examples').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    promptInput.value = chip.textContent.trim();
+    promptInput.focus();
+  });
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
   }
 
-  // ──────────────────────────────────────────────
-  // Live KPI Simulation (cosmetic only — replace
-  // with real data feeds from your sim engine)
-  // ──────────────────────────────────────────────
-  function randomInRange(min, max) {
-    return (Math.random() * (max - min) + min);
-  }
-
-  setInterval(() => {
-    // PDR fluctuation
-    const pdr = (97 + randomInRange(0, 2.5)).toFixed(1);
-    document.getElementById('kpi-pdr').textContent = pdr;
-    document.getElementById('bar-pdr').style.width = pdr + '%';
-    document.getElementById('stat-pdr').textContent = pdr + '%';
-
-    // Latency
-    const lat = Math.round(randomInRange(8, 20));
-    document.getElementById('kpi-latency').textContent = lat;
-    document.getElementById('bar-latency').style.width = (lat / 50 * 100) + '%';
-    document.getElementById('stat-latency').textContent = lat + 'ms';
-
-    // Messages
-    const msgs = Math.round(randomInRange(1100, 1400));
-    document.getElementById('kpi-msgs').textContent = msgs.toLocaleString();
-    document.getElementById('stat-msgs').textContent = msgs.toLocaleString();
-
-    // Throughput
-    document.getElementById('kpi-throughput').textContent =
-      randomInRange(1.8, 3.2).toFixed(1);
-
-    // Risk
-    document.getElementById('kpi-risk').textContent =
-      randomInRange(0.1, 0.8).toFixed(2);
-
-    // Occasional events
-    if (Math.random() < 0.15) {
-      const events = [
-        ['cyan',   'BSM broadcast — EV cluster'],
-        ['green',  'SPaT phase synced at RSU-2'],
-        ['orange', 'FCW issued: following distance'],
-        ['cyan',   'V2I handoff: RSU-5 → RSU-6'],
-        ['red',    'Queue length threshold exceeded'],
-      ];
-      const [color, text] = events[Math.floor(Math.random() * events.length)];
-      addEvent(color, text);
+  async function runPrompt(text, opts = {}) {
+    const prompt = (text ?? promptInput.value ?? '').trim();
+    if (!prompt) {
+      showToast('Describe a scenario first', 'warning');
+      return;
     }
-  }, 1800);
+
+    runPromptBtn.disabled = true;
+    runPromptBtn.textContent = 'Running…';
+    if (!opts.silent) {
+      promptResult.hidden = false;
+      promptResult.innerHTML = '<div class="pr-pending">Interpreting…</div>';
+    }
+
+    try {
+      const res  = await fetch('/api/scenario/prompt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt }),
+      });
+      const data = await res.json();
+
+      if (!res.ok || data.status !== 'ok') {
+        const msg = data.message || `HTTP ${res.status}`;
+        const known = Array.isArray(data.known_locations)
+          ? `<div class="pr-note">Known places: ${escapeHtml(data.known_locations.slice(0, 8).join(', '))}</div>`
+          : '';
+        promptResult.hidden = false;
+        promptResult.innerHTML = `<div class="pr-error">✕ ${escapeHtml(msg)}</div>${known}`;
+        showToast(`❌ ${msg}`, 'error');
+        return;
+      }
+
+      renderPromptResult(data);
+      showToast('Scenario created', 'success');
+      refreshV2XEvents();
+    } catch (err) {
+      promptResult.hidden = false;
+      promptResult.innerHTML = `<div class="pr-error">✕ ${escapeHtml(err.message)}</div>`;
+      showToast(`❌ ${err.message}`, 'error');
+    } finally {
+      runPromptBtn.disabled = false;
+      runPromptBtn.textContent = '▶ Run scenario';
+    }
+  }
+
+  function renderPromptResult(data) {
+    const sc     = data.interpretation.scenario;
+    const source = data.interpretation.source === 'ai'
+      ? `interpreted by ${escapeHtml(data.interpretation.provider)}`
+      : 'interpreted by the deterministic parser';
+
+    const actions = (data.result.actions || [])
+      .map(a => `<div class="pr-ok">✓ ${escapeHtml(a)}</div>`).join('');
+    const warnings = (data.result.warnings || [])
+      .map(w => `<div class="pr-warn">! ${escapeHtml(w)}</div>`).join('');
+
+    // The structured object is shown deliberately: it is the contract
+    // between language and simulation, and seeing it makes clear that the
+    // interpreter produces validated data, not commands.
+    const fields = [
+      ['scenario', sc.scenario_type],
+      ['density', sc.traffic_density],
+      ['vehicles', sc.vehicle_count],
+      ['pedestrians', sc.pedestrian_count],
+      ['emergency', sc.emergency_vehicle ? sc.emergency_type : 'none'],
+      ['location', sc.location || '—'],
+      // Weather is shown as REQUESTED, never as applied. The engine models
+      // no grip, visibility or braking-distance effect, and ScenarioManager
+      // emits a warning saying so, which renders directly below this grid.
+      // Omitting the field entirely would have been worse: the scenario
+      // genuinely carries it, and hiding it invites the assumption that a
+      // rainy prompt was simply ignored.
+      ['weather', sc.weather === 'clear' ? 'clear' : sc.weather + ' (requested)'],
+    ].map(([k, v]) =>
+      `<div class="pr-kv"><span>${k}</span><b>${escapeHtml(v)}</b></div>`).join('');
+
+    promptResult.hidden = false;
+    promptResult.innerHTML =
+      `<div class="pr-head">Scenario created <span>${source}</span></div>` +
+      `<div class="pr-grid">${fields}</div>` + actions + warnings;
+  }
+
+  runPromptBtn.addEventListener('click', () => runPrompt());
+  promptInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) runPrompt();
+  });
+
+  // Interpreter status, reported honestly — when no AI provider is
+  // configured this says so rather than implying one is running.
+  fetch('/api/ai/status').then(r => r.json()).then(d => {
+    const el = document.getElementById('ai-status');
+    if (!el) return;
+    if (d.available) {
+      el.innerHTML = `<span class="dot-ok"></span>AI interpreter active — ${escapeHtml(d.provider)}` +
+                     (d.model ? ` (${escapeHtml(d.model)})` : '');
+    } else {
+      el.innerHTML = `<span class="dot-idle"></span>No AI provider configured — ` +
+                     `prompts use the built-in deterministic parser`;
+    }
+  }).catch(() => {});
+
+  // ──────────────────────────────────────────────
+  // Live V2X events — message → receiver → response
+  //
+  // Fed by GET /api/v2x/events. Each responder row is a real speed change
+  // recorded at the tick it happened, not a rendering of message traffic:
+  // if a row says a vehicle went from 11.6 to 2.6 m/s, it did.
+  // ──────────────────────────────────────────────
+
+  const TYPE_LABEL = {
+    EVA:  'Emergency Vehicle Alert',
+    ICA:  'Intersection Collision Alert',
+    PVM:  'Pedestrian Presence',
+    SPAT: 'Signal Priority',
+  };
+
+  function formatSimClock(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:` +
+           `${String(total % 60).padStart(2, '0')}`;
+  }
+
+  function renderV2XEvents(events) {
+    const host = document.getElementById('v2x-events');
+    if (!host) return;
+
+    if (!events.length) {
+      host.innerHTML = '<div class="v2x-empty">No V2X events yet — messages are ' +
+                       'flowing, but nothing has had to yield.</div>';
+      return;
+    }
+
+    // A LIVE emergency episode goes first. The feed is otherwise
+    // most-recent-first, and ICA/PVM fire constantly while an ambulance run
+    // happens once a minute — so the one episode an evaluator is watching
+    // for was reliably pushed below the fold of a 320 px panel within
+    // seconds of starting. Measured: with an EVA episode active and four
+    // vehicles yielding to it, the two visible cards were an ICA and a PVM.
+    //
+    // This reorders real events; it filters nothing and invents nothing,
+    // and it only applies while the episode is still open. Recency order is
+    // preserved within each group.
+    events = [...events].sort((a, b) => {
+      const pri = e => (e.type === 'EVA' && !e.closed) ? 0 : 1;
+      return pri(a) - pri(b);
+    });
+
+    host.innerHTML = events.map(ev => {
+      const responders = ev.responders || [];
+      const rows = responders.slice(0, 6).map(r => {
+        const before = r.speed_before_mps.toFixed(2);
+        const after  = r.speed_after_mps.toFixed(2);
+        const speed  = r.response === 'PREEMPT'
+          ? 'signal held green'
+          : `${before} → ${after} m/s`;
+        const who = r.id.startsWith('signal:')
+          ? `Signal ${escapeHtml(r.id.slice(7))}`
+          : escapeHtml(r.id);
+        // Sender→receiver separation, measured by the engine at the closest
+        // point of the episode (V2XEventLog.record_response). Omitted, not
+        // guessed, when the engine could not resolve both positions.
+        const dist = (r.distance_m === null || r.distance_m === undefined)
+          ? '' : `<span class="v2x-resp-dist">${r.distance_m.toFixed(1)} m</span>`;
+        return `<div class="v2x-resp">
+                  <span class="v2x-resp-arrow">→</span>
+                  <span class="v2x-resp-id">${who}</span>
+                  ${dist}
+                  <span class="v2x-resp-tag ${r.response === 'PREEMPT' ? 'preempt' : ''}">${escapeHtml(r.response)}</span>
+                  <span class="v2x-resp-speed">${speed}</span>
+                </div>`;
+      }).join('');
+      const more = responders.length > 6
+        ? `<div class="v2x-more">+${responders.length - 6} more</div>` : '';
+
+      // Type-specific measured context, straight out of the event's detail
+      // block. Nothing is computed here for display.
+      const d = ev.detail || {};
+      const facts = [];
+      if (typeof d.ttc_s === 'number')   facts.push(`TTC ${d.ttc_s.toFixed(2)} s`);
+      if (d.ped_state)                   facts.push(`pedestrian ${escapeHtml(String(d.ped_state).toLowerCase())}`);
+      if (d.crossing_id)                 facts.push(escapeHtml(d.crossing_id));
+      if (d.intersection_id)             facts.push(escapeHtml(d.intersection_id));
+      const factLine = facts.length
+        ? `<div class="v2x-facts">${facts.join(' · ')}</div>` : '';
+
+      return `<div class="v2x-event ${ev.closed ? 'closed' : 'live'}">
+        <div class="v2x-event-head">
+          <span class="v2x-type ${escapeHtml(ev.type)}">${escapeHtml(ev.type)}</span>
+          <span class="v2x-time">${formatSimClock(ev.started_time)}</span>
+          ${ev.closed ? '' : '<span class="v2x-live">LIVE</span>'}
+        </div>
+        <div class="v2x-sub">${escapeHtml(TYPE_LABEL[ev.type] || ev.type)}</div>
+        <!-- The causal chain, spelled out: who sent it, who received it,
+             what each receiver did, and the speeds it actually moved at.
+             Every value comes from GET /api/v2x/events, written at the tick
+             the response happened. -->
+        <div class="v2x-sender">
+          <span class="v2x-role">Sender</span>
+          <span class="v2x-sender-id">${escapeHtml(ev.trigger_label)}</span>
+        </div>
+        ${factLine}
+        <div class="v2x-role v2x-role-rx">Receivers · peak ${ev.receivers} in range ·
+             ${responders.length} changed speed</div>
+        ${rows}${more}
+      </div>`;
+    }).join('');
+  }
+
+  async function refreshV2XEvents() {
+    try {
+      // balance=true: without it a busy network fills all eight slots with
+      // ICA and an active ambulance episode is never visible here (see
+      // V2XEventLog.recent). Nothing is filtered out -- only which real
+      // events get the limited slots.
+      const res = await fetch('/api/v2x/events?limit=8&balance=true');
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.status === 'ok') renderV2XEvents(data.events || []);
+    } catch (err) { /* transient poll failure — next tick retries */ }
+  }
+
+  async function refreshEmergency() {
+    const section = document.getElementById('emergency-section');
+    const card    = document.getElementById('emergency-card');
+    if (!section || !card) return;
+    try {
+      const res = await fetch('/api/emergency');
+      if (!res.ok) return;
+      const data = await res.json();
+      const active = (data.active || [])[0];
+      if (!active) { section.hidden = true; return; }
+
+      section.hidden = false;
+      const stateLabel = {
+        RESPONDING: 'Responding', AT_SCENE: 'At scene', CLEARED: 'Cleared',
+      }[active.state] || active.state;
+      const preempted = (active.preempted_intersections || []).length;
+      card.innerHTML =
+        `<div class="em-title">${escapeHtml(active.label)}</div>
+         <div class="em-row"><span>Status</span><b>${escapeHtml(stateLabel)}</b></div>
+         <div class="em-row"><span>Target</span><b>${escapeHtml(active.target_id)}</b></div>
+         <div class="em-row"><span>Distance</span><b>${active.closest_distance_m ?? '—'} m</b></div>
+         <div class="em-row"><span>Signals preempted</span><b>${preempted}</b></div>`;
+    } catch (err) { /* transient */ }
+  }
+
+  setInterval(() => { refreshV2XEvents(); refreshEmergency(); }, 900);
+  refreshV2XEvents();
+  refreshEmergency();
+
+  // ──────────────────────────────────────────────
+  // Live Telemetry — real data from GET /api/metrics
+  //
+  // No Math.random() anywhere below: every KPI card is bound to a field
+  // actually computed by SimulationEngine.get_metrics() from live engine
+  // state. PDR/latency are honestly scoped to what this simulation
+  // actually models (no packet-loss or transmission-delay simulation
+  // exists, so pdr = real range-based reachability under an ideal
+  // channel, and latency is reported as the documented 0ms assumption —
+  // see get_metrics()'s docstring in src/simulation_engine.py).
+  // ──────────────────────────────────────────────
+
+  // The vehicle list is populated from the vehicle array already
+  // streaming in at 10Hz via SimApiClient -> window.updateVehicles (see
+  // api-client.js) -- no extra network request is made for it, only a
+  // slower-cadence re-render of data that's already arriving.
+  let _latestVehicles = [];
+  (function hookVehicleFeed() {
+    const waitForHook = setInterval(() => {
+      if (typeof window.updateVehicles !== 'function') return;
+      clearInterval(waitForHook);
+      const original = window.updateVehicles;
+      window.updateVehicles = function(vehicles) {
+        // Pedestrians ride the same array (see VehicleOverlayRenderer) but
+        // don't belong in a "vehicle" list panel.
+        _latestVehicles = Array.isArray(vehicles) ? vehicles.filter(v => v.type !== 'pedestrian') : [];
+        return original(vehicles);
+      };
+    }, 50);
+  })();
+
+  function renderVehicleList(vehicles) {
+    const list = document.getElementById('vehicle-list');
+    if (!list) return;
+
+    if (!vehicles.length) {
+      list.innerHTML = '<div class="vehicle-item" style="opacity:.5;justify-content:center;">No active vehicles</div>';
+      return;
+    }
+
+    list.innerHTML = vehicles.slice(0, 4).map(v => {
+      const isEmergency = !!(v.is_emergency || v.type === 'emergency');
+      const speedKmh = Math.round((v.speed_mps || 0) * 3.6);
+      const avatarClass = isEmergency ? 'emergency' : 'ev';
+      const icon = isEmergency ? '🚑' : '🚗';
+      const typeLabel = isEmergency ? 'Emergency · Priority' : 'Car';
+      const speedColor = isEmergency ? 'var(--accent-red)' : 'var(--text-secondary)';
+      const id = v.id || v.uid || '—';
+      return `
+        <div class="vehicle-item">
+          <div class="vehicle-avatar ${avatarClass}">${icon}</div>
+          <div class="vehicle-info">
+            <div class="vehicle-id">${id}</div>
+            <div class="vehicle-type">${typeLabel} · ${v.lane_id || ''}</div>
+          </div>
+          <span class="vehicle-speed" style="color:${speedColor}">${speedKmh} km/h</span>
+        </div>`;
+    }).join('');
+  }
+
+  function formatPdr(pdr) {
+    return (pdr === null || pdr === undefined) ? 'N/A' : (pdr * 100).toFixed(1);
+  }
+
+  async function pollMetrics() {
+    try {
+      const res = await fetch('/api/metrics');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data.status !== 'ok') return;
+
+      const pdrText = formatPdr(data.v2x.pdr);
+      document.getElementById('kpi-pdr').textContent = pdrText;
+      document.getElementById('bar-pdr').style.width = (data.v2x.pdr !== null ? data.v2x.pdr * 100 : 0) + '%';
+      document.getElementById('stat-pdr').textContent = pdrText === 'N/A' ? 'N/A' : pdrText + '%';
+
+      // Latency is still reported in the header strip (it is an honest
+      // documented constant, not a measurement), but it no longer occupies
+      // a headline card — see the markup note above.
+      const lat = Math.round(data.v2x.average_latency_ms);
+      document.getElementById('stat-latency').textContent = lat + 'ms';
+
+      if (data.vehicles) {
+        const v = data.vehicles;
+        const moving = Math.max(0, v.active - (v.stopped ?? 0));
+        document.getElementById('kpi-vehicles').textContent = v.active;
+        document.getElementById('kpi-vehicles-unit').textContent =
+          `Active · ${moving} moving · ${v.stopped ?? 0} stopped · queue ${v.queue_length ?? 0}`;
+
+        const mps = v.average_speed_mps ?? 0;
+        document.getElementById('kpi-speed').textContent = mps.toFixed(1);
+        document.getElementById('kpi-speed-unit').textContent =
+          `m/s mean (${(mps * 3.6).toFixed(0)} km/h) across ${v.active} vehicles`;
+        // 14 m/s is ~50 km/h, this map's highest posted limit, so a full
+        // bar means "free flow at the legal maximum" rather than an
+        // arbitrary scale.
+        document.getElementById('bar-speed').style.width =
+          Math.min(100, (mps / 14) * 100) + '%';
+      }
+      document.getElementById('kpi-risk').textContent = data.safety.ica_active;
+
+      if (data.pedestrians) {
+        document.getElementById('kpi-pedestrians').textContent = data.pedestrians.active;
+        document.getElementById('kpi-pedestrians-unit').textContent =
+          `Active · ${data.pedestrians.crossing} crossing · ${data.pedestrians.waiting} waiting`;
+      }
+      if (data.safety) {
+        document.getElementById('kpi-safety').textContent =
+          `${data.safety.collisions} / ${data.safety.near_misses}`;
+        const minSep = (data.safety.min_separation_m === null || data.safety.min_separation_m === undefined)
+          ? 'N/A' : `${data.safety.min_separation_m}m`;
+        document.getElementById('kpi-safety-unit').textContent = `Collisions / Near-Misses · min sep ${minSep}`;
+      }
+
+      const totalMsgs = data.v2x.messages_total;
+      document.getElementById('kpi-msgs').textContent = totalMsgs.toLocaleString();
+      document.getElementById('stat-msgs').textContent = totalMsgs.toLocaleString();
+      document.getElementById('bar-msgs').style.width = Math.min(100, data.v2x.messages_per_second) + '%';
+
+      // Header "Vehicles" stat — real live count from the engine, not the
+      // Vehicle Density slider (that only sets how many "Apply" spawns).
+      if (data.vehicles) {
+        document.getElementById('stat-vehicles').textContent = data.vehicles.active;
+      }
+
+      // Real elapsed sim-time / tick readout — replaces the old client-side
+      // fake clock, which advanced on its own timer whether or not the
+      // simulation was actually running.
+      if (typeof data.simulation_time === 'number') {
+        const totalSec = Math.floor(data.simulation_time);
+        const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const ss = String(totalSec % 60).padStart(2, '0');
+        timeDisplay.textContent = `${mm}:${ss}`;
+        stepDisplay.textContent = data.simulation_ticks ?? 0;
+        scrubber.value = Math.min(100, totalSec / 6);
+      }
+
+      updateResearchPanels(data);
+      renderVehicleList(_latestVehicles);
+    } catch (err) {
+      console.warn('[Telemetry] /api/metrics poll failed:', err.message);
+    }
+  }
+
+  // ── Research readouts ───────────────────────────────────────────────
+  // Rule for every helper below: a figure that has not been measured
+  // renders as an em dash, never as 0. A zero in these panels is always a
+  // measured zero, which is the whole point of the independent detectors
+  // feeding them.
+  function setRow(id, text, tone) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = (text === null || text === undefined || text === '') ? '\u2014' : text;
+    el.className = 'rr-value ' + (tone || 'muted');
+  }
+
+  function factorText(value) {
+    if (value === null || value === undefined) return null;
+    return '\u00d7' + Number(value).toFixed(2);
+  }
+
+  function updateResearchPanels(data) {
+    // -- conditions ---------------------------------------------------
+    const wx = data.weather;
+    if (wx) {
+      const clear = wx.is_clear;
+      setRow('wx-condition',
+             wx.label + (clear ? '' : ' \u00b7 ' + Math.round(wx.intensity * 100) + '%'),
+             clear ? 'muted' : 'warn');
+      setRow('wx-visibility',
+             wx.visibility_m >= 9999 ? 'unlimited' : Math.round(wx.visibility_m) + ' m',
+             clear ? 'muted' : 'warn');
+      const fx = wx.effects || {};
+      setRow('wx-speed', factorText(fx.desired_speed_factor), clear ? 'muted' : 'warn');
+      setRow('wx-gaps', factorText(fx.following_gap_factor), clear ? 'muted' : 'warn');
+      setRow('wx-perception', factorText(fx.perception_range_factor), clear ? 'muted' : 'warn');
+      const note = document.getElementById('wx-note');
+      if (note) {
+        note.textContent = clear
+          ? 'Clear is the identity: every factor is exactly 1.0.'
+          : 'Not modelled: ' + (wx.not_modelled || []).join('; ');
+      }
+    }
+
+    // -- independent signal compliance --------------------------------
+    const sc = data.safety && data.safety.signal_compliance;
+    if (sc) {
+      setRow('sc-violations', sc.red_light_violations,
+             sc.red_light_violations > 0 ? 'alert' : 'ok');
+      setRow('sc-crossings', sc.stop_line_crossings,
+             sc.stop_line_crossings > 0 ? 'muted' : 'warn');
+      setRow('sc-stops', sc.valid_stops + ' / ' + sc.green_releases, 'muted');
+      setRow('sc-yellow', sc.committed_yellow_crossings, 'muted');
+      setRow('sc-emergency', sc.emergency_exceptions,
+             sc.emergency_exceptions > 0 ? 'warn' : 'ok');
+    }
+    const em = data.emergency || {};
+    const active = Object.keys(em.preemption_active || {});
+    const episodes = em.preemption_episodes || [];
+    if (active.length) {
+      setRow('sc-preempt', active.length + ' junction(s) ' + active.map(function (k) {
+        return em.preemption_active[k];
+      })[0].toLowerCase(), 'warn');
+    } else if (episodes.length) {
+      const last = episodes[episodes.length - 1];
+      setRow('sc-preempt',
+             last.transition_time_s !== null && last.transition_time_s !== undefined
+               ? episodes.length + ' episode(s), last ' + last.transition_time_s + ' s to green'
+               : episodes.length + ' episode(s)',
+             'muted');
+    } else {
+      setRow('sc-preempt', 'none', 'muted');
+    }
+
+    // -- V2X channel --------------------------------------------------
+    const ch = data.v2x && data.v2x.channel;
+    if (ch) {
+      const cfg = ch.config || {};
+      const stats = ch.statistics || {};
+      const enabled = cfg.enabled;
+      setRow('ch-state',
+             enabled ? (cfg.is_ideal ? 'enabled (ideal)' : 'enabled (degraded)')
+                     : 'disabled',
+             enabled ? (cfg.is_ideal ? 'ok' : 'warn') : 'alert');
+      setRow('ch-awareness',
+             enabled ? 'radio' : Math.round(ch.awareness.perception_range_m) + ' m line of sight',
+             enabled ? 'muted' : 'warn');
+      setRow('ch-loss',
+             cfg.packet_loss > 0 ? (cfg.packet_loss * 100).toFixed(0) + '%' : 'none',
+             cfg.packet_loss > 0 ? 'warn' : 'muted');
+      setRow('ch-pdr',
+             stats.pdr === null || stats.pdr === undefined
+               ? null
+               : (stats.pdr * 100).toFixed(1) + '% of ' + stats.offered,
+             'muted');
+      const note = document.getElementById('ch-note');
+      if (note && !enabled) {
+        note.textContent = 'V2X off falls back to line of sight \u2014 vehicles still ' +
+                           'see what is in front of them; they lose the advance warning.';
+      } else if (note) {
+        note.textContent = '';
+      }
+    }
+    const events = data.v2x && data.v2x.events;
+    if (events) {
+      setRow('ch-events',
+             events.total_events + ' \u2192 ' + events.total_responses + ' responses',
+             events.total_responses > 0 ? 'ok' : 'muted');
+    }
+  }
+
+  // LiDAR status is its own endpoint and changes far less often than the
+  // telemetry, so it is polled separately and slowly.
+  async function pollLidar() {
+    try {
+      const res = await fetch('/api/lidar/status');
+      if (!res.ok) return;
+      const data = await res.json();
+      const note = document.getElementById('ld-note');
+      if (!data.scan_loaded) {
+        ['ld-dataset', 'ld-points', 'ld-objects', 'ld-graph', 'ld-map']
+          .forEach(function (id) { setRow(id, null, 'muted'); });
+        if (note) {
+          note.textContent = data.available
+            ? 'No scan ingested this session. POST /api/lidar/scan to reconstruct one.'
+            : 'LiDAR subsystem unavailable: ' + (data.reason || 'unknown');
+        }
+        return;
+      }
+      setRow('ld-dataset', data.dataset, data.synthetic ? 'warn' : 'muted');
+      setRow('ld-points', Number(data.point_count).toLocaleString(), 'muted');
+      const byClass = data.objects_by_class || {};
+      setRow('ld-objects',
+             data.objects + ' (' + Object.keys(byClass).map(function (k) {
+               return byClass[k] + ' ' + k;
+             }).join(', ') + ')',
+             data.objects > 0 ? 'ok' : 'warn');
+      const graph = data.road_graph;
+      setRow('ld-graph',
+             graph ? (graph.connected ? 'connected, ' : graph.components + ' components, ') +
+                     graph.edges + ' edges / ' + graph.junctions + ' junctions'
+                   : null,
+             graph && graph.connected ? 'ok' : 'warn');
+      const map = data.map_status || {};
+      setRow('ld-map',
+             map.candidate_built
+               ? map.roads + ' roads, ' + (map.connected ? 'connected' : 'disconnected')
+               : 'not built',
+             map.connected ? 'ok' : 'warn');
+      if (note) {
+        note.textContent = (data.synthetic
+          ? 'SYNTHETIC scan \u2014 generated from the authoritative map, so ground truth is exact. Not a field measurement. '
+          : '') + (map.usable_for_simulation === false
+          ? 'Candidate map is geometry only: a point cloud carries no signal plans, sidewalks or spawn points.'
+          : '');
+      }
+    } catch (err) {
+      /* the panel simply keeps its last values */
+    }
+  }
+
+  setInterval(pollLidar, 5000);
+  pollLidar();
+
+  setInterval(pollMetrics, 750);
+  pollMetrics();
+
+  // "Signals Active" — real count of signal-controlled intersections in
+  // the loaded road network (fixed for the life of the page, so fetched
+  // once rather than on every metrics poll).
+  fetch('/api/road-network').then(r => r.json()).then(d => {
+    const el = document.getElementById('stat-rsu');
+    if (el && Array.isArray(d.intersections)) el.textContent = d.intersections.length;
+  }).catch(() => {});
 
   // ──────────────────────────────────────────────
   // Status bar clock
@@ -2098,10 +2886,19 @@
   // ──────────────────────────────────────────────
   // Scenario selector sync
   // ──────────────────────────────────────────────
-  document.getElementById('ctrl-scenario').addEventListener('change', function() {
-    document.getElementById('scenario-name').textContent = this.value;
-    document.getElementById('sb-scenario').textContent = this.value;
-    showToast(`🗺 Scenario: ${this.value}`, 'info');
+  document.getElementById('ctrl-scenario').addEventListener('change', async function() {
+    const slug = this.value;
+    const label = this.options[this.selectedIndex].text;
+    try {
+      const res = await fetch(`/api/scenario/${encodeURIComponent(slug)}`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || data.status !== 'ok') throw new Error(data.message || `HTTP ${res.status}`);
+      document.getElementById('scenario-name').textContent = label;
+      document.getElementById('sb-scenario').textContent = label;
+      showToast(`🗺 Loaded: ${label} (${data.spawned.total} agents)`, 'info');
+    } catch (err) {
+      showToast(`❌ Scenario load failed: ${err.message}`, 'error');
+    }
   });
 
   // ──────────────────────────────────────────────
@@ -2154,6 +2951,7 @@
 <script src="/static/js/rendering/layers/terrain-renderer.js"></script>
 <script src="/static/js/rendering/layers/water-renderer.js"></script>
 <script src="/static/js/rendering/layers/vegetation-renderer.js"></script>
+<script src="/static/js/rendering/layers/urban-renderer.js"></script>
 <script src="/static/js/rendering/layers/road-renderer.js"></script>
 <script src="/static/js/rendering/layers/sidewalk-renderer.js"></script>
 <script src="/static/js/rendering/layers/crosswalk-renderer.js"></script>

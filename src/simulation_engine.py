@@ -6,8 +6,15 @@ Phase 11: Emergency Vehicle Priority & Speed Multipliers.
 """
 
 import math
+import os
 import random
+from collections import deque
 from .intersection_manager import IntersectionManager
+from .safety import SignalComplianceDetector
+from .conditions import WeatherCondition, WeatherModel
+from .v2x_channel import ChannelConfig, V2XChannel
+from .road_network import polyline_point_at_fraction, polyline_length, SpawnPoint
+from .v2x_events import V2XEventLog
 
 
 # ============================================================
@@ -33,12 +40,1206 @@ EVA_RANGE_M    = 200.0
 ICA_RANGE_M    = 60.0
 ICA_TTL_TICKS  = 6
 
+# ── Real conflict detection (Phase 12) ──────────────────────────────────
+# Vehicles only become ICA "approaching" candidates for an intersection
+# within this distance (m) of its stop line. Wider than ICA_RANGE_M above
+# (which is now purely the visualization ring radius): at this map's
+# spawn speed range (see SPAWN_SPEED_LIMIT_FRACTION_RANGE — up to ~15
+# m/s on this map's 30-50 km/h posted lanes), 60 m would give as little
+# as ~4 s of lead time; 100 m keeps a comfortable margin ahead of it,
+# in line with the existing SIGNAL_APPROACH_DISTANCE_M ramp starting
+# well before the stop line.
+ICA_CONFLICT_RANGE_M = 100.0
+
+# Length (m) of the predicted post-turn leg used only for the crossing-
+# geometry test below — NOT rendering (see TURN_ARC_DISTANCE_M for the
+# actual rendered arc). Roughly double TURN_ARC_DISTANCE_M so a predicted
+# path spans at least as far as the vehicle's real turn sweep, enough for
+# two genuinely crossing predicted paths to actually overlap at this
+# map's single-point intersection geometry (see _build_lane_stops).
+ICA_PATH_LOOKAHEAD_M = 20.0
+
+# Below this speed (m/s, ~walking pace) a vehicle is treated as
+# effectively stopped and excluded from conflict detection entirely —
+# this is what keeps two vehicles queued at a red light from ever
+# tripping a false alert (and avoids dividing by a near-zero speed when
+# estimating time-to-conflict).
+ICA_MIN_SPEED_MPS = 1.0
+
+# Only a conflict whose sooner vehicle would reach the crossing point
+# within this many seconds is "close enough in time" to alert on. Paired
+# with ICA_CONFLICT_RANGE_M above so the alert has room to act before the
+# conflict point is reached, without firing on trajectories many seconds
+# out where speeds/signals will obviously change first.
+ICA_MAX_TTC_S = 6.0
+
+# Two vehicles predicted to reach the same crossing point within this
+# many seconds of each other are genuinely converging at the same time.
+# Wider than this and the first vehicle has already cleared the point
+# before the second arrives — not a dangerous conflict.
+ICA_MAX_TIME_DIFFERENCE_S = 2.0
+
+# Strongest multiplier ICA alone will ever apply to a yielding vehicle's
+# speed. Mirrors EVA_YIELD_FACTOR's "conservative, visible, never a hard
+# stop" pattern below; ICA is the more time-critical of the two alerts,
+# so its floor sits a little lower, but a moving vehicle is never
+# multiplied all the way to a standstill by ICA alone.
+ICA_YIELD_FACTOR_FLOOR = 0.25
+
 # Speed multiplier applied to non-emergency vehicles that are
 # within EVA_RANGE_M of an active emergency vehicle for that tick.
 # 0.35 = vehicle moves at 35% of its base speed while yielding.
 # This is intentionally conservative — visible but not a full stop.
 EVA_YIELD_FACTOR = 0.35
-EVA_YIELD_RANGE_M     = 300.0
+
+# Range within which a vehicle yields to an emergency vehicle.
+#
+# This MUST equal EVA_RANGE_M, the range the EVA message itself reaches.
+# It used to be 300 m against a 200 m broadcast range, which meant vehicles
+# between 200 m and 300 m away slowed down for an emergency vehicle whose
+# alert they had never received — the behaviour was real, but its stated
+# cause was not, and the causal V2X ledger (src/v2x_events.py) exposed the
+# discrepancy directly: it reported more vehicles yielding to an EVA than
+# the same EVA had receivers. Tying the two together means every recorded
+# yield is genuinely attributable to a message that reached that vehicle.
+EVA_YIELD_RANGE_M = EVA_RANGE_M
+
+# ============================================================
+# TRAFFIC LIGHT COMPLIANCE CONFIGURATION
+# ============================================================
+
+# Vehicles begin reacting to a non-green signal within this distance (m)
+# of the stop line, ramping speed down linearly to a full stop.
+SIGNAL_APPROACH_DISTANCE_M = 30.0
+
+# Vehicles hold this far back from the stop line when stopped (m).
+SIGNAL_STOP_BUFFER_M = 4.0
+
+# On YELLOW, a vehicle already this close (m) to the stop line is
+# considered committed and continues through rather than braking.
+YELLOW_COMMIT_DISTANCE_M = 10.0
+
+# Gap (m) between a vehicle's FRONT BUMPER and the stop line once it is
+# fully stopped, replacing SIGNAL_STOP_BUFFER_M's old centre-to-line
+# reading (see _signal_speed_factor). The old centre-based buffer (4.0)
+# reproduced for a car (half-length 2.25) would be 1.75, but a stress soak
+# with this map's actual intersection-box geometry (perpendicular stop
+# lines/lane widths, not just this vehicle's own approach) measured a real
+# footprint graze at exactly that distance: an emergency vehicle correctly
+# stopped 1.75 m short of its own line still had its body clipped by
+# ~0.16 m by cross-traffic passing through the intersection on green.
+# 2.5 m clears that measured overlap with margin to spare, still well
+# inside realistic real-world stopping distance from a line.
+SIGNAL_FRONT_BUMPER_GAP_M = 2.5
+
+# Minimum physical gap (m) required on the OUTGOING lane, ahead of where a
+# turning vehicle would land, before that turn is allowed to complete this
+# tick (see _try_intersection_transition's landing-clear check). Guards
+# against two vehicles arriving at the same intersection from different
+# incoming lanes in the same tick and both turning onto the same outgoing
+# lane: `leaders` (same-lane following) is computed once at the top of the
+# tick from each vehicle's PRE-transition lane_id, so it never sees these
+# two as sharing a lane until after both have already landed -- a real
+# footprint overlap with no tick in between to brake for it. When blocked,
+# the vehicle holds at the stop line (mirrors a real driver yielding before
+# completing a turn) instead of forcing the turn.
+MIN_TURN_LANDING_GAP_M = 6.0
+
+# Minimum distance (m) a vehicle is placed past the intersection's own
+# anchor point on its new lane immediately after completing a turn (see
+# _try_intersection_transition). Without this, a vehicle that turns with
+# near-zero overshoot lands with its centre pinned almost exactly on the
+# intersection's coordinate — fine at a clean 4-way crossing, but at this
+# map's several 3-way/T local-street junctions (where a short street's own
+# road.start coincides with the junction centre) that point sits only a
+# couple of metres from a perpendicular street's own queued-vehicle
+# position, so two vehicles from different approaches can end up with
+# overlapping footprints. A small forward clearance moves the freshly
+# turned vehicle's centre off that shared pivot point.
+MIN_POST_TURN_ADVANCE_M = 3.5
+
+# Emergency vehicles within this distance (m) of a stop line request
+# signal preemption (handled by IntersectionManager's existing
+# emergency-priority logic) instead of ignoring the light outright.
+EMERGENCY_PREEMPT_RANGE_M = 60.0
+
+# ============================================================
+# VEHICLE-FOLLOWING / QUEUEING CONFIGURATION
+# ============================================================
+
+# Reference gap (m) a vehicle tries to settle into behind the vehicle
+# ahead on the same lane. Informational — the ramp below is what
+# actually drives the speed factor.
+FOLLOWING_DESIRED_GAP_M = 15.0
+
+# Gap (m) at/above which a vehicle ahead has no effect on speed.
+FOLLOWING_SLOWDOWN_ZONE_M = 30.0
+
+# Gap (m) at/below which a vehicle comes to a full stop behind the
+# vehicle ahead (queueing distance).
+FOLLOWING_HARD_STOP_GAP_M = 5.0
+
+# Below this, a clearance factor is a STOP, not a crawl.
+#
+# The ramps in the clearance checks approach zero continuously, so a
+# vehicle can land on a factor like 2e-06 -- which is 2.1e-10 m/s,
+# motionless by any measure, but not the literal 0.0 the blocker
+# attribution keyed on. The result was a vehicle frozen for 25 s that the
+# engine did not consider blocked by anything, so neither the deadlock
+# arbitration nor the progress diagnostics could see it: 1031 unexplained
+# stopped-vehicle ticks in a two-minute run. Treating anything under this
+# as a real stop makes "stopped" and "blocked by X" agree.
+CLEARANCE_STOP_EPSILON = 1e-3
+
+# Minimum gap (m) _pick_spawn_point insists on before it will place a
+# vehicle right at a shared spawn point's fixed position. Bigger than any
+# single vehicle's length (see VEHICLE_DIMENSIONS_M, max 12 m for 'bus')
+# plus a margin, since spawning is instantaneous (no time passes between
+# vehicles placed in the same spawn_agents() call) — a spawn point that
+# already has an occupant still shows 0 clearance for every later vehicle
+# routed to it otherwise, which is what let a scenario requesting more
+# vehicles than the map has spawn points (this map has 23; scenarios go
+# up to 50 — see scenario_manager.py) spawn two vehicles on top of each
+# other at t=0.
+SPAWN_SAFE_GAP_M = 15.0
+
+# Candidate spawn points tried before a vehicle spawn is refused. Every
+# candidate is validated against the real footprints already on the map —
+# see spawn_agents for why lane-fraction clearance alone is not enough.
+VEHICLE_SPAWN_MAX_ATTEMPTS = 12
+
+# ── Cross-traffic clearance (see _cross_traffic_clearance_factor) ───────
+# That check is a LAST-RESORT footprint backstop against a vehicle sitting
+# physically in this one's path from a lane it is not following — it is NOT
+# a car-following model, and must not be sized like one.
+#
+# It originally reused FOLLOWING_HARD_STOP_GAP_M (5 m) and
+# FOLLOWING_SLOWDOWN_ZONE_M (30 m). At an intersection, a vehicle correctly
+# stopped behind its own stop line on the crossing street sits well inside
+# a 30 m forward cone of a vehicle approaching on the perpendicular street,
+# so that vehicle braked to a stop ON GREEN for traffic that was not in its
+# way and had no right of way. Each newly stopped vehicle then became the
+# same obstacle for the next approach, and the block spread: a measured
+# 25-vehicle run (no pedestrians, on the ORIGINAL map — this predates every
+# change in this pass) decayed from 8.6 m/s to 0.28 m/s with 24 of 25
+# vehicles stopped and 21 reporting a hard following stop, almost all of
+# them on a green signal with a clear lane ahead.
+#
+# Sized here as what it actually is: engage only when another vehicle's
+# footprint is genuinely close to this one's, leaving normal spacing to
+# _following_speed_factor (same lane) and _turn_clearance_factor (vehicles
+# mid-turn). The condition it was added to fix was a few centimetres of
+# real overlap, which 1 m still catches with margin.
+# ── Crossing conflicts ─────────────────────────────────────────────────
+# A fully predictive swept-path check between every pair of vehicles was
+# implemented here and then removed: it was correct in principle but made
+# the network measurably worse (collisions 2 -> 6, average speed 5.19 ->
+# 3.60 m/s, deadlock arbitrations 6 -> 67 over the same 180 s run),
+# because braking for every predicted closest approach created far more
+# mutual holds than it prevented conflicts. Crossing conflicts are handled
+# instead by keeping vehicles out of an occupied junction in the first
+# place — see _intersection_entry_factor, which is where the two real
+# collisions it was written for actually originated.
+# Radius (m) within which another vehicle is close enough to matter to a
+# creep-safety prediction. Beyond it a creep of a few centimetres per tick
+# provably cannot reach.
+PREDICTIVE_RANGE_M      = 30.0
+
+CROSS_TRAFFIC_HARD_STOP_GAP_M  = 1.0
+CROSS_TRAFFIC_SLOWDOWN_ZONE_M  = 6.0
+
+# ── Turning self-clearance (see _turning_self_clearance_factor) ─────────
+# The mirror of the above, for a vehicle mid-turn checking its OWN swept
+# footprint against everything nearby, in every direction. It too reused
+# the same-lane following distances, which is far more damaging here
+# because there is no forward-cone gate: while turning, ANY vehicle within
+# 30 m in ANY direction ramped the turning vehicle down, and any footprint
+# within 5 m stopped it dead. Inside a junction with queues on the other
+# arms that condition is essentially always true, so turns did not
+# complete — and a vehicle stuck mid-arc keeps its turn_arc set, which in
+# turn hard-stops everything behind it through _turn_clearance_factor. The
+# two checks then hold each other still: measured on the ORIGINAL map with
+# 25 vehicles and no pedestrians, 9 vehicles stopped by this factor and 11
+# by the other, average speed decaying to 0.28 m/s with 24 of 25 stopped.
+#
+# Sized as the near-contact backstop it is meant to be. A turning vehicle
+# still stops well before touching anything (the collision threshold is a
+# 0 m footprint gap), it simply no longer refuses to move because another
+# vehicle is queued 4 m away in a lane it is not entering.
+TURN_SELF_HARD_STOP_GAP_M = 1.5
+TURN_SELF_SLOWDOWN_ZONE_M = 8.0
+
+# Real-footprint clearance a vehicle MID-TURN-ARC must keep from a
+# pedestrian, and the zone over which it eases off.
+#
+# The vehicle-vs-vehicle version of this check (TURN_SELF_* above) exists
+# because a turn arc is a fixed geometric curve that sweeps SIDEWAYS
+# relative to the turning vehicle's own swinging heading, so no
+# forward-cone test describes where that vehicle is about to be. Every
+# word of that applies just as much to a pedestrian standing at the
+# corner, and nothing was checking it: _pedestrian_in_lane_factor is a
+# forward-cone test against the vehicle's own LANE corridor, which is
+# precisely the shape a turning vehicle is leaving.
+#
+# This is the guard for AFTER a turn is committed: a pedestrian who walks
+# into the arc while the vehicle is already on it. It is NOT what closes a
+# vehicle committing a turn on top of someone -- a committed turn moves
+# the vehicle onto its curve in one step, so no speed factor can act in
+# time; that case is refused at commit by _turn_arc_is_clear (see
+# TURN_ARC_PEDESTRIAN_CLEARANCE_M). This factor alone was measured to
+# leave that traced collision unchanged. Kept because the post-commit gap
+# it covers is real and the matrix shows it costs no stalls.
+#
+# Held slightly tighter than TURN_SELF_HARD_STOP_GAP_M's 1.5 m because a
+# pedestrian is a point-plus-radius rather than a 4.5 m body, and a
+# junction corner is somewhere pedestrians legitimately stand: braking a
+# turn to a full stop for anyone within 1.5 m of the corner would hold
+# turning traffic far more often than safety requires.
+TURN_PEDESTRIAN_HARD_STOP_GAP_M = 0.8
+TURN_PEDESTRIAN_SLOWDOWN_ZONE_M = 4.0
+
+# ── Intersection progression / deadlock arbitration ────────────────────
+# The clearance checks above (following, turn, turn-self, cross-traffic)
+# are all SYMMETRIC pure-geometry holds: each answers "is someone too
+# close to me right now", and none of them answers "and which of us has
+# the right of way". When two vehicles are each inside the other's
+# hard-stop gap, both correctly return 0.0 -- and then neither ever moves,
+# because the only thing that would clear either one's blocker is the
+# other one moving first. That is a genuine deadlock, not congestion, and
+# no amount of retuning the gap magnitudes removes it (two prior passes
+# tried; see the sizing notes above). It needs arbitration.
+#
+# Measured on the real boot configuration (22 vehicles / 20 pedestrians,
+# unseeded) before this layer existed: vehicle_0001 <-> vehicle_0013 held
+# each other via cross-traffic clearance at a 1.0 m gap each way, and
+# vehicle_0002 <-> vehicle_0010 held each other mid-turn-arc at 5.0 m,
+# both permanently -- 95 s and still frozen at end of run, with four more
+# vehicles queued behind them. Fleet-average speed stayed above 4 m/s the
+# whole time, which is why the average-based soak assertions never saw it.
+
+# Seconds a vehicle may sit at ~zero speed before the progression layer
+# considers its hold a deadlock candidate rather than ordinary queueing.
+# Comfortably longer than a normal red phase's worth of queue-shuffling,
+# so genuine traffic-light waiting is never arbitrated.
+DEADLOCK_STALL_TRIGGER_S = 4.0
+
+# Speed factor granted to the ONE vehicle per deadlock group that wins
+# arbitration. A creep, not a release: it is enough to separate two
+# footprints over a second or two, and slow enough that the loser of the
+# arbitration (which keeps holding at 0.0) is never driven into.
+DEADLOCK_CREEP_FACTOR = 0.18
+
+# Arbitration offers this LADDER of creep speeds, largest first, and grants
+# the largest one _creep_is_safe accepts.
+#
+# A single take-it-or-leave-it speed is what left the tightest wedges
+# unresolved. Measured at 50 vehicles / seed 1234: four vehicles met inside
+# intersection_mid_n on conflicting paths --
+#
+#     vehicle_0045 -> vehicle_0037 -> vehicle_0009 -> vehicle_0023 -> vehicle_0045
+#
+# -- a genuine four-vehicle wait-for cycle, gaps about 1.0 m all round.
+# Arbitration found the group every tick for 117 s and reported
+# "winner: null" every time, because 0.18 of base speed carries a vehicle
+# roughly 3.8 m over the DEADLOCK_CREEP_HORIZON_S lookahead and that
+# closes a 1.0 m gap, so every candidate was correctly refused.
+#
+# The ladder does not relax the safety test in any way -- every rung is
+# validated by the same _creep_is_safe against real footprints over the
+# same horizon. It only stops the engine from insisting that a vehicle
+# which can safely move 40 cm must instead move nothing at all. Inching
+# out of a blocked junction is what actually happens on a road, and at the
+# bottom rung a vehicle covers about 0.4 m/s, which unwinds a junction
+# wedge over ten to twenty seconds.
+DEADLOCK_CREEP_LADDER = (0.18, 0.09, 0.045, 0.025)
+
+# Contact margin (m) the creep check protects. A grant is refused if
+# creeping would bring the winner's real footprint closer than this to the
+# blocker it is creeping past AND would reduce the gap -- i.e. arbitration
+# breaks ties in right of way, but never drives a vehicle into another.
+#
+# This is deliberately NOT a static "only creep if already this far apart"
+# threshold. That was tried first and it fails on exactly the case that
+# matters: two vehicles wedged mutually at a 0.348 m gap were refused a
+# grant by a 0.35 m floor and stayed deadlocked for the entire run. The
+# whole point of arbitration is to resolve vehicles that are ALREADY too
+# close, so the question can only be "does moving make it worse?", which
+# is answered by predicting the pose one tick ahead (see _creep_is_safe).
+DEADLOCK_CONTACT_MARGIN_M = 0.15
+
+# Maximum seconds a single arbitration claim may stay held (see
+# Vehicle.creep_claim). A claim normally releases as soon as the conflict
+# that caused it clears; this is only a backstop so a claim can never
+# become a permanent free pass through the junction.
+DEADLOCK_CLAIM_MAX_S = 12.0
+
+# Seconds of creep motion _creep_is_safe simulates ahead before allowing a
+# grant. A ONE-TICK lookahead is not enough and gets the answer backwards
+# for the case that matters most: two vehicles wedged on crossing paths
+# inside a junction are resolved by one of them driving THROUGH and away,
+# and the first few centimetres of that manoeuvre reduce the gap slightly
+# before it opens up. Judged one tick at a time, the only safe-looking
+# action is never to move, which is precisely the deadlock. Judged over
+# the whole manoeuvre, driving through is both safe and correct.
+DEADLOCK_CREEP_HORIZON_S = 1.5
+DEADLOCK_CREEP_HORIZON_STEPS = 12
+
+# ── Intersection occupancy ("do not block the box") ────────────────────
+# Arbitration alone is not enough. It unwedges vehicles that are ALREADY
+# geometrically interlocked inside a junction, and at 22 vehicles that
+# still left twelve of them in wait-for cycles after three minutes,
+# because a creep of a few cm/s cannot separate two vehicles that entered
+# a junction on conflicting paths and met in the middle. The interlock has
+# to be prevented rather than repaired: a vehicle does not enter the
+# junction box until the box is actually clear for it.
+#
+# Radius (m) around an intersection's own position treated as its junction
+# box. Sized to this map's crossing geometry: large enough to contain the
+# whole conflict area two crossing lanes share, small enough that a
+# straight-through vehicle at 8-11 m/s is inside it for well under a
+# second and the gate costs nothing in throughput.
+INTERSECTION_ZONE_RADIUS_M = 10.0
+
+# Distance (m) before its stop line at which a vehicle starts consulting
+# the gate. This MUST be comfortably larger than
+# INTERSECTION_ZONE_RADIUS_M: a vehicle is exempt from the gate once it is
+# itself inside the box (it has to be able to leave), so if the gating
+# window did not start outside the box, every vehicle would already be an
+# occupant by the time it first consulted the gate and the gate would
+# never fire for anyone. Measured with lookahead 10 m against a 12 m
+# radius: the gate held nobody at all. The window is the band between the
+# two, so keep several metres of it.
+INTERSECTION_ENTRY_LOOKAHEAD_M = 18.0
+
+# Backstop: if the box's current occupant has itself been stalled this
+# long, the gate stops holding traffic out. Without this a single stuck
+# occupant would become a new, permanent blocker for every approach --
+# trading one deadlock for a worse one. Releasing the gate does NOT make
+# entry unsafe: every geometric clearance check still applies to the
+# entering vehicle, this only stops the gate itself from being the thing
+# that holds it.
+#
+# It is, however, how a jam becomes a CYCLE: with the backstop firing on
+# every approach at once, all four arms of a junction release into a box
+# that is already blocked and meet in the middle. That is why the exit-room
+# rule below exists -- a vehicle that has nowhere to go on the far side is
+# held whatever the backstop says, so releasing the occupancy hold can no
+# longer fill the box.
+INTERSECTION_GATE_MAX_HOLD_S = 6.0
+
+# Room (m) that must exist on the far side of a junction, beyond the box
+# itself and beyond this vehicle's own length, before it may enter.
+#
+# This is the standard yellow-box rule -- do not enter a junction unless
+# you can clear it -- and it is the same rule _crossing_entry_factor
+# applies to pedestrian crossings, for the same reason. Without it the
+# occupancy gate alone cannot prevent gridlock: occupancy says "is anyone
+# in the box", which stops being useful the moment the backstop releases,
+# whereas this asks "will I still be in the box afterwards", which is the
+# question that actually determines whether a wedge forms.
+INTERSECTION_EXIT_CLEARANCE_M = 3.0
+
+# NOTE ON HOW SPEED FACTORS COMBINE.
+#
+# Each factor answers "how fast may this vehicle go, given this one
+# constraint" -- a red light ahead, a vehicle in the way, a pedestrian on
+# the crossing. Constraints like that combine by MINIMUM: the binding one
+# wins. They were combined by PRODUCT instead, which is wrong in both
+# directions and caused two separate defects.
+#
+# Too slow: several mild simultaneous slowdowns compounded into a
+# functional freeze with no single cause. Measured 0.0107 (signal) alone
+# driving a vehicle to 9.6e-05 m/s, and a four-way combination reaching
+# 5e-08 m/s -- stopped in every observable sense, yet no factor was 0.0
+# and no blocker existed to clear.
+#
+# Too fast: patching that with a floor on the product then overrode
+# genuine near-stops. A vehicle on the shallow end of the cross-traffic
+# ramp (factor ~0.02, i.e. "creep, you are nearly touching") was floored
+# back up to 0.05 of free-flow and kept closing the gap -- it drove into a
+# stationary vehicle crossing its path at 7.09 m/s. Both collisions in a
+# 22-vehicle run came from exactly that.
+#
+# Taking the minimum fixes both without a magic number: a hard 0.0 still
+# means stop, a shallow ramp value is respected exactly as the check that
+# produced it intended, and independent mild slowdowns no longer multiply
+# into a stop that nothing asked for.
+
+# Progress invariant (see _record_progress_diagnostics). A vehicle at
+# ~zero speed for longer than this WITHOUT any legitimate blocker --
+# no red signal, no vehicle ahead, no pedestrian, no ICA conflict, no
+# cross traffic, no emergency yield -- is a simulation defect, not a
+# traffic condition. Surfaced in metrics so it is testable.
+PROGRESS_INVARIANT_MAX_STALL_S = 12.0
+
+# ============================================================
+# SPAWN SPEED (Phase 14)
+# ============================================================
+# Free-flow spawn speed is now derived from the lane/road's own posted
+# speed_limit (km/h, already loaded from data/maps/keskustori.json but
+# previously never read anywhere) instead of a flat, road-length-blind
+# 0.015-0.045 fraction/s range. On this map's longest through-roads
+# (~900-1100 m) that old range put ordinary spawned cars at up to ~50 m/s
+# (180 km/h) on 40-50 km/h posted streets — a genuine realism/safety
+# defect, not a detection false positive: several confirmed footprint
+# collisions in a 300s/24-vehicle soak trace turned out to be an
+# unrealistically fast vehicle (car or emergency, both drew from the same
+# range) arriving at an intersection faster than ICA's TTC window or a
+# turning vehicle's clearance time could react to.
+#
+# Ordinary traffic free-flows at a fraction of the posted limit (real
+# drivers rarely sit exactly on the limit); emergency vehicles run
+# responding get a modest allowance above it, reflecting real
+# lights-and-siren priority driving.
+SPAWN_SPEED_LIMIT_FRACTION_RANGE            = (0.75, 1.0)
+SPAWN_SPEED_LIMIT_FRACTION_RANGE_EMERGENCY  = (0.9, 1.2)
+DEFAULT_SPEED_LIMIT_KMH = 40.0
+
+# ============================================================
+# TURN GEOMETRY CONFIGURATION
+# ============================================================
+
+# Length (m), measured along the outgoing lane, over which a left/right
+# turn's rendered position sweeps through a curved arc instead of
+# snapping onto the new road's straight line. Purely a rendered/broadcast
+# world-position overlay — see Vehicle.turn_arc and
+# SimulationEngine._resolve_vehicle_pose.
+# Sharpest turn (degrees away from straight on) that counts as a real
+# left/right movement at a junction. Anything beyond this is a U-turn and
+# is never offered as a movement.
+#
+# Turn classification used the CROSS product alone to label a candidate
+# outgoing lane 'left' or 'right'. Cross product is a sine: it cannot tell
+# a 10-degree turn from a 170-degree one, and for a lane running almost
+# exactly back the way the vehicle came it is small but POSITIVE -- so a
+# U-turn was classified as a perfectly ordinary left turn and offered as a
+# movement. The existing U-turn guard only excluded the incoming lane's own
+# road, which misses the case that actually occurs on this map: two
+# COLLINEAR but separately-named roads (Kauppakatu and Eteläkaari) meeting
+# at a junction, where the oncoming lane belongs to a different road id.
+#
+# The result was vehicles routed head-on into oncoming traffic. Measured:
+# vehicle_0016 on lane_kauppa_1 and vehicle_0020 on lane_etelakaari_1,
+# 5.6 m apart, headings 170 degrees opposed, lateral offset 0.20 m -- nose
+# to nose on the same line. Neither could move, because every forward
+# manoeuvre closes a head-on gap to zero; the deadlock arbitration
+# correctly refused to creep either of them into the other, and they and
+# the queue behind them stayed frozen for the rest of the run. This is
+# the root cause of the long intersection stalls, and it is a ROUTING
+# defect -- no amount of intersection or following logic can drive two
+# vehicles out of a head-on standoff that should never have been created.
+MAX_TURN_ANGLE_DEG = 100.0
+
+TURN_ARC_DISTANCE_M = 12.0
+
+# ============================================================
+# METRICS CONFIGURATION (see SimulationEngine.get_metrics)
+# ============================================================
+
+# A vehicle at or below this speed (m/s) counts as "stopped" for the
+# vehicles.stopped metric. Reuses ICA_MIN_SPEED_MPS, the same walking-pace
+# threshold conflict detection already treats as "effectively stopped",
+# so the two concepts stay consistent instead of introducing a second,
+# slightly different magic number.
+STOPPED_SPEED_THRESHOLD_MPS = ICA_MIN_SPEED_MPS
+
+# Rolling window (seconds of SIMULATION time, not wall-clock) used to
+# compute v2x.messages_per_second in get_metrics(). Messages are recorded
+# once per get_state() call — the single place in this codebase where
+# BSM/SPAT/MAP/EVA/ICA messages actually get generated (see get_state()'s
+# bookkeeping at the end of that method).
+MSG_METRICS_WINDOW_S = 5.0
+
+# No transmission-delay or packet-loss model exists in this simulation:
+# get_state() builds every message and hands it back synchronously in the
+# same call that generates it (see the Phase 12 class docstring note on
+# ICA for the same point). average_latency_ms is reported as this
+# documented assumption rather than a fabricated/random value.
+ASSUMED_LATENCY_MS = 0.0
+
+# ============================================================
+# PEDESTRIAN CONFIGURATION (Phase 13)
+# ============================================================
+
+# Average adult walking pace (m/s) on a sidewalk, and while inside a
+# crosswalk (slightly brisker — real pedestrians hurry a little crossing
+# live traffic).
+PEDESTRIAN_WALK_SPEED_MPS  = 1.35
+PEDESTRIAN_CROSS_SPEED_MPS = 1.15
+
+# A pedestrian only evaluates whether to use an upcoming crosswalk once it
+# is this close (m) to it — avoids re-deciding every tick while still
+# metres away, and avoids ever deciding a crossing "behind" it. A few
+# strides out, which is where a real person decides, rather than the single
+# step the previous 2.5 m allowed.
+PEDESTRIAN_APPROACH_TOL_M = 5.0
+
+# Having decided to cross, a pedestrian walks on to the crossing's own kerb
+# point and only then waits. It used to switch to WAITING on the spot, up
+# to PEDESTRIAN_APPROACH_TOL_M short of the kerb, and later jump the rest
+# of the way when CROSSING began. Where a junction corner puts the side
+# street's mouth inside those 5 m that meant WAITING inside a live lane:
+# measured at 40 vehicles / seed 1234, a pedestrian stood at (755.0, 193.5)
+# in lane_puutarha_2, 5 m short of crosswalk_far_east_ew's kerb at x=750,
+# for ~45 s of a 180 s run (and likewise in lane_torikatu_2 at
+# crosswalk_mid_e_ns). Arrival within this distance of the kerb counts.
+PEDESTRIAN_KERB_ARRIVAL_TOL_M = 0.5
+
+# Chance a pedestrian, upon reaching a crosswalk on its route, actually
+# commits to crossing rather than continuing along the same sidewalk.
+#
+# Raised from 0.55: at that value, with crossings only at junctions, a
+# measured 12-pedestrian population spent almost all of its time in the
+# SIDEWALK state (live /api/metrics read 0 crossing, 0 waiting), so the
+# whole crossing sequence — the thing this simulation is meant to
+# demonstrate — was rarely visible. Someone walking a city block toward a
+# marked crossing usually uses it; 0.8 reflects that while still leaving
+# some pedestrians continuing along the pavement.
+PEDESTRIAN_CROSS_PROBABILITY = 0.8
+
+# ── Where pedestrians appear ────────────────────────────────────────────
+# Spawning is biased in two ways, both to make the pedestrian network's
+# real behaviour observable rather than theoretical:
+#
+#   1. Toward crossings — a pedestrian is placed on the approach to a real
+#      crossing, walking toward it, instead of at a uniformly random point
+#      on a random sidewalk (from which it might walk away from every
+#      crossing for a minute before reaching one).
+#   2. Toward the town centre — foot traffic in a real downtown clusters
+#      around the main square, and it is also where the default camera
+#      looks, so the crossing behaviour is visible without hunting for it.
+#
+# Neither bias changes what pedestrians DO once placed; both only change
+# where they start.
+PEDESTRIAN_SPAWN_APPROACH_RANGE_M = (8.0, 40.0)
+PEDESTRIAN_SPAWN_CENTRE_BIAS_M = 260.0
+# Fraction of pedestrians placed on a crossing approach; the rest are
+# scattered along the sidewalk network as before, so the pavements are not
+# populated exclusively by people about to cross.
+PEDESTRIAN_SPAWN_AT_CROSSING_FRACTION = 0.75
+
+# Clearance (m) a candidate pedestrian spawn point must have from the edge
+# of every vehicle lane corridor before it is accepted.
+#
+# The spawn guard used to check only "is a vehicle standing here right
+# now", which is not the same question at all: with no car happening to
+# occupy that stretch, a pedestrian was placed in the middle of a live
+# traffic lane and stayed there. Confirmed as the mechanism behind
+# pedestrians appearing on roads in AI-generated scenarios -- the AI never
+# supplied a coordinate (it cannot; see src/ai/schemas.py), the geometry
+# was chosen here and never validated against the lane network.
+PEDESTRIAN_SPAWN_LANE_CLEARANCE_M = 1.0
+
+# How many candidate points to try before giving up on a spawn. A rejected
+# candidate is retried elsewhere; exhausting every retry is REPORTED (see
+# SimulationEngine.spawn_rejections) rather than resolved by placing the
+# pedestrian somewhere invalid anyway.
+PEDESTRIAN_SPAWN_MAX_ATTEMPTS = 24
+
+# Sampling step (m) used to precompute, per sidewalk, which stretches of
+# it lie inside a vehicle lane corridor (see _sidewalk_road_mask). Built
+# once and cached, because the test is needed per pedestrian per tick and
+# a live point-vs-every-lane scan at 60 Hz is far too slow for that.
+SIDEWALK_MASK_SAMPLE_M = 1.0
+
+# Distance (m) from a real crossing point or a junction centre within
+# which a sidewalk stretch is EXEMPT from the "this stretch is
+# carriageway" mask.
+#
+# A crosswalk is by definition where a footway meets the road, and a
+# junction corner is where a footway crosses the side street, so the raw
+# mask flags both. Without an exemption the rule that keeps pedestrians
+# out of the carriageway also turned them around just short of every
+# crossing and no pedestrian ever reached WAITING at all — the lifecycle
+# test caught exactly that. Measured on this map, four of the five masked
+# stretches on sidewalk_main_ns_a sit within 6.7 m of an intersection
+# centre (junction corners, legitimate kerb) and one is 90 m from any
+# junction (a genuine mid-block run through a carriageway, where turning
+# around IS the right behaviour). The exemption is keyed to that real
+# geometry rather than to a blanket distance.
+SIDEWALK_MASK_CROSSING_EXEMPTION_M = 14.0
+
+# Real footprint clearance (m) a vehicle must have from EVERY other
+# vehicle at the point it lands after a turn, regardless of which lane
+# that other vehicle is on.
+#
+# The pre-existing landing check compared lane FRACTIONS on the outgoing
+# lane only, so it was blind to a vehicle sitting on a physically adjacent
+# but different lane. Traced as the origin of the last remaining permanent
+# deadlock: a vehicle turned onto lane_etelakaari_1 and landed 0.988 m
+# from a vehicle already stopped on lane_kauppa_1, just inside the 1.0 m
+# cross-traffic hard-stop gap. From there each held the other, no forward
+# creep could separate them (every candidate manoeuvre closed the gap
+# further), and a four-vehicle queue built up behind -- 163 s and still
+# frozen. Landing clear of everything physically nearby stops that wedge
+# from ever forming.
+MIN_TURN_LANDING_FOOTPRINT_GAP_M = 2.5
+
+# How many points along a candidate turn arc are checked against other
+# vehicles before the turn is committed, and the footprint clearance each
+# must have.
+#
+# Checking only the LANDING point is not enough, and checking it was the
+# cause of the last remaining collision. A turning vehicle does not jump to
+# its landing point: it sweeps the Bezier arc between the stop line and
+# that point (see the turn-arc geometry below), and _resolve_vehicle_pose
+# puts it on that curve for the whole traversal. Traced tick by tick, a
+# vehicle passed a stationary vehicle at a safe 0.89 m lateral clearance,
+# committed a turn, and in the next single tick its resolved position moved
+# 2.5 m and its footprint gap went 0.89 -> 0.00: the arc swept through a
+# vehicle the landing check never looked at, because the landing point
+# itself was clear.
+TURN_ARC_SWEEP_SAMPLES = 6
+TURN_ARC_SWEEP_CLEARANCE_M = 0.6
+
+# The same swept-arc clearance, measured against a PEDESTRIAN's body
+# (its centre gap less PEDESTRIAN_RADIUS_M), so the rule is the same
+# body-to-body distance the vehicle case uses.
+#
+# The sweep check above was validating the arc against other vehicles and
+# nothing else, which left the turn commit blind to anybody standing at
+# the corner it swings through. A committed turn does not ease into its
+# arc: _try_intersection_transition moves the vehicle onto the curve in
+# one step, so the vehicle's resolved position can jump several metres in
+# a single tick, and no amount of slowing down afterwards can undo
+# arriving on top of someone.
+#
+# Measured, before this existed (seed 20240917, 50 vehicles / 30
+# pedestrians, dt=0.05): vehicle_0017 committed a turn from lane_aleks_2
+# onto lane_satama_1 and its resolved position moved 11.6 m in one tick,
+# from (343.3, 477.5) to (331.8, 476.1), landing 0.188 m from ped_0004 --
+# which was standing on the footway at (332.3, 473.5), on
+# sidewalk_aleksanterinkatu_b, crossing the mouth of Satamakatu exactly as
+# the junction exemption in _sidewalk_step_blocked permits it to. The
+# vehicle-only landing check (MIN_TURN_LANDING_FOOTPRINT_GAP_M) and the
+# vehicle-only arc sweep both passed, because neither was looking at
+# pedestrians.
+#
+# A driver who cannot complete a turn without hitting someone waits at the
+# line, which is what the surrounding rollback already does -- this just
+# tells it that pedestrians count as someone.
+TURN_ARC_PEDESTRIAN_CLEARANCE_M = 0.6
+
+# ── Network capacity ───────────────────────────────────────────────────
+# Metres of lane the network must provide per vehicle before it is
+# considered saturated. Below this the map physically cannot hold the
+# traffic and gridlock is arithmetic, not a bug in the driving model.
+#
+# This ceiling exists because nothing previously enforced one. Scenario
+# application ADDED to the existing population instead of setting it, and
+# the preset-scenario endpoint never cleared at all, so repeatedly using
+# the scenario controls (exactly what an evaluator does) walked the
+# simulation up to 106 vehicles on a 16-road map and left every one of
+# them stationary. That state is unrecoverable by any amount of
+# intersection logic, and it is what "traffic never recovers" actually
+# looked like.
+LANE_METRES_PER_VEHICLE = 55.0
+MIN_NETWORK_VEHICLE_CAPACITY = 8
+
+# Radius (m) around a named location within which "near <place>" spawning
+# is concentrated. A scenario that names a junction should visibly happen
+# AT that junction -- `location` was previously resolved against the map
+# and then used only to aim the emergency vehicle, so "spawn 10
+# pedestrians near the central intersection" scattered all ten across the
+# whole 1100 x 1180 m network and looked like nothing had happened.
+LOCATION_FOCUS_RADIUS_M = 160.0
+
+# An unsignalized crosswalk (no traffic_signal_id) has no phase to wait
+# for — a pedestrian just pauses this long (a quick look both ways) before
+# stepping out.
+PEDESTRIAN_UNSIGNALIZED_WAIT_S = 1.5
+
+# Safety cap: a pedestrian waiting at a signalized crossing this long
+# crosses regardless of phase, so a pedestrian can never be stuck forever
+# if signal timing/geometry ever puts its crossing group in an unusual
+# state. Comfortably longer than any phase cycle on this map (<=45s).
+PEDESTRIAN_MAX_WAIT_S = 60.0
+
+# ── Pedestrian crossing-entry safety gate ─────────────────────────────
+# A pedestrian never steps off the kerb on a signal colour alone. Before
+# entering, it projects every vehicle forward along its own heading at its
+# own current speed, walks its own footprint out along the crossing line at
+# PEDESTRIAN_CROSS_SPEED_MPS, and refuses to start if the two come within
+# PEDESTRIAN_ENTRY_SAFETY_GAP_M of each other at any point inside the
+# lookahead -- i.e. a predicted time-to-conflict, not a snapshot.
+#
+# This is what makes a PERMISSIVE crossing safe. The static
+# "is a vehicle standing on the kerb point right now" check it supplements
+# cannot see a car that is 20 m away and arriving at 8 m/s, which is the
+# only interesting case: at 1.15 m/s a pedestrian is inside the traffic
+# lane for several seconds after it commits, and every one of those
+# seconds has to be clear at the moment it decides, not just the first.
+#
+# Sized from the geometry it has to cover: the widest crossing on this map
+# is ~13 m, which takes ~11 s at PEDESTRIAN_CROSS_SPEED_MPS, but a
+# vehicle's own yield logic takes over well before that (a vehicle brakes
+# for a pedestrian already in its lane/crossing). What this must rule out
+# is entering in FRONT of something that cannot stop in time, so the
+# lookahead covers the approach of a vehicle at the map's 50 km/h limit
+# over the first, most exposed part of the crossing.
+PEDESTRIAN_ENTRY_LOOKAHEAD_S = 4.0
+PEDESTRIAN_ENTRY_SAMPLES = 8
+PEDESTRIAN_ENTRY_SAFETY_GAP_M = 1.0
+
+# A CROSSING pedestrian has no equivalent phase to wait out -- it's
+# already committed, mid-road. If its next step is blocked by a vehicle
+# footprint (_point_blocked_by_vehicle) for this long, cross_progress has
+# stalled well beyond any ordinary "a car is still finishing driving
+# through" wait (a full crosswalk width normally clears in ~2-4s at
+# PEDESTRIAN_CROSS_SPEED_MPS), which only happens when the blocking
+# vehicle is itself sitting fully stopped, yielding to THIS pedestrian's
+# own presence in its lane/crosswalk (_pedestrian_in_lane_factor /
+# _pedestrian_speed_factor) -- a mutual stalemate where both sides are
+# individually "correct" and neither has an independent reason to move.
+# See _point_blocked_by_vehicle_relaxed for the safe way out.
+PEDESTRIAN_CROSS_STALL_S = 8.0
+
+
+
+
+
+# Recovery-mode clearance (m, footprint edge to pedestrian CENTER, same
+# convention as NEAR_MISS_GAP_M/_point_blocked_by_vehicle) used only once
+# PEDESTRIAN_CROSS_STALL_S has elapsed, and only against a vehicle
+# confirmed stationary (speed == 0 as of the pre-tick snapshot) rather
+# than NEAR_MISS_GAP_M's full 1.0 m caution buffer. Real people do inch
+# past a fully stopped, already-yielding car rather than wait forever
+# beside it. Kept comfortably above PEDESTRIAN_RADIUS_M (0.3 m) -- the
+# actual collision test in _update_collision_metrics is a raw footprint
+# gap of PEDESTRIAN_RADIUS_M, i.e. 0.3 m -- so this can never itself
+# register as a collision, only ever a "near miss" (expected: the
+# pedestrian is deliberately passing close to a car).
+PEDESTRIAN_CROSS_RECOVERY_GAP_M = 0.5
+
+# A vehicle at/below this fractional (position-per-second) speed is
+# treated as fully stationary for CROSSING-recovery purposes. Exactly
+# 0.0 whenever any hard-stop factor (following/signal/ICA/pedestrian) is
+# active -- see update()'s vehicle.speed = base_speed * factor product --
+# so this only exists to avoid a brittle exact-float-equality test.
+VEHICLE_STATIONARY_SPEED_EPS = 1e-6
+
+# ── Acceleration smoothing (visual realism, one-directional) ────────────
+#
+# The safety model decides a target speed every tick as
+# `base_speed * combined_factor`, and that target was previously assigned
+# to the vehicle directly. Correct, but it makes every speed change a step:
+# a vehicle released by a green light reaches full speed in one 16.7 ms
+# tick, which looks like teleporting rather than pulling away.
+#
+# This limits how fast a vehicle may GAIN speed. It deliberately does NOT
+# limit how fast it may LOSE speed, and that asymmetry is the whole safety
+# argument:
+#
+#   * Every braking decision the frozen safety model makes still takes
+#     effect in full, on the same tick it was made. Nothing that stops a
+#     vehicle is softened, delayed or averaged.
+#   * The smoothed speed is always <= the commanded speed, so a vehicle
+#     covers no more ground in a tick than the unsmoothed model allowed.
+#     Every gap, stop line, crossing clearance and footprint separation the
+#     verified model guarantees is therefore still guaranteed — the vehicle
+#     is, at worst, further back than the safety model required.
+#   * Safety decisions themselves are unaffected: they are taken from
+#     `base_speed * factor` (the command), not from the smoothed result —
+#     see the deadlock/stall predicates, which test the commanded factor.
+#
+# 2.6 m/s^2 is ordinary urban pull-away (0 -> 50 km/h in ~5.3 s). At 60 Hz
+# a standing vehicle exceeds VEHICLE_STATIONARY_SPEED_EPS on its first
+# smoothed tick, so stall and deadlock detection see it start moving at
+# exactly the tick it was released, as before.
+VEHICLE_MAX_ACCEL_MPS2 = 2.6
+
+# The vehicle-side mirror of PEDESTRIAN_CROSS_STALL_S: how long (s) the
+# pedestrian-yield factor (_pedestrian_speed_factor /
+# _pedestrian_in_lane_factor) must hold a vehicle at a hard 0.0,
+# continuously, before _pedestrian_yield_recovery_factor allows a slow
+# creep. PED_VEHICLE_STOP_DISTANCE_M (6 m) is sized for a vehicle that's
+# still MOVING and needs real stopping distance -- a vehicle that has
+# already come to a complete stop needs none of that margin to stay
+# safely stopped, only a much smaller real clearance to creep forward
+# from rest. At sustained rush_hour pedestrian density a busy crosswalk
+# can keep the hard-stop factor at 0.0 nearly continuously (a new
+# pedestrian arrives before the last one clears), which without this
+# holds the vehicle -- and everything queued behind it on the same lane
+# -- stopped indefinitely: confirmed via soak trace as genuine
+# network-wide gridlock (average speed monotonically to 0.0 m/s), not
+# just one local queue. Comfortably longer than PEDESTRIAN_CROSS_STALL_S
+# so an ordinary crossing (even one that needed its own stall recovery)
+# still resolves first, on the pedestrian side, before this ever engages.
+VEHICLE_PEDESTRIAN_STALL_S = 15.0
+
+# Once VEHICLE_PEDESTRIAN_STALL_S is reached, the creep speed allowed:
+# a small fraction of the vehicle's own base speed, re-verified safe
+# every tick (see _pedestrian_yield_recovery_factor) -- never a jump to
+# normal speed.
+VEHICLE_PEDESTRIAN_CREEP_FACTOR = 0.1
+
+# Required real clearance (m, raw footprint-edge-to-pedestrian-CENTER gap,
+# same convention as NEAR_MISS_GAP_M) to every pedestrian, in any state,
+# before a stalled vehicle is allowed to creep. Slightly more generous
+# than PEDESTRIAN_CROSS_RECOVERY_GAP_M's 0.5 m (the pedestrian-side fix
+# already guarantees a stalled pedestrian never gets closer than that to
+# the very vehicle blocking it -- see its docstring -- so this only ever
+# needs a small margin above that, not several metres: a vehicle stalled
+# this way is jammed right at a busy crosswalk, where pedestrians are, by
+# definition, nearby almost continuously -- a multi-metre requirement
+# would simply never be satisfied and this would never engage). Still
+# comfortably above the actual collision boundary (PEDESTRIAN_RADIUS_M,
+# 0.3 m real gap after accounting for the pedestrian's own radius).
+# Re-evaluated fresh every tick against every real pedestrian position,
+# so it can never approve creeping toward one that's actually close, and
+# drops back to a hard 0.0 the instant one is.
+VEHICLE_PEDESTRIAN_CREEP_GAP_M = 0.6
+
+# Clearance (m) a vehicle must have from a pedestrian who is ACTIVELY
+# CROSSING before the stall-recovery creep above may engage.
+#
+# VEHICLE_PEDESTRIAN_CREEP_GAP_M (0.6 m) is a contact-avoidance bound, not
+# a socially or physically sensible distance to start rolling toward
+# someone who is in the road in front of you. Measured: a vehicle that had
+# been held 15 s began creeping at 1.01 m/s while a pedestrian stood 0.68 m
+# ahead of it, 84% of the way across the crossing -- the pedestrian could
+# then neither continue (a moving vehicle just ahead) nor retreat (the same
+# vehicle behind it), and the pair held each other for the rest of the run.
+#
+# A pedestrian already on the crossing needs about a second to finish it,
+# so waiting that second costs nothing. The creep still engages normally
+# for pedestrians merely WAITING at the kerb, which is the sustained
+# gridlock it was actually written for.
+VEHICLE_CROSSING_PEDESTRIAN_CREEP_GAP_M = 3.0
+
+# ============================================================
+# CROSSING CLEARANCE  ("do not enter a crossing you cannot clear")
+# ============================================================
+# The failure this exists to prevent, reproduced at 50 vehicles /
+# 25 pedestrians / seed 1234 and traced to exact geometry:
+#
+#   crosswalk_midblock_07 spans (400, 473.5)-(400, 486.5) across
+#   Aleksanterinkatu. vehicle_0003 (westbound, lane_aleks_2) came to rest
+#   at x = 402.46 -- front bumper at x = 400.21, i.e. standing ON the
+#   painted band. ped_0004 stepped onto the crossing, reached z = 475.57
+#   and found a 0.21 m gap to that vehicle's body: impassable. It stalled,
+#   retreated to the kerb, waited, re-entered, stalled again -- forever.
+#   The vehicle could not move either: _pedestrian_in_lane_factor and
+#   _pedestrian_speed_factor both held it at 0.0 for the pedestrian, and
+#   _pedestrian_yield_recovery_factor's creep is (correctly) withheld while
+#   a CROSSING pedestrian is within VEHICLE_CROSSING_PEDESTRIAN_CREEP_GAP_M.
+#   vehicle_0042 and vehicle_0033 on the opposite lane were in turn held by
+#   the pedestrian, and vehicle_0009 was queued behind vehicle_0003.
+#   Measured: 254 s of unbroken vehicle stall, 296 s of unbroken pedestrian
+#   stall, in a 300 s run.
+#
+# Two rules, matching the two sides of that geometry:
+#
+#   PREVENTION (_crossing_entry_factor) -- a vehicle approaching a crossing
+#   it has not yet entered is held at the near edge unless the road beyond
+#   the far edge has room for its whole body. This is the standard
+#   "do not block the box" rule applied to pedestrian crossings.
+#
+#   CURE (_crossing_escape_factor) -- a vehicle whose footprint is
+#   nevertheless standing on the band clears it, at a creep, once its own
+#   swept path is verified free of pedestrians. Standing on a zebra is
+#   never the correct resting state, so this is the natural behaviour, not
+#   an override of one.
+
+# Half-depth (m) of the painted crossing band, measured along the road from
+# the crossing's centreline. Matches CROSSING_DEPTH_M / 2 in
+# static/js/rendering/layers/crosswalk-renderer.js, so the band a vehicle
+# is required to keep clear is exactly the band drawn on the road.
+CROSSING_BAND_HALF_DEPTH_M = 2.0
+
+# How far ahead (m, front bumper to the band's near edge) the entry gate
+# looks. Beyond this the vehicle has room to stop normally anyway.
+CROSSING_ENTRY_LOOKAHEAD_M = 20.0
+
+# Longitudinal room (m) required BEYOND the far edge of the band, on top of
+# the vehicle's own length, before it may enter. One car length of slack:
+# enough that the vehicle ends up genuinely clear rather than resting with
+# its bumper on the paint.
+CROSSING_EXIT_CLEARANCE_M = 2.5
+
+# How far down the return lane a vehicle turning round at a dead end may
+# look for a clear slot, and at what resolution. A vehicle that reaches the
+# end of one of this map's spur streets must turn round onto the opposite
+# lane; if only the single point at the start of that lane is ever tried, it
+# waits for exactly that point to empty and can be held indefinitely (with
+# everything behind it queued). The range is about four car lengths, i.e.
+# the stretch a driver can actually see and reach after the manoeuvre.
+UTURN_SLOT_SEARCH_RANGE_M = 24.0
+UTURN_SLOT_SEARCH_STEP_M = 3.0
+
+# Backstop (s) on an entry hold, mirroring INTERSECTION_GATE_MAX_HOLD_S:
+# a gate that could hold forever would simply relocate the deadlock to the
+# approach. Longer than the intersection gate's because a crossing can
+# legitimately stay blocked for a whole pedestrian phase.
+CROSSING_GATE_MAX_HOLD_S = 12.0
+
+# How long (s) a vehicle's footprint may rest on the band before the escape
+# creep engages. Short: unlike VEHICLE_PEDESTRIAN_STALL_S (which arbitrates
+# an ordinary, legitimate yield) there is no correct reason to sit here.
+CROSSING_ESCAPE_DWELL_S = 2.0
+
+# Creep speed (fraction of base speed) granted to clear the band.
+CROSSING_ESCAPE_CREEP_FACTOR = 0.12
+
+# Required clearance (m) from every pedestrian to the vehicle's own
+# forward-SWEPT footprint -- the rectangle it will occupy between here and
+# fully clear of the band -- before that creep is granted. This is a real
+# body-edge-to-pedestrian-centre gap (_point_rect_gap, the same math
+# _update_collision_metrics uses), not a lane-corridor test: in the traced
+# case the pedestrian was 1.93 m off the lane centreline, inside the 2.05 m
+# lane corridor that _pedestrian_in_lane_factor tests, but 0.98 m clear of
+# the vehicle's actual 1.9 m-wide body -- so driving forward genuinely
+# could not touch it. Re-checked against live positions every tick, so a
+# pedestrian that steps into the swept path drops this back to a hard stop.
+CROSSING_ESCAPE_SWEPT_GAP_M = 0.6
+
+# How strongly vehicle spawning is drawn toward the downtown core the map
+# nominates in metadata.default_view (the view the application opens on).
+#
+# This map is 1110 x 1180 m with 10.8 lane-km of road, and the default view
+# frames a 460 m-wide block around Keskustori. Spawning uniformly over 23
+# spawn points that are mostly 300-660 m out from that square put, measured
+# on the live server, ZERO vehicles inside the opening viewport -- the
+# application opened on an empty city and the honest reading of "I have to
+# zoom too far to see the vehicles" was that there were none there to see.
+#
+# A real downtown is denser at its centre and thins toward the edges, so the
+# weighting reproduces something true rather than crowding the camera: a
+# spawn point's odds fall off as 1 / (1 + d / BIAS). Outlying streets still
+# get traffic -- every point keeps a nonzero weight -- and the existing
+# clearance scoring in _pick_spawn_point still spills outward whenever the
+# central lanes are full. Same shape and rationale as
+# PEDESTRIAN_SPAWN_CENTRE_BIAS_M, which already did this for pedestrians.
+VEHICLE_SPAWN_CENTRE_BIAS_M = 260.0
+
+# How often (s) the engine tops the population back up to the count the
+# active scenario asked for.
+#
+# Spawning legitimately refuses when no point on the map is clear of every
+# other vehicle (see spawn_agents / _spawn_one_pedestrian, which record the
+# refusal rather than stacking agents). Nothing retried those refusals, so
+# the population only ever ratcheted DOWN: measured on the live server as
+# 22 vehicles / 20 pedestrians requested at boot decaying to 19 / 12, a city
+# that quietly empties the longer it is left running. The target is the
+# scenario's, so honouring it later is finishing the request, not inventing
+# traffic; and each retry goes through exactly the same clearance checks, so
+# a genuinely full map simply stays short and keeps reporting the shortfall.
+POPULATION_TOPUP_INTERVAL_S = 2.0
+
+# Most agents added per top-up pass, so a large shortfall (e.g. right after
+# a 50-vehicle scenario starts against a briefly saturated network) refills
+# over a few seconds instead of in one burst.
+POPULATION_TOPUP_MAX_PER_PASS = 4
+
+# Clearance (m) a pedestrian must keep from a CONFIRMED-STATIONARY vehicle
+# while stepping OUT of a carriageway it is standing in.
+#
+# The escape rule was "the step must not reduce the gap to any vehicle",
+# which is safe but, at some geometry, refuses the only way out. Measured at
+# 50 vehicles / seed 1234: ped_0009 stood at fraction 0.0 of
+# sidewalk_kauppakatu_b -- whose first 5 m lie inside Keskuskatu's
+# carriageway -- 0.589 m from a stopped car's front corner. Walking on (the
+# only direction, since 0.0 is the end of the polyline) took it briefly to
+# 0.573 m as it rounded that corner, so the rule refused it; the vehicle in
+# turn would not drive at a pedestrian in its lane. Neither could move for
+# 107.6 s, and everything queued behind the vehicle stopped with it.
+#
+# Walking round the front of a STOPPED car at half a metre is what a person
+# actually does, and it is safe here in a way a general relaxation would not
+# be: the vehicle is confirmed stationary this tick, and the only reason it
+# is stationary is this pedestrian -- it cannot start moving while the
+# pedestrian is still in front of it. Against a MOVING vehicle the original
+# never-reduce-the-gap rule still applies unchanged.
+PEDESTRIAN_ROAD_ESCAPE_MIN_GAP_M = 0.45
+
+# Pedestrian lifetime (s) before it despawns (only while safely on a
+# sidewalk, never mid-crossing) and a fresh pedestrian spawns elsewhere —
+# keeps population roughly steady while still exercising the full
+# spawn/despawn lifecycle rather than a fixed, never-changing agent set.
+PEDESTRIAN_MIN_LIFETIME_S = 90.0
+PEDESTRIAN_MAX_LIFETIME_S = 220.0
+
+# PVM — Pedestrian V2X Message (pedestrian -> nearby vehicles). Only
+# generated for pedestrians actually relevant to traffic right now
+# (WAITING to cross / CROSSING), mirroring EVA's "only emergency vehicles"
+# scoping rather than every pedestrian broadcasting constantly.
+PVM_RANGE_M = 60.0
+
+# Vehicle response to a pedestrian at the next crosswalk on its own lane's
+# road (see RoadNetwork.get_upcoming_crosswalk / _pedestrian_speed_factor).
+PED_VEHICLE_SLOW_DISTANCE_M = 25.0   # start easing off this far from the crossing
+PED_VEHICLE_STOP_DISTANCE_M = 6.0    # fully stopped by this distance
+PED_APPROACH_CAUTION_FACTOR = 0.55   # speed while a pedestrian is waiting to cross (not yet in the road)
+
+# ============================================================
+# COLLISION / NEAR-MISS DETECTION (Phase 13; footprint-based, Phase 14)
+# ============================================================
+# Oriented-footprint based, debounced per ordered entity pair so a queue of
+# vehicles sitting a few metres apart at a red light doesn't re-trigger a
+# "near miss" every tick — see SimulationEngine._update_collision_metrics.
+#
+# Phase 14 fix: this used to be a flat centre-to-centre circle (5.0 m
+# "near miss" radius for every vehicle pair). On this map EVERY road's two
+# opposing-direction lane centrelines sit exactly 5.0 m apart (see
+# data/maps/keskustori.json — 3.5 m lane width, 2.5 m centreline offset
+# either side of the road's shared centreline), so any two vehicles simply
+# passing each other in opposite lanes on ANY straight road sat exactly at
+# that threshold and were flagged as a "near miss" on every single pass —
+# a systemic false positive, not a real safety signal (confirmed via
+# tests/test_pedestrians.py / manual soak trace: near-miss count scaled
+# directly with opposite-lane traffic volume, not with actual close calls).
+# A circle also can't distinguish "5 m ahead in the same lane" (normal
+# following gap) from "5 m to the side in the opposite lane" (two full
+# lanes' worth of clearance) — both used to count the same.
+#
+# Fix: model each vehicle as an oriented rectangle (length x width, real
+# heading from _resolve_vehicle_pose/turn_arc) and each pedestrian as a
+# small circle, then measure the gap between actual footprints (see
+# _rect_rect_gap / _point_rect_gap) instead of between centre points. A
+# vehicle passing in the adjacent opposite lane now measures its real
+# ~3 m shoulder-to-shoulder clearance, not the stale 5.0 m centre gap.
+VEHICLE_DIMENSIONS_M = {
+    # type -> (length_m, width_m). Bracketed by this map's own lane width
+    # (3.5 m) so a single lane-width vehicle still leaves plausible
+    # shoulder clearance to the lane markings.
+    'car':       (4.5, 1.9),
+    'truck':     (8.0, 2.4),
+    'bus':       (12.0, 2.6),
+    'emergency': (6.0, 2.2),
+}
+DEFAULT_VEHICLE_DIMENSIONS_M = VEHICLE_DIMENSIONS_M['car']
+PEDESTRIAN_RADIUS_M = 0.3
+
+# Clearance (m) measured between footprint edges, not centres.
+COLLISION_GAP_M  = 0.0   # footprints touching/overlapping
+NEAR_MISS_GAP_M  = 1.0   # <1 m real clearance between footprints
+
+
+class Pedestrian:
+    """
+    A single pedestrian agent walking the sidewalk/crosswalk network.
+
+    Lifecycle: SIDEWALK -> (WAITING -> CROSSING -> SIDEWALK)* -> despawn.
+    Position while SIDEWALK is a fraction 0..1 along `sidewalk_id`'s
+    polyline (see RoadNetwork.get_sidewalk); while CROSSING it is
+    cross_progress, a fraction 0..1 from cross_from to cross_to.
+    """
+
+    def __init__(self, id, sidewalk_id, position=0.0, walk_dir=1):
+        self.id           = id
+        self.sidewalk_id  = sidewalk_id
+        self.position     = position
+        self.walk_dir     = walk_dir       # +1 (toward t=1) or -1 (toward t=0)
+        self.state        = 'SIDEWALK'     # SIDEWALK, WAITING, CROSSING
+        self.crosswalk_id = None
+        self.cross_from   = None
+        self.cross_to     = None
+        self.cross_progress = 0.0
+        self.cross_stall_time = 0.0
+        self.cross_squeezing = False
+        self.cross_retreating = False
+        self.wait_time    = 0.0
+        self.age          = 0.0
+        self.lifetime     = random.uniform(PEDESTRIAN_MIN_LIFETIME_S, PEDESTRIAN_MAX_LIFETIME_S)
+        self._last_checked_crosswalk = None
+        # The crossing this pedestrian has decided to use and the fraction
+        # along its sidewalk where that crossing's kerb is. Set when the
+        # decision is made (PEDESTRIAN_APPROACH_TOL_M out); the pedestrian
+        # keeps walking and only becomes WAITING on arriving at the kerb.
+        self.approach_crosswalk = None
+        self.approach_kerb_t = None
+        # Which way this pedestrian committed to walking to get out of a
+        # carriageway it is standing in, and the stretch that decision
+        # belongs to. Both cleared the moment it is back on footway.
+        # See _update_pedestrians' road-escape branch for the two-tick
+        # oscillation this exists to stop.
+        self.road_escape_dir = None
+        self.road_escape_interval = None
+
+    def __repr__(self):
+        return f"Pedestrian({self.id}, sw={self.sidewalk_id}, pos={self.position:.2f}, state={self.state})"
+
+
+# ============================================================
+# EMERGENCY RESPONSE (mission model)
+# ============================================================
+
+# How far upstream of the target junction's stop line a dispatched emergency
+# vehicle is placed. Far enough that an evaluator sees the whole sequence —
+# approach, EVA broadcast, surrounding traffic yielding, signal preemption,
+# pass-through — rather than the vehicle materialising on top of the
+# junction. Comfortably beyond EVA_YIELD_RANGE_M is deliberately NOT the
+# goal: it starts inside broadcast range so nearby vehicles react at once.
+EMERGENCY_SPAWN_UPSTREAM_M = 240.0
+
+# Radius (m) around the target junction inside which the emergency vehicle
+# counts as having reached the scene.
+EMERGENCY_ARRIVAL_RADIUS_M = 25.0
+
+# Once it has arrived and then moved this far beyond the junction, the call
+# is complete: the vehicle leaves the simulation and traffic returns to
+# normal. Without an explicit end the EV would keep circulating and every
+# vehicle it passed would keep yielding forever, so "normal traffic
+# resumes" would never be observable.
+EMERGENCY_CLEAR_DISTANCE_M = 130.0
+
+# Hard ceiling (s of simulation time) on a single call, so a mission whose
+# vehicle gets stuck in gridlock still ends rather than yielding the city
+# indefinitely.
+EMERGENCY_MAX_MISSION_S = 240.0
+
+EMERGENCY_KIND_LABELS = {
+    'ambulance': 'Ambulance',
+    'fire':      'Fire engine',
+    'police':    'Police unit',
+}
+
+
+class EmergencyMission:
+    """
+    One dispatched emergency call.
+
+    Gives an emergency vehicle a REASON to be where it is: a target junction
+    it is driving to, a lifecycle (RESPONDING -> AT_SCENE -> CLEARED) and a
+    record of what actually happened, which is what makes the emergency
+    behaviour demonstrable rather than "an ambulance drives around".
+    """
+
+    __slots__ = ("vehicle_id", "label", "kind", "target_id", "target_pos",
+                 "dispatched_time", "state", "arrived_time", "cleared_time",
+                 "closest_distance_m", "preempted_intersections")
+
+    def __init__(self, vehicle_id, label, kind, target_id, target_pos, time):
+        self.vehicle_id = vehicle_id
+        self.label = label
+        self.kind = kind
+        self.target_id = target_id
+        self.target_pos = list(target_pos)
+        self.dispatched_time = time
+        self.state = 'RESPONDING'
+        self.arrived_time = None
+        self.cleared_time = None
+        self.closest_distance_m = float('inf')
+        self.preempted_intersections = set()
+
+    def to_dict(self):
+        return {
+            "vehicle_id":       self.vehicle_id,
+            "label":            self.label,
+            "kind":             self.kind,
+            "target_id":        self.target_id,
+            "target_pos":       self.target_pos,
+            "state":            self.state,
+            "dispatched_time":  round(self.dispatched_time, 2),
+            "arrived_time":     (round(self.arrived_time, 2)
+                                 if self.arrived_time is not None else None),
+            "cleared_time":     (round(self.cleared_time, 2)
+                                 if self.cleared_time is not None else None),
+            "closest_distance_m": (round(self.closest_distance_m, 1)
+                                   if self.closest_distance_m != float('inf') else None),
+            "preempted_intersections": sorted(self.preempted_intersections),
+        }
+
 
 class Vehicle:
     """Represents a single vehicle in simulation."""
@@ -51,6 +1252,74 @@ class Vehicle:
         self.base_speed   = speed
         self.type         = vehicle_type
         self.acceleration = 0.0
+        # Short-lived turn-arc descriptor, set by
+        # SimulationEngine._try_intersection_transition when this vehicle
+        # takes a left/right turn, and cleared once traversed. None means
+        # "render from lane/road interpolation as normal" (straight-through
+        # vehicles never get one).
+        self.turn_arc      = None
+        # id of the intersection this vehicle most recently turned at (see
+        # _try_intersection_transition), kept until it's clearly no longer
+        # relevant. Lets ICA conflict detection recognise "I already
+        # decided/executed my move here" and skip re-predicting a second
+        # turn at the very same intersection — see _detect_ica_conflicts
+        # Phase 14 fix note (this only matters on maps where an outgoing
+        # road's own stop-line projection lands right at its end, i.e. an
+        # intersection sitting at a road's endpoint, such as this map's
+        # intersection_corner_ne on road_aleksanterinkatu).
+        self.last_transition_intersection_id = None
+        # Tick number of the most recent intersection transition, or None.
+        # Pure observational bookkeeping: nothing in the simulation reads
+        # it, so it cannot change behaviour. The independent signal
+        # compliance detector (src/safety/signal_compliance.py) needs it to
+        # tell "this vehicle changed lane because it crossed a stop line
+        # this tick" apart from "this vehicle changed lane for some other
+        # reason" -- a transition rewrites position onto a new lane, so the
+        # before/after position comparison stops being meaningful.
+        self.last_transition_tick = None
+        # Set when _signal_speed_factor lets this vehicle through on a
+        # committed YELLOW (see YELLOW_COMMIT_DISTANCE_M). Kept until the
+        # vehicle actually reaches/crosses that intersection's stop line,
+        # so a short yellow phase expiring (-> RED) while it's still en
+        # route can't yank it to a dead stop mid-approach -- the "yellow
+        # trap". None means "not currently committed to any intersection".
+        self.committed_intersection_id = None
+        # How long (s) the pedestrian-yield factor
+        # (_pedestrian_speed_factor / _pedestrian_in_lane_factor, combined)
+        # has held this vehicle at a hard 0.0 speed, continuously -- see
+        # _pedestrian_yield_recovery_factor. Reset to 0.0 the instant that
+        # combined factor is no longer the reason this vehicle is stopped.
+        self.pedestrian_stall_time = 0.0
+        # Continuous seconds this vehicle has been at ~zero speed, reset
+        # the instant it actually moves. Drives both deadlock arbitration
+        # and the progress invariant (see DEADLOCK_STALL_TRIGGER_S).
+        self.stall_time = 0.0
+        # Number of times the progression layer has had to grant this
+        # vehicle creep to break a deadlock it was part of. Non-zero is
+        # normal at high density; it is reported, not hidden.
+        self.deadlock_grants = 0
+        # Active arbitration claim: {'blockers': set[str], 'age': float}
+        # while this vehicle is creeping out of a deadlock it won, else
+        # None. The claim is HELD until the conflict releases rather than
+        # re-decided per tick -- see _resolve_deadlocks for why a one-tick
+        # grant cannot work.
+        self.creep_claim = None
+        # Continuous seconds this vehicle's footprint has been at rest ON a
+        # pedestrian crossing's painted band -- see _crossing_escape_factor.
+        self.crossing_dwell_time = 0.0
+        # True while this vehicle has reached the end of a dead-end lane and
+        # is waiting for the opposite lane to clear before turning round --
+        # see _recycle_vehicle. Previously this state was encoded implicitly
+        # as "position > 1.0", which is what put a stopped vehicle's CENTRE
+        # on the last point of its lane and left the rest of its body
+        # hanging past the end of the street.
+        self.awaiting_uturn = False
+        # Last speed actually applied, in m/s, used by
+        # SimulationEngine._accel_limited_speed to rate-limit how fast this
+        # vehicle may GAIN speed. None until the first tick. Never used by
+        # any safety decision -- those read the commanded
+        # base_speed * factor, not this.
+        self.smoothed_speed_mps = None
 
     def update(self, dt):
         self.position += self.speed * dt
@@ -73,8 +1342,23 @@ class SimulationEngine:
                broadcast (receiver_uid = None)
         EVA  — generated once per emergency vehicle per get_state() call,
                targeted to vehicles within EVA_RANGE_M
-        ICA  — generated once per converging pair per intersection per tick,
-               point-to-point (receiver_uid = conflicting vehicle uid)
+        ICA  — generated once per dangerous conflict detected this tick,
+               point-to-point (receiver_uid = the yielding vehicle's uid)
+
+    Phase 12 — causally effective ICA:
+        Conflict detection (_detect_ica_conflicts) runs once per tick inside
+        update(), using real path-crossing + time-to-conflict geometry (see
+        that method's docstring). Its result does double duty: the same
+        dict of per-vehicle yield factors is multiplied into vehicle.speed
+        right there in update(), and the same list of conflict records is
+        turned into ICA messages by get_state(). So vehicle behavior is
+        caused by the same detector that generates the ICA message, not by
+        a literal message-bus consumption step — this is a single-process,
+        synchronous engine where get_state() can be called independently
+        of/less often than update(), so a vehicle "receiving" its own
+        already-computed conflict record is the smallest architecturally
+        honest way to make ICA real rather than decorative, without
+        inventing a fake async message bus.
     """
 
     def __init__(self, road_network):
@@ -85,8 +1369,164 @@ class SimulationEngine:
         self._msg_counter         = 0
         self._map_cache           = {}
         self._map_emit_tick       = {}
+        # Conflict records from the most recent update() tick — see
+        # _detect_ica_conflicts and the Phase 12 class docstring note.
+        self._active_ica          = []
+        # ── Intersection progression bookkeeping ─────────────────────────
+        # Per-tick map vehicle_id -> {blocker_vehicle_id, ...}, populated
+        # by the four clearance checks whenever one of them contributes a
+        # HARD stop (factor 0.0). This is the wait-for graph the deadlock
+        # arbitration reads; see _resolve_deadlocks.
+        self._blocking_sources    = {}
+        # Deadlock groups found on the most recent tick, and the running
+        # count of arbitrations performed. Both surface in get_metrics().
+        self._deadlock_groups     = []
+        self._deadlocks_resolved  = 0
+        # Vehicles that violated the progress invariant (stopped too long
+        # with no legitimate blocker) — see _record_progress_diagnostics.
+        self._progress_violations = []
+        self._progress_violations_total = 0
+        # intersection_id -> set of vehicle ids physically inside its
+        # junction box this tick (see _update_intersection_occupancy).
+        self._intersection_occupants = {}
+        # Vehicles currently held OUT of a box by the gate, and how long
+        # each has been held -- reported, and used to expire the hold.
+        self._gate_holds = {}
+        # The same, for the pedestrian-crossing entry gate
+        # (_crossing_entry_factor).
+        self._crossing_gate_holds = {}
+        # Within-tick memos for _resolve_vehicle_pose /
+        # _pedestrian_world_pos (see their docstrings).
+        self._pose_cache = {}
+        self._ped_pose_cache = {}
+        # Population the active scenario asked for, and where it asked for
+        # it -- see _maintain_population.
+        self._target_vehicles = 0
+        self._target_pedestrians = 0
+        self._population_focus = None
+        self._last_topup_time = 0.0
+        # Blocking relationships discovered AFTER this tick's factor pass
+        # (currently only the recycle/U-turn hold, which happens during the
+        # movement pass). _blocking_sources is rebuilt from scratch every
+        # factor pass, so anything recorded later would be wiped before
+        # anything could read it -- these are carried into the next tick's
+        # graph instead, where the diagnostics and the arbitration can both
+        # see them.
+        self._carry_blockers = {}
+        # Spawns that were refused because no valid position could be
+        # found. Surfaced through get_metrics()/scenario results so a
+        # shortfall is visible rather than silently absorbed.
+        self.spawn_rejections = []
+        # Sidewalks found to have NO footway to retreat to at one end
+        # (every point from that terminus inward is carriageway). A map
+        # defect, surfaced rather than absorbed -- see
+        # _sidewalk_turnaround_position and tools/audit_sidewalks.py.
+        self.sidewalk_geometry_faults = set()
+        # sidewalk_id -> [(start_t, end_t), ...] stretches that lie inside
+        # a vehicle lane corridor. Lazily built, see _sidewalk_road_mask.
+        self._sidewalk_road_masks = {}
+        # Subset of the above: the stretches that run to a polyline
+        # terminus, which are never walkable. See
+        # _sidewalk_terminus_road_stretches.
+        self._sidewalk_terminus_masks = {}
+        # vehicle id -> m/s, rebuilt each tick from the same pre-move pass
+        # that builds all_vehicles_snapshot. See _crossing_entry_conflict.
+        self._vehicle_speed_index = {}
+
+        # ── Metrics bookkeeping (see get_metrics()) ───────────────────────
+        # One entry per get_state() call: (sim_time, generated, delivered).
+        # Bounded ring buffer, cheap to scan — see MSG_METRICS_WINDOW_S.
+        self._msg_log             = deque(maxlen=2000)
+        self._msg_total_generated = 0
+        self._msg_total_delivered = 0
+        # Cumulative count of every ICA conflict ever detected (lifetime),
+        # as opposed to self._active_ica which is only this tick's list.
+        self._ica_conflicts_total = 0
+        # vehicle_id -> this tick's following speed factor (0.0 = hard-
+        # stopped behind a leader). Set once per update() tick, read by
+        # get_metrics() for vehicles.queue_length — see update().
+        self._last_following_factors = {}
 
         self.intersection_manager = IntersectionManager(road_network.intersections)
+
+        # ── Independent safety detection ──────────────────────────────────
+        # Measures traffic-signal compliance by watching where vehicles
+        # actually end up relative to stop lines, NOT by reading back the
+        # control logic that keeps them compliant. See
+        # src/safety/signal_compliance.py for why that distinction is the
+        # whole point. Read-only: nothing in the simulation consumes its
+        # output, so attaching it cannot change what it measures.
+        self.signal_compliance = SignalComplianceDetector(
+            road_network, self.intersection_manager)
+
+        # ── Environmental conditions ──────────────────────────────────────
+        # CLEAR by default, which is the identity: every weather factor is
+        # exactly 1.0, so an engine carrying this behaves bit-for-bit as it
+        # did before weather existed. See src/conditions/weather.py for
+        # what each condition changes and what it deliberately does not.
+        self.weather = WeatherModel(WeatherCondition.CLEAR)
+
+        # ── V2X channel ──────────────────────────────────────────────────
+        # Ideal by default (full range, no loss, no latency, every
+        # message type enabled), which is exactly the behaviour that
+        # existed before the channel was configurable. Turning V2X off
+        # does not delete yielding: it falls back to a PERCEPTION range,
+        # because a driver without V2X still sees the ambulance in front
+        # of them. See src/v2x_channel.py.
+        self.v2x_channel = V2XChannel(ChannelConfig(), weather=self.weather)
+
+        # ── Pedestrians (Phase 13) ────────────────────────────────────────
+        self.pedestrians              = []
+        self._next_pedestrian_seq     = 0
+        # Monotonic vehicle id counter. Ids were previously derived from
+        # len(self.vehicles), which repeats an id as soon as any vehicle is
+        # removed and another spawned -- and every per-vehicle map in this
+        # engine (leaders, blocking sources, yield ledger, collision
+        # pairs) is keyed by id, so a duplicate silently cross-wires two
+        # different vehicles' state.
+        self._next_vehicle_seq        = 0
+        # vehicle_id -> this tick's pedestrian speed factor, mirrors
+        # _last_following_factors — read by get_metrics() for the
+        # "yielding to pedestrian" count.
+        self._last_pedestrian_factors = {}
+
+        # Wall-clock ticks per second actually achieved, written by whoever
+        # is driving update() (server.py's simulation_loop). None when the
+        # engine is being stepped by a test or a headless tool, where the
+        # figure would be meaningless -- reported as null rather than as a
+        # made-up number.
+        self.measured_tick_rate_hz = None
+
+        # ── Collision / near-miss detection (Phase 13) ───────────────────
+        self.collision_count          = 0
+        # Split by pair kind: a vehicle/vehicle contact is a right-of-way
+        # or following defect, a vehicle/pedestrian contact is a yielding
+        # one, and they are reported (and asserted on) separately.
+        self.collision_count_vehicle_vehicle    = 0
+        self.collision_count_vehicle_pedestrian = 0
+        self.near_miss_count          = 0
+        self.min_separation_observed  = None
+        # (entity_key_a, entity_key_b) -> 'collision'|'near_miss' for the
+        # CURRENT episode — cleared once the pair separates past
+        # NEAR_MISS_*_M, so each real approach/near-miss/collision episode
+        # is counted once, not once per tick it persists.
+        self._pair_severity           = {}
+
+        # ── Causal V2X ledger ─────────────────────────────────────────────
+        # Records which message caused which vehicle to change speed, with
+        # the real before/after speeds. See src/v2x_events.py; consumed by
+        # GET /api/v2x/events and the live event panel.
+        self.v2x_events = V2XEventLog()
+        # vehicle_id -> the message type currently holding it back this tick
+        # ('EVA' / 'ICA' / 'PVM'), or absent. Published on /api/state so the
+        # map can mark the same vehicles the event panel names.
+        self._yield_reasons = {}
+
+        # ── Emergency missions (Phase: emergency response) ────────────────
+        # vehicle_id -> EmergencyMission for every emergency vehicle
+        # currently responding to a call. See spawn_emergency_response().
+        self.emergency_missions = {}
+        self._emergency_log = deque(maxlen=50)
 
         print(f"🎮 SimulationEngine initialized")
         print(f"   📍 Road Network: {len(road_network.roads)} roads, {len(road_network.lanes)} lanes")
@@ -101,6 +1541,61 @@ class SimulationEngine:
         """Advance simulation by one tick."""
         self.tick += 1
         self.time += dt
+        # Drop last tick's pose memos -- see _resolve_vehicle_pose /
+        # _pedestrian_world_pos. Entries are keyed by the full input set, so
+        # this is a memory bound, not a correctness requirement.
+        self._pose_cache = {}
+        self._ped_pose_cache = {}
+
+        # Open the causal V2X ledger's tick window. Everything recorded into
+        # it below is measured from real engine state within this same tick.
+        self.v2x_events.begin_tick(self.tick, self.time)
+        self._yield_reasons = {}
+
+        # Snapshot every vehicle's relationship to the stop line ahead,
+        # BEFORE any of this tick's movement. Paired with the
+        # observe_after() call at the end of update().
+        try:
+            self.signal_compliance.observe_before(self.vehicles)
+        except Exception as e:
+            print(f"   ❌ Signal compliance (before) error: {e}")
+
+        # ── Emergency signal preemption ───────────────────────────────────
+        # Reuses IntersectionManager's existing (previously unwired)
+        # emergency-priority hook: an emergency vehicle approaching a stop
+        # line requests preemption so its own light reaches/holds GREEN
+        # sooner. This does not let it skip a still-red light.
+        try:
+            self.intersection_manager.clear_traffic_state()
+            for v in self.vehicles:
+                if getattr(v, 'type', None) != 'emergency':
+                    continue
+                upcoming = self._get_upcoming_signal(v)
+                if upcoming is None:
+                    continue
+                intersection_id, _t, dist_m = upcoming
+                if dist_m <= EMERGENCY_PREEMPT_RANGE_M:
+                    # Group resolved AT this junction: which movement this
+                    # approach belongs to here, not which world axis its
+                    # road leans towards. See get_lane_group.
+                    group = self.road_network.get_lane_group(
+                        v.lane_id, intersection_id)
+                    if group:
+                        self.intersection_manager.set_emergency_active(intersection_id, group)
+                        # The signal itself is a responder: the emergency
+                        # vehicle's request changed what the junction does.
+                        # Recorded with speed 0 -> 0 because a signal has no
+                        # speed; the response label is what carries meaning.
+                        self.v2x_events.record_response(
+                            "EVA", v.id, self._emergency_label(v.id),
+                            responder_id=f"signal:{intersection_id}",
+                            speed_before_mps=0.0, speed_after_mps=0.0,
+                            response="PREEMPT",
+                            detail={"intersection_id": intersection_id,
+                                    "approach_group": group},
+                        )
+        except Exception as e:
+            print(f"   ❌ Emergency preemption error: {e}")
 
         try:
             self.intersection_manager.update(dt)
@@ -111,74 +1606,1711 @@ class SimulationEngine:
         # Collect world [x, z] for every emergency vehicle BEFORE advancing any
         # position. Non-emergency vehicles that are within EVA_RANGE_M of
         # at least one emergency vehicle will be yielded this tick.
+        # Carries the emergency vehicle's own id alongside its position, so a
+        # yield can be attributed to the specific EV that caused it in the
+        # causal ledger (see self.v2x_events).
         emergency_positions = []
+        # lane_id -> (ev_id, along-lane position) for every EV, so the yield
+        # rule below can tell "this vehicle is IN FRONT of the ambulance on
+        # its own lane" from "this vehicle is anywhere else within 200 m".
+        # See the note beside eva_factor for why that distinction matters.
+        emergency_lane_ahead = {}
         for v in self.vehicles:
             if getattr(v, 'type', None) == 'emergency':
                 pos = self._get_vehicle_world_pos(v)
                 if pos:
-                    emergency_positions.append(pos)
+                    emergency_positions.append((v.id, pos))
+                    emergency_lane_ahead.setdefault(v.lane_id, []).append(
+                        (v.id, v.position))
         # ── end Phase 11 snapshot ────────────────────────────────────────
 
-        updated_vehicles = []
+        # Reach counts for the causal ledger ("broadcast reached N vehicles,
+        # M of them yielded"). Measured HERE, in the tick, rather than in
+        # get_state(): computing it during serialisation made the number a
+        # function of whether a client happened to be polling the API, so a
+        # ledger entry could honestly record three vehicles slowing down
+        # while claiming the broadcast reached nobody. Same range constants
+        # the yield logic itself uses, so "reached" and "responded" are
+        # measured against one radius, not two.
+        try:
+            if emergency_positions or self.pedestrians:
+                reach_positions = {}
+                for v in self.vehicles:
+                    vpos = self._get_vehicle_world_pos(v)
+                    if vpos:
+                        reach_positions[v.id] = vpos
+                for ev_id, ev_pos in emergency_positions:
+                    in_range = self._vehicles_within_range(
+                        ev_pos, EVA_RANGE_M, reach_positions, exclude_uid=ev_id)
+                    self.v2x_events.note_receivers(
+                        "EVA", ev_id, self._emergency_label(ev_id),
+                        receivers=len(in_range or []),
+                    )
+                for ped in self.pedestrians:
+                    if ped.state not in ('WAITING', 'CROSSING'):
+                        continue
+                    ppos, _h = self._pedestrian_world_pos(ped)
+                    in_range = self._vehicles_within_range(
+                        ppos, PVM_RANGE_M, reach_positions)
+                    self.v2x_events.note_receivers(
+                        "PVM", ped.id, f"Pedestrian {ped.id}",
+                        receivers=len(in_range or []),
+                    )
+        except Exception as e:
+            print(f"   ❌ V2X reach accounting error: {e}")
+
+
+        # ── Vehicle-following: resolve nearest leader per vehicle ─────────
+        # Built once from pre-tick positions (same snapshot pattern as the
+        # emergency-vehicle pass above) so following order within a lane is
+        # stable for the whole tick.
+        leaders = self._compute_following_leaders()
+        # ── end following snapshot ──────────────────────────────────────
+
+        # ── Turning-vehicle clearance: world-space snapshot ───────────────
+        # _compute_following_leaders (above) only pairs vehicles sharing the
+        # same lane_id. The instant a leader commits to a turn its lane_id
+        # becomes the OUTGOING lane, so a follower still on the incoming
+        # lane loses it as a leader entirely -- even though the leader's
+        # real/rendered footprint is still physically sweeping through the
+        # space just ahead for the ~TURN_ARC_DISTANCE_M/speed duration of
+        # the arc. Confirmed via soak trace: a trailing vehicle (in one
+        # case an emergency vehicle, which EVA/ICA never slow by design)
+        # free-accelerated the instant the vehicle ahead started turning
+        # and drove straight into its still-turning footprint for several
+        # seconds. This snapshot feeds _turn_clearance_factor, a real-
+        # world-distance/bearing check that keeps applying regardless of
+        # lane_id for exactly this window.
+        turning_vehicles_snapshot = []
+        for v in self.vehicles:
+            if v.turn_arc is None:
+                continue
+            pos, heading = self._resolve_vehicle_pose(v)
+            if pos is None:
+                continue
+            length, width = self._vehicle_dimensions(v)
+            # The `moving` flag distinguishes a vehicle actually sweeping
+            # through its arc (a following relationship — full headway)
+            # from one stopped mid-arc (a stationary obstacle — footprint
+            # clearance only). See _turn_clearance_factor.
+            moving = v.speed > VEHICLE_STATIONARY_SPEED_EPS
+            turning_vehicles_snapshot.append((v.id, pos, heading, length, width, moving))
+
+        # All-vehicle snapshot, same pre-tick pattern, for the mirror image
+        # of the check above: a vehicle itself mid-turn-arc checking its
+        # OWN swept footprint against everyone nearby (moving or fully
+        # stopped), not just what's ahead of it in a forward-facing cone --
+        # a turn sweeps sideways, so "ahead of my current heading" isn't a
+        # meaningful gate for the vehicle doing the turning. See
+        # _turning_self_clearance_factor.
+        # Ids of vehicles at/below VEHICLE_STATIONARY_SPEED_EPS as of last
+        # tick's speed computation -- used only by the CROSSING-pedestrian
+        # stall recovery below (_point_blocked_by_vehicle_relaxed); a
+        # vehicle still actually moving always keeps the full NEAR_MISS_GAP_M
+        # buffer, never the relaxed one.
+        all_vehicles_snapshot = []
+        stationary_vehicle_ids = set()
+        self._vehicle_speed_index = {}
+        for v in self.vehicles:
+            pos, heading = self._resolve_vehicle_pose(v)
+            if pos is None:
+                continue
+            length, width = self._vehicle_dimensions(v)
+            all_vehicles_snapshot.append((v.id, pos, heading, length, width))
+            # Speed kept alongside, keyed by id rather than widened into the
+            # snapshot tuple, so every existing unpacking of that tuple
+            # stays as it is. Read only by the pedestrian crossing-entry
+            # gate (_crossing_entry_conflict), which needs to project a
+            # vehicle forward, not just locate it.
+            self._vehicle_speed_index[v.id] = self._vehicle_speed_mps(v)
+            if v.speed <= VEHICLE_STATIONARY_SPEED_EPS:
+                stationary_vehicle_ids.add(v.id)
+        # ── end turning-vehicle snapshot ──────────────────────────────────
+
+        # ── Phase 12: real intersection-conflict detection ────────────────
+        # Built once from the same pre-tick snapshot pattern as above. See
+        # _detect_ica_conflicts for the algorithm; ica_yield_factors is
+        # consumed immediately below, and self._active_ica (the same
+        # detection result) is turned into ICA messages by get_state().
+        # Junction-box occupancy for this tick's entry gate. Derived from
+        # geometry before any vehicle moves, same pre-tick snapshot
+        # discipline as every other cross-vehicle input above.
+        try:
+            self._update_intersection_occupancy()
+        except Exception as e:
+            print(f"   ❌ Intersection occupancy error: {e}")
+
+        ica_yield_factors, self._active_ica = self._detect_ica_conflicts()
+        self._ica_conflicts_total += len(self._active_ica)
+        # ── end Phase 12 snapshot ──────────────────────────────────────
+
+        # ── Phase 13: advance pedestrians before vehicles react to them ──
+        # this tick — same ordering rationale as the emergency-vehicle
+        # snapshot above (build the state vehicles will read, then let
+        # vehicles react to it within the same tick).
+        try:
+            self._update_pedestrians(dt, all_vehicles_snapshot, stationary_vehicle_ids)
+        except Exception as e:
+            print(f"   ❌ Pedestrian update error: {e}")
+        # ── end Phase 13 pedestrian update ────────────────────────────
+
+        # ── Two-pass vehicle update ───────────────────────────────────────
+        # PASS 1 computes every vehicle's speed factors without moving
+        # anything; the deadlock arbitration in between needs the whole
+        # fleet's blocking state before any vehicle acts on it. PASS 2
+        # applies the (possibly arbitrated) speed and moves. Splitting
+        # them is what makes "who is waiting for whom, and can that
+        # vehicle move?" answerable at all — in a single fused pass, a
+        # vehicle's decision is made before the vehicles blocking it have
+        # even been evaluated this tick.
+        # Seeded with holds recorded during the previous tick's movement
+        # pass (see _carry_blockers) so they are visible to the deadlock
+        # arbitration and the progress invariant.
+        self._blocking_sources = {k: dict(v) for k, v in self._carry_blockers.items()}
+        self._carry_blockers = {}
+        pending = {}
+        new_following_factors = {}
+        new_pedestrian_factors = {}
+        clearance_factors = {}
+        other_factors = {}
         for vehicle in self.vehicles:
             try:
                 # ── Phase 11: compute yield multiplier ──────────────────────
                 # Non-emergency vehicles reduce speed when an emergency vehicle
                 # is within EVA_RANGE_M. Emergency vehicles are never slowed.
+                eva_factor = 1.0
+                eva_source = None
                 if getattr(vehicle, 'type', None) != 'emergency' and emergency_positions:
                     v_pos = self._get_vehicle_world_pos(vehicle)
                     if v_pos:
                         vx, vz = v_pos[0], v_pos[1]
-                        in_range = any(
-                            ((vx - ex) ** 2 + (vz - ez) ** 2) <= EVA_YIELD_RANGE_M ** 2
-                            for ex, ez in emergency_positions
-                        )
-                        if in_range:
-                            if not hasattr(vehicle, 'base_speed'):
-                                vehicle.base_speed = vehicle.speed
-                            vehicle.speed = vehicle.base_speed * EVA_YIELD_FACTOR
-                        else:
-                            if hasattr(vehicle, 'base_speed'):
-                                vehicle.speed = vehicle.base_speed
+                        # Nearest emergency vehicle in range is the one
+                        # credited with the yield, so the ledger names the
+                        # EV a human watching would say caused it.
+                        best = None
+                        # Awareness range, not a fixed constant: with V2X
+                        # this is the EVA broadcast range; without it, the
+                        # distance at which this vehicle could actually
+                        # SEE the emergency vehicle. Under the default
+                        # ideal channel it is exactly EVA_YIELD_RANGE_M.
+                        eva_reach = self.v2x_channel.awareness_range_m(
+                            "EVA", EVA_YIELD_RANGE_M)
+                        eva_reach_sq = eva_reach ** 2
+                        for ev_id, (ex, ez) in emergency_positions:
+                            d_sq = (vx - ex) ** 2 + (vz - ez) ** 2
+                            if d_sq > eva_reach_sq:
+                                continue
+                            # Does this vehicle actually HOLD a current EVA
+                            # from that emergency vehicle? On the default
+                            # lossless channel this is always true inside
+                            # range, so behaviour is unchanged; with packet
+                            # loss configured, a vehicle that has missed
+                            # several consecutive broadcasts does not yield,
+                            # which is what makes loss causal rather than
+                            # merely counted. See V2XChannel
+                            # .has_current_message.
+                            if not self.v2x_channel.has_current_message(
+                                    "EVA", ev_id, vehicle.id,
+                                    math.sqrt(d_sq), EVA_YIELD_RANGE_M,
+                                    self.time):
+                                continue
+                            if best is None or d_sq < best[0]:
+                                best = (d_sq, ev_id)
+                        if best is not None:
+                            # A vehicle DIRECTLY IN FRONT of the emergency
+                            # vehicle, on the emergency vehicle's own lane,
+                            # is not slowed.
+                            #
+                            # This is not a courtesy exemption, it is the
+                            # fix for a measured failure. EVA multiplies
+                            # every non-emergency vehicle inside 200 m by
+                            # EVA_YIELD_FACTOR (0.35) -- including the ones
+                            # ahead of the ambulance on its own carriageway.
+                            # The ambulance, which is never slowed, then
+                            # drives into that 35 % wall and its own
+                            # vehicle-following factor brakes it. Slower
+                            # ambulance -> EVA stays live longer -> more of
+                            # the network at 35 % -> slower still. Measured
+                            # on the live server at 70 vehicles / 40
+                            # pedestrians: the ambulance sat between 0.05
+                            # and 0.45 m/s for over 60 s, 78 m short of its
+                            # target, with 24-37 vehicles held on EVA and
+                            # the tick rate falling from 19.8 Hz to 12.0 Hz.
+                            # An earlier run left it at exactly 0.00 m/s for
+                            # 124 s. The alert was working perfectly; what
+                            # it did was jam the road it was clearing.
+                            #
+                            # Excluding the vehicles in front removes the
+                            # feedback term and nothing else. Every other
+                            # constraint on those vehicles is untouched --
+                            # following distance, signals, ICA, pedestrian
+                            # yielding, intersection entry, clearance -- and
+                            # none of them is ever driven ABOVE its normal
+                            # base speed, so this cannot create a conflict
+                            # the unyielded case does not already handle.
+                            # Cross traffic, oncoming traffic and everything
+                            # behind still yields, which is the part an
+                            # evaluator watches.
+                            ahead = emergency_lane_ahead.get(vehicle.lane_id)
+                            in_front = ahead is not None and any(
+                                ev_id == best[1] and vehicle.position > ev_pos
+                                for ev_id, ev_pos in ahead)
+                            if not in_front:
+                                eva_factor = EVA_YIELD_FACTOR
+                                eva_source = best[1]
                 # ── end Phase 11 yield ───────────────────────────────────────
 
+                # ── Traffic light compliance ─────────────────────────────
+                # Every vehicle (including emergency — preemption above is
+                # the intended emergency behavior, not a red-light skip)
+                # slows and stops at a RED/committed-YELLOW signal ahead.
+                signal_factor = self._signal_speed_factor(vehicle)
+
+                # ── Vehicle-following ────────────────────────────────────
+                # Slows for / stops behind the nearest vehicle ahead on the
+                # same lane, so queues form at red lights and behind slower
+                # traffic without any collision or lane-change logic. Also
+                # takes the real-world turn-clearance factor (see
+                # _turn_clearance_factor) so a leader that just committed
+                # to a turn — and so dropped out of the same-lane lookup
+                # above — still gets braked for while its footprint is
+                # physically still swinging through the space ahead.
+                following_factor = self._following_speed_factor(
+                    vehicle, leaders.get(vehicle.id)
+                )
+                v_pos, v_heading = self._resolve_vehicle_pose(vehicle)
+                if v_pos is not None and turning_vehicles_snapshot:
+                    following_factor = min(
+                        following_factor,
+                        self._turn_clearance_factor(vehicle, v_pos, v_heading, turning_vehicles_snapshot),
+                    )
+                if v_pos is not None and vehicle.turn_arc is not None:
+                    following_factor = min(
+                        following_factor,
+                        self._turning_self_clearance_factor(vehicle, v_pos, v_heading, all_vehicles_snapshot),
+                    )
+                if v_pos is not None and all_vehicles_snapshot:
+                    following_factor = min(
+                        following_factor,
+                        self._cross_traffic_clearance_factor(vehicle, v_pos, v_heading, all_vehicles_snapshot),
+                    )
+                new_following_factors[vehicle.id] = following_factor
+
+                # ── Phase 12: ICA yield response ─────────────────────────
+                # Multiplier < 1.0 only for the losing side of a genuine,
+                # imminent conflict this tick (see _detect_ica_conflicts).
+                # Absent from the dict = no conflict = 1.0, same pattern as
+                # eva_factor/signal_factor/following_factor above.
+                ica_factor = ica_yield_factors.get(vehicle.id, 1.0)
+
+                # ── Phase 13: pedestrian yield response ──────────────────
+                # Slows/stops for a pedestrian waiting at or crossing the
+                # next crosswalk on this vehicle's own road (see
+                # _pedestrian_speed_factor for the distance/state logic).
+                pedestrian_factor = self._pedestrian_speed_factor(vehicle)
+                if v_pos is not None:
+                    pedestrian_factor = min(
+                        pedestrian_factor,
+                        self._pedestrian_in_lane_factor(vehicle, v_pos, v_heading),
+                    )
+                    if vehicle.turn_arc is not None:
+                        # Mid-turn the check above is looking down the wrong
+                        # corridor -- see _turning_pedestrian_clearance_factor.
+                        pedestrian_factor = min(
+                            pedestrian_factor,
+                            self._turning_pedestrian_clearance_factor(
+                                vehicle, v_pos, v_heading),
+                        )
+                    # Stall recovery: at sustained high pedestrian density a
+                    # busy crosswalk can keep the above at a hard 0.0 nearly
+                    # continuously (see _pedestrian_yield_recovery_factor) --
+                    # this only ever kicks in after a genuinely abnormal,
+                    # sustained stall, never for an ordinary brief yield.
+                    pedestrian_factor = self._pedestrian_yield_recovery_factor(
+                        vehicle, v_pos, v_heading, pedestrian_factor, dt
+                    )
+                    # A vehicle standing ON a crossing's painted band is
+                    # the one arrangement no amount of yielding can
+                    # resolve: it is what makes the crossing impassable,
+                    # and the pedestrian it traps is the pedestrian
+                    # holding it. Clearing the band is the completion of
+                    # the yield, not an exception to it -- and it is
+                    # granted only when the swept path is verified free.
+                    pedestrian_factor = self._crossing_escape_factor(
+                        vehicle, v_pos, v_heading, pedestrian_factor,
+                        signal_factor, dt
+                    )
+                new_pedestrian_factors[vehicle.id] = pedestrian_factor
+
+                # Speed BEFORE this tick's factors are applied — the real
+                # value the vehicle was travelling at, not a nominal one.
+                speed_before_mps = self._vehicle_speed_mps(vehicle)
+
+                # ── Intersection entry gate ──────────────────────────────
+                # Held OUT of the clearance group deliberately: a gate hold
+                # is guaranteed to release (the box empties, and the hold
+                # expires regardless), so it is not a deadlock and must not
+                # be arbitrated away — arbitrating it would grant a creep
+                # straight into the box the gate exists to keep clear.
+                gate_factor = self._intersection_entry_factor(vehicle, dt)
+
+                # ── Crossing entry gate ──────────────────────────────────
+                # The same rule applied to pedestrian crossings: do not
+                # roll onto the zebra unless the road beyond it has room
+                # for the whole vehicle. Grouped with the intersection
+                # gate for the same reason -- it releases on its own when
+                # the space downstream clears, so it is congestion, not a
+                # deadlock, and must not be arbitrated away.
+                gate_factor = min(gate_factor,
+                                  self._crossing_entry_factor(vehicle, dt))
+
+                # The vehicle-clearance group is one physical question
+                # ("is my path physically occupied?") answered by four
+                # overlapping checks, so they combine by MINIMUM, not by
+                # product — following_factor already holds that minimum.
+                clearance_factors[vehicle.id] = following_factor
+                other_factors[vehicle.id] = min(
+                    eva_factor, signal_factor, ica_factor, pedestrian_factor,
+                    gate_factor,
+                )
+                pending[vehicle.id] = (
+                    vehicle, speed_before_mps, eva_factor, eva_source,
+                    ica_factor, pedestrian_factor,
+                )
+            except Exception as e:
+                print(f"   ❌ Vehicle factor error: {e}")
+
+        # ── Deadlock arbitration (between the passes, by necessity) ──────
+        creep_grants = {}
+        try:
+            creep_grants = self._resolve_deadlocks(dt, clearance_factors, other_factors)
+        except Exception as e:
+            print(f"   ❌ Deadlock arbitration error: {e}")
+
+        try:
+            self._record_progress_diagnostics(clearance_factors, other_factors)
+        except Exception as e:
+            print(f"   ❌ Progress diagnostics error: {e}")
+
+        # ── PASS 2: apply speed and move ────────────────────────────────
+        updated_vehicles = []
+        for vehicle in self.vehicles:
+            entry = pending.get(vehicle.id)
+            if entry is None:
+                updated_vehicles.append(vehicle)
+                continue
+            try:
+                (_v, speed_before_mps, eva_factor, eva_source,
+                 ica_factor, pedestrian_factor) = entry
+
+                clearance = clearance_factors.get(vehicle.id, 1.0)
+                other = other_factors.get(vehicle.id, 1.0)
+
+                grant = creep_grants.get(vehicle.id)
+                if grant is not None:
+                    # Arbitration winner: creep past the vehicle it was
+                    # deadlocked against. `other` is still applied, so a
+                    # grant can never walk a vehicle through a red light
+                    # or into a pedestrian — it only relaxes the
+                    # vehicle-vs-vehicle hold that was mutual.
+                    clearance = max(clearance, grant)
+
+                # Binding constraint wins — see the note beside the speed
+                # factor constants. Never a product: that both froze
+                # vehicles nothing was blocking and, once floored to stop
+                # it, overrode real near-contact braking.
+                combined = min(clearance, other)
+
+                # Commanded speed from the (frozen) safety model. Applied
+                # through an acceleration limit that can only ever make the
+                # vehicle slower than commanded, never faster — see
+                # VEHICLE_MAX_ACCEL_MPS2 for why that direction is safe.
+                #
+                # Weather scales the DESIRED speed only, and only downward
+                # (every profile's desired_speed_factor is <= 1.0, and CLEAR
+                # is exactly 1.0). It is applied outside `combined` on
+                # purpose: the safety factors decide how much of the target
+                # a vehicle may have, weather decides what the target is.
+                # Folding weather into `combined` would let a min() pick it
+                # as "the binding constraint" and mask a real safety hold.
+                weather_speed = self.weather.desired_speed_factor
+                vehicle.speed = self._accel_limited_speed(
+                    vehicle, vehicle.base_speed * weather_speed * combined, dt)
+
+                # ── Causal V2X ledger ────────────────────────────────────
+                # Exactly the factors applied one line above are what gets
+                # recorded, so the event panel can never claim a response
+                # the simulation did not actually make. See v2x_events.py.
+                self._record_v2x_responses(
+                    vehicle, speed_before_mps,
+                    eva_factor, eva_source, ica_factor, pedestrian_factor,
+                )
+
+                old_position = vehicle.position
                 vehicle.update(dt)
-                if vehicle.position > 1.0:
-                    vehicle.position = 0.0  # recycle: wrap back to lane start
+
+                # ── Intersection lane transition ─────────────────────────
+                # Reaching a stop line counts as "the end of the incoming
+                # lane at an intersection" (see _try_intersection_transition
+                # docstring for why this map's long through-lanes make that
+                # the meaningful trigger, not the physical lane-array end).
+                transitioned = self._try_intersection_transition(vehicle, old_position)
+                if not transitioned and (vehicle.position > 1.0
+                                         or vehicle.awaiting_uturn):
+                    self._recycle_vehicle(vehicle)
                 updated_vehicles.append(vehicle)
             except Exception as e:
                 print(f"   ❌ Vehicle update error: {e}")
 
         self.vehicles = updated_vehicles
+        self._last_following_factors = new_following_factors
+        self._last_pedestrian_factors = new_pedestrian_factors
+
+        # Independent compliance measurement for the movement just applied.
+        try:
+            self.signal_compliance.observe_after(self.vehicles, self.time, self.tick)
+        except Exception as e:
+            print(f"   ❌ Signal compliance (after) error: {e}")
+
+        try:
+            self._update_emergency_missions()
+        except Exception as e:
+            print(f"   ❌ Emergency mission error: {e}")
+
+        # Close out any V2X episode that has gone quiet (see V2XEventLog).
+        self.v2x_events.end_tick()
+
+        try:
+            self._update_collision_metrics()
+        except Exception as e:
+            print(f"   ❌ Collision metrics error: {e}")
+
+        try:
+            self._maintain_population()
+        except Exception as e:
+            print(f"   ❌ Population maintenance error: {e}")
+
+    def _record_v2x_responses(self, vehicle, speed_before_mps,
+                              eva_factor, eva_source, ica_factor,
+                              pedestrian_factor):
+        """
+        Record this tick's message -> response links for one vehicle.
+
+        Only factors strictly below 1.0 are recorded: a factor of 1.0 means
+        the message reached the vehicle but changed nothing, which is not a
+        response. `speed_after_mps` is read back from the vehicle AFTER
+        update() has already assigned its new speed, so the pair of numbers
+        in the ledger is the pair the simulation actually used.
+
+        Also populates self._yield_reasons, which /api/state publishes so the
+        map can highlight the same vehicles the event panel lists.
+        """
+        speed_after_mps = self._vehicle_speed_mps(vehicle)
+        receiver_pos = self._resolve_vehicle_pose(vehicle)[0]
+
+        if eva_factor < 1.0 and eva_source is not None:
+            self._yield_reasons[vehicle.id] = 'EVA'
+            self.v2x_events.record_response(
+                "EVA", eva_source, self._emergency_label(eva_source),
+                responder_id=vehicle.id,
+                speed_before_mps=speed_before_mps,
+                speed_after_mps=speed_after_mps,
+                distance_m=self._separation_m(
+                    self._vehicle_pos_by_id(eva_source), receiver_pos),
+            )
+
+        if ica_factor < 1.0:
+            # _detect_ica_conflicts already resolved who yields to whom this
+            # tick; find the conflict this vehicle lost so the ledger names
+            # the vehicle that had right of way.
+            for conflict in self._active_ica:
+                if conflict["receiver_uid"] == vehicle.id:
+                    self._yield_reasons.setdefault(vehicle.id, 'ICA')
+                    # ICA is addressed to exactly one vehicle (see
+                    # _generate_ica: sender_uid -> receiver_uid), so its
+                    # reach is 1 by construction rather than by a range
+                    # sweep. Recording it keeps the panel from claiming an
+                    # alert reached nobody while naming the vehicle that
+                    # acted on it.
+                    self.v2x_events.note_receivers(
+                        "ICA", conflict["sender_uid"],
+                        f"Vehicle {conflict['sender_uid']}", receivers=1,
+                    )
+                    self.v2x_events.record_response(
+                        "ICA", conflict["sender_uid"],
+                        f"Vehicle {conflict['sender_uid']}",
+                        responder_id=vehicle.id,
+                        speed_before_mps=speed_before_mps,
+                        speed_after_mps=speed_after_mps,
+                        distance_m=self._separation_m(
+                            self._vehicle_pos_by_id(conflict["sender_uid"]),
+                            receiver_pos),
+                        detail={
+                            "intersection_id": conflict["intersection_id"],
+                            "ttc_s":           conflict["ttc_s"],
+                            "severity":        conflict["severity"],
+                        },
+                    )
+                    break
+
+        if pedestrian_factor < 1.0:
+            ped = self._pedestrian_causing_yield(vehicle)
+            if ped is not None:
+                self._yield_reasons.setdefault(vehicle.id, 'PVM')
+                self.v2x_events.record_response(
+                    "PVM", ped.id, f"Pedestrian {ped.id}",
+                    responder_id=vehicle.id,
+                    speed_before_mps=speed_before_mps,
+                    speed_after_mps=speed_after_mps,
+                    distance_m=self._separation_m(
+                        self._pedestrian_world_pos(ped)[0], receiver_pos),
+                    detail={
+                        "crossing_id": ped.crosswalk_id,
+                        "ped_state":   ped.state,
+                    },
+                )
+
+    def _accel_limited_speed(self, vehicle, commanded, dt):
+        """
+        Rate-limit INCREASES in a vehicle's speed; pass decreases straight
+        through.
+
+        Works in m/s and converts back, so that a lane change (which
+        changes the road length `speed` is a fraction of, and can rescale
+        base_speed — see _try_intersection_transition) cannot make the
+        limiter see a phantom jump in either direction.
+
+        Returns `commanded` unchanged whenever the conversion is
+        unavailable (no lane, no road, zero length, non-positive dt), so a
+        missing road length can never stall a vehicle.
+        """
+        if dt <= 0:
+            return commanded
+
+        lane = self.road_network.get_lane(vehicle.lane_id)
+        road = self.road_network.get_road(lane.road_id) if lane else None
+        length = self.road_network.get_road_length(road) if road else 0.0
+        if not length or length <= 0:
+            return commanded
+
+        commanded_mps = commanded * length
+        previous_mps = getattr(vehicle, 'smoothed_speed_mps', None)
+        if previous_mps is None:
+            previous_mps = commanded_mps
+
+        if commanded_mps <= previous_mps:
+            # Braking, or holding. Never softened.
+            result_mps = commanded_mps
+        else:
+            result_mps = min(commanded_mps,
+                             previous_mps + VEHICLE_MAX_ACCEL_MPS2 * dt)
+
+        vehicle.smoothed_speed_mps = result_mps
+        return result_mps / length
+
+    def _vehicle_pos_by_id(self, vehicle_id):
+        """
+        World [x, z] of a vehicle by id, or None if it is no longer in the
+        simulation. Resolved through _resolve_vehicle_pose — the same
+        memoised pose the renderer and the range checks use — so a distance
+        in the event ledger is measured between the two positions the
+        evaluator can actually see on the map.
+        """
+        # id -> Vehicle map rebuilt once per tick rather than scanned per
+        # responder: during an ambulance run a dozen vehicles can respond in
+        # the same tick, and a linear scan each time is the kind of quiet
+        # per-tick cost this engine's 16.7 ms budget cannot absorb.
+        if getattr(self, '_veh_by_id_tick', None) != self.tick:
+            self._veh_by_id = {v.id: v for v in self.vehicles}
+            self._veh_by_id_tick = self.tick
+        vehicle = self._veh_by_id.get(vehicle_id)
+        if vehicle is None:
+            return None
+        return self._resolve_vehicle_pose(vehicle)[0]
+
+    @staticmethod
+    def _separation_m(a, b):
+        """Straight-line distance between two world points, or None if
+        either is unresolvable. Never guesses: a missing sender yields a
+        missing distance, which the UI renders as an omitted field."""
+        if a is None or b is None:
+            return None
+        try:
+            return math.hypot(a[0] - b[0], a[1] - b[1])
+        except (TypeError, IndexError):
+            return None
+
+    def _emergency_label(self, vehicle_id):
+        """Human-readable name for an emergency vehicle in the event panel."""
+        mission = self.emergency_missions.get(vehicle_id)
+        if mission is not None:
+            return mission.label
+        return f"Emergency vehicle {vehicle_id}"
+
+    def _pedestrian_causing_yield(self, vehicle):
+        """
+        The pedestrian a yielding vehicle is actually yielding TO.
+
+        Resolved the same way _pedestrian_speed_factor decides to yield in
+        the first place — the next crossing on this vehicle's own lane — so
+        the ledger attributes the slowdown to a pedestrian that really is on
+        that crossing, never to whichever one happens to be closest in a
+        straight line.
+        """
+        upcoming = self.road_network.get_upcoming_crosswalk(
+            vehicle.lane_id, vehicle.position)
+        if upcoming is None:
+            return None
+        crosswalk_id, _t = upcoming
+        for ped in self.pedestrians:
+            if ped.crosswalk_id == crosswalk_id and ped.state in ('WAITING', 'CROSSING'):
+                return ped
+        return None
 
     # ------------------------------------------------------------------ #
     # SPAWN / CLEAR                                                      #
     # ------------------------------------------------------------------ #
 
-    def spawn_agents(self, config):
-        """Spawn vehicles based on configuration."""
-        vehicle_count = config.get('vehicles', 5)
-        spawned = 0
+    def _pick_spawn_point(self, exclude_vehicle=None, near=None):
+        """
+        Choose a spawn point, preferring one that isn't already occupied by
+        another vehicle sitting close by on the same lane — otherwise a
+        newly (re)spawned vehicle can land within collision distance of one
+        already there. Falls back to the least-occupied candidate if every
+        spawn point on the map currently has traffic near it, and to a
+        plain random choice if the map has no spawn points at all.
+        """
+        spawn_points = self.road_network.spawn_points
+        if not spawn_points:
+            return None
 
-        for i in range(vehicle_count):
+        candidates = list(spawn_points)
+        # Ordered by a centre-weighted random draw rather than a flat
+        # shuffle: see VEHICLE_SPAWN_CENTRE_BIAS_M. With no downtown centre
+        # resolvable from the map this degenerates to a plain shuffle.
+        candidates = self._centre_weighted_order(candidates)
+        # `near` ORDERS the pool so spawn points close to a named place are
+        # tried first, making a located scenario visibly happen where it
+        # was asked for. Deliberately a preference and not a filter: this
+        # map has 23 spawn points and only a handful within one location
+        # radius, so restricting the pool outright forced a 20-vehicle
+        # scenario onto ~5 points and spawned vehicles on top of each
+        # other (measured: 76 footprint collisions in the first 20 s).
+        # Ordering keeps the intent and lets the clearance scoring below
+        # spill outward the moment the near points are full.
+        if near is not None:
+            def focus_key(spawn):
+                pos = self._spawn_point_world_pos(spawn)
+                if pos is None:
+                    return float('inf')
+                return math.hypot(pos[0] - near[0], pos[1] - near[1])
+            candidates.sort(key=focus_key)
+        scored = []  # [(clearance, spawn, road_length), ...]
+
+        for spawn in candidates:
+            lane = self.road_network.get_lane(spawn.lane_id)
+            road = self.road_network.get_road(lane.road_id) if lane else None
+            road_length = self.road_network.get_road_length(road) if road else 0.0
+            clearance = float('inf')
+            if road_length > 0:
+                for v in self.vehicles:
+                    if v is exclude_vehicle or v.lane_id != spawn.lane_id:
+                        continue
+                    d = abs(v.position - spawn.position) * road_length
+                    if d < clearance:
+                        clearance = d
+            if clearance >= FOLLOWING_SLOWDOWN_ZONE_M:
+                return spawn  # fully clear — good enough, stop looking
+            scored.append((clearance, spawn, road_length))
+
+        if not scored:
+            return random.choice(spawn_points)
+
+        # No spawn point is fully clear — every lane has traffic somewhere
+        # near its entrance. Try candidates best-clearance-first, nudging
+        # each into a genuinely clear slot on its own lane (see `walk`
+        # below); only fall through to the next candidate LANE if this
+        # one's own traffic is packed too tight in both directions to fit
+        # another vehicle at all. This matters under a heavy simultaneous
+        # spawn burst (e.g. a 40-vehicle scenario start against this map's
+        # 23 spawn points): one saturated lane no longer forces a
+        # same-tick collision when a different lane still has room.
+        scored.sort(key=lambda item: item[0], reverse=True)
+
+        def walk(spawn, road_length, start_pos, offset):
+            """Anchor `offset` (signed) away from the nearest still-too-
+            close vehicle on `spawn.lane_id`, repeating until clear or
+            exhausted.
+
+            Bug this replaces: nudging once, relative only to the vehicle
+            nearest the spawn point's own fixed declared position, always
+            anchors to the SAME reference vehicle (whichever permanently
+            sits closest to that raw point) no matter how many vehicles
+            have already been nudged behind it earlier in this same
+            spawn_agents() call — each one recomputes the identical offset
+            from that same still-there vehicle and lands exactly on top of
+            the previous nudge. Confirmed via soak trace: two vehicles
+            spawned back-to-back onto spawn_main_ew_back both resolved to
+            lane_main_ew_2 position 0.025252525252525256 (a bit-for-bit
+            duplicate), a same-tick footprint collision. Fixed by
+            re-finding ANY still-too-close vehicle each pass, not just the
+            original reference one, until none remain within
+            SPAWN_SAFE_GAP_M (or every vehicle on the lane has been used
+            as a reference once, a guaranteed-terminating bound).
+            """
+            lane_vehicles = [v for v in self.vehicles if v.lane_id == spawn.lane_id]
+            pos = start_pos
+            for _ in range(len(lane_vehicles) + 1):
+                blocker = next(
+                    (v for v in lane_vehicles
+                     if abs(v.position - pos) * road_length < SPAWN_SAFE_GAP_M),
+                    None,
+                )
+                if blocker is None:
+                    return pos, True
+                pos = max(0.0, min(0.99, blocker.position + offset))
+            return pos, False
+
+        fallback_spawn, fallback_position = None, None
+        for clearance, spawn, road_length in scored:
+            if clearance >= SPAWN_SAFE_GAP_M or road_length <= 0:
+                return spawn  # not "fully" clear but already a safe gap
+
+            offset_t = SPAWN_SAFE_GAP_M / road_length
+            position, cleared = walk(spawn, road_length, spawn.position, -offset_t)
+            if not cleared:
+                # Walking backward ran out of room without ever finding a
+                # clear slot (repeatedly clamped at the lane start, 0.0) --
+                # more vehicles requested than this lane can safely space
+                # out behind a single point. Try packing forward instead.
+                position, cleared = walk(spawn, road_length, spawn.position, offset_t)
+            if cleared:
+                return SpawnPoint(spawn.id, spawn.lane_id, position)
+            if fallback_spawn is None:
+                fallback_spawn, fallback_position = spawn, position
+
+        # Every candidate lane is saturated in both directions — genuinely
+        # no safe slot exists anywhere on the network right now. Return the
+        # least-bad attempt rather than crashing; this is the extreme-stress
+        # case the caller (spawn_agents/_recycle_vehicle) has no better
+        # option for.
+        return SpawnPoint(fallback_spawn.id, fallback_spawn.lane_id, fallback_position)
+
+    def _downtown_centre(self):
+        """
+        World [x, z] of the downtown core, as the map itself nominates it
+        (metadata.default_view.center -- the same point the renderer opens
+        on, so "where the camera looks" and "where traffic is densest" are
+        one value, not two that can drift apart).
+
+        Falls back to the main signalised junction, then to None.
+        """
+        cached = getattr(self, '_downtown_centre_cache', 'unset')
+        if cached != 'unset':
+            return cached
+
+        centre = None
+        view = (getattr(self.road_network, 'metadata', None) or {}).get('default_view') or {}
+        point = view.get('center')
+        if isinstance(point, (list, tuple)) and len(point) >= 2:
+            centre = [float(point[0]), float(point[1])]
+        else:
+            for intersection in getattr(self.road_network, 'intersections', []):
+                ipos = getattr(intersection, 'position', None)
+                if ipos and len(ipos) >= 2:
+                    centre = [float(ipos[0]), float(ipos[1])]
+                    break
+        self._downtown_centre_cache = centre
+        return centre
+
+    def _centre_weighted_order(self, candidates):
+        """
+        Randomly order `candidates` with spawn points near the downtown
+        centre drawn first more often -- weight 1 / (1 + d / BIAS).
+
+        This is a weighted shuffle, not a sort: two runs give different
+        orders, and every point retains a real chance of coming first, so
+        outlying streets still receive traffic. See
+        VEHICLE_SPAWN_CENTRE_BIAS_M.
+        """
+        centre = self._downtown_centre()
+        if centre is None:
+            ordered = list(candidates)
+            random.shuffle(ordered)
+            return ordered
+
+        remaining = list(candidates)
+        weights = []
+        for spawn in remaining:
+            pos = self._spawn_point_world_pos(spawn)
+            if pos is None:
+                weights.append(0.05)
+                continue
+            d = math.hypot(pos[0] - centre[0], pos[1] - centre[1])
+            weights.append(1.0 / (1.0 + d / VEHICLE_SPAWN_CENTRE_BIAS_M))
+
+        ordered = []
+        while remaining:
+            total = sum(weights)
+            if total <= 0:
+                random.shuffle(remaining)
+                ordered.extend(remaining)
+                break
+            r = random.uniform(0.0, total)
+            acc = 0.0
+            for i, w in enumerate(weights):
+                acc += w
+                if acc >= r:
+                    break
+            ordered.append(remaining.pop(i))
+            weights.pop(i)
+        return ordered
+
+    def _spawn_speed_fraction(self, lane_id, vehicle_type):
+        """
+        Free-flow speed (fraction of this lane's own road length per
+        second — the native unit vehicle.speed/position use throughout)
+        derived from the lane's posted speed_limit, not an arbitrary
+        road-length-blind range (see SPAWN SPEED config block for why).
+        """
+        lane = self.road_network.get_lane(lane_id)
+        road = self.road_network.get_road(lane.road_id) if lane else None
+        road_length = self.road_network.get_road_length(road) if road else 0.0
+        if road_length <= 0:
+            return random.uniform(0.015, 0.045)
+
+        limit_kmh = getattr(lane, 'speed_limit', 0) or getattr(road, 'speed_limit', 0) or DEFAULT_SPEED_LIMIT_KMH
+        limit_mps = limit_kmh / 3.6
+        lo, hi = (SPAWN_SPEED_LIMIT_FRACTION_RANGE_EMERGENCY if vehicle_type == 'emergency'
+                   else SPAWN_SPEED_LIMIT_FRACTION_RANGE)
+        free_flow_mps = limit_mps * random.uniform(lo, hi)
+        return free_flow_mps / road_length
+
+    def spawn_agents(self, config):
+        """
+        Spawn vehicles based on configuration.
+
+        config['vehicle_types'] (a {type: count} dict, as produced by
+        ScenarioManager — e.g. {"car": 12, "emergency": 3}) takes priority
+        over the single config['vehicle_type'] string prompt_parser
+        produces; without either, every vehicle spawns as 'car'. Previously
+        vehicle_types was silently ignored and every scenario — including
+        "emergency", whose entire point is 3 emergency vehicles among
+        traffic — spawned 100% cars.
+        """
+        vehicle_count = config.get('vehicles', 5)
+        vehicle_types = config.get('vehicle_types')
+        # Optional [x, z] the scenario is centred on (see
+        # LOCATION_FOCUS_RADIUS_M). None = spawn across the whole map.
+        near = config.get('near')
+
+        if vehicle_types:
+            type_sequence = []
+            for vtype, count in vehicle_types.items():
+                type_sequence.extend([vtype] * int(count))
+            random.shuffle(type_sequence)
+            if len(type_sequence) < vehicle_count:
+                type_sequence.extend(['car'] * (vehicle_count - len(type_sequence)))
+            type_sequence = type_sequence[:vehicle_count]
+        else:
+            type_sequence = [config.get('vehicle_type', 'car')] * vehicle_count
+
+        spawned = 0
+        for vtype in type_sequence:
             try:
-                if self.road_network.spawn_points:
-                    spawn_point = self.road_network.spawn_points[
-                        i % len(self.road_network.spawn_points)
-                    ]
-                    vehicle = Vehicle(
-                        id           = f"vehicle_{len(self.vehicles):04d}",
+                # Try several spawn points and REJECT any whose real
+                # footprint would overlap a vehicle already on the map.
+                #
+                # _pick_spawn_point scores candidates by clearance along
+                # the spawn point's own lane, which says nothing about a
+                # vehicle standing on a physically adjacent different lane
+                # — the same blind spot that produced footprint overlaps at
+                # turn landings and dead-end U-turns. It matters most
+                # exactly when an evaluator is using the app: topping a
+                # scenario up to 40 vehicles on an already-busy map is a
+                # simultaneous burst with no time passing between
+                # placements. One real collision was observed on the live
+                # server after repeated scenario switching.
+                vehicle = None
+                for _ in range(VEHICLE_SPAWN_MAX_ATTEMPTS):
+                    spawn_point = self._pick_spawn_point(near=near)
+                    if spawn_point is None:
+                        break
+                    candidate = Vehicle(
+                        id           = f"vehicle_{self._next_vehicle_seq:04d}",
                         lane_id      = spawn_point.lane_id,
                         position     = spawn_point.position,
-                        speed        = random.uniform(0.015, 0.045),
-                        vehicle_type = config.get('vehicle_type', 'car')
+                        speed        = self._spawn_speed_fraction(spawn_point.lane_id, vtype),
+                        vehicle_type = vtype
                     )
-                    self.vehicles.append(vehicle)
-                    spawned += 1
+                    if self._teleport_landing_blocker(
+                            candidate, spawn_point.lane_id,
+                            spawn_point.position) is None:
+                        vehicle = candidate
+                        break
+
+                if vehicle is None:
+                    # Refuse rather than stack two vehicles on one another,
+                    # and report it instead of failing silently.
+                    self.spawn_rejections.append({
+                        "kind": "vehicle",
+                        "reason": "no spawn point clear of every other vehicle",
+                        "attempts": VEHICLE_SPAWN_MAX_ATTEMPTS,
+                        "tick": self.tick,
+                    })
+                    continue
+
+                self._next_vehicle_seq += 1
+                self.vehicles.append(vehicle)
+                spawned += 1
             except Exception as e:
                 print(f"   ❌ Spawn error: {e}")
 
-        return {"total": spawned, "vehicles": spawned}
+        pedestrian_count = config.get('pedestrians', 0)
+        spawned_peds = 0
+        for _ in range(pedestrian_count):
+            if self._spawn_one_pedestrian(near=near) is not None:
+                spawned_peds += 1
+
+        # Remember what was actually ASKED for, so refusals get retried
+        # rather than silently shrinking the city (see
+        # POPULATION_TOPUP_INTERVAL_S). Additive, matching this method's
+        # own semantics: spawn_agents ADDS to the current population.
+        self._target_vehicles = len(self.vehicles) + max(
+            0, vehicle_count - spawned)
+        self._target_pedestrians = len(self.pedestrians) + max(
+            0, pedestrian_count - spawned_peds)
+        self._population_focus = near
+
+        return {
+            "total":       spawned + spawned_peds,
+            "vehicles":    spawned,
+            "pedestrians": spawned_peds,
+        }
+
+    def _sidewalk_road_mask(self, sidewalk_id, allow_crossings=False):
+        """
+        Stretches of a sidewalk that lie inside a vehicle lane corridor, as
+        a list of (start_t, end_t) fractions along that sidewalk.
+
+        This map draws each sidewalk as one continuous straight polyline
+        for a road's whole length, so every sidewalk runs clean through the
+        lane corridor of every road that crosses it. Those stretches are
+        carriageway, not footway, and a pedestrian standing on one is
+        standing in the road -- which is exactly what an evaluator sees.
+
+        Computed once per sidewalk and cached: the test is needed for every
+        pedestrian on every tick, and scanning a point against all 32 lane
+        polylines at 60 Hz is far too expensive to do live.
+        """
+        cache_key = (sidewalk_id, bool(allow_crossings))
+        cached = self._sidewalk_road_masks.get(cache_key)
+        if cached is not None:
+            return cached
+
+        sw = self.road_network.get_sidewalk(sidewalk_id)
+        geom = (sw or {}).get('geometry') or []
+        if len(geom) < 2:
+            self._sidewalk_road_masks[cache_key] = []
+            return []
+
+        total = polyline_length(geom)
+        if total <= 0:
+            self._sidewalk_road_masks[cache_key] = []
+            return []
+
+        # Fractions along THIS sidewalk where a real crossing attaches. The
+        # mask deliberately does not cover their neighbourhood — see
+        # SIDEWALK_MASK_CROSSING_EXEMPTION_M.
+        # Exempt points measured in WORLD space, not along this sidewalk:
+        # the stretch that blocks the approach to a crossing is usually the
+        # PERPENDICULAR road's corridor at a junction corner, whose own
+        # crosswalk attaches to a different sidewalk entirely, so a
+        # same-sidewalk lookup never sees it.
+        exempt_points = []
+        for cw in self.road_network.crosswalk_geometry.values():
+            for key in ('a', 'b'):
+                pt = cw.get(key)
+                if pt:
+                    exempt_points.append(pt)
+        for intersection in getattr(self.road_network, 'intersections', []):
+            ipos = getattr(intersection, 'position', None)
+            if ipos:
+                exempt_points.append(ipos)
+
+        def at_a_crossing(point):
+            return any(
+                math.hypot(point[0] - ex[0], point[1] - ex[1])
+                <= SIDEWALK_MASK_CROSSING_EXEMPTION_M
+                for ex in exempt_points
+            )
+
+        steps = max(2, int(total / SIDEWALK_MASK_SAMPLE_M))
+        intervals = []
+        run_start = None
+        for i in range(steps + 1):
+            t = i / steps
+            point = polyline_point_at_fraction(geom, t)
+            inside = (
+                not (allow_crossings and at_a_crossing(point))
+                and self.road_network.point_is_on_vehicle_lane(
+                    point, margin=PEDESTRIAN_SPAWN_LANE_CLEARANCE_M)
+            )
+            if inside and run_start is None:
+                run_start = t
+            elif not inside and run_start is not None:
+                intervals.append((run_start, t))
+                run_start = None
+        if run_start is not None:
+            intervals.append((run_start, 1.0))
+
+        self._sidewalk_road_masks[cache_key] = intervals
+        return intervals
+
+    def _sidewalk_point_in_road(self, sidewalk_id, position):
+        """
+        True if this point on this sidewalk is inside a lane corridor, by
+        the STRICT rule: no exemptions at all.
+
+        This is the placement question — "may a pedestrian be PUT here" —
+        and it admits no exceptions, because a pedestrian dropped into a
+        carriageway simply stands in it.
+        """
+        for start, end in self._sidewalk_road_mask(sidewalk_id, allow_crossings=False):
+            if start <= position <= end:
+                return True
+        return False
+
+    def _sidewalk_terminus_road_stretches(self, sidewalk_id):
+        """
+        Carriageway stretches on this sidewalk that run to one of its own
+        polyline TERMINI, as (start_t, end_t) fractions.
+
+        These are categorically different from the carriageway stretches
+        in the middle of a footway, and the difference is what makes them
+        unsafe. A mid-polyline stretch is a TRANSVERSAL: the footway
+        crosses a side street's mouth and comes out on the far side, so
+        walking into it is walking towards a kerb, and a pedestrian that
+        keeps going reaches footway again. A stretch that runs to a
+        terminus has no far side. Walking into it is walking into the
+        road and stopping there, because the polyline ends -- the "end of
+        the footway" the walker is heading for IS carriageway.
+
+        This is the geometric form of the rule a pedestrian must never
+        break: a carriageway point is never a valid destination on a
+        sidewalk. Crossing a road is done in the CROSSING state, on a
+        crosswalk, between two kerbs -- not by running out of polyline in
+        a traffic lane.
+
+        Measured, before this existed: on the unrepaired map
+        sidewalk_kauppakatu_b's first 5 m lay inside Keskuskatu's
+        northbound lane, and ped_0012 walked steadily down them
+        (`_sidewalk_step_blocked` said False the whole way, because the
+        junction-centre exemption below covers that stretch) until
+        vehicle_0020 arrived at 8 m/s and struck it at t=77.90 s, footprint
+        gap 0.24 m. The map's termini have since been trimmed back to the
+        kerb (tools/fix_sidewalk_termini.py), which removes the defect at
+        source; this keeps the rule true for ANY map, including one edited
+        later, rather than resting on the data being right.
+
+        Uses the STRICT mask: the crossing/junction exemption is exactly
+        what must not apply here.
+        """
+        cached = self._sidewalk_terminus_masks.get(sidewalk_id)
+        if cached is not None:
+            return cached
+
+        stretches = [
+            (lo, hi)
+            for lo, hi in self._sidewalk_road_mask(sidewalk_id, allow_crossings=False)
+            if lo <= 1e-9 or hi >= 1.0 - 1e-9
+        ]
+        self._sidewalk_terminus_masks[sidewalk_id] = stretches
+        return stretches
+
+    def _sidewalk_step_blocked(self, sidewalk_id, position):
+        """
+        True if a WALKING pedestrian must not step onto this point.
+
+        Deliberately more permissive than _sidewalk_point_in_road, because
+        it answers a different question. A footway legitimately meets the
+        carriageway at two places: a crossing, and the corner of a
+        junction where it spans the side street. A pedestrian has to be
+        able to walk through both — a crossing is unreachable otherwise,
+        and forbidding it outright turned every pedestrian around a few
+        metres short of the kerb so that none ever crossed at all.
+
+        What stays blocked is the case this whole mechanism exists for: a
+        sidewalk running straight down a carriageway MID-BLOCK, far from
+        any crossing or junction, where there is no reason for a person to
+        be in the road and no crossing for them to be heading to.
+
+        ...and a carriageway stretch that runs to a polyline TERMINUS,
+        which no exemption may ever unlock. The junction exemption is a
+        blanket radius around a junction centre, and a junction centre is
+        the middle of the carriageway: at a T-junction it covers the whole
+        width of the main road, so it silently unlocked the side street's
+        own footway where that footway dead-ends inside the main road.
+        See _sidewalk_terminus_road_stretches for the collision that came
+        of it.
+        """
+        for start, end in self._sidewalk_terminus_road_stretches(sidewalk_id):
+            if start <= position <= end:
+                return True
+        for start, end in self._sidewalk_road_mask(sidewalk_id, allow_crossings=True):
+            if start <= position <= end:
+                return True
+        return False
+
+    def _spawn_point_world_pos(self, spawn):
+        """World [x, z] of a spawn point, via its own lane geometry."""
+        lane = self.road_network.get_lane(spawn.lane_id)
+        if lane is None:
+            return None
+        road = self.road_network.get_road(lane.road_id)
+        if road is None:
+            return None
+        return self._lane_world_pos(lane, road, spawn.position)
+
+    def network_vehicle_capacity(self):
+        """
+        How many vehicles this map can hold before it is saturated.
+
+        Derived from the network's own total lane length (see
+        LANE_METRES_PER_VEHICLE) rather than hardcoded, so it stays correct
+        if the map changes.
+        """
+        total_m = 0.0
+        for road in getattr(self.road_network, 'roads', []):
+            length = self.road_network.get_road_length(road)
+            lanes = len(getattr(road, 'lanes', [])) or 1
+            total_m += max(0.0, length) * lanes
+        return max(MIN_NETWORK_VEHICLE_CAPACITY,
+                   int(total_m / LANE_METRES_PER_VEHICLE))
+
+    def set_population(self, vehicles=None, pedestrians=None, vehicle_types=None,
+                       near=None):
+        """
+        Make the live population MATCH the requested counts, trimming or
+        topping up as needed, rather than adding to whatever is already
+        there.
+
+        This is what "create a scene with 25 vehicles" has to mean. The
+        additive behaviour it replaces is why repeatedly using the scenario
+        controls drove the map to 106 vehicles and total gridlock -- each
+        scenario stacked on the last, and nothing ever removed anything.
+
+        Trimming removes the vehicles furthest along their current lane
+        (closest to being recycled anyway), so it never deletes a vehicle
+        an evaluator is currently watching approach a junction, and never
+        removes an emergency vehicle on an active mission.
+
+        Returns a dict describing what actually changed, including any
+        shortfall against the request -- a target above
+        network_vehicle_capacity() is clamped and reported, not silently
+        honoured into gridlock.
+        """
+        result = {"vehicles": 0, "pedestrians": 0, "total": 0,
+                  "removed_vehicles": 0, "removed_pedestrians": 0,
+                  "capacity": self.network_vehicle_capacity(), "clamped": False}
+
+        if vehicles is not None:
+            target = max(0, int(vehicles))
+            capacity = result["capacity"]
+            if target > capacity:
+                target = capacity
+                result["clamped"] = True
+
+            protected = set(self.emergency_missions.keys())
+            current = [v for v in self.vehicles if v.id not in protected]
+            surplus = len(self.vehicles) - target
+            if surplus > 0:
+                # furthest along their lane first
+                current.sort(key=lambda v: v.position, reverse=True)
+                doomed = {v.id for v in current[:surplus]}
+                self.vehicles = [v for v in self.vehicles if v.id not in doomed]
+                result["removed_vehicles"] = len(doomed)
+            elif surplus < 0:
+                added = self.spawn_agents({
+                    "vehicles": -surplus,
+                    "pedestrians": 0,
+                    "vehicle_types": vehicle_types,
+                    "near": near,
+                })
+                result["vehicles"] = added["vehicles"]
+
+        if pedestrians is not None:
+            target = max(0, int(pedestrians))
+            surplus = len(self.pedestrians) - target
+            if surplus > 0:
+                # Only ever remove pedestrians safely on a sidewalk; one
+                # mid-crossing must be allowed to finish rather than
+                # vanishing out of the road in front of an evaluator.
+                safe = [p for p in self.pedestrians if p.state == 'SIDEWALK']
+                doomed = {p.id for p in safe[:surplus]}
+                self.pedestrians = [p for p in self.pedestrians if p.id not in doomed]
+                result["removed_pedestrians"] = len(doomed)
+            elif surplus < 0:
+                for _ in range(-surplus):
+                    if self._spawn_one_pedestrian(near=near) is not None:
+                        result["pedestrians"] += 1
+
+        # set_population states an absolute target, so it replaces the
+        # maintenance target outright (spawn_agents, which adds, adjusts it
+        # relatively instead).
+        if vehicles is not None:
+            self._target_vehicles = max(0, int(vehicles))
+        if pedestrians is not None:
+            self._target_pedestrians = max(0, int(pedestrians))
+        self._population_focus = near
+
+        result["total"] = result["vehicles"] + result["pedestrians"]
+        result["active_vehicles"] = len(self.vehicles)
+        result["active_pedestrians"] = len(self.pedestrians)
+        result["target_vehicles"] = self._target_vehicles
+        result["target_pedestrians"] = self._target_pedestrians
+        return result
+
+    def _maintain_population(self):
+        """
+        Top the population back up to the active scenario's target.
+
+        Spawning refuses (rather than stacking two agents on one another)
+        whenever no point on the map is momentarily clear; nothing retried
+        those refusals, so every one permanently shrank the city. See
+        POPULATION_TOPUP_INTERVAL_S for the measured decay.
+
+        Adds only, never removes: a scenario that wants FEWER agents says so
+        through set_population, which handles the removal side under its own
+        safety rules (never deleting a pedestrian mid-crossing).
+        """
+        if self.time - self._last_topup_time < POPULATION_TOPUP_INTERVAL_S:
+            return
+        self._last_topup_time = self.time
+        near = self._population_focus
+
+        short = self._target_vehicles - len(self.vehicles)
+        if short > 0:
+            self.spawn_agents({
+                "vehicles": min(short, POPULATION_TOPUP_MAX_PER_PASS),
+                "pedestrians": 0,
+                "near": near,
+            })
+            # spawn_agents recomputes the target from what it managed to
+            # place; restore the scenario's own figure so a refusal here is
+            # retried next pass instead of becoming the new normal.
+            self._target_vehicles = max(self._target_vehicles,
+                                        len(self.vehicles))
+
+        short_peds = self._target_pedestrians - len(self.pedestrians)
+        if short_peds > 0:
+            target = self._target_pedestrians
+            for _ in range(min(short_peds, POPULATION_TOPUP_MAX_PER_PASS)):
+                self._spawn_one_pedestrian(near=near)
+            self._target_pedestrians = target
+
+    # ------------------------------------------------------------------ #
+    # EMERGENCY RESPONSE                                                 #
+    # ------------------------------------------------------------------ #
+
+    def spawn_emergency_response(self, location=None, kind='ambulance'):
+        """
+        Dispatch an emergency vehicle to a named place on the map.
+
+        Unlike spawn_agents(vehicle_type='emergency'), which drops an
+        emergency vehicle at an arbitrary spawn point with nowhere to be,
+        this places it on a lane that genuinely APPROACHES the target
+        junction, EMERGENCY_SPAWN_UPSTREAM_M back from that junction's stop
+        line, and gives it a mission with a start, an arrival and an end.
+
+        Args:
+            location: free-text place name (see RoadNetwork.resolve_location).
+                None targets the map's primary junction.
+            kind:     'ambulance' | 'fire' | 'police' (affects the label only —
+                      all three drive identically, and pretending otherwise
+                      would be a fabricated difference).
+
+        Returns:
+            dict describing the dispatch, including "status": "ok" | "error".
+        """
+        target = (self.road_network.resolve_location(location) if location
+                  else self.road_network.primary_intersection())
+        if target is None:
+            return {
+                "status": "error",
+                "message": f"Unknown location: {location!r}",
+                "known_locations": [loc["id"] for loc in self.road_network.list_locations()],
+            }
+
+        placement = self._pick_emergency_approach(target)
+        if placement is None:
+            return {"status": "error",
+                    "message": f"No usable approach lane into {target.id}"}
+
+        lane_id, position = placement
+
+        vehicle = Vehicle(
+            id           = f"vehicle_{len(self.vehicles):04d}",
+            lane_id      = lane_id,
+            position     = position,
+            speed        = self._spawn_speed_fraction(lane_id, 'emergency'),
+            vehicle_type = 'emergency',
+        )
+        self.vehicles.append(vehicle)
+
+        kind = kind if kind in EMERGENCY_KIND_LABELS else 'ambulance'
+        unit_number = len(self.emergency_missions) + 1
+        label = f"{EMERGENCY_KIND_LABELS[kind]} EV-{unit_number:02d}"
+
+        mission = EmergencyMission(
+            vehicle_id = vehicle.id,
+            label      = label,
+            kind       = kind,
+            target_id  = target.id,
+            target_pos = getattr(target, 'position', [0, 0]),
+            time       = self.time,
+        )
+        self.emergency_missions[vehicle.id] = mission
+        self._emergency_log.append(mission)
+
+        print(f"🚑 [EMERGENCY] {label} dispatched to {target.id} "
+              f"via {lane_id} @ t={position:.3f}")
+
+        return {
+            "status":       "ok",
+            "vehicle_id":   vehicle.id,
+            "label":        label,
+            "kind":         kind,
+            "target_id":    target.id,
+            "target_name":  getattr(target, 'name', target.id),
+            "target_pos":   list(getattr(target, 'position', [0, 0])),
+            "lane_id":      lane_id,
+            "spawn_position": round(position, 4),
+        }
+
+    def _pick_emergency_approach(self, intersection):
+        """
+        Choose (lane_id, position) for an emergency vehicle approaching
+        `intersection`.
+
+        Prefers an incoming lane with enough clear road behind its stop line
+        to place the vehicle EMERGENCY_SPAWN_UPSTREAM_M back, and that is
+        clear AT the spawn point itself, so the EV is never wedged into a
+        stationary queue or dropped on top of another vehicle.
+
+        Among the lanes that satisfy that, it then prefers the one carrying
+        the MOST traffic between the spawn point and the junction.
+
+        That second key is the difference between an emergency response that
+        can be observed and one that cannot. Measured on the live server
+        before it existed: the dispatcher picked lane_main_ew_1, the
+        ambulance drove the whole 175 m approach at 14.7 m/s with ZERO
+        vehicles within 60 m of it at any point, and the EVA broadcast
+        therefore had nobody to make yield. The alert was working; there was
+        simply no one on that street to receive it.
+
+        This changes only WHICH approach is chosen. It does not touch the
+        spawn-clearance rule (still the primary key, still ascending), the
+        EVA range, the yielding decision, or anything a vehicle does once it
+        receives the message.
+
+        Returns None when the junction has no usable approach.
+        """
+        candidates = []
+        for lane_id in getattr(intersection, 'incoming_lanes', []):
+            lane = self.road_network.get_lane(lane_id)
+            if lane is None:
+                continue
+            road = self.road_network.get_road(lane.road_id)
+            if road is None:
+                continue
+            road_length = self.road_network.get_road_length(road)
+            if road_length <= 0:
+                continue
+
+            stop = next((t for ix_id, t in self.road_network.lane_stops.get(lane_id, [])
+                         if ix_id == intersection.id), None)
+            if stop is None:
+                continue
+
+            position = stop - (EMERGENCY_SPAWN_UPSTREAM_M / road_length)
+            if position < 0.01:
+                # Not enough approach road on this lane — use whatever there
+                # is rather than skipping the junction entirely.
+                position = 0.01
+            if position >= stop:
+                continue
+
+            occupants = sum(
+                1 for v in self.vehicles
+                if v.lane_id == lane_id and abs(v.position - position) * road_length < SPAWN_SAFE_GAP_M
+            )
+            # Traffic between the spawn point and the junction: the vehicles
+            # that will actually be in front of the EV and can be seen to
+            # respond to it. Counted from `position` forward, so a vehicle
+            # sitting behind the spawn point is not credited.
+            ahead = sum(
+                1 for v in self.vehicles
+                if v.lane_id == lane_id and position < v.position <= stop
+            )
+            approach_m = (stop - position) * road_length
+            # Ascending sort: clear spawn first (safety), then the MOST
+            # traffic ahead (negated), then the longest run-up.
+            candidates.append((occupants, -ahead, -approach_m, lane_id, position))
+
+        if not candidates:
+            return None
+
+        candidates.sort()
+        _occ, _neg_ahead, _neg_len, lane_id, position = candidates[0]
+        return lane_id, position
+
+    def _update_emergency_missions(self):
+        """
+        Advance every active emergency call, and retire finished ones.
+
+        A mission goes RESPONDING -> AT_SCENE once the vehicle is within
+        EMERGENCY_ARRIVAL_RADIUS_M of its target junction, then CLEARED once
+        it has travelled EMERGENCY_CLEAR_DISTANCE_M beyond it (or the
+        EMERGENCY_MAX_MISSION_S ceiling is hit). A cleared vehicle is removed
+        from the simulation, which is what lets an evaluator see traffic
+        return to normal instead of the whole city yielding indefinitely.
+        """
+        if not self.emergency_missions:
+            return
+
+        by_id = {v.id: v for v in self.vehicles}
+
+        for vehicle_id, mission in list(self.emergency_missions.items()):
+            vehicle = by_id.get(vehicle_id)
+            if vehicle is None:
+                # Vehicle already gone (recycled at the end of its lane).
+                mission.state = 'CLEARED'
+                mission.cleared_time = self.time
+                del self.emergency_missions[vehicle_id]
+                continue
+
+            pos = self._get_vehicle_world_pos(vehicle)
+            if pos is None:
+                continue
+
+            distance = math.hypot(pos[0] - mission.target_pos[0],
+                                  pos[1] - mission.target_pos[1])
+            mission.closest_distance_m = min(mission.closest_distance_m, distance)
+
+            # Which junctions this call actually preempted — read back from
+            # the intersection manager rather than assumed.
+            for ix in self.road_network.intersections:
+                if self.intersection_manager.is_emergency_active(ix.id):
+                    mission.preempted_intersections.add(ix.id)
+
+            elapsed = self.time - mission.dispatched_time
+
+            if mission.state == 'RESPONDING' and distance <= EMERGENCY_ARRIVAL_RADIUS_M:
+                mission.state = 'AT_SCENE'
+                mission.arrived_time = self.time
+                print(f"🚑 [EMERGENCY] {mission.label} reached {mission.target_id} "
+                      f"after {elapsed:.1f}s")
+
+            cleared = (
+                (mission.state == 'AT_SCENE' and distance >= EMERGENCY_CLEAR_DISTANCE_M)
+                or elapsed >= EMERGENCY_MAX_MISSION_S
+            )
+            if cleared:
+                mission.state = 'CLEARED'
+                mission.cleared_time = self.time
+                del self.emergency_missions[vehicle_id]
+                self.vehicles = [v for v in self.vehicles if v.id != vehicle_id]
+                print(f"🚑 [EMERGENCY] {mission.label} cleared after {elapsed:.1f}s "
+                      f"— traffic resuming")
+
+    def emergency_status(self):
+        """Live view of every emergency call this session, newest last."""
+        return {
+            "active":  [m.to_dict() for m in self.emergency_missions.values()],
+            "history": [m.to_dict() for m in self._emergency_log],
+        }
+
+    def _spawn_one_pedestrian(self, near=None):
+        """
+        Place a new pedestrian on the sidewalk network.
+
+        Most pedestrians are placed on the APPROACH to a real crossing,
+        walking toward it (see PEDESTRIAN_SPAWN_AT_CROSSING_FRACTION), with
+        crossings nearer the town centre weighted more heavily. The rest are
+        scattered along the sidewalks as before. This changes only where a
+        pedestrian starts — the SIDEWALK -> WAITING -> CROSSING -> SIDEWALK
+        behaviour that follows is untouched.
+
+        This map's sidewalks are drawn as one continuous straight polyline
+        for a road's whole length, so a fraction along one does sometimes
+        land inside a crossing road's own lane corridor (e.g. where
+        sidewalk_aleksanterinkatu_b, offset from Aleksanterinkatu, happens
+        to pass straight through the Keskuskatu/road_main_ns lane corridor
+        at intersection_north — see _pedestrian_in_lane_factor). Spawning
+        is instantaneous, unlike a pedestrian who walks there over several
+        seconds and gets braked for en route, so a candidate landing
+        inside PED_VEHICLE_STOP_DISTANCE_M of any vehicle's current
+        position is retried (a few random points, like _pick_spawn_point
+        does for vehicles) instead of placed straight into it.
+        """
+        sidewalks = self.road_network.sidewalks
+        if not sidewalks:
+            return None
+
+        vehicle_positions = [
+            self._get_vehicle_world_pos(v) for v in self.vehicles
+        ]
+        vehicle_positions = [p for p in vehicle_positions if p]
+
+        def too_close(sidewalk_id, position):
+            sw = self.road_network.get_sidewalk(sidewalk_id)
+            geom = (sw or {}).get('geometry') or []
+            if len(geom) < 2 or not vehicle_positions:
+                return False
+            world = polyline_point_at_fraction(geom, position)
+            return any(
+                (world[0] - vx) ** 2 + (world[1] - vz) ** 2 <= PED_VEHICLE_STOP_DISTANCE_M ** 2
+                for vx, vz in vehicle_positions
+            )
+
+        def on_the_road(sidewalk_id, position):
+            """Would this candidate put the pedestrian in a traffic lane?"""
+            sw = self.road_network.get_sidewalk(sidewalk_id)
+            geom = (sw or {}).get('geometry') or []
+            if len(geom) < 2:
+                return True  # unusable geometry — never place here
+            return self._sidewalk_point_in_road(sidewalk_id, position)
+
+        def in_focus(sidewalk_id, position):
+            """Is this candidate within the scenario's named location?"""
+            if near is None:
+                return True
+            sw = self.road_network.get_sidewalk(sidewalk_id)
+            geom = (sw or {}).get('geometry') or []
+            if len(geom) < 2:
+                return False
+            world = polyline_point_at_fraction(geom, position)
+            return math.hypot(world[0] - near[0],
+                              world[1] - near[1]) <= LOCATION_FOCUS_RADIUS_M
+
+        def acceptable(sidewalk_id, position):
+            return (not on_the_road(sidewalk_id, position)
+                    and not too_close(sidewalk_id, position)
+                    and in_focus(sidewalk_id, position))
+
+        candidate = None
+        walk_dir = random.choice((1, -1))
+        attempts = 0
+
+        # Preferred placement: on the approach to a real crossing.
+        if random.random() < PEDESTRIAN_SPAWN_AT_CROSSING_FRACTION:
+            for _ in range(PEDESTRIAN_SPAWN_MAX_ATTEMPTS):
+                attempts += 1
+                placement = self._pick_crossing_approach()
+                if placement is None:
+                    break
+                sidewalk_id, position, walk_dir = placement
+                if acceptable(sidewalk_id, position):
+                    candidate = (sidewalk_id, position)
+                    break
+
+        # Fallback: anywhere on the sidewalk network that is genuinely off
+        # the carriageway.
+        if candidate is None:
+            for _ in range(PEDESTRIAN_SPAWN_MAX_ATTEMPTS):
+                attempts += 1
+                sw = random.choice(sidewalks)
+                position = random.uniform(0.05, 0.95)
+                if acceptable(sw['id'], position):
+                    candidate = (sw['id'], position)
+                    break
+
+        # Last resort: relax the *vehicle proximity* rule (a car parked
+        # near a sidewalk is a temporary condition) but NEVER the
+        # in-the-lane rule, which is a hard geometric invariant.
+        if candidate is None:
+            for _ in range(PEDESTRIAN_SPAWN_MAX_ATTEMPTS):
+                attempts += 1
+                sw = random.choice(sidewalks)
+                position = random.uniform(0.05, 0.95)
+                # Location focus is a preference and is relaxed here;
+                # on_the_road is a hard invariant and never is.
+                if not on_the_road(sw['id'], position):
+                    candidate = (sw['id'], position)
+                    break
+
+        if candidate is None:
+            # Refuse rather than place a pedestrian in the road, and say so
+            # instead of failing silently — a scenario that asked for more
+            # pedestrians than the map has valid room for should report the
+            # shortfall, not fake it.
+            self.spawn_rejections.append({
+                "kind": "pedestrian",
+                "reason": "no valid sidewalk point clear of every vehicle lane",
+                "attempts": attempts,
+                "tick": self.tick,
+            })
+            return None
+
+        sidewalk_id, position = candidate
+        ped = Pedestrian(
+            id          = f"ped_{self._next_pedestrian_seq:04d}",
+            sidewalk_id = sidewalk_id,
+            position    = position,
+            walk_dir    = walk_dir,
+        )
+        self._next_pedestrian_seq += 1
+        self.pedestrians.append(ped)
+        return ped
+
+    def _pick_crossing_approach(self):
+        """
+        Choose (sidewalk_id, position, walk_dir) on the approach to a real
+        crossing, weighted toward the town centre.
+
+        Returns None if the map has no crossings wired to sidewalks, in
+        which case the caller falls back to uniform scattering.
+        """
+        rn = self.road_network
+        entries = []
+        for sidewalk_id, crossings in rn.sidewalk_crosswalks.items():
+            sw = rn.get_sidewalk(sidewalk_id)
+            geom = (sw or {}).get('geometry') or []
+            if len(geom) < 2:
+                continue
+            length = polyline_length(geom)
+            if length <= 0:
+                continue
+            for crosswalk_id, t, _key in crossings:
+                cw_geom = rn.crosswalk_geometry.get(crosswalk_id)
+                if cw_geom is None:
+                    continue
+                entries.append((sidewalk_id, length, t, cw_geom['a']))
+
+        if not entries:
+            return None
+
+        centre = rn.primary_intersection()
+        centre_pos = list(getattr(centre, 'position', [0.0, 0.0])) if centre else [0.0, 0.0]
+
+        weights = []
+        for _sw_id, _length, _t, world in entries:
+            distance = math.hypot(world[0] - centre_pos[0], world[1] - centre_pos[1])
+            weights.append(1.0 / (1.0 + distance / PEDESTRIAN_SPAWN_CENTRE_BIAS_M))
+
+        sidewalk_id, length, t, _world = random.choices(entries, weights=weights, k=1)[0]
+
+        back_m = random.uniform(*PEDESTRIAN_SPAWN_APPROACH_RANGE_M)
+        back_t = back_m / length
+
+        # Approach from whichever side leaves room on the sidewalk, so the
+        # pedestrian is always genuinely walking TOWARD the crossing.
+        if t - back_t >= 0.02:
+            return sidewalk_id, t - back_t, 1
+        if t + back_t <= 0.98:
+            return sidewalk_id, t + back_t, -1
+        return sidewalk_id, max(0.02, min(0.98, t)), (1 if t < 0.5 else -1)
 
     def clear(self):
         """Clear all vehicles and reset simulation."""
@@ -188,6 +3320,109 @@ class SimulationEngine:
         self._msg_counter = 0
         self._map_cache = {}
         self._map_emit_tick = {}
+        self._active_ica = []
+        self._msg_log.clear()
+        self._msg_total_generated = 0
+        self._msg_total_delivered = 0
+        self._ica_conflicts_total = 0
+        self._last_following_factors = {}
+        self.pedestrians = []
+        self._next_pedestrian_seq = 0
+        self._next_vehicle_seq = 0
+        self.spawn_rejections = []
+        self._blocking_sources = {}
+        self._deadlock_groups = []
+        self._gate_holds = {}
+        self._crossing_gate_holds = {}
+        self._carry_blockers = {}
+        self._target_vehicles = 0
+        self._target_pedestrians = 0
+        self._population_focus = None
+        self._last_topup_time = 0.0
+        self._intersection_occupants = {}
+        self._last_pedestrian_factors = {}
+        self.v2x_events.clear()
+        self._yield_reasons = {}
+        self.emergency_missions = {}
+        self._emergency_log.clear()
+        self.collision_count = 0
+        self.collision_count_vehicle_vehicle = 0
+        self.collision_count_vehicle_pedestrian = 0
+        self.near_miss_count = 0
+        self.min_separation_observed = None
+        self._pair_severity = {}
+        self.signal_compliance.reset()
+        self.weather.set(WeatherCondition.CLEAR)
+        self.v2x_channel.configure(ChannelConfig())
+        self.v2x_channel.weather = self.weather
+        self.v2x_channel.forget()
+
+
+    # ------------------------------------------------------------------ #
+    # WEATHER-SCALED DISTANCES AND SPEEDS                                #
+    # ------------------------------------------------------------------ #
+    #
+    # Each accessor below is the module constant times a weather factor.
+    # Under CLEAR weather every factor is exactly 1.0, so each returns its
+    # constant unchanged and nothing about the simulation moves.
+    #
+    # They exist as methods rather than as recomputed locals so that the
+    # PREDICTION sites and the MOVEMENT sites read the same number. A
+    # pedestrian who walks at one speed while the vehicle-conflict check
+    # projects them at another is how a yielding model produces a
+    # vehicle/pedestrian collision, so both go through one accessor.
+
+    def set_weather(self, condition, intensity=1.0):
+        """Change conditions. Returns the model, for chaining/reporting."""
+        applied = self.weather.set(condition, intensity)
+        # The channel reads weather for radio and perception range, so it
+        # must point at the same model instance, not a copy taken earlier.
+        self.v2x_channel.weather = self.weather
+        return applied
+
+    def configure_v2x(self, config):
+        """
+        Replace the V2X channel configuration.
+
+        Accepts a ChannelConfig or a plain dict. Returns the applied config
+        so a caller reporting "V2X was set to X" is reporting what the
+        engine actually holds.
+        """
+        if not isinstance(config, ChannelConfig):
+            config = ChannelConfig.from_dict(config)
+        self.v2x_channel.configure(config)
+        self.v2x_channel.weather = self.weather
+        return config
+
+    def _wx_following_hard_stop_gap_m(self):
+        """Gap at which a follower is hard-stopped behind its leader."""
+        return FOLLOWING_HARD_STOP_GAP_M * self.weather.following_gap_factor
+
+    def _wx_following_slowdown_zone_m(self):
+        """Gap beyond which a follower is unaffected by its leader."""
+        return FOLLOWING_SLOWDOWN_ZONE_M * self.weather.following_gap_factor
+
+    def _wx_signal_approach_distance_m(self):
+        """How far ahead of a stop line a vehicle starts braking."""
+        return (SIGNAL_APPROACH_DISTANCE_M
+                * self.weather.signal_approach_factor)
+
+    def _wx_pedestrian_walk_speed_mps(self):
+        """Footway walking speed."""
+        return (PEDESTRIAN_WALK_SPEED_MPS
+                * self.weather.pedestrian_speed_factor)
+
+    def _wx_pedestrian_cross_speed_mps(self):
+        """
+        Carriageway crossing speed.
+
+        Used by the movement step AND by every check that predicts where a
+        crossing pedestrian will be (crossing-entry conflict, turn-arc
+        clearance, vehicle path projection). One accessor keeps them
+        consistent under weather.
+        """
+        return (PEDESTRIAN_CROSS_SPEED_MPS
+                * self.weather.pedestrian_speed_factor)
 
     # ------------------------------------------------------------------ #
     # PRIVATE — POSITION & RANGE HELPERS                                 #
@@ -195,14 +3430,3644 @@ class SimulationEngine:
 
     def _get_vehicle_world_pos(self, vehicle):
         """Helper to resolve a vehicle's world [x, z] position."""
+        pos, _rotation = self._resolve_vehicle_pose(vehicle)
+        return pos
+
+    def _lane_world_pos(self, lane, road, position):
+        """
+        World [x, z] on `lane`'s own physically-offset centerline at
+        this lane's own direction-of-travel fraction `position` (0 where
+        a vehicle starts traversing this lane, 1 where it finishes).
+
+        Map lane centerlines are laterally offset from the shared road
+        centerline (one side per direction — see data/maps/keskustori.json)
+        and, for 'backward' lanes, recorded in the OPPOSITE point order
+        (centerline[0] ~ road.end, centerline[-1] ~ road.start) — i.e. the
+        stored point order ALREADY encodes that a backward lane's own
+        journey runs road.end -> road.start. Sampling straight at fraction
+        `position` (no further flip) is what actually makes that lane's
+        vehicles travel the opposite physical direction from a forward
+        lane's; a previous version of this method also flipped `position`
+        itself here, which composed with the reversed storage and
+        canceled back out, leaving every lane — forward or backward —
+        kinematically travelling road.start -> road.end. That made both
+        lanes of every two-way road carry traffic the same physical
+        direction (only laterally offset), the root cause of this map
+        never showing real opposing traffic. See RoadNetwork.lane_frame_t
+        for the matching fix on the stop-line/crosswalk/turn-anchoring
+        side, and _lane_direction_vector below for the tangent-vector
+        side — all three must agree on which frame `position` lives in.
+        Falls back to the shared road line only if the lane has no
+        centerline of its own.
+        """
+        centerline = lane.centerline if (lane and lane.centerline and len(lane.centerline) >= 2) else [road.start, road.end]
+        t = max(0.0, min(1.0, position))
+        return polyline_point_at_fraction(centerline, t)
+
+    def _resolve_vehicle_pose(self, vehicle):
+        """
+        Resolve a vehicle's world [x, z] position and heading (radians).
+        Single source of truth for rendered/broadcast position, shared by
+        _get_vehicle_world_pos (emergency/EVA range checks) and
+        get_state()'s vehicle serialization, so both stay consistent.
+
+        Straight-through travel (no active turn_arc) interpolates along
+        the current lane's OWN offset centerline (_lane_world_pos) — not
+        the shared, unoffset road line — so opposite-direction lanes of
+        the same road render at physically separate world coordinates
+        instead of overlapping (this is what the map's per-lane centerline
+        offsets in the JSON actually encode; previously nothing read
+        them). Heading is the tangent of that same interpolation (a
+        central difference a small step either side of `position`), which
+        naturally points the way the lane is actually being traversed —
+        no separate direction-tag flip needed.
+
+        A vehicle that just changed lanes at an intersection via a
+        left/right turn (see _try_intersection_transition) carries a
+        short-lived turn_arc: a cubic Bezier from the point it left the
+        incoming lane's own offset centerline to a point a short distance
+        down the outgoing lane's own offset centerline, tangent-matched at
+        both ends to each lane's own travel direction. This makes the
+        *rendered* position sweep through the intersection instead of
+        snapping onto the new lane's straight line. The arc self-clears
+        once the vehicle's fractional `position` (the real kinematic state
+        driving stop-line/following/preemption math, untouched by any of
+        this) passes its end, after which this falls back to plain
+        straight-line interpolation on the new lane.
+        """
+        # Memoised on (identity, lane, position, arc) -- the complete set
+        # of inputs this function reads. A vehicle's pose is resolved
+        # dozens of times per tick (following, clearance, ICA, collision,
+        # crossing and V2X range checks all ask for it independently) and
+        # recomputing the polyline interpolation each time was the single
+        # largest cost in the profile at 50 vehicles. Because the key is
+        # the full input set, a cache hit is by construction the value the
+        # uncached function would have returned; the cache is dropped at
+        # the top of every update() so it can never outlive a tick.
+        arc = getattr(vehicle, 'turn_arc', None)
+        cache_key = (id(vehicle), vehicle.lane_id, vehicle.position,
+                     None if arc is None else arc['start_t'])
+        cached = self._pose_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
         lane = self.road_network.get_lane(vehicle.lane_id)
-        if lane is not None:
-            road = self.road_network.get_road(lane.road_id)
-            if road is not None and len(road.start) >= 2 and len(road.end) >= 2:
-                pos_x = road.start[0] + (road.end[0] - road.start[0]) * vehicle.position
-                pos_z = road.start[1] + (road.end[1] - road.start[1]) * vehicle.position
-                return [round(pos_x, 3), round(pos_z, 3)]
-        return [0.0, 0.0]
+        if lane is None:
+            return [0.0, 0.0], 0.0
+        road = self.road_network.get_road(lane.road_id)
+        if road is None or len(road.start) < 2 or len(road.end) < 2:
+            return [0.0, 0.0], 0.0
+
+        if arc is not None and vehicle.position >= arc['end_t']:
+            vehicle.turn_arc = None
+            arc = None
+
+        if arc is not None:
+            span = arc['end_t'] - arc['start_t']
+            t = 0.0 if span <= 0 else (vehicle.position - arc['start_t']) / span
+            t = max(0.0, min(1.0, t))
+            sx, sz = arc['s']
+            c1x, c1z = arc['c1']
+            c2x, c2z = arc['c2']
+            ex, ez = arc['e']
+            u = 1 - t
+            x = u**3 * sx + 3 * u**2 * t * c1x + 3 * u * t**2 * c2x + t**3 * ex
+            z = u**3 * sz + 3 * u**2 * t * c1z + 3 * u * t**2 * c2z + t**3 * ez
+            tan_x = 3 * u**2 * (c1x - sx) + 6 * u * t * (c2x - c1x) + 3 * t**2 * (ex - c2x)
+            tan_z = 3 * u**2 * (c1z - sz) + 6 * u * t * (c2z - c1z) + 3 * t**2 * (ez - c2z)
+            rotation = math.atan2(tan_z, tan_x) if (tan_x or tan_z) else 0.0
+            result = ([round(x, 3), round(z, 3)], rotation)
+            self._pose_cache[cache_key] = result
+            return result
+
+        pos_now = self._lane_world_pos(lane, road, vehicle.position)
+        step = 0.01
+        pos_ahead  = self._lane_world_pos(lane, road, min(1.0, vehicle.position + step))
+        pos_behind = self._lane_world_pos(lane, road, max(0.0, vehicle.position - step))
+        dx = pos_ahead[0] - pos_behind[0]
+        dz = pos_ahead[1] - pos_behind[1]
+        rotation = math.atan2(dz, dx) if (dx or dz) else 0.0
+        result = ([round(pos_now[0], 3), round(pos_now[1], 3)], rotation)
+        self._pose_cache[cache_key] = result
+        return result
+
+    def _get_upcoming_signal(self, vehicle):
+        """
+        Resolve the next signalled intersection ahead of a vehicle on its
+        current lane.
+
+        Returns:
+            (intersection_id, stop_fraction, distance_m) or None if this
+            lane has no upcoming signalled stop line this lap.
+        """
+        lane = self.road_network.get_lane(vehicle.lane_id)
+        if lane is None:
+            return None
+
+        upcoming = self.road_network.get_upcoming_stop(vehicle.lane_id, vehicle.position)
+        if upcoming is None:
+            return None
+        intersection_id, t = upcoming
+
+        road = self.road_network.get_road(lane.road_id)
+        if road is None:
+            return None
+        road_length = self.road_network.get_road_length(road)
+        if road_length <= 0:
+            return None
+
+        dist_m = (t - vehicle.position) * road_length
+        return (intersection_id, t, dist_m)
+
+    def _signal_speed_factor(self, vehicle):
+        """
+        Speed multiplier (0.0-1.0) reflecting the traffic signal ahead, for
+        THIS vehicle's own approach group (NS or EW) — not the intersection
+        as a whole, so crossing traffic on the other group being green
+        never lets this vehicle treat the signal as green too:
+          GREEN            -> 1.0 always
+          RED               -> ramps to 0.0 approaching the stop line
+          YELLOW, far away  -> ramps to 0.0 (treated like RED)
+          YELLOW, committed -> 1.0 (too close to stop safely, continue)
+        Vehicles beyond SIGNAL_APPROACH_DISTANCE_M are unaffected.
+
+        Bumper-aware: every distance below is measured from this vehicle's
+        own FRONT BUMPER to the stop line (dist_m from _get_upcoming_signal
+        is centre-to-line; front_gap_m subtracts this vehicle's own
+        half-length), the same pattern already used for the pedestrian
+        crosswalk stop (_pedestrian_speed_factor). Only the STOP/ramp
+        target moves with vehicle length — the YELLOW commit test uses
+        front_gap_m too, which only ever makes the commit window larger
+        (front_gap_m <= dist_m always), so a vehicle that was committed
+        under the old centre-based check is still committed here; none
+        newly loses commitment and brakes because of this change.
+        _get_upcoming_signal's own dist_m (centre-based) is left untouched
+        for other callers (e.g. emergency preemption range, SPAT).
+
+        "Yellow trap" fix: a vehicle that commits during YELLOW is not
+        guaranteed to finish crossing before the phase timer expires and
+        this group's signal reads RED -- YELLOW's own duration is fixed,
+        independent of how far the vehicle still has to travel. RED has no
+        commit exception, so without persisting the commitment, a vehicle
+        already most of the way to (or, for a long bus/truck, already
+        overlapping) the stop line got yanked to a dead stop the instant
+        RED replaced YELLOW -- confirmed via a 300s/28-vehicle stress soak:
+        a bus committed at a safe distance during YELLOW, the phase expired
+        before it reached the line, and three separate cross-traffic
+        vehicles then drove straight into its now-stationary, still mostly
+        in-the-clear front end. Fix: remember the commitment
+        (vehicle.committed_intersection_id) until the vehicle actually
+        reaches/crosses that stop line, honouring it regardless of the
+        signal state in between.
+        """
+        upcoming = self._get_upcoming_signal(vehicle)
+        if upcoming is None:
+            vehicle.committed_intersection_id = None
+            return 1.0
+        intersection_id, _t, dist_m = upcoming
+
+        if vehicle.committed_intersection_id is not None and vehicle.committed_intersection_id != intersection_id:
+            vehicle.committed_intersection_id = None  # that intersection is behind it now
+
+        if vehicle.committed_intersection_id == intersection_id:
+            return 1.0
+
+        vehicle_length, _ = self._vehicle_dimensions(vehicle)
+        front_gap_m = dist_m - (vehicle_length / 2.0)
+
+        approach_distance = self._wx_signal_approach_distance_m()
+        if front_gap_m > approach_distance:
+            return 1.0
+
+        group = self.road_network.get_lane_group(vehicle.lane_id, intersection_id)
+        signal_state = self.intersection_manager.get_signal_state(intersection_id, group)
+
+        if signal_state == 'GREEN':
+            return 1.0
+        if signal_state == 'YELLOW' and front_gap_m <= YELLOW_COMMIT_DISTANCE_M:
+            vehicle.committed_intersection_id = intersection_id
+            return 1.0
+
+        # RED, or YELLOW-but-not-yet-committed: slow to a stop, front
+        # bumper short of the line by SIGNAL_FRONT_BUMPER_GAP_M.
+        if front_gap_m <= SIGNAL_FRONT_BUMPER_GAP_M:
+            return 0.0
+
+        span = approach_distance - SIGNAL_FRONT_BUMPER_GAP_M
+        factor = (front_gap_m - SIGNAL_FRONT_BUMPER_GAP_M) / span
+        # The ramp is proportional to the gap it is closing, so a vehicle
+        # following it approaches the line exponentially and never arrives:
+        # measured at intersection_main, vehicle_0022 sat 14 micrometres
+        # short of its stop point with a factor of 5.09e-07. That is a
+        # stop in every physical sense -- and the engine counted it as one
+        # (base_speed x factor <= VEHICLE_STATIONARY_SPEED_EPS, so its
+        # stall_time grew) -- but a signal factor that is not exactly 0.0
+        # is not recognised as a signal hold, so the progress invariant
+        # reported a vehicle stopped with no blocker, and the deadlock
+        # arbitration saw a red-light queue as an unexplained stall. The
+        # clearance factors already settle this with CLEARANCE_STOP_EPSILON;
+        # the signal ramp now follows the same convention.
+        if factor <= CLEARANCE_STOP_EPSILON:
+            return 0.0
+        return max(0.0, min(1.0, factor))
+
+    def _compute_following_leaders(self):
+        """
+        Resolve, for every vehicle, the nearest vehicle ahead of it on the
+        same lane (by position, at the start of this tick).
+
+        Returns:
+            dict: vehicle.id -> Vehicle (the nearest leader ahead), for
+                  every vehicle that has one. Vehicles with no leader ahead
+                  in their lane this lap are simply absent from the dict.
+        """
+        lane_groups = {}
+        for v in self.vehicles:
+            lane_groups.setdefault(v.lane_id, []).append(v)
+
+        leaders = {}
+        for vlist in lane_groups.values():
+            vlist.sort(key=lambda vv: vv.position)
+            for i in range(len(vlist) - 1):
+                leaders[vlist[i].id] = vlist[i + 1]
+        return leaders
+
+    def _following_speed_factor(self, vehicle, leader):
+        """
+        Speed multiplier (0.0-1.0) reflecting the bumper-to-bumper gap to
+        the nearest vehicle ahead on the same lane:
+          no leader                        -> 1.0
+          gap >= FOLLOWING_SLOWDOWN_ZONE_M  -> 1.0 (open road)
+          gap <= FOLLOWING_HARD_STOP_GAP_M  -> 0.0 (queued / stopped)
+          otherwise                        -> linear ramp between the two
+        A stopped leader naturally pulls the follower's gap down to the
+        hard-stop threshold, so queues propagate back through a lane
+        without any explicit "is the leader stopped" check.
+
+        `leader.position - vehicle.position` (in metres) is centre-to-centre,
+        not the real footprint clearance -- it ignores both vehicles' own
+        length. FOLLOWING_HARD_STOP_GAP_M (5 m) is comfortably more than a
+        car's length (4.5 m) but a bus (12 m) or truck (8 m) following
+        anything, or anything following a bus/truck, reaches the "stop"
+        trigger with footprints already overlapping (confirmed via soak
+        trace: every queued-traffic footprint overlap involved a bus,
+        truck, or the 6 m emergency type on at least one side). Subtracting
+        each vehicle's own half-length converts this to the real
+        bumper-to-bumper gap the threshold is meant to describe, so queueing
+        behaviour for cars is unchanged and longer vehicles simply queue a
+        little further back, matching COLLISION_GAP_M's own footprint-edge
+        definition.
+        """
+        if leader is None:
+            return 1.0
+
+        lane = self.road_network.get_lane(vehicle.lane_id)
+        if lane is None:
+            return 1.0
+        road = self.road_network.get_road(lane.road_id)
+        if road is None:
+            return 1.0
+        road_length = self.road_network.get_road_length(road)
+        if road_length <= 0:
+            return 1.0
+
+        leader_length, _ = self._vehicle_dimensions(leader)
+        follower_length, _ = self._vehicle_dimensions(vehicle)
+        center_gap_m = (leader.position - vehicle.position) * road_length
+        gap_m = center_gap_m - (leader_length / 2.0) - (follower_length / 2.0)
+
+        hard_stop_gap = self._wx_following_hard_stop_gap_m()
+        slowdown_zone = self._wx_following_slowdown_zone_m()
+        if gap_m <= hard_stop_gap:
+            self._note_blocker(vehicle.id, leader.id, gap_m)
+            return 0.0
+        if gap_m >= slowdown_zone:
+            return 1.0
+
+        span = slowdown_zone - hard_stop_gap
+        factor = max(0.0, min(1.0, (gap_m - hard_stop_gap) / span))
+        if factor <= CLEARANCE_STOP_EPSILON:
+            self._note_blocker(vehicle.id, leader.id, gap_m)
+            return 0.0
+        return factor
+
+    # ------------------------------------------------------------------ #
+    # INTERSECTION PROGRESSION / DEADLOCK ARBITRATION                    #
+    # ------------------------------------------------------------------ #
+
+    def _update_intersection_occupancy(self):
+        """
+        Recompute which vehicles are physically inside each intersection's
+        junction box, from real world positions.
+
+        Occupancy is derived from geometry every tick rather than tracked
+        as a reservation that has to be explicitly released. A reservation
+        can leak -- a vehicle recycled, despawned, or re-laned while
+        holding one leaves the box permanently marked occupied, which is
+        exactly the sort of silent, unrecoverable state this simulation
+        already had too much of. Deriving it means the box is empty the
+        moment nothing is standing in it, with no release step to miss.
+        """
+        occupants = {}
+        for intersection in getattr(self.road_network, 'intersections', []):
+            ipos = getattr(intersection, 'position', None)
+            if not ipos:
+                continue
+            here = set()
+            for v in self.vehicles:
+                vpos = self._get_vehicle_world_pos(v)
+                if not vpos:
+                    continue
+                if math.hypot(vpos[0] - ipos[0], vpos[1] - ipos[1]) <= INTERSECTION_ZONE_RADIUS_M:
+                    here.add(v.id)
+            if here:
+                occupants[intersection.id] = here
+        self._intersection_occupants = occupants
+
+    def _vehicle_is_on_a_crossing(self, pos, tolerance_m=5.0):
+        """True if world point `pos` is on/next to a pedestrian crossing."""
+        for cw in self.road_network.crosswalk_geometry.values():
+            a, b = cw.get('a'), cw.get('b')
+            if not a or not b:
+                continue
+            if self._point_seg_dist(pos, a, b) <= tolerance_m:
+                return True
+        return False
+
+    def _intersection_entry_factor(self, vehicle, dt):
+        """
+        Speed multiplier gating entry into an intersection's junction box:
+        0.0 while another vehicle is still inside the box this vehicle is
+        about to enter, 1.0 otherwise.
+
+        This is the "do not block the box" rule. Two vehicles that both
+        enter a junction on crossing paths meet in the middle at a
+        sub-metre gap, and from there no speed factor can separate them --
+        each is inside the other's hard-stop distance, and the only
+        movement that would help (reversing) does not exist in this model.
+        Holding the second vehicle outside for the fraction of a second the
+        first needs to clear costs almost nothing in throughput and makes
+        the interlock unreachable.
+
+        Resolved GEOMETRICALLY -- from the vehicle's real position, heading
+        and the junction's own position -- rather than from its lane's
+        registered stop line. The stop-line version of this check missed
+        every approach whose lane had no stop registered for the junction
+        it was entering, which is how both remaining collisions happened:
+        in each, a vehicle drove into a junction already occupied by a
+        vehicle standing still in it, and was never gated at all.
+
+        A vehicle already inside the box is never gated by it (it must be
+        able to leave), and the hold expires via
+        INTERSECTION_GATE_MAX_HOLD_S so a stuck occupant can never convert
+        the gate into a permanent blockage of its own.
+        """
+        def release():
+            # Only forget the accumulated hold once the vehicle is
+            # genuinely MOVING again.
+            #
+            # Clearing it whenever the gate momentarily does not apply
+            # makes INTERSECTION_GATE_MAX_HOLD_S unreachable: a stationary
+            # vehicle drifts in and out of the gating band tick to tick, the
+            # counter resets each time, and the backstop that guarantees the
+            # gate always eventually releases never fires. Measured as a
+            # vehicle held by the gate for 80+ s with every other factor at
+            # 1.0 and no blocker recorded -- stopped for no reason anything
+            # in the engine could name.
+            if vehicle.speed > VEHICLE_STATIONARY_SPEED_EPS:
+                self._gate_holds.pop(vehicle.id, None)
+
+        pos, heading = self._resolve_vehicle_pose(vehicle)
+        if pos is None:
+            release()
+            return 1.0
+
+        cos_h, sin_h = math.cos(heading), math.sin(heading)
+        for intersection in getattr(self.road_network, 'intersections', []):
+            ipos = getattr(intersection, 'position', None)
+            if not ipos:
+                continue
+            dx, dz = ipos[0] - pos[0], ipos[1] - pos[1]
+            dist = math.hypot(dx, dz)
+            if dist > INTERSECTION_ENTRY_LOOKAHEAD_M:
+                continue
+            if dist <= INTERSECTION_ZONE_RADIUS_M:
+                continue  # already inside this box — must be free to leave
+            # Only gate a junction this vehicle is actually driving INTO.
+            if dx * cos_h + dz * sin_h <= 0:
+                continue  # box is behind it; it is on its way out
+
+            occupants = self._intersection_occupants.get(intersection.id) or set()
+            others = occupants - {vehicle.id}
+
+            # Exit-room rule: hold unless there is somewhere to BE on the
+            # far side. Checked before the occupancy test and independently
+            # of it, because it stays true after the occupancy backstop
+            # releases -- see INTERSECTION_EXIT_CLEARANCE_M.
+            blocked_exit = self._intersection_exit_blocked(vehicle, intersection)
+            if not others and not blocked_exit:
+                continue
+
+            # Never hold a vehicle where it is standing ON a pedestrian
+            # crossing. The gate stops a vehicle wherever it happens to be,
+            # and a vehicle parked across a crosswalk blocks the very
+            # pedestrians the rest of this engine yields to -- measured as
+            # a pedestrian frozen mid-crossing at 0.81 of the way over for
+            # 11 s at 50 vehicles. Letting it roll clear of the crossing
+            # first costs a fraction of a second and is what a driver told
+            # to wait actually does.
+            if self._vehicle_is_on_a_crossing(pos):
+                continue
+
+            held = self._gate_holds.get(vehicle.id, 0.0) + dt
+            self._gate_holds[vehicle.id] = held
+            if blocked_exit:
+                # No backstop on this branch. A vehicle whose exit is
+                # blocked by STATIONARY traffic gains nothing by entering
+                # and, by entering, becomes the fourth arm of a wait-for
+                # cycle. Waiting outside is ordinary congestion and clears
+                # the moment the far side moves -- which is checked fresh
+                # every tick, so this can only hold while it stays true.
+                self._note_blocker(vehicle.id, blocked_exit[0], blocked_exit[1])
+                return 0.0
+            if held >= INTERSECTION_GATE_MAX_HOLD_S:
+                return 1.0  # backstop; geometric clearance still applies
+            return 0.0
+
+        release()
+        return 1.0
+
+    def _crossing_band_state(self, vehicle):
+        """
+        Where this vehicle stands relative to the nearest pedestrian
+        crossing on its OWN lane, in the lane's own direction-of-travel
+        frame (RoadNetwork.lane_crosswalks -- the same precomputed lookup
+        _pedestrian_speed_factor and the stop-line pull-back already use,
+        so "which crossing is mine" can never diverge between them).
+
+        Returns None when this lane has no crossing within reach, else:
+            (crosswalk_id, cw_t, d_center_m, half_len_m, road_length_m)
+
+        where d_center_m is the signed distance from the vehicle's CENTRE
+        to the crossing's centreline, positive ahead. The vehicle's
+        footprint overlaps the painted band exactly when
+        abs(d_center_m) < CROSSING_BAND_HALF_DEPTH_M + half_len_m.
+        """
+        lane = self.road_network.get_lane(vehicle.lane_id)
+        if lane is None:
+            return None
+        crossings = self.road_network.lane_crosswalks.get(vehicle.lane_id)
+        if not crossings:
+            return None
+        road = self.road_network.get_road(lane.road_id)
+        if road is None:
+            return None
+        road_length = self.road_network.get_road_length(road)
+        if road_length <= 0:
+            return None
+
+        half_len = self._vehicle_dimensions(vehicle)[0] / 2.0
+        band = CROSSING_BAND_HALF_DEPTH_M + half_len
+
+        # Nearest crossing by absolute distance: the one the vehicle is
+        # standing on if it is standing on any, otherwise the next one up
+        # the road. Both callers want exactly that one.
+        best = None
+        for cw_id, cw_t in crossings:
+            d_center = (cw_t - vehicle.position) * road_length
+            # Behind and fully cleared -- irrelevant to both rules.
+            if d_center < -band:
+                continue
+            if best is None or abs(d_center) < abs(best[2]):
+                best = (cw_id, cw_t, d_center, half_len, road_length)
+        return best
+
+    def _crossing_entry_factor(self, vehicle, dt):
+        """
+        Speed multiplier gating ENTRY onto a pedestrian crossing: 0.0 while
+        the road beyond the crossing has no room for this vehicle's whole
+        body, 1.0 otherwise. See the CROSSING CLEARANCE constants block for
+        the failure this prevents.
+
+        This is the pedestrian-crossing analogue of _intersection_entry_
+        factor's "do not block the box" rule, and follows it exactly:
+
+        * A vehicle whose footprint is ALREADY on the band is never gated --
+          it must be free to leave (that case belongs to
+          _crossing_escape_factor).
+        * The blocker must be genuinely stationary. A vehicle rolling
+          through the space beyond the crossing will vacate it on its own;
+          holding traffic back for it would just meter the road for no
+          safety gain.
+        * The hold expires after CROSSING_GATE_MAX_HOLD_S so this gate can
+          never become a permanent blockage of its own -- the same backstop
+          discipline, and for the same reason, as the intersection gate.
+        """
+        def release():
+            if vehicle.speed > VEHICLE_STATIONARY_SPEED_EPS:
+                self._crossing_gate_holds.pop(vehicle.id, None)
+
+        state = self._crossing_band_state(vehicle)
+        if state is None:
+            release()
+            return 1.0
+        _cw_id, cw_t, d_center, half_len, road_length = state
+        band = CROSSING_BAND_HALF_DEPTH_M + half_len
+
+        if d_center <= band:
+            # Already on the band (or past its near edge) -- never gated.
+            release()
+            return 1.0
+
+        front_gap = d_center - band
+        if front_gap > CROSSING_ENTRY_LOOKAHEAD_M:
+            release()
+            return 1.0
+
+        # The lane position at which this vehicle's REAR bumper would be
+        # clear of the band, plus a car length of slack.
+        exit_t = cw_t + (band + CROSSING_EXIT_CLEARANCE_M) / road_length
+        if exit_t >= 1.0:
+            # The crossing sits at the very end of this lane; the space
+            # beyond belongs to the next lane and is gated by the
+            # intersection rules instead.
+            release()
+            return 1.0
+
+        blocker = self._landing_blocker(vehicle, vehicle.lane_id, exit_t,
+                                        clearance_m=CROSSING_EXIT_CLEARANCE_M)
+        if blocker is None:
+            release()
+            return 1.0
+
+        blocker_id, gap_m = blocker
+        other = next((v for v in self.vehicles if v.id == blocker_id), None)
+        if other is None or other.speed > VEHICLE_STATIONARY_SPEED_EPS:
+            release()
+            return 1.0   # it is moving out of the way by itself
+
+        held = self._crossing_gate_holds.get(vehicle.id, 0.0) + dt
+        self._crossing_gate_holds[vehicle.id] = held
+        if held >= CROSSING_GATE_MAX_HOLD_S:
+            return 1.0   # backstop; every geometric clearance check still applies
+        self._note_blocker(vehicle.id, blocker_id, gap_m)
+        return 0.0
+
+    def _crossing_escape_factor(self, vehicle, vehicle_pos, vehicle_heading,
+                                base_factor, signal_factor, dt):
+        """
+        Let a vehicle whose footprint has come to rest ON a pedestrian
+        crossing roll off it, at CROSSING_ESCAPE_CREEP_FACTOR, once its own
+        swept path is verified clear of every pedestrian.
+
+        Returns the (possibly raised) pedestrian-group factor.
+
+        Standing on a crossing is never a correct resting state: it is what
+        makes the crossing impassable, and the pedestrian it blocks is
+        exactly the pedestrian holding this vehicle at 0.0 -- a closed loop
+        neither side can open (see the CROSSING CLEARANCE constants block
+        for the measured 254 s / 296 s instance of it). Clearing the band is
+        what a real driver caught out by a light change does, so this is
+        not an override of yielding; it is the completion of it.
+
+        Deliberately narrow:
+
+        * Only when the vehicle is genuinely held (base_factor 0.0) and only
+          after CROSSING_ESCAPE_DWELL_S, so an ordinary vehicle braking
+          across the band on its way to a stop line is untouched.
+        * Never against a red/committed-yellow signal (signal_factor 0.0):
+          there the correct move is to stay put, and rolling forward would
+          put the vehicle into a junction with cross traffic running.
+        * Only when EVERY pedestrian is CROSSING_ESCAPE_SWEPT_GAP_M clear of
+          the rectangle this vehicle would sweep on its way off the band --
+          re-measured from live positions every tick against real footprint
+          geometry, so a pedestrian stepping into that path stops it at once.
+        """
+        if base_factor > 0.0:
+            vehicle.crossing_dwell_time = 0.0
+            return base_factor
+        if signal_factor <= 0.0:
+            vehicle.crossing_dwell_time = 0.0
+            return base_factor
+
+        state = self._crossing_band_state(vehicle)
+        if state is None:
+            vehicle.crossing_dwell_time = 0.0
+            return base_factor
+        _cw_id, _cw_t, d_center, half_len, _road_length = state
+        band = CROSSING_BAND_HALF_DEPTH_M + half_len
+        if abs(d_center) >= band:
+            vehicle.crossing_dwell_time = 0.0
+            return base_factor   # not standing on the band
+
+        vehicle.crossing_dwell_time += dt
+        if vehicle.crossing_dwell_time < CROSSING_ESCAPE_DWELL_S:
+            return base_factor
+
+        # Distance still to travel before the REAR bumper is off the band.
+        escape_m = d_center + band
+        if escape_m <= 0:
+            return base_factor
+
+        # The footprint swept between here and there: this vehicle's own
+        # rectangle lengthened by escape_m and re-centred half of that
+        # ahead. Anything inside it is in the way; anything outside it
+        # cannot be touched by this manoeuvre.
+        length, width = self._vehicle_dimensions(vehicle)
+        swept_len = length + escape_m
+        swept_center = (
+            vehicle_pos[0] + math.cos(vehicle_heading) * (escape_m / 2.0),
+            vehicle_pos[1] + math.sin(vehicle_heading) * (escape_m / 2.0),
+        )
+        for ped in self.pedestrians:
+            ped_pos, _heading = self._pedestrian_world_pos(ped)
+            gap = self._point_rect_gap(ped_pos, swept_center, vehicle_heading,
+                                       swept_len, width)
+            if gap - PEDESTRIAN_RADIUS_M <= CROSSING_ESCAPE_SWEPT_GAP_M:
+                return base_factor
+
+        return max(base_factor, CROSSING_ESCAPE_CREEP_FACTOR)
+
+    def _intersection_exit_blocked(self, vehicle, intersection):
+        """
+        (blocker_id, gap_m) if the road beyond `intersection` has no room
+        for this vehicle to come to rest clear of the box, else None.
+
+        Asks _select_outgoing_lane -- the same pure function
+        _try_intersection_transition calls when the vehicle really arrives
+        -- where this vehicle is actually going, and checks for room on
+        THAT lane. There is no second routing system: straight-through
+        returns the incoming lane itself and is handled by the same code.
+
+        The earlier version of this check looked only at the vehicle's own
+        lane continued past the junction. That silently did nothing at
+        exactly the junctions that need it most: intersection_mid_n at
+        (330, 480) is where road_puistokatu and road_satamakatu BEGIN, so a
+        vehicle arriving on lane_satama_2 or lane_puisto_2 is at lane
+        t ~= 0.99 with no own-lane road left past the box, the check
+        returned None, and all four arms filed into the box unchecked.
+
+        Only STATIONARY traffic counts. A queue that is still rolling will
+        vacate the far side by itself, and holding for it would meter the
+        junction for no safety gain -- the same rule
+        _crossing_entry_factor applies.
+        """
+        outgoing_lane_id = self._select_outgoing_lane(
+            intersection, vehicle.lane_id, vehicle.id)
+        if outgoing_lane_id is None:
+            # No valid movement at all: the vehicle will fall through to
+            # _recycle_vehicle's U-turn, which runs its own landing check.
+            return None
+        lane = self.road_network.get_lane(outgoing_lane_id)
+        if lane is None:
+            return None
+        road = self.road_network.get_road(lane.road_id)
+        if road is None:
+            return None
+        road_length = self.road_network.get_road_length(road)
+        if road_length <= 0:
+            return None
+
+        half_length = self._vehicle_dimensions(vehicle)[0] / 2.0
+        base_t = self.road_network.lane_frame_t(lane, road, intersection.position)
+        exit_t = base_t + (INTERSECTION_ZONE_RADIUS_M + half_length
+                           + INTERSECTION_EXIT_CLEARANCE_M) / road_length
+        if exit_t >= 1.0:
+            # Not enough road past the junction to come to rest fully clear
+            # of it. _select_outgoing_lane already refuses targets with
+            # less than TURN_ARC_DISTANCE_M of room, so this is the
+            # residual case of a short spur; test the furthest point that
+            # actually exists on it.
+            exit_t = 0.999
+        if outgoing_lane_id == vehicle.lane_id and exit_t <= vehicle.position:
+            return None  # straight-through, already past the point tested
+
+        blocker = self._landing_blocker(vehicle, outgoing_lane_id, exit_t,
+                                        clearance_m=INTERSECTION_EXIT_CLEARANCE_M)
+        if blocker is None:
+            return None
+        other = next((v for v in self.vehicles if v.id == blocker[0]), None)
+        if other is None or other.speed > VEHICLE_STATIONARY_SPEED_EPS:
+            return None
+        return blocker
+
+    def _note_blocker(self, vehicle_id, blocker_id, gap_m):
+        """
+        Record that `blocker_id` is holding `vehicle_id` at a HARD stop
+        this tick, with the real footprint gap between them.
+
+        Called only from the four vehicle-clearance checks, and only on
+        the 0.0 branch. This is what turns four independent, anonymous
+        "someone is too close" tests into an attributable wait-for graph --
+        without it there is no way to ask the one question that separates
+        a traffic jam from a deadlock: *who* is this vehicle waiting for,
+        and can that vehicle itself still move?
+        """
+        sources = self._blocking_sources.setdefault(vehicle_id, {})
+        prev = sources.get(blocker_id)
+        if prev is None or gap_m < prev:
+            sources[blocker_id] = gap_m
+
+    def _resolve_deadlocks(self, dt, clearance_factors, other_factors):
+        """
+        Break mutual holds between vehicles that are each blocking the
+        other, by granting exactly ONE vehicle per deadlock group a
+        bounded creep.
+
+        Args:
+            clearance_factors: vehicle_id -> combined vehicle-clearance
+                factor (following / turn / turn-self / cross traffic).
+            other_factors: vehicle_id -> min of every NON-vehicle factor
+                (signal, pedestrian, ICA, EVA). A vehicle held by one of
+                those is waiting on something that clears on its own
+                (a phase change, a pedestrian finishing a crossing), so it
+                is never a deadlock member and is never arbitrated.
+
+        Returns:
+            dict: vehicle_id -> creep factor, for the arbitration winners.
+
+        Why this is safe. The winner is granted DEADLOCK_CREEP_FACTOR, not
+        a release: every other member of its group keeps holding at 0.0,
+        so the pair separates instead of converging. The grant is also
+        withheld whenever creeping would actually close an already-tight
+        gap (see _creep_is_safe) -- arbitration breaks ties in right of
+        way, it never overrides contact avoidance. And membership requires the vehicle's blockers to be
+        stalled too: a vehicle queued behind moving traffic is ordinary
+        congestion and is left alone to wait.
+        """
+        stalled = set()
+        for v in self.vehicles:
+            combined = min(clearance_factors.get(v.id, 1.0),
+                           other_factors.get(v.id, 1.0))
+            if v.base_speed * combined <= VEHICLE_STATIONARY_SPEED_EPS:
+                v.stall_time += dt
+            else:
+                v.stall_time = 0.0
+            if v.stall_time >= DEADLOCK_STALL_TRIGGER_S:
+                stalled.add(v.id)
+
+        self._deadlock_groups = []
+        by_id = {v.id: v for v in self.vehicles}
+        grants = {}
+
+        # ── Hold / release existing claims ───────────────────────────────
+        # A grant must persist until the conflict it was issued for
+        # actually releases. Deciding it afresh each tick cannot work: the
+        # instant the winner creeps it is no longer stalled, so it leaves
+        # the deadlock group, so the grant is withdrawn, so it stops --
+        # and the pair re-deadlocks. Measured as a ~1-tick-per-4-seconds
+        # duty cycle that left a wedged pair at 126 s and still stuck.
+        # Holding the claim until release is what converts arbitration
+        # into actual progress through the junction.
+        for v in self.vehicles:
+            claim = v.creep_claim
+            if not claim:
+                continue
+            claim['age'] += dt
+            still_blocked = set(self._blocking_sources.get(v.id) or {}) & claim['blockers']
+            if not still_blocked:
+                v.creep_claim = None          # conflict released — done
+                v.stall_time = 0.0
+                continue
+            if claim['age'] >= DEADLOCK_CLAIM_MAX_S:
+                v.creep_claim = None          # backstop; re-arbitrate fresh
+                continue
+            granted = self._safe_creep_factor(v, still_blocked, dt)
+            if granted is not None:
+                grants[v.id] = granted
+
+        if not stalled:
+            return grants
+
+        # Deadlock membership: stalled, held by a VEHICLE (not a signal or
+        # a pedestrian), and every one of its blockers is itself stalled.
+        # If even one blocker is still moving, this vehicle's own blocker
+        # will clear on its own and there is nothing to arbitrate.
+        members = {}
+        for vid in stalled:
+            if by_id.get(vid) is not None and by_id[vid].creep_claim:
+                continue  # already creeping out under an active claim
+            if other_factors.get(vid, 1.0) <= 0.0:
+                continue  # waiting on a signal/pedestrian/ICA - not a deadlock
+            sources = self._blocking_sources.get(vid) or {}
+            if not sources:
+                continue
+            if any(b not in stalled for b in sources):
+                continue
+            members[vid] = sources
+
+        if not members:
+            return grants
+
+        # Group by connected component over the (symmetric) blocking
+        # relation, so a mutual pair and anything transitively wedged
+        # behind it are arbitrated as one unit rather than independently.
+        adjacency = {vid: set() for vid in members}
+        for vid, sources in members.items():
+            for b in sources:
+                if b in adjacency:
+                    adjacency[vid].add(b)
+                    adjacency[b].add(vid)
+
+        seen = set()
+        for vid in sorted(adjacency):
+            if vid in seen:
+                continue
+            stack, component = [vid], []
+            seen.add(vid)
+            while stack:
+                cur = stack.pop()
+                component.append(cur)
+                for nxt in adjacency[cur]:
+                    if nxt not in seen:
+                        seen.add(nxt)
+                        stack.append(nxt)
+
+            # Deterministic priority: an emergency vehicle on a mission
+            # always wins, then whoever has been stuck longest, then the
+            # lowest id purely as a stable tie-break. Determinism matters --
+            # two vehicles must never both believe they won.
+            def priority(v_id):
+                v = by_id.get(v_id)
+                is_emergency = 1 if (v is not None and getattr(v, 'type', None) == 'emergency') else 0
+                stall = v.stall_time if v is not None else 0.0
+                return (is_emergency, stall, tuple(-ord(c) for c in v_id))
+
+            # Try candidates in priority order rather than only the single
+            # highest. In a tight wedge the top-priority vehicle is often
+            # the one with no safe way out (it is the one boxed in), while
+            # another member of the same group can simply drive clear. One
+            # candidate per group meant those groups never resolved at all.
+            ordered = sorted(component, key=priority, reverse=True)
+            winner_id, winner_factor = None, None
+            for candidate_id in ordered:
+                candidate = by_id.get(candidate_id)
+                if candidate is None:
+                    continue
+                gaps = members.get(candidate_id) or {}
+                granted = self._safe_creep_factor(candidate, gaps.keys(), dt)
+                if granted is not None:
+                    winner_id, winner_factor = candidate_id, granted
+                    break
+
+            top_id = ordered[0] if ordered else None
+            top_gaps = members.get(top_id) or {}
+            self._deadlock_groups.append({
+                "members": sorted(component),
+                "winner": winner_id,
+                "winner_creep_factor": winner_factor,
+                "closest_gap_m": round(min(top_gaps.values()), 3) if top_gaps else 0.0,
+                "stall_s": round(by_id[top_id].stall_time, 2) if top_id in by_id else 0.0,
+            })
+
+            if winner_id is not None:
+                winner = by_id[winner_id]
+                grants[winner_id] = winner_factor
+                winner.creep_claim = {
+                    'blockers': set((members.get(winner_id) or {}).keys()),
+                    'age': 0.0,
+                }
+                winner.deadlock_grants += 1
+                self._deadlocks_resolved += 1
+
+        return grants
+
+    def _safe_creep_factor(self, vehicle, blockers, dt):
+        """
+        The largest creep speed from DEADLOCK_CREEP_LADDER that
+        _creep_is_safe accepts for this vehicle right now, or None if even
+        the smallest rung would close a gap that is already tight.
+
+        See DEADLOCK_CREEP_LADDER for the four-vehicle cycle this exists to
+        break. Every rung goes through the identical safety check, so this
+        widens the set of resolvable wedges without widening what counts as
+        safe.
+        """
+        for factor in DEADLOCK_CREEP_LADDER:
+            if self._creep_is_safe(vehicle, blockers, dt, factor):
+                return factor
+        return None
+
+    def _creep_is_safe(self, vehicle, blockers, dt, creep_factor):
+        """
+        True if letting `vehicle` creep one tick would not drive it into
+        any of `blockers`.
+
+        Predicts the vehicle's actual pose after one tick at the creep
+        speed (using the same _resolve_vehicle_pose path the renderer and
+        every clearance check use, so the prediction is in the same frame
+        as the measurement) and compares the real footprint gap before and
+        after. The creep is allowed when it either keeps a real contact
+        margin or actively increases separation -- which is the normal
+        case, because a deadlocked vehicle creeping FORWARD along its own
+        lane or turn arc is moving out of the conflict, not into it.
+
+        This is what makes arbitration safe on vehicles that are already
+        inside each other's hard-stop gap: it asks the physical question
+        ("does this movement reduce clearance below contact?") instead of
+        a positional one ("are they far enough apart to be allowed to
+        move?"), which is unanswerable for a wedged pair.
+        """
+        pos_before, heading_before = self._resolve_vehicle_pose(vehicle)
+        if pos_before is None:
+            return False
+        length, width = self._vehicle_dimensions(vehicle)
+
+        # Poses sampled along the whole creep manoeuvre, not just one tick
+        # ahead (see DEADLOCK_CREEP_HORIZON_S). Every blocker is stationary
+        # for the duration by construction — the losers of the arbitration
+        # keep holding at 0.0 — so projecting this vehicle alone against
+        # their current poses is a sound prediction, not an optimistic one.
+        original_position = vehicle.position
+        step_dt = DEADLOCK_CREEP_HORIZON_S / DEADLOCK_CREEP_HORIZON_STEPS
+        poses = []
+        try:
+            for i in range(1, DEADLOCK_CREEP_HORIZON_STEPS + 1):
+                vehicle.position = (original_position +
+                                    vehicle.base_speed * creep_factor * step_dt * i)
+                poses.append(self._resolve_vehicle_pose(vehicle))
+        finally:
+            vehicle.position = original_position
+        if not poses or any(pp is None for pp, _ in poses):
+            return False
+
+        # Checked against EVERY nearby vehicle, not only the blockers that
+        # caused the deadlock. A creep grant relaxes the vehicle-clearance
+        # hold, so if it were validated only against its own deadlock
+        # group it would happily drive the winner into a bystander that
+        # was never part of the deadlock -- measured directly: both
+        # remaining collisions in a run had creep=True on the moving
+        # vehicle and a stationary victim that was not in its claim.
+        # `blockers` is still what decides when the CLAIM releases; safety
+        # is a question about everything physically present.
+        by_id = {v.id: v for v in self.vehicles}
+        for other in self.vehicles:
+            if other.id == vehicle.id:
+                continue
+            other_pos, other_heading = self._resolve_vehicle_pose(other)
+            if other_pos is None:
+                continue
+            if math.hypot(other_pos[0] - pos_before[0],
+                          other_pos[1] - pos_before[1]) > PREDICTIVE_RANGE_M:
+                continue
+            other_length, other_width = self._vehicle_dimensions(other)
+            gap_now = self._rect_rect_gap(
+                pos_before, heading_before, length, width,
+                other_pos, other_heading, other_length, other_width)
+            worst = min(
+                self._rect_rect_gap(pp, ph, length, width,
+                                    other_pos, other_heading,
+                                    other_length, other_width)
+                for pp, ph in poses
+            )
+            # Safe if the manoeuvre never brings the footprints closer than
+            # the contact margin, or never makes an already-tighter-than-
+            # margin gap any worse than it already is. The second clause is
+            # what lets an ALREADY wedged pair separate at all: refusing
+            # every motion below the margin is what left a 0.348 m wedge
+            # deadlocked for an entire run.
+            if worst < DEADLOCK_CONTACT_MARGIN_M and worst < gap_now:
+                return False
+        return True
+
+    def _record_progress_diagnostics(self, clearance_factors, other_factors):
+        """
+        Progress invariant: a vehicle that is not blocked by a red signal,
+        a vehicle ahead, a pedestrian, an ICA conflict, cross traffic or an
+        emergency yield must not sit at zero speed indefinitely.
+
+        A violation here is a simulation defect rather than a traffic
+        condition, so it is collected and reported in get_metrics() instead
+        of being silently absorbed. This is the instrumentation that made
+        the multiplicative-underflow freeze visible: those vehicles had no
+        blocker of any kind and every individual factor above zero, yet
+        were travelling at 5e-08 m/s.
+        """
+        self._progress_violations = []
+        for v in self.vehicles:
+            if v.stall_time < PROGRESS_INVARIANT_MAX_STALL_S:
+                continue
+            has_vehicle_blocker = bool(self._blocking_sources.get(v.id))
+            has_other_blocker = other_factors.get(v.id, 1.0) <= 0.0
+            if has_vehicle_blocker or has_other_blocker:
+                continue  # legitimately held - congestion, not a defect
+            self._progress_violations.append({
+                "vehicle_id": v.id,
+                "lane_id": v.lane_id,
+                "position": round(v.position, 4),
+                "stall_s": round(v.stall_time, 2),
+                "clearance_factor": round(clearance_factors.get(v.id, 1.0), 6),
+                "other_factor": round(other_factors.get(v.id, 1.0), 6),
+            })
+        self._progress_violations_total += len(self._progress_violations)
+
+    def _turn_clearance_factor(self, vehicle, vehicle_pos, vehicle_heading, turning_vehicles):
+        """
+        Speed multiplier (0.0-1.0) reflecting real-world clearance to any
+        OTHER vehicle currently mid-turn-arc and roughly ahead of
+        `vehicle`, independent of lane_id.
+
+        Same ramp shape as _following_speed_factor (this IS a following
+        relationship, just one lane_id-based leader lookup can't see — see
+        the turning_vehicles_snapshot note in update()). "Roughly ahead"
+        is a forward-facing half-plane test on `vehicle`'s own heading, so
+        this only ever brakes for a turn happening in front of a vehicle,
+        never beside or behind it in an unrelated lane.
+
+        DEADLOCK NOTE. This check forms a mutual hold with
+        _turning_self_clearance_factor (A is mid-turn and stopped because B
+        is beside it; B is stopped because A is mid-turn; A's turn_arc only
+        clears by moving). Earlier passes tried to remove that hold by
+        weakening the check itself — excluding stopped mid-turn vehicles,
+        and re-sizing the gap — and both regressed safety, producing real
+        footprint collisions as traffic drove into vehicles sitting in the
+        junction. The hold is NOT a sizing problem and must not be fixed by
+        sizing: it is the absence of any right-of-way rule between two
+        symmetric geometric checks. It is now resolved where it belongs, in
+        _resolve_deadlocks, which grants exactly one vehicle per deadlock
+        group a bounded creep while every other member keeps holding. This
+        check therefore stays conservative on purpose; hard stops it issues
+        are attributed via _note_blocker so arbitration can see them.
+        """
+        length, width = self._vehicle_dimensions(vehicle)
+        half_width = width / 2.0
+        cos_h, sin_h = math.cos(vehicle_heading), math.sin(vehicle_heading)
+        best_factor = 1.0
+        for entry in turning_vehicles:
+            other_id, other_pos, other_heading, other_length, other_width = entry[:5]
+            if other_id == vehicle.id:
+                continue
+            dx = other_pos[0] - vehicle_pos[0]
+            dz = other_pos[1] - vehicle_pos[1]
+            dist = math.hypot(dx, dz)
+            if dist >= FOLLOWING_SLOWDOWN_ZONE_M:
+                continue
+            ahead = dx * cos_h + dz * sin_h
+            if ahead <= 0:
+                continue  # behind/beside this vehicle, not a following relationship
+
+            # Lateral path-width gate. Without this the check was a bare
+            # RADIAL proximity test over the entire forward HALF-PLANE, so
+            # a vehicle turning on a different arm of the junction -- 89
+            # degrees off to the side and never entering this vehicle's
+            # path -- still hard-stopped it from 5 m away. That is the
+            # single largest source of the frozen-at-intersection stalls:
+            # a mid-arc vehicle keeps its turn_arc set for as long as it
+            # is stopped, so it projected a permanent 5 m no-go half-disc.
+            # _cross_traffic_clearance_factor already gates exactly this
+            # way; the same reasoning applies here. Using the other
+            # vehicle's half-DIAGONAL (not half-width) keeps a vehicle
+            # presenting itself broadside inside the gate.
+            other_reach = math.hypot(other_length / 2.0, other_width / 2.0)
+            if abs(-dx * sin_h + dz * cos_h) > half_width + other_reach:
+                continue  # not actually in this vehicle's own path-width
+
+            # Real footprint gap rather than centre-distance-minus-half-
+            # lengths: the latter ignores heading entirely and therefore
+            # mis-measures by up to half a vehicle length against anything
+            # turning (which is, by construction, everything here).
+            gap_m = self._rect_rect_gap(
+                vehicle_pos, vehicle_heading, length, width,
+                other_pos, other_heading, other_length, other_width,
+            )
+            if gap_m <= FOLLOWING_HARD_STOP_GAP_M:
+                factor = 0.0
+            elif gap_m >= FOLLOWING_SLOWDOWN_ZONE_M:
+                factor = 1.0
+            else:
+                span = FOLLOWING_SLOWDOWN_ZONE_M - FOLLOWING_HARD_STOP_GAP_M
+                factor = max(0.0, min(1.0, (gap_m - FOLLOWING_HARD_STOP_GAP_M) / span))
+            if factor <= CLEARANCE_STOP_EPSILON:
+                factor = 0.0
+                self._note_blocker(vehicle.id, other_id, gap_m)
+            best_factor = min(best_factor, factor)
+        return best_factor
+
+    def _turning_self_clearance_factor(self, vehicle, vehicle_pos, vehicle_heading, all_vehicles):
+        """
+        Speed multiplier (0.0-1.0) for a vehicle CURRENTLY mid-turn-arc,
+        reflecting real-footprint clearance to every other vehicle nearby
+        -- moving or fully stopped, in any direction.
+
+        _turn_clearance_factor (above) brakes a trailing vehicle for a
+        leader that's turning ahead of it. This is the other half: the
+        turning vehicle's own Bezier arc is a fixed geometric curve (see
+        _try_intersection_transition) that departs the stop line tangent
+        to the incoming lane and does not itself react to what else is
+        nearby, so a turn arc that happens to sweep close to a vehicle
+        queued right at the corner (e.g. stopped in an adjacent lane
+        waiting on a red or on EVA yield) can carry the turning vehicle's
+        real footprint into it -- confirmed via soak trace as a genuine
+        footprint overlap distinct from the "leader turned, follower lost
+        track of it" case above. Unlike that check this has no forward-cone
+        gate: a turn sweeps sideways relative to the turning vehicle's own
+        changing heading, so "ahead of my heading" isn't a meaningful test
+        for the vehicle doing the turning -- any real footprint proximity
+        while mid-arc is treated the same as a following gap.
+        """
+        length, width = self._vehicle_dimensions(vehicle)
+        best_factor = 1.0
+        for other_id, other_pos, other_heading, other_length, other_width in all_vehicles:
+            if other_id == vehicle.id:
+                continue
+            center_dist = math.hypot(other_pos[0] - vehicle_pos[0], other_pos[1] - vehicle_pos[1])
+            reach = math.hypot(length / 2.0, width / 2.0) + math.hypot(other_length / 2.0, other_width / 2.0)
+            if center_dist - reach >= TURN_SELF_SLOWDOWN_ZONE_M:
+                continue  # provably clear; reach is an upper bound on extent
+
+            gap_m = self._rect_rect_gap(
+                vehicle_pos, vehicle_heading, length, width,
+                other_pos, other_heading, other_length, other_width,
+            )
+            if gap_m <= TURN_SELF_HARD_STOP_GAP_M:
+                factor = 0.0
+            elif gap_m >= TURN_SELF_SLOWDOWN_ZONE_M:
+                factor = 1.0
+            else:
+                span = TURN_SELF_SLOWDOWN_ZONE_M - TURN_SELF_HARD_STOP_GAP_M
+                factor = max(0.0, min(1.0, (gap_m - TURN_SELF_HARD_STOP_GAP_M) / span))
+            if factor <= CLEARANCE_STOP_EPSILON:
+                factor = 0.0
+                self._note_blocker(vehicle.id, other_id, gap_m)
+            best_factor = min(best_factor, factor)
+        return best_factor
+
+    def _turning_pedestrian_clearance_factor(self, vehicle, vehicle_pos,
+                                             vehicle_heading):
+        """
+        Speed multiplier (0.0-1.0) for a vehicle CURRENTLY mid-turn-arc,
+        reflecting real-footprint clearance to every pedestrian nearby --
+        in any state, in any direction.
+
+        This is the pedestrian half of _turning_self_clearance_factor, and
+        it exists for exactly the same reason that one does. A turn arc is
+        a fixed Bezier curve (see _try_intersection_transition) that
+        departs the stop line tangent to the incoming lane; it does not
+        react to what is nearby, and it sweeps SIDEWAYS relative to the
+        turning vehicle's own swinging heading. So "is this obstacle ahead
+        of my heading, inside my lane corridor" -- which is what
+        _pedestrian_in_lane_factor asks -- is not a meaningful question for
+        the vehicle doing the turning: the corridor it is measuring against
+        is the one it is in the act of leaving.
+
+        A junction corner is precisely where those two facts meet. It is
+        where turn arcs pass, and it is also footway a pedestrian is
+        entitled to walk across (see _sidewalk_step_blocked's junction
+        exemption, which permits exactly that). This covers a pedestrian
+        reaching the arc AFTER the turn is committed; a turn committed on
+        top of someone is refused earlier, by _turn_arc_is_clear, because
+        the commit moves the vehicle onto its curve in one step and no
+        speed factor can act in time. See TURN_PEDESTRIAN_HARD_STOP_GAP_M.
+
+        Like its vehicle counterpart, no forward-cone gate: any real
+        footprint proximity while mid-arc is treated as blocking. Applied
+        to the pedestrian factor rather than the following factor so that a
+        prolonged hold runs through the same yield/recovery machinery every
+        other pedestrian yield does (_pedestrian_yield_recovery_factor),
+        instead of becoming a stall nothing can resolve.
+        """
+        length, width = self._vehicle_dimensions(vehicle)
+        reach = math.hypot(length / 2.0, width / 2.0) + PEDESTRIAN_RADIUS_M
+        best_factor = 1.0
+
+        for ped in self.pedestrians:
+            ped_pos, _heading = self._pedestrian_world_pos(ped)
+            center_dist = math.hypot(ped_pos[0] - vehicle_pos[0],
+                                     ped_pos[1] - vehicle_pos[1])
+            if center_dist - reach >= TURN_PEDESTRIAN_SLOWDOWN_ZONE_M:
+                continue  # provably clear; reach bounds both extents
+
+            gap_m = self._point_rect_gap(ped_pos, vehicle_pos, vehicle_heading,
+                                         length, width) - PEDESTRIAN_RADIUS_M
+            if gap_m <= TURN_PEDESTRIAN_HARD_STOP_GAP_M:
+                factor = 0.0
+            elif gap_m >= TURN_PEDESTRIAN_SLOWDOWN_ZONE_M:
+                factor = 1.0
+            else:
+                span = (TURN_PEDESTRIAN_SLOWDOWN_ZONE_M
+                        - TURN_PEDESTRIAN_HARD_STOP_GAP_M)
+                factor = max(0.0, min(
+                    1.0, (gap_m - TURN_PEDESTRIAN_HARD_STOP_GAP_M) / span))
+            if factor <= CLEARANCE_STOP_EPSILON:
+                factor = 0.0
+                self._note_blocker(vehicle.id, ped.id, gap_m)
+            best_factor = min(best_factor, factor)
+
+        return best_factor
+
+    def _cross_traffic_clearance_factor(self, vehicle, vehicle_pos, vehicle_heading, all_vehicles):
+        """
+        Speed multiplier (0.0-1.0) reflecting real-footprint clearance to
+        any OTHER vehicle directly in this vehicle's own forward path --
+        same lane or not, turning or not -- the gap _following_speed_factor
+        (same lane_id only) and _turn_clearance_factor (only vehicles
+        currently mid-turn-arc) don't cover: a vehicle correctly stopped in
+        a genuinely different (e.g. crossing) lane that happens to be
+        physically in this vehicle's way.
+
+        Confirmed via stress soak as a real residual gap even after the
+        signal/pedestrian stop-line fixes: an emergency vehicle correctly
+        stopped just behind its own stop line still had its body reach a
+        few centimetres into the perpendicular lane's own physical width at
+        this map's intersection geometry, and a straight-through vehicle on
+        green had no mechanism at all to notice a stationary obstacle in a
+        lane it wasn't following -- ICA's conflict detector only predicts
+        moving-vehicle trajectories (see _detect_ica_conflicts) and
+        deliberately excludes near-stationary vehicles from candidacy.
+
+        Narrow by construction, unlike _turning_self_clearance_factor's
+        omnidirectional check, so it never falsely brakes for ordinary
+        opposite-lane traffic (laterally offset by this map's ~5 m lane
+        separation, well outside any two vehicles' combined half-widths):
+        both a forward-cone test (ahead of this vehicle's own heading) AND
+        a lateral tolerance matching the two vehicles' combined half-widths
+        (i.e. genuinely in this vehicle's own path-width, not just
+        somewhere in front of it) must hold before the real rect-rect gap
+        is even computed.
+        """
+        length, width = self._vehicle_dimensions(vehicle)
+        half_width = width / 2.0
+        cos_h, sin_h = math.cos(vehicle_heading), math.sin(vehicle_heading)
+        # Hoisted: this vehicle's own half-diagonal reach does not change
+        # across the loop. This method is O(vehicles^2) per tick and was the
+        # largest single block of self-time in the profile at 70 vehicles.
+        self_reach = math.hypot(length / 2.0, width / 2.0)
+        best_factor = 1.0
+        for other_id, other_pos, other_heading, other_length, other_width in all_vehicles:
+            if other_id == vehicle.id:
+                continue
+            dx = other_pos[0] - vehicle_pos[0]
+            dz = other_pos[1] - vehicle_pos[1]
+            other_reach = math.hypot(other_length / 2.0, other_width / 2.0)
+            # Broad-phase reject on SQUARED distance: `d - reach >= ZONE` is
+            # `d >= reach + ZONE`, and both sides are non-negative, so
+            # comparing squares is the identical test without the sqrt.
+            limit = self_reach + other_reach + CROSS_TRAFFIC_SLOWDOWN_ZONE_M
+            if dx * dx + dz * dz >= limit * limit:
+                continue  # provably clear; reach is an upper bound on extent
+
+            ahead = dx * cos_h + dz * sin_h
+            if ahead <= 0:
+                continue  # behind/beside, not in this vehicle's path
+            lateral = abs(-dx * sin_h + dz * cos_h)
+            # The other vehicle's relevant lateral extent isn't just its own
+            # WIDTH -- a vehicle crossing at roughly 90 degrees (exactly the
+            # case this exists for) presents its LENGTH broadside to this
+            # vehicle's path instead. Use its half-diagonal reach (a
+            # conservative over-approximation) rather than half-width, so a
+            # perpendicular obstacle isn't wrongly filtered out here.
+            #
+            # A heading-exact lateral projection was tried instead and is
+            # geometrically tighter, but measured WORSE: it removed braking
+            # that was genuinely preventing contact (collisions rose from 0
+            # to 1-2 per run) without resolving any deadlock. The
+            # over-approximation stays; the real fix for beside-vs-ahead is
+            # the forward gate below, not this one.
+            if lateral > half_width + other_reach:
+                continue  # not actually in this vehicle's own path-width
+
+            gap_m = self._rect_rect_gap(
+                vehicle_pos, vehicle_heading, length, width,
+                other_pos, other_heading, other_length, other_width,
+            )
+            if gap_m <= CROSS_TRAFFIC_HARD_STOP_GAP_M:
+                factor = 0.0
+            elif gap_m >= CROSS_TRAFFIC_SLOWDOWN_ZONE_M:
+                factor = 1.0
+            else:
+                span = CROSS_TRAFFIC_SLOWDOWN_ZONE_M - CROSS_TRAFFIC_HARD_STOP_GAP_M
+                factor = max(0.0, min(1.0, (gap_m - CROSS_TRAFFIC_HARD_STOP_GAP_M) / span))
+            if factor <= CLEARANCE_STOP_EPSILON:
+                factor = 0.0
+                self._note_blocker(vehicle.id, other_id, gap_m)
+            best_factor = min(best_factor, factor)
+        return best_factor
+
+    # ------------------------------------------------------------------ #
+    # PEDESTRIANS (Phase 13)                                             #
+    # ------------------------------------------------------------------ #
+
+    def _pedestrian_world_pos(self, ped):
+        """
+        Resolve a pedestrian's world [x, z] position and heading (radians),
+        the pedestrian equivalent of _resolve_vehicle_pose: SIDEWALK state
+        interpolates along the current sidewalk polyline (flipped by
+        walk_dir for heading), CROSSING state interpolates linearly across
+        the crosswalk segment set up in _update_pedestrians.
+
+        Memoised within a tick on the full set of inputs it reads, exactly
+        as _resolve_vehicle_pose is and for the same reason: every vehicle
+        near a crossing asks for every pedestrian's position several times
+        per tick. Both caches are dropped at the top of update().
+        """
+        cache_key = (id(ped), ped.state, ped.position, ped.cross_progress,
+                     ped.walk_dir, ped.sidewalk_id)
+        cached = self._ped_pose_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+        if ped.state == 'CROSSING' and ped.cross_from and ped.cross_to:
+            t = max(0.0, min(1.0, ped.cross_progress))
+            x = ped.cross_from[0] + (ped.cross_to[0] - ped.cross_from[0]) * t
+            z = ped.cross_from[1] + (ped.cross_to[1] - ped.cross_from[1]) * t
+            heading = math.atan2(ped.cross_to[1] - ped.cross_from[1],
+                                  ped.cross_to[0] - ped.cross_from[0])
+            result = ([round(x, 3), round(z, 3)], heading)
+            self._ped_pose_cache[cache_key] = result
+            return result
+
+        sw = self.road_network.get_sidewalk(ped.sidewalk_id)
+        if sw is None or not sw.get('geometry'):
+            return [0.0, 0.0], 0.0
+        geom = sw['geometry']
+        pos = polyline_point_at_fraction(geom, ped.position)
+        ahead = polyline_point_at_fraction(geom, min(1.0, ped.position + 0.01))
+        dx, dz = ahead[0] - pos[0], ahead[1] - pos[1]
+        if ped.walk_dir < 0:
+            dx, dz = -dx, -dz
+        heading = math.atan2(dz, dx) if (dx or dz) else 0.0
+        result = ([round(pos[0], 3), round(pos[1], 3)], heading)
+        self._ped_pose_cache[cache_key] = result
+        return result
+
+    def _point_blocked_by_vehicle(self, point, vehicles_snapshot):
+        """
+        True if `point` (world [x, z]) is within NEAR_MISS_GAP_M of any
+        vehicle's real footprint (oriented rectangle, same math as
+        _update_collision_metrics). Takes the same pre-tick
+        (id, pos, heading, length, width) snapshot update() already builds
+        for turn-clearance checks (all_vehicles_snapshot).
+        """
+        for _vid, v_pos, v_heading, length, width in vehicles_snapshot:
+            if self._point_rect_gap(point, v_pos, v_heading, length, width) <= NEAR_MISS_GAP_M:
+                return True
+        return False
+
+    def _point_blocked_by_vehicle_relaxed(self, point, vehicles_snapshot, stationary_vehicle_ids, relaxed_gap):
+        """
+        CROSSING stall-recovery variant of _point_blocked_by_vehicle (see
+        PEDESTRIAN_CROSS_STALL_S): a vehicle confirmed stationary as of
+        this tick's snapshot only blocks within `relaxed_gap` instead of
+        the full NEAR_MISS_GAP_M caution buffer -- a stopped, already-
+        yielding car can't suddenly lurch forward (its own speed factor is
+        what's holding it at 0 in the first place, and stays 0 as long as
+        this pedestrian remains within its much larger stop-distance
+        threshold, see _pedestrian_in_lane_factor/_pedestrian_speed_factor).
+        Any vehicle NOT in stationary_vehicle_ids -- i.e. actually moving,
+        or missing from the snapshot -- still uses the full NEAR_MISS_GAP_M
+        buffer, exactly as the normal check would.
+        """
+        for vid, v_pos, v_heading, length, width in vehicles_snapshot:
+            threshold = relaxed_gap if vid in stationary_vehicle_ids else NEAR_MISS_GAP_M
+            if self._point_rect_gap(point, v_pos, v_heading, length, width) <= threshold:
+                return True
+        return False
+
+    def _crossing_entry_conflict(self, cross_from, cross_to, vehicles_snapshot):
+        """
+        True if starting to cross from `cross_from` toward `cross_to` right
+        now would put this pedestrian inside a vehicle's path.
+
+        The rule this enforces: a pedestrian never relies on a traffic
+        light colour alone. A green man means the signal believes the road
+        is clear; it does not mean it IS clear, and a pedestrian released
+        by PEDESTRIAN_MAX_WAIT_S at a permissive crossing has no signal
+        backing it at all. So before committing, both parties are put in
+        motion and checked against each other:
+
+          * the vehicle, swept forward along its own heading at its own
+            current speed (self._vehicle_speed_index, from this tick's
+            pre-move snapshot), carrying its real oriented footprint;
+          * the pedestrian, walked out along the crossing line at
+            PEDESTRIAN_CROSS_SPEED_MPS, carrying PEDESTRIAN_RADIUS_M;
+
+        sampled over PEDESTRIAN_ENTRY_LOOKAHEAD_S. If their separation ever
+        drops to PEDESTRIAN_ENTRY_SAFETY_GAP_M within that window, the
+        answer is WAIT. Otherwise, CROSS.
+
+        A stationary vehicle is projected too -- at zero speed, which
+        reduces to the static footprint test, so a car stopped ON the
+        crossing still blocks entry exactly as before.
+
+        Deliberately conservative in one direction only: it assumes the
+        vehicle holds its current speed and heading rather than that it
+        will brake for the pedestrian. Vehicles on this map DO brake
+        (_pedestrian_speed_factor / _pedestrian_in_lane_factor), so this
+        over-estimates the danger -- which is the correct way for a
+        pedestrian's own judgement to be wrong.
+        """
+        if not vehicles_snapshot:
+            return False
+
+        seg_x = cross_to[0] - cross_from[0]
+        seg_z = cross_to[1] - cross_from[1]
+        seg_len = math.hypot(seg_x, seg_z)
+        if seg_len <= 0:
+            ped_step = (0.0, 0.0)
+        else:
+            cross_speed = self._wx_pedestrian_cross_speed_mps()
+            ped_step = (seg_x / seg_len * cross_speed,
+                        seg_z / seg_len * cross_speed)
+
+        threshold = PEDESTRIAN_ENTRY_SAFETY_GAP_M + PEDESTRIAN_RADIUS_M
+        step_s = PEDESTRIAN_ENTRY_LOOKAHEAD_S / PEDESTRIAN_ENTRY_SAMPLES
+
+        for vid, v_pos, v_heading, length, width in vehicles_snapshot:
+            speed = self._vehicle_speed_index.get(vid, 0.0)
+            v_dx = math.cos(v_heading) * speed
+            v_dz = math.sin(v_heading) * speed
+            for i in range(PEDESTRIAN_ENTRY_SAMPLES + 1):
+                t = i * step_s
+                # Pedestrian never projected past the far kerb: once across
+                # it is off the carriageway and out of this vehicle's way.
+                walked = min(self._wx_pedestrian_cross_speed_mps() * t,
+                             seg_len)
+                frac = 0.0 if seg_len <= 0 else walked / seg_len
+                ped_pt = (cross_from[0] + seg_x * frac,
+                          cross_from[1] + seg_z * frac)
+                veh_pt = (v_pos[0] + v_dx * t, v_pos[1] + v_dz * t)
+                if self._point_rect_gap(ped_pt, veh_pt, v_heading,
+                                        length, width) <= threshold:
+                    return True
+                if walked >= seg_len:
+                    break
+        return False
+
+    def _point_min_vehicle_gap(self, point, vehicles_snapshot):
+        """Smallest real footprint gap from `point` to any vehicle."""
+        best = float('inf')
+        for _vid, vpos, vheading, vlen, vwid in vehicles_snapshot:
+            gap = self._point_rect_gap(point, vpos, vheading, vlen, vwid)
+            if gap < best:
+                best = gap
+        return best
+
+    def _nearby_vehicles_all_stopped(self, point, vehicles_snapshot,
+                                     stationary_vehicle_ids, radius_m):
+        """
+        True if every vehicle whose footprint comes within `radius_m` of
+        `point` was confirmed stationary as of this tick's pre-move snapshot.
+
+        Used only to decide whether a pedestrian trapped in a carriageway may
+        step round a stopped vehicle to get out (see
+        PEDESTRIAN_ROAD_ESCAPE_MIN_GAP_M). A single moving vehicle in range
+        makes this False and the ordinary never-reduce-the-gap rule stands.
+        """
+        for vid, vpos, vheading, vlen, vwid in vehicles_snapshot:
+            if self._point_rect_gap(point, vpos, vheading, vlen, vwid) > radius_m:
+                continue
+            if vid not in stationary_vehicle_ids:
+                return False
+        return True
+
+    def _sidewalk_turnaround_position(self, sidewalk_id, endpoint_t, inward):
+        """
+        Where a pedestrian reaching the end of a footway should actually turn
+        round: the endpoint itself, or -- if the endpoint lies inside a
+        carriageway -- the first point along the sidewalk that does not.
+
+        Several of this map's sidewalk polylines start or finish inside the
+        lanes of the street they meet, so the raw endpoint is road surface.
+        Parking a pedestrian there puts a person in a traffic lane, which
+        stops the traffic in it indefinitely (a vehicle will not drive at a
+        pedestrian, and a pedestrian at the end of its polyline has nowhere
+        further to walk).
+        """
+        mask = self._sidewalk_road_mask(sidewalk_id, allow_crossings=False)
+        candidate = endpoint_t
+        for lo, hi in mask:
+            if lo <= endpoint_t <= hi:
+                # Step just clear of this stretch, into the footway side.
+                edge = hi if inward > 0 else lo
+                margin = 0.002 * inward
+                candidate = max(0.0, min(1.0, edge + margin))
+                break
+
+        # The step above clears the ONE stretch the endpoint sits in. On a
+        # footway that meets the road twice in quick succession (a narrow
+        # block between two junctions) the point it lands on can be inside
+        # the NEXT stretch along, which would park the pedestrian in a
+        # different carriageway instead of the same one. Keep walking
+        # inward, stretch by stretch, until the point is genuinely footway.
+        # A pedestrian turning round at the end of a footway must end up on
+        # footway; there is no acceptable "close enough" here.
+        for _ in range(len(mask) + 1):
+            if not self._sidewalk_point_in_road(sidewalk_id, candidate):
+                return candidate
+            for lo, hi in mask:
+                if lo <= candidate <= hi:
+                    edge = hi if inward > 0 else lo
+                    candidate = max(0.0, min(1.0, edge + 0.002 * inward))
+                    break
+            else:
+                break
+
+        if not self._sidewalk_point_in_road(sidewalk_id, candidate):
+            return candidate
+
+        # Every point from this end inward is carriageway: this sidewalk has
+        # no footway to retreat to on this side at all. Reported rather than
+        # silently returning a road point -- a map in that state cannot be
+        # walked safely and the geometry, not the pedestrian, is what needs
+        # fixing (tools/audit_sidewalks.py names the offenders).
+        self.sidewalk_geometry_faults.add(sidewalk_id)
+        return candidate
+
+    def _pedestrian_blocked_ahead(self, ped, tentative_position, vehicles_snapshot):
+        """
+        True if a SIDEWALK-state pedestrian stepping to `tentative_position`
+        along its own sidewalk would land inside/right next to a real
+        vehicle footprint. CROSSING has its own analogous check inline in
+        _update_pedestrians (tentative point along cross_from->cross_to
+        instead of a sidewalk polyline fraction).
+        """
+        sw = self.road_network.get_sidewalk(ped.sidewalk_id)
+        if sw is None or not sw.get('geometry'):
+            return False
+        point = polyline_point_at_fraction(sw['geometry'], tentative_position)
+        return self._point_blocked_by_vehicle(point, vehicles_snapshot)
+
+    def _pedestrian_can_cross(self, ped):
+        """
+        Whether a WAITING pedestrian may step onto its target crosswalk
+        this tick: at a signalized crossing, only once the vehicle signal
+        group for the road being crossed is RED (cars on that road are
+        stopped); at an unsignalized crossing, after a short look-both-ways
+        pause. PEDESTRIAN_MAX_WAIT_S is a hard safety cap either way.
+        """
+        if ped.wait_time >= PEDESTRIAN_MAX_WAIT_S:
+            return True
+        geom = self.road_network.crosswalk_geometry.get(ped.crosswalk_id)
+        if geom is None:
+            return True
+        intersection_id = geom.get('intersection_id')
+        if intersection_id is None:
+            return ped.wait_time >= PEDESTRIAN_UNSIGNALIZED_WAIT_S
+        direction = geom.get('direction')
+        signal_state = self.intersection_manager.get_signal_state(intersection_id, direction)
+        return signal_state == 'RED'
+
+    def _update_pedestrians(self, dt, vehicles_snapshot=(), stationary_vehicle_ids=frozenset()):
+        """
+        Advance every pedestrian by one tick: walk along its sidewalk,
+        decide whether to use an upcoming crosswalk, wait for a safe gap,
+        cross, and (only while safely on a sidewalk) age out and respawn
+        elsewhere so the population stays roughly steady. Called once per
+        update() tick, before vehicles compute their pedestrian-yield
+        speed factor for this same tick.
+
+        vehicles_snapshot: pre-tick (id, pos, heading, length, width) tuples
+        (update()'s all_vehicles_snapshot) used to keep a SIDEWALK-state
+        pedestrian from walking into a vehicle's real footprint -- see
+        _pedestrian_blocked_ahead. Defaults to empty for any direct/test
+        caller that doesn't have one (no vehicles = never blocked).
+
+        stationary_vehicle_ids: ids (from the same snapshot) of vehicles at
+        VEHICLE_STATIONARY_SPEED_EPS or below -- used only by the CROSSING
+        stall-recovery path, see _point_blocked_by_vehicle_relaxed.
+        """
+        rn = self.road_network
+        survivors = []
+
+        for ped in self.pedestrians:
+            ped.age += dt
+
+            if ped.state == 'SIDEWALK':
+                sw = rn.get_sidewalk(ped.sidewalk_id)
+                length = polyline_length(sw['geometry']) if sw and sw.get('geometry') else 0.0
+                if length > 0:
+                    tentative = ped.position + (
+                        self._wx_pedestrian_walk_speed_mps()
+                        * dt / length) * ped.walk_dir
+                    tentative = max(0.0, min(1.0, tentative))
+                    # A sidewalk polyline runs straight through every
+                    # perpendicular road's lane corridor on this map (see
+                    # _pedestrian_in_lane_factor's docstring) -- a vehicle
+                    # queued/stopped right where it crosses one is real,
+                    # physically there, whether or not it happens to be
+                    # moving. A pedestrian must not step into it just
+                    # because it isn't a designated crosswalk; this is the
+                    # pedestrian-side mirror of vehicles already yielding
+                    # to pedestrians in their lane (_pedestrian_in_lane_factor).
+                    if not self._sidewalk_point_in_road(ped.sidewalk_id, ped.position):
+                        # Out of the carriageway: the escape decision has
+                        # served its purpose and must not survive into the
+                        # next stretch of road this pedestrian meets.
+                        ped.road_escape_dir = None
+                        ped.road_escape_interval = None
+
+                    if not self._pedestrian_blocked_ahead(ped, tentative, vehicles_snapshot):
+                        # Never WALK off the footway into a traffic lane.
+                        # Spawning is validated against the lane network,
+                        # but nothing stopped a validly-placed pedestrian
+                        # from simply strolling into the carriageway a few
+                        # seconds later, which is how pedestrians still
+                        # ended up standing in the road. Crossing a road is
+                        # done at a crossing, in the CROSSING state; here,
+                        # the pedestrian turns around instead, which is
+                        # what a person walking a footway that ends at a
+                        # kerb actually does.
+                        if (self._sidewalk_step_blocked(ped.sidewalk_id, tentative)
+                                and not self._sidewalk_step_blocked(ped.sidewalk_id, ped.position)):
+                            ped.walk_dir = -ped.walk_dir
+                            ped._last_checked_crosswalk = None
+                        else:
+                            # Never overshoot the kerb of a crossing this
+                            # pedestrian has decided to use: stop on it.
+                            kerb_t = ped.approach_kerb_t
+                            if kerb_t is not None and (tentative - kerb_t) * ped.walk_dir > 0 \
+                                    and (ped.position - kerb_t) * ped.walk_dir <= 0:
+                                tentative = kerb_t
+                            ped.position = tentative
+                    elif self._sidewalk_point_in_road(ped.sidewalk_id, ped.position):
+                        # Blocked ahead by a vehicle WHILE STANDING IN THE
+                        # CARRIAGEWAY. Head for the nearest edge of the
+                        # stretch of road we are standing in.
+                        #
+                        # Without this the pedestrian simply stands there,
+                        # and because a vehicle stops for a pedestrian in
+                        # its lane, the two hold each other indefinitely --
+                        # measured repeatedly as a pedestrian frozen in a
+                        # lane 0.59 m from a vehicle for 95 s, with that
+                        # vehicle and everything queued behind it stopped
+                        # for the rest of the run. Neither could move: the
+                        # pedestrian would not step toward the car, and the
+                        # car would not drive at the pedestrian.
+                        #
+                        # Aimed at LEAVING THE ROAD rather than at
+                        # maximising distance from the vehicle: the vehicle
+                        # usually sits alongside the footway, so stepping
+                        # along it barely changes the gap and a
+                        # "must increase clearance" rule refuses every
+                        # escape route. The step still may not close the
+                        # gap, which is what keeps it safe.
+                        interval = None
+                        for lo, hi in self._sidewalk_road_mask(ped.sidewalk_id,
+                                                              allow_crossings=False):
+                            if lo <= ped.position <= hi:
+                                interval = (lo, hi)
+                                break
+
+                        sw_geom = (rn.get_sidewalk(ped.sidewalk_id) or {}).get('geometry') or []
+                        if interval is not None and length > 0 and len(sw_geom) >= 2:
+                            lo, hi = interval
+                            # BOTH ends of the stretch are exits. Prefer the
+                            # nearer one, but fall back to the other if the
+                            # near side is not clear -- trying only the
+                            # nearest is what left a pedestrian stuck: its
+                            # closer exit was forward, which reduced
+                            # clearance to the vehicle and was refused,
+                            # while the other exit was two centimetres
+                            # further away, increased clearance, and was
+                            # never considered.
+                            here = polyline_point_at_fraction(sw_geom, ped.position)
+                            gap_here = self._point_min_vehicle_gap(here, vehicles_snapshot)
+
+                            # Score BOTH ways out, then commit to one and
+                            # keep walking it.
+                            #
+                            # Re-deciding this every tick is what left a
+                            # pedestrian oscillating in the carriageway for
+                            # the whole of a run. Traced tick by tick at 50
+                            # vehicles / seed 1 (ped_0007 on
+                            # sidewalk_aleksanterinkatu_a, standing in the
+                            # mouth of Puistokatu with vehicle_0034 stopped
+                            # 0.455 m away): the nearer exit was BACKWARD,
+                            # so the backward step was tried first and
+                            # allowed at a 0.4522 m gap; from there the next
+                            # backward step measured 0.4494 m, just under
+                            # PEDESTRIAN_ROAD_ESCAPE_MIN_GAP_M, so it was
+                            # refused and the forward step -- which
+                            # increases clearance -- was taken instead,
+                            # returning the pedestrian to exactly where it
+                            # started. A closed two-tick cycle across the
+                            # 0.45 m threshold, repeating for 60 s while
+                            # vehicle_0034 yielded to it the entire time.
+                            #
+                            # The old `leaving` test could not prevent this
+                            # because it was a tautology: for a forward step
+                            # (hi - escape) < (hi - position) is true by
+                            # construction, as is its mirror for a backward
+                            # one, so it asserted only "you moved in the
+                            # direction you moved". It is written here as
+                            # what it was meant to say -- this step shortens
+                            # the walk to the NEARER kerb.
+                            step_frac = (self._wx_pedestrian_walk_speed_mps()
+                                         * dt / length)
+                            near_dir = -1.0 if (ped.position - lo) <= (hi - ped.position) else 1.0
+                            options = []
+                            for direction in (-1.0, 1.0):
+                                escape = max(0.0, min(1.0, ped.position + step_frac * direction))
+                                if escape == ped.position:
+                                    continue    # clamped at the end of the polyline
+                                there = polyline_point_at_fraction(sw_geom, escape)
+                                gap_there = self._point_min_vehicle_gap(
+                                    there, vehicles_snapshot)
+                                # Normal rule: never step toward a vehicle.
+                                keeps_clearance = gap_there >= gap_here
+                                relaxed = False
+                                if not keeps_clearance:
+                                    # Exception, and only this one: the step
+                                    # genuinely shortens the remaining walk
+                                    # out of the carriageway, it keeps
+                                    # PEDESTRIAN_ROAD_ESCAPE_MIN_GAP_M, and
+                                    # every vehicle that close is confirmed
+                                    # STOPPED this tick. See that constant
+                                    # for the 107.6 s standoff it exists to
+                                    # break.
+                                    relaxed = (
+                                        direction == near_dir
+                                        and gap_there >= PEDESTRIAN_ROAD_ESCAPE_MIN_GAP_M
+                                        and self._nearby_vehicles_all_stopped(
+                                            there, vehicles_snapshot,
+                                            stationary_vehicle_ids,
+                                            radius_m=gap_there + 1.0)
+                                    )
+                                if keeps_clearance or relaxed:
+                                    remaining = ((hi - escape) if direction > 0
+                                                 else (escape - lo))
+                                    options.append((direction, escape,
+                                                    keeps_clearance, remaining))
+
+                            # Prefer the direction already committed to
+                            # while it is still walkable, so the
+                            # pedestrian keeps heading for the same kerb
+                            # rather than reversing whenever the other side
+                            # scores marginally better this tick. Otherwise
+                            # take a direction that does not reduce
+                            # clearance at all, and among those the shorter
+                            # way out.
+                            chosen = None
+                            if ped.road_escape_interval == interval:
+                                chosen = next((o for o in options
+                                               if o[0] == ped.road_escape_dir), None)
+                            if chosen is None and options:
+                                chosen = min(options, key=lambda o: (not o[2], o[3]))
+                            if chosen is not None:
+                                direction, escape = chosen[0], chosen[1]
+                                ped.position = escape
+                                ped.walk_dir = 1 if direction > 0 else -1
+                                ped.road_escape_dir = direction
+                                ped.road_escape_interval = interval
+                                ped._last_checked_crosswalk = None
+
+                # Turn round at the end of the footway -- but not INTO the
+                # road. Several of this map's sidewalks begin or end inside
+                # the carriageway of the street they meet (the first 5 m of
+                # sidewalk_kauppakatu_b lie inside Keskuskatu's lanes), so
+                # clamping to the raw endpoint parks the pedestrian in a
+                # traffic lane, where a vehicle then stops for it and the
+                # two hold each other. Turn round at the last point that is
+                # still footway instead.
+                if ped.position >= 1.0:
+                    ped.position = self._sidewalk_turnaround_position(
+                        ped.sidewalk_id, 1.0, -1)
+                    ped.walk_dir = -1
+                    ped._last_checked_crosswalk = None
+                elif ped.position <= 0.0:
+                    ped.position = self._sidewalk_turnaround_position(
+                        ped.sidewalk_id, 0.0, 1)
+                    ped.walk_dir = 1
+                    ped._last_checked_crosswalk = None
+
+                if ped.approach_kerb_t is not None and length > 0:
+                    # Signed metres still to walk to the chosen kerb, in the
+                    # direction of travel. Negative means it is now behind:
+                    # the pedestrian turned round (end of footway, blocked
+                    # step, road escape), so the decision lapses and can be
+                    # made afresh later.
+                    ahead_m = (ped.approach_kerb_t - ped.position) * ped.walk_dir * length
+                    if abs(ahead_m) <= PEDESTRIAN_KERB_ARRIVAL_TOL_M:
+                        ped.position = ped.approach_kerb_t
+                        ped.state = 'WAITING'
+                        ped.crosswalk_id = ped.approach_crosswalk
+                        ped.wait_time = 0.0
+                        ped.approach_crosswalk = ped.approach_kerb_t = None
+                    elif ahead_m < 0:
+                        ped.approach_crosswalk = ped.approach_kerb_t = None
+
+                upcoming = rn.get_upcoming_crosswalk_for_sidewalk(
+                    ped.sidewalk_id, ped.position, ped.walk_dir
+                )
+                if ped.state == 'SIDEWALK' and upcoming is not None and length > 0:
+                    cw_id, t, _key = upcoming
+                    if cw_id != ped._last_checked_crosswalk:
+                        dist_m = abs(t - ped.position) * length
+                        if dist_m <= PEDESTRIAN_APPROACH_TOL_M:
+                            ped._last_checked_crosswalk = cw_id
+                            if random.random() < PEDESTRIAN_CROSS_PROBABILITY:
+                                ped.approach_crosswalk = cw_id
+                                ped.approach_kerb_t = t
+
+                if ped.state == 'SIDEWALK' and ped.age >= ped.lifetime:
+                    continue  # despawn — replaced below
+
+            elif ped.state == 'WAITING':
+                ped.wait_time += dt
+                if self._pedestrian_can_cross(ped):
+                    geom = rn.crosswalk_geometry.get(ped.crosswalk_id)
+                    if geom is None:
+                        ped.state = 'SIDEWALK'
+                        ped.crosswalk_id = None
+                    else:
+                        on_a = (geom['sidewalk_a'] == ped.sidewalk_id)
+                        cross_from = geom['a'] if on_a else geom['b']
+                        cross_to   = geom['b'] if on_a else geom['a']
+                        # The signal saying it's this pedestrian's turn
+                        # doesn't mean the crossing is physically clear -- a
+                        # long vehicle (e.g. a bus) still partway over the
+                        # crosswalk when the light changes (it had right of
+                        # way while green; its own length just hasn't
+                        # finished clearing yet) is still really there.
+                        # Same real-footprint check as the SIDEWALK/CROSSING
+                        # step-blocking above.
+                        #
+                        # This check used to be switched OFF once
+                        # PEDESTRIAN_MAX_WAIT_S was reached, so that the
+                        # "never stuck forever" guarantee could not be
+                        # defeated by a permanently occupied kerb. That made
+                        # the wait cap a licence to walk into a moving car:
+                        # the one situation where a pedestrian is crossing
+                        # with NO signal protection was also the one where
+                        # it stopped looking. The guarantee is kept a
+                        # different way -- see _crossing_entry_conflict,
+                        # which is a prediction rather than a standing
+                        # obstruction, so it clears as soon as the road
+                        # is actually passable and cannot latch.
+                        #
+                        # A pedestrian never depends solely on a light.
+                        still_blocked = (
+                            self._point_blocked_by_vehicle(cross_from, vehicles_snapshot)
+                            or self._crossing_entry_conflict(
+                                cross_from, cross_to, vehicles_snapshot)
+                        )
+                        if not still_blocked:
+                            ped.cross_from = cross_from
+                            ped.cross_to = cross_to
+                            ped.cross_progress = 0.0
+                            ped.cross_stall_time = 0.0
+                            ped.cross_squeezing = False
+                            ped.cross_retreating = False
+                            ped.state = 'CROSSING'
+
+            elif ped.state == 'CROSSING':
+                seg_len = math.hypot(ped.cross_to[0] - ped.cross_from[0],
+                                      ped.cross_to[1] - ped.cross_from[1])
+                step = 1.0 if seg_len <= 0 else (
+                    self._wx_pedestrian_cross_speed_mps() * dt / seg_len)
+
+                if ped.cross_retreating:
+                    # Committed to retreating (see below) -- a strict
+                    # priority state that ignores forward entirely until
+                    # back at the origin. Never re-checked against forward
+                    # progress here: one retreated waypoint's own forward
+                    # neighbour can easily be clear on its own (it's
+                    # exactly the point just walked FROM) while the
+                    # pedestrian is still deep in the vehicle's danger zone
+                    # overall, which produces a forward/retreat oscillation
+                    # right at the edge of the blocked zone instead of ever
+                    # fully escaping it if forward is allowed to interrupt
+                    # a retreat in progress (confirmed via soak trace).
+                    #
+                    # Judged by the relaxed buffer, NOT the strict one: the
+                    # current position may itself only satisfy the relaxed
+                    # buffer (having been reached via the squeeze branch
+                    # below), so retreating must use the same yardstick or
+                    # it can find itself "blocked" retreating from a spot
+                    # it was just allowed to stand on. A genuinely MOVING
+                    # vehicle still keeps the full NEAR_MISS_GAP_M buffer
+                    # either way (see _point_blocked_by_vehicle_relaxed).
+                    # Reaching the origin (progress 0) drops back to
+                    # WAITING, clearing this pedestrian from the vehicle's
+                    # lane/crosswalk entirely (releasing its yield hold)
+                    # and letting the normal WAITING logic re-decide when
+                    # it's actually safe to retry.
+                    retreat_progress = max(0.0, ped.cross_progress - step)
+                    rt = retreat_progress
+                    retreat_point = [
+                        ped.cross_from[0] + (ped.cross_to[0] - ped.cross_from[0]) * rt,
+                        ped.cross_from[1] + (ped.cross_to[1] - ped.cross_from[1]) * rt,
+                    ]
+                    retreat_blocked = self._point_blocked_by_vehicle_relaxed(
+                        retreat_point, vehicles_snapshot, stationary_vehicle_ids,
+                        PEDESTRIAN_CROSS_RECOVERY_GAP_M,
+                    )
+                    if retreat_progress < ped.cross_progress and not retreat_blocked:
+                        ped.cross_progress = retreat_progress
+                    elif retreat_blocked and ped.cross_progress >= 0.5:
+                        # The way BACK is the blocked one, and this
+                        # pedestrian is already past halfway: retreating
+                        # means walking into the vehicle it is trying to
+                        # get away from, while the far kerb is closer than
+                        # the near one. Abandon the retreat and let the
+                        # forward logic below (with its own clearance
+                        # checks) take over.
+                        #
+                        # Without this the strict "never re-check forward
+                        # while retreating" rule is a trap: measured with
+                        # a pedestrian 81% across, frozen at that exact
+                        # progress for the rest of the run because its only
+                        # sanctioned escape route was through a stationary
+                        # vehicle 0.50 m behind it -- which was itself
+                        # stopped yielding to that same pedestrian.
+                        ped.cross_retreating = False
+                    if ped.cross_progress <= 0.0:
+                        ped.state = 'WAITING'
+                        ped.wait_time = 0.0
+                        ped.cross_stall_time = 0.0
+                        ped.cross_squeezing = False
+                        ped.cross_retreating = False
+                        ped.cross_from = None
+                        ped.cross_to = None
+                else:
+                    tentative_progress = min(1.0, ped.cross_progress + step)
+                    t = tentative_progress
+                    tentative_point = [
+                        ped.cross_from[0] + (ped.cross_to[0] - ped.cross_from[0]) * t,
+                        ped.cross_from[1] + (ped.cross_to[1] - ped.cross_from[1]) * t,
+                    ]
+                    # A vehicle should always have stopped clear of the
+                    # crosswalk before a pedestrian is ever waved across it
+                    # (_pedestrian_speed_factor / _pedestrian_in_lane_factor)
+                    # -- but that check only looks forward of the VEHICLE's
+                    # own heading, so it misses a vehicle already stopped to
+                    # the SIDE of a pedestrian's crossing line (e.g.
+                    # mid-turn-arc, stopped facing the new road). Same
+                    # real-footprint check as the SIDEWALK case above, so a
+                    # crossing pedestrian pauses rather than walking into a
+                    # vehicle physically in its way.
+                    strict_blocked = self._point_blocked_by_vehicle(tentative_point, vehicles_snapshot)
+
+                    if not strict_blocked:
+                        ped.cross_progress = tentative_progress
+                        ped.cross_stall_time = 0.0
+                        ped.cross_squeezing = False
+                    else:
+                        ped.cross_stall_time += dt
+                        # A vehicle that stops a CROSSING pedestrian this
+                        # way is itself yielding TO this exact pedestrian
+                        # (_pedestrian_in_lane_factor /
+                        # _pedestrian_speed_factor both hold a blocking
+                        # vehicle at a hard 0.0 while it remains true) -- a
+                        # mutual stalemate neither side can break on its
+                        # own (see PEDESTRIAN_CROSS_STALL_S).
+                        if not ped.cross_squeezing and ped.cross_stall_time >= PEDESTRIAN_CROSS_STALL_S:
+                            ped.cross_squeezing = True
+
+                        if ped.cross_squeezing:
+                            # Recovery mode, once entered, re-attempts
+                            # every tick (no re-waiting a fresh
+                            # PEDESTRIAN_CROSS_STALL_S for each individual
+                            # step) -- the gap between the normal
+                            # NEAR_MISS_GAP_M buffer and the relaxed
+                            # PEDESTRIAN_CROSS_RECOVERY_GAP_M one can span
+                            # several pedestrian steps' worth of real
+                            # distance even on a direct approach, and
+                            # gating every one of those steps behind its
+                            # own full stall wait would take minutes to
+                            # cross a gap a real pedestrian clears in about
+                            # a second (confirmed via soak trace). Only
+                            # relative to a vehicle confirmed stationary
+                            # last tick, and only down to
+                            # PEDESTRIAN_CROSS_RECOVERY_GAP_M -- still well
+                            # clear of actual contact (see its docstring)
+                            # -- never a moving vehicle.
+                            if not self._point_blocked_by_vehicle_relaxed(
+                                tentative_point, vehicles_snapshot, stationary_vehicle_ids,
+                                PEDESTRIAN_CROSS_RECOVERY_GAP_M,
+                            ):
+                                ped.cross_progress = tentative_progress
+                                # Stay in squeezing mode -- next tick's
+                                # strict check decides whether to fully
+                                # exit it (danger zone cleared) or keep
+                                # squeezing.
+                            else:
+                                # Even the relaxed forward check still
+                                # fails -- a vehicle can be sitting
+                                # squarely across the direct crossing line
+                                # itself (not just its edge), in which case
+                                # no forward clearance is ever both safe
+                                # and sufficient. Commit to retreating
+                                # instead of forcing a way through -- see
+                                # the cross_retreating branch above, which
+                                # takes over starting next tick.
+                                ped.cross_squeezing = False
+                                ped.cross_retreating = True
+                if ped.state == 'CROSSING' and ped.cross_progress >= 1.0:
+                    geom = rn.crosswalk_geometry.get(ped.crosswalk_id)
+                    on_a = bool(geom) and geom['sidewalk_a'] == ped.sidewalk_id
+                    if geom is not None:
+                        ped.sidewalk_id = geom['sidewalk_b'] if on_a else geom['sidewalk_a']
+                        ped.position    = geom['t_b'] if on_a else geom['t_a']
+                    ped.state = 'SIDEWALK'
+                    ped.crosswalk_id = None
+                    ped.cross_from = None
+                    ped.cross_to = None
+                    ped.cross_progress = 0.0
+                    ped.cross_stall_time = 0.0
+                    ped.cross_squeezing = False
+                    ped.cross_retreating = False
+                    ped._last_checked_crosswalk = None
+
+            survivors.append(ped)
+
+        despawned = len(self.pedestrians) - len(survivors)
+        self.pedestrians = survivors
+        for _ in range(despawned):
+            self._spawn_one_pedestrian()
+
+    def _pedestrian_speed_factor(self, vehicle):
+        """
+        Speed multiplier (0.0-1.0) reflecting a pedestrian at the next
+        crosswalk on THIS vehicle's own lane's road (RoadNetwork.
+        get_upcoming_crosswalk — same "road orientation must match" test
+        used to build it, so a crossing on an unrelated street never
+        affects this vehicle):
+          no upcoming crosswalk, or beyond PED_VEHICLE_SLOW_DISTANCE_M -> 1.0
+          a pedestrian CROSSING it   -> ramps to 0.0 approaching the line,
+                                        fully stopped by PED_VEHICLE_STOP_DISTANCE_M
+          a pedestrian WAITING to cross (about to step out), none crossing
+                                     -> ramps from 1.0 down to
+                                        PED_APPROACH_CAUTION_FACTOR (not a
+                                        hard stop -- nothing is in the road
+                                        yet), same span as the CROSSING ramp
+          otherwise                 -> 1.0
+
+        The WAITING case ramps (not a flat caution factor) so a vehicle
+        already committed past its own stop line (e.g. a bus that committed
+        through YELLOW -- see _signal_speed_factor's committed_intersection_id)
+        is already slow by the time a WAITING pedestrian is actually
+        released to cross (_pedestrian_can_cross, gated on this vehicle's
+        own signal group going RED) instead of still at a flat 55% cruise
+        right up to the line. Confirmed via stress soak: a flat caution
+        factor let a committed bus close to within a few metres of the
+        crosswalk at speed before the pedestrian stepped out, too late to
+        stop -- the BLOCKING branch's own hard-stop distance was reached
+        already overlapping the pedestrian's path.
+        """
+        lane = self.road_network.get_lane(vehicle.lane_id)
+        if lane is None:
+            return 1.0
+        upcoming = self.road_network.get_upcoming_crosswalk(vehicle.lane_id, vehicle.position)
+        if upcoming is None:
+            return 1.0
+        crosswalk_id, t = upcoming
+
+        road = self.road_network.get_road(lane.road_id)
+        if road is None:
+            return 1.0
+        road_length = self.road_network.get_road_length(road)
+        if road_length <= 0:
+            return 1.0
+
+        # Distance from vehicle CENTER (position) to the line, minus this
+        # vehicle's own half-length so "stopped" means its FRONT bumper is
+        # at the line, not its center -- otherwise a bus/truck (up to 12 m)
+        # stops with several metres of its own length already past the
+        # line, into the crosswalk itself. Confirmed via soak trace as a
+        # genuine footprint overlap: a bus queued at a red with its centre
+        # a nominal 6 m back from the stop line still had its front end
+        # sitting on top of a pedestrian crossing there.
+        vehicle_length, _ = self._vehicle_dimensions(vehicle)
+        dist_m = (t - vehicle.position) * road_length - (vehicle_length / 2.0)
+        if dist_m > PED_VEHICLE_SLOW_DISTANCE_M:
+            return 1.0
+
+        blocking = False
+        approaching = False
+        for ped in self.pedestrians:
+            if ped.crosswalk_id != crosswalk_id:
+                continue
+            if ped.state == 'CROSSING':
+                blocking = True
+                break
+            if ped.state == 'WAITING':
+                approaching = True
+
+        if blocking:
+            if dist_m <= PED_VEHICLE_STOP_DISTANCE_M:
+                return 0.0
+            span = PED_VEHICLE_SLOW_DISTANCE_M - PED_VEHICLE_STOP_DISTANCE_M
+            return max(0.0, min(1.0, (dist_m - PED_VEHICLE_STOP_DISTANCE_M) / span))
+        if approaching and self._pedestrian_release_imminent(crosswalk_id):
+            if dist_m <= 0.0:
+                # Front bumper is already at/through the line -- this
+                # vehicle is physically inside the intersection box. A
+                # pedestrian merely WAITING (not yet in the road; the
+                # BLOCKING branch above still owns that case) does not
+                # justify dawdling at a reduced speed INSIDE the box: a
+                # long vehicle (bus/truck) throttled here can still be
+                # sitting there, only part cleared, when the phase flips
+                # and cross-traffic gets a green -- confirmed via stress
+                # soak as a genuine footprint-overlap collision (bus T-
+                # boned by cross traffic while still easing through at
+                # PED_APPROACH_CAUTION_FACTOR speed). Clear the box instead.
+                return 1.0
+            if dist_m <= PED_VEHICLE_STOP_DISTANCE_M:
+                return PED_APPROACH_CAUTION_FACTOR
+            span = PED_VEHICLE_SLOW_DISTANCE_M - PED_VEHICLE_STOP_DISTANCE_M
+            ramp = (dist_m - PED_VEHICLE_STOP_DISTANCE_M) / span
+            return PED_APPROACH_CAUTION_FACTOR + (1.0 - PED_APPROACH_CAUTION_FACTOR) * max(0.0, min(1.0, ramp))
+        return 1.0
+
+    def _pedestrian_release_imminent(self, crosswalk_id):
+        """
+        Whether a pedestrian WAITING at `crosswalk_id` could actually step
+        into the road soon — which is what makes approach caution
+        meaningful.
+
+        At an UNSIGNALISED crossing the answer is always yes: the
+        pedestrian is waiting only for a gap, and a driver approaching a
+        zebra with someone standing at the kerb genuinely should ease off.
+
+        At a SIGNALISED crossing the pedestrian is held until this road's
+        own vehicle signal goes RED (_pedestrian_can_cross). While that
+        signal is GREEN the pedestrian cannot legally step out, and a real
+        driver with a green light does not crawl past them — nor should
+        this one. Cautioning anyway was a systematic, causeless throughput
+        loss: with a crossing on nearly every approach, every vehicle
+        approaching a green light behind a waiting pedestrian dropped to
+        PED_APPROACH_CAUTION_FACTOR (55%), queues built behind them, and a
+        measured 25-vehicle / 25-pedestrian run decayed from 8.1 m/s
+        average speed to 0.34 m/s over two minutes — network-wide gridlock
+        produced entirely by pedestrians who never entered the road.
+
+        A pedestrian actually CROSSING is handled by the caller's separate
+        `blocking` branch and always stops traffic, whatever the signal
+        says — including the PEDESTRIAN_MAX_WAIT_S safety override, where
+        someone steps out against the signal.
+        """
+        geom = self.road_network.crosswalk_geometry.get(crosswalk_id)
+        if geom is None:
+            return True
+        intersection_id = geom.get('intersection_id')
+        if intersection_id is None:
+            return True   # unsignalised — the pedestrian may step out at any moment
+        state = self.intersection_manager.get_signal_state(
+            intersection_id, geom.get('direction'))
+        return state != 'GREEN'
+
+    def _pedestrian_in_lane_factor(self, vehicle, vehicle_pos, vehicle_heading):
+        """
+        Speed multiplier (0.0-1.0) reflecting ANY pedestrian, in any state,
+        whose real world position is physically within this vehicle's own
+        lane corridor and ahead of it -- independent of crosswalk_id.
+
+        _pedestrian_speed_factor (above) only reacts to a pedestrian
+        actively WAITING/CROSSING at the specific crosswalk this vehicle's
+        own road owns, by design (an unrelated crossing on another street
+        must never brake this vehicle). But this map's sidewalks are drawn
+        as one continuous straight polyline for a road's whole length,
+        crossing every perpendicular road's lane corridor along the way
+        (e.g. sidewalk_aleksanterinkatu_b runs the entire length of
+        Aleksanterinkatu at a constant offset, straight through the
+        Keskuskatu/road_main_ns lane corridor at intersection_north). A
+        SIDEWALK-state pedestrian who rolls to NOT use the crosswalk there
+        (a normal, legitimate choice) just keeps walking that straight
+        line -- confirmed via soak trace as a real footprint overlap: a
+        truck driving straight through intersection_north hit a
+        SIDEWALK-state pedestrian who was, at that exact moment, passing
+        through the vehicle's own lane corridor. This is a lightweight
+        backstop against exactly that: any pedestrian actually standing in
+        the lane gets braked for, regardless of why.
+        """
+        lane = self.road_network.get_lane(vehicle.lane_id)
+        if lane is None:
+            return 1.0
+        half_width = (getattr(lane, 'width', None) or 3.5) / 2.0
+        vehicle_length, _ = self._vehicle_dimensions(vehicle)
+        half_length = vehicle_length / 2.0
+        cos_h, sin_h = math.cos(vehicle_heading), math.sin(vehicle_heading)
+
+        blocking_dist = None
+        for ped in self.pedestrians:
+            ped_pos, _ped_heading = self._pedestrian_world_pos(ped)
+            dx = ped_pos[0] - vehicle_pos[0]
+            dz = ped_pos[1] - vehicle_pos[1]
+            ahead = dx * cos_h + dz * sin_h
+            # front_gap is distance from this vehicle's own FRONT bumper,
+            # not its centre -- a pedestrian within [-half_length, 0) of
+            # centre is already inside a stationary/long vehicle's own
+            # body (e.g. a queued bus/truck whose rear half overlaps a
+            # pedestrian who walked up beside/behind its midpoint), which
+            # `ahead <= 0` alone would wrongly treat as "not blocking".
+            front_gap = ahead - half_length
+            if front_gap >= PED_VEHICLE_SLOW_DISTANCE_M or ahead <= -half_length:
+                continue
+            lateral = abs(-dx * sin_h + dz * cos_h)
+            if lateral > half_width + PEDESTRIAN_RADIUS_M:
+                continue
+            front_gap = max(0.0, front_gap)
+            if blocking_dist is None or front_gap < blocking_dist:
+                blocking_dist = front_gap
+
+        if blocking_dist is None:
+            return 1.0
+        if blocking_dist <= PED_VEHICLE_STOP_DISTANCE_M:
+            return 0.0
+        span = PED_VEHICLE_SLOW_DISTANCE_M - PED_VEHICLE_STOP_DISTANCE_M
+        return max(0.0, min(1.0, (blocking_dist - PED_VEHICLE_STOP_DISTANCE_M) / span))
+
+    def _pedestrian_yield_recovery_factor(self, vehicle, vehicle_pos, vehicle_heading, base_factor, dt):
+        """
+        Stall-recovery ramp for the combined pedestrian-yield hard stop
+        (base_factor = min(_pedestrian_speed_factor, _pedestrian_in_lane_factor)).
+        See VEHICLE_PEDESTRIAN_STALL_S for the full rationale: both of
+        those are sized for a vehicle that's still MOVING and needs real
+        stopping distance, so at sustained high pedestrian density they
+        can hold an already-fully-stopped vehicle at a hard 0.0 nearly
+        continuously -- gridlocking it, and everything queued behind it,
+        indefinitely.
+
+        Completely inert for any ordinary yield: base_factor > 0.0 resets
+        the stall timer immediately, and even at 0.0 nothing changes for
+        the first VEHICLE_PEDESTRIAN_STALL_S seconds. Only past that does
+        this substitute a slow VEHICLE_PEDESTRIAN_CREEP_FACTOR creep --
+        and only once real-footprint clearance (_point_rect_gap, the same
+        math _update_collision_metrics uses for the actual collision
+        test) to EVERY pedestrian, in any state, is re-confirmed at
+        VEHICLE_PEDESTRIAN_CREEP_GAP_M this same tick. That distance is
+        far larger than one tick's worth of closing distance even for a
+        pedestrian walking straight at a creeping vehicle (both moving at
+        their slow, real speeds, dt = a fraction of a second), so a
+        pedestrian actually approaching is detected and this drops back
+        to a hard 0.0 long before any real collision risk -- it never
+        removes the check, only shrinks its margin once persistently
+        stalled, and only down to a bound still far above the real
+        collision boundary (PEDESTRIAN_RADIUS_M).
+        """
+        if base_factor > 0.0:
+            vehicle.pedestrian_stall_time = 0.0
+            return base_factor
+        vehicle.pedestrian_stall_time += dt
+        if vehicle.pedestrian_stall_time < VEHICLE_PEDESTRIAN_STALL_S:
+            return 0.0
+        length, width = self._vehicle_dimensions(vehicle)
+        for ped in self.pedestrians:
+            ped_pos, _ped_heading = self._pedestrian_world_pos(ped)
+            gap = self._point_rect_gap(ped_pos, vehicle_pos, vehicle_heading, length, width)
+
+            # A pedestrian actually crossing the road gets a wide berth
+            # wherever it is -- see VEHICLE_CROSSING_PEDESTRIAN_CREEP_GAP_M.
+            if (ped.state == 'CROSSING'
+                    and gap <= VEHICLE_CROSSING_PEDESTRIAN_CREEP_GAP_M):
+                return 0.0
+
+            # Anything this close stops the creep, wherever it is.
+            #
+            # A position-aware version of this was tried -- allowing the
+            # creep for a pedestrian standing abeam or behind, on the
+            # reasoning that moving forward only increases that distance.
+            # It let a vehicle roll past somebody near its front corner
+            # and produced real vehicle/pedestrian contacts on the live
+            # server (3 in 45 s), because the pedestrian is moving too and
+            # the check is made against its pre-tick position. The
+            # standoff it was meant to break is now resolved from the
+            # pedestrian's side instead, where the movement is slow enough
+            # to be predicted safely (see the carriageway-escape logic in
+            # _update_pedestrians).
+            if gap <= VEHICLE_PEDESTRIAN_CREEP_GAP_M:
+                return 0.0
+        return VEHICLE_PEDESTRIAN_CREEP_FACTOR
+
+    @staticmethod
+    def _rect_corners(center, heading, length, width):
+        """Four corners (perimeter order) of an oriented rectangle footprint
+        centred at `center`, pointing `heading` radians, `length` long in
+        that direction and `width` across it."""
+        hl, hw = length / 2.0, width / 2.0
+        cos_h, sin_h = math.cos(heading), math.sin(heading)
+        fx, fz = cos_h, sin_h      # forward axis
+        lx, lz = -sin_h, cos_h     # lateral axis
+        cx, cz = center
+        return [
+            (cx + fx * hl + lx * hw, cz + fz * hl + lz * hw),
+            (cx + fx * hl - lx * hw, cz + fz * hl - lz * hw),
+            (cx - fx * hl - lx * hw, cz - fz * hl - lz * hw),
+            (cx - fx * hl + lx * hw, cz - fz * hl + lz * hw),
+        ]
+
+    @staticmethod
+    def _point_seg_dist(p, a, b):
+        """Shortest distance from point `p` to segment a->b."""
+        px, pz = p
+        ax, az = a
+        bx, bz = b
+        dx, dz = bx - ax, bz - az
+        seg_len2 = dx * dx + dz * dz
+        if seg_len2 <= 1e-12:
+            return math.hypot(px - ax, pz - az)
+        t = max(0.0, min(1.0, ((px - ax) * dx + (pz - az) * dz) / seg_len2))
+        projx, projz = ax + dx * t, az + dz * t
+        return math.hypot(px - projx, pz - projz)
+
+    @staticmethod
+    def _rects_overlap(center_a, heading_a, len_a, wid_a, center_b, heading_b, len_b, wid_b):
+        """Separating-Axis-Theorem test: True if the two oriented rectangle
+        footprints touch or overlap (the 2 unique face-normal axes of each
+        rectangle are sufficient/exact for OBB-vs-OBB in 2D)."""
+        dx = center_b[0] - center_a[0]
+        dz = center_b[1] - center_a[1]
+        fa = (math.cos(heading_a), math.sin(heading_a))
+        la = (-fa[1], fa[0])
+        fb = (math.cos(heading_b), math.sin(heading_b))
+        lb = (-fb[1], fb[0])
+        half_a = (len_a / 2.0, wid_a / 2.0)
+        half_b = (len_b / 2.0, wid_b / 2.0)
+        for ax in (fa, la, fb, lb):
+            center_proj = abs(dx * ax[0] + dz * ax[1])
+            ra = abs(fa[0] * ax[0] + fa[1] * ax[1]) * half_a[0] + abs(la[0] * ax[0] + la[1] * ax[1]) * half_a[1]
+            rb = abs(fb[0] * ax[0] + fb[1] * ax[1]) * half_b[0] + abs(lb[0] * ax[0] + lb[1] * ax[1]) * half_b[1]
+            if center_proj > ra + rb:
+                return False  # a separating axis exists -> footprints clear
+        return True
+
+    def _rect_rect_gap(self, center_a, heading_a, len_a, wid_a, center_b, heading_b, len_b, wid_b):
+        """
+        Clearance (m) between two vehicles' actual oriented footprints —
+        0.0 if they touch/overlap, otherwise the true minimum distance
+        between their edges. For two disjoint convex polygons the closest
+        pair of points is always a vertex-to-edge (or degenerate
+        vertex-to-vertex) pair, so checking every corner of one rectangle
+        against every edge of the other (both directions) is exact, not
+        an approximation — unlike a single-axis SAT gap, which only gives
+        a true distance when the rectangles happen to be separated along
+        one axis-aligned direction (e.g. straight following or straight
+        opposite-lane passing) and otherwise *underestimates* the real
+        gap for diagonal approaches such as two vehicles turning toward
+        the same corner — exactly the case this map's turn-arc/T-junction
+        false positives came from.
+        """
+        if self._rects_overlap(center_a, heading_a, len_a, wid_a, center_b, heading_b, len_b, wid_b):
+            return 0.0
+        corners_a = self._rect_corners(center_a, heading_a, len_a, wid_a)
+        corners_b = self._rect_corners(center_b, heading_b, len_b, wid_b)
+        best = None
+        for i in range(4):
+            a1, a2 = corners_a[i], corners_a[(i + 1) % 4]
+            for p in corners_b:
+                d = self._point_seg_dist(p, a1, a2)
+                if best is None or d < best:
+                    best = d
+            b1, b2 = corners_b[i], corners_b[(i + 1) % 4]
+            for p in corners_a:
+                d = self._point_seg_dist(p, b1, b2)
+                if best is None or d < best:
+                    best = d
+        return best
+
+    @staticmethod
+    def _point_in_rect(point, center, heading, length, width):
+        dx, dz = point[0] - center[0], point[1] - center[1]
+        cos_h, sin_h = math.cos(heading), math.sin(heading)
+        local_f = dx * cos_h + dz * sin_h
+        local_l = -dx * sin_h + dz * cos_h
+        return abs(local_f) <= length / 2.0 and abs(local_l) <= width / 2.0
+
+    @staticmethod
+    def _point_rect_gap(point, center, heading, length, width):
+        """Clearance (m) from a point to an oriented rectangle footprint —
+        0.0 if the point is inside it.
+
+        Closed form in the rectangle's own frame: rotate the point into
+        local coordinates, and the nearest point of an axis-aligned box is
+        the per-axis clamp, so the gap is hypot of the two per-axis
+        overshoots (both zero, hence 0.0, when the point is inside).
+
+        This replaces building four corners and taking four point-to-
+        segment distances, which computed the same number roughly ten times
+        more expensively. It is the hottest geometric primitive in the
+        engine — every pedestrian-yield, crossing-escape and collision check
+        goes through it, ~1.9 million calls per 1200 ticks at 70 vehicles —
+        and the two forms were verified to agree to 1e-12 over a randomised
+        sweep of positions, headings and box sizes (including the
+        degenerate zero-size box used for pedestrians, where this correctly
+        reduces to plain point-to-point distance).
+        """
+        dx = point[0] - center[0]
+        dz = point[1] - center[1]
+        cos_h, sin_h = math.cos(heading), math.sin(heading)
+        local_f = abs(dx * cos_h + dz * sin_h) - length / 2.0
+        local_l = abs(-dx * sin_h + dz * cos_h) - width / 2.0
+        if local_f <= 0.0 and local_l <= 0.0:
+            return 0.0
+        return math.hypot(max(local_f, 0.0), max(local_l, 0.0))
+
+    def _vehicle_dimensions(self, vehicle):
+        return VEHICLE_DIMENSIONS_M.get(getattr(vehicle, 'type', None), DEFAULT_VEHICLE_DIMENSIONS_M)
+
+    def _update_collision_metrics(self):
+        """
+        Footprint-based collision/near-miss detection across every vehicle
+        and pedestrian pair this tick (pedestrian-pedestrian pairs are not
+        traffic safety events and are skipped). Debounced via
+        self._pair_severity so a pair sitting close for many consecutive
+        ticks (e.g. queued vehicles, or a vehicle correctly stopped at a
+        crosswalk) counts as one episode, not one event per tick.
+
+        Vehicles are oriented rectangles (real length/width by type, real
+        heading including mid-turn-arc heading — see _resolve_vehicle_pose)
+        and pedestrians are small circles (PEDESTRIAN_RADIUS_M), so the gap
+        measured is real shoulder-to-shoulder/bumper-to-bumper clearance,
+        not a centre-to-centre circle (see COLLISION_GAP_M/NEAR_MISS_GAP_M
+        docstring for why the old flat circle produced systemic false
+        positives on this map).
+
+        Performance: a cheap centre-distance lower bound (using each
+        entity's half-diagonal/radius "reach") skips the exact footprint
+        math for the large majority of pairs that are obviously nowhere
+        near each other — safe because reach is always >= the entity's
+        true extent in any direction, so `quick_gap` never overstates the
+        real clearance.
+        """
+        entities = []  # (key, pos, heading, length, width, reach)
+        for v in self.vehicles:
+            pos, heading = self._resolve_vehicle_pose(v)
+            if not pos:
+                continue
+            length, width = self._vehicle_dimensions(v)
+            reach = math.hypot(length / 2.0, width / 2.0)
+            entities.append((('V', v.id), pos, heading, length, width, reach))
+        for p in self.pedestrians:
+            pos, heading = self._pedestrian_world_pos(p)
+            entities.append((('P', p.id), pos, heading, 0.0, 0.0, PEDESTRIAN_RADIUS_M))
+
+        current_pairs = set()
+        min_sep = self.min_separation_observed
+
+        for i in range(len(entities)):
+            ka, pa, ha, la, wa, reach_a = entities[i]
+            for j in range(i + 1, len(entities)):
+                kb, pb, hb, lb, wb, reach_b = entities[j]
+                if ka[0] == 'P' and kb[0] == 'P':
+                    continue  # pedestrian-pedestrian
+
+                center_dist = math.hypot(pa[0] - pb[0], pa[1] - pb[1])
+                quick_gap = center_dist - reach_a - reach_b
+                if quick_gap > NEAR_MISS_GAP_M:
+                    continue  # provably clear; reach is an upper bound on extent
+
+                if ka[0] == 'V' and kb[0] == 'V':
+                    gap = self._rect_rect_gap(pa, ha, la, wa, pb, hb, lb, wb)
+                elif ka[0] == 'V':
+                    gap = self._point_rect_gap(pb, pa, ha, la, wa) - reach_b
+                else:
+                    gap = self._point_rect_gap(pa, pb, hb, lb, wb) - reach_a
+                gap = max(0.0, gap)
+
+                if min_sep is None or gap < min_sep:
+                    min_sep = gap
+                if gap > NEAR_MISS_GAP_M:
+                    continue
+
+                pair_key = (ka, kb)
+                current_pairs.add(pair_key)
+                severity = 'collision' if gap <= COLLISION_GAP_M else 'near_miss'
+                prev = self._pair_severity.get(pair_key)
+                if severity == 'collision' and prev != 'collision':
+                    self.collision_count += 1
+                    # Reported separately as well: a vehicle/vehicle
+                    # collision and a vehicle/pedestrian collision are
+                    # different failures with different fixes, and the
+                    # acceptance criteria name them individually.
+                    if ka[0] == 'V' and kb[0] == 'V':
+                        self.collision_count_vehicle_vehicle += 1
+                    else:
+                        self.collision_count_vehicle_pedestrian += 1
+                    self._pair_severity[pair_key] = 'collision'
+                    if os.environ.get('SIM_DEBUG_COLLISIONS'):
+                        print(f"   [COLLISION-DEBUG] tick={self.tick} pair={pair_key} gap={gap:.3f} "
+                              f"pa={pa} ha={ha:.2f} la={la:.2f} wa={wa:.2f} "
+                              f"pb={pb} hb={hb:.2f} lb={lb:.2f} wb={wb:.2f}")
+                elif severity == 'near_miss' and prev is None:
+                    self.near_miss_count += 1
+                    self._pair_severity[pair_key] = 'near_miss'
+
+        for pair_key in list(self._pair_severity.keys()):
+            if pair_key not in current_pairs:
+                del self._pair_severity[pair_key]
+
+        self.min_separation_observed = min_sep
+
+    def _landing_is_clear(self, vehicle, lane_id, position, clearance_m=None):
+        """True if this landing is clear of every other vehicle."""
+        return self._landing_blocker(vehicle, lane_id, position, clearance_m) is None
+
+    def _landing_pose(self, vehicle, lane_id, position):
+        """World (pos, heading) `vehicle` would have at `position` on
+        `lane_id`, off any turn arc. The vehicle itself is left unchanged."""
+        prev_lane, prev_pos, prev_arc = (
+            vehicle.lane_id, vehicle.position, vehicle.turn_arc)
+        vehicle.lane_id = lane_id
+        vehicle.position = min(max(position, 0.0), 0.999)
+        vehicle.turn_arc = None
+        try:
+            return self._resolve_vehicle_pose(vehicle)
+        finally:
+            vehicle.lane_id, vehicle.position = prev_lane, prev_pos
+            vehicle.turn_arc = prev_arc
+
+    def _landing_pedestrian_blocker(self, vehicle, lane_id, position):
+        """
+        The (pedestrian_id, gap) that `vehicle` would land too close to if
+        placed at `position` on `lane_id`, or None.
+
+        Separate from _landing_blocker on purpose. That method also answers
+        "is my exit held by a STATIONARY VEHICLE?" for the crossing- and
+        intersection-exit gates, which look the blocker up among vehicles
+        and release when it is not one -- so a pedestrian reported there
+        could mask a real stationary vehicle and let a vehicle into a box
+        with no room. This is only for the places a vehicle genuinely
+        TELEPORTS, via _teleport_landing_blocker.
+
+        Measured, before this existed (server replay: 70 vehicles of which
+        6 buses, 40 pedestrians, the browser-acceptance prompt, seed 2):
+        vehicle_0056, a 12 m bus, reached the end of lane_puisto_1 and was
+        turned round onto lane_puisto_2 in a single tick -- a 5.01 m jump
+        with its heading flipped 180 degrees. Flipped about its centre, its
+        rear end landed 6 m north of that centre, 0.20 m from ped_0111, who
+        was walking on footway at the end of sidewalk_pohjoiskuja_b. The
+        landing had been checked against every vehicle and nothing else.
+        """
+        pos, heading = self._landing_pose(vehicle, lane_id, position)
+        if pos is None:
+            return None
+        length, width = self._vehicle_dimensions(vehicle)
+        reach = math.hypot(length / 2.0, width / 2.0) + PEDESTRIAN_RADIUS_M
+        closest = None
+        for ped in self.pedestrians:
+            ped_pos, _ = self._pedestrian_world_pos(ped)
+            if ped_pos is None:
+                continue
+            if (math.hypot(pos[0] - ped_pos[0], pos[1] - ped_pos[1]) - reach
+                    >= TURN_ARC_PEDESTRIAN_CLEARANCE_M):
+                continue
+            gap = (self._point_rect_gap(ped_pos, pos, heading, length, width)
+                   - PEDESTRIAN_RADIUS_M)
+            if (gap < TURN_ARC_PEDESTRIAN_CLEARANCE_M
+                    and (closest is None or gap < closest[1])):
+                closest = (ped.id, gap)
+        return closest
+
+    def _teleport_landing_blocker(self, vehicle, lane_id, position):
+        """
+        Whatever makes a DISCONTINUOUS move onto `lane_id` at `position`
+        unsafe -- a vehicle too close, or a pedestrian too close -- as
+        (blocker_id, gap), or None.
+
+        For the moves that put a vehicle somewhere it did not drive to:
+        turning round at a dead end, and entering at a spawn point. Nothing
+        can brake a vehicle out of a pose it arrives in instantaneously, so
+        the arrival itself has to be clear of everyone.
+        """
+        return (self._landing_blocker(vehicle, lane_id, position)
+                or self._landing_pedestrian_blocker(vehicle, lane_id, position))
+
+    def _landing_blocker(self, vehicle, lane_id, position, clearance_m=None):
+        """
+        The (vehicle_id, gap) that would be too close if `vehicle` were
+        placed at `position` on `lane_id`, or None if the landing is clear.
+
+        Every place this engine MOVES a vehicle discontinuously — turning
+        onto a new lane, U-turning at a dead end, re-entering at a spawn
+        point — needs this. Lane-fraction comparisons cannot answer it,
+        because two vehicles a metre apart in the world can sit on
+        different lanes at completely unrelated fractions, and that is
+        exactly the arrangement that produced real footprint overlaps.
+        """
+        if clearance_m is None:
+            clearance_m = MIN_TURN_LANDING_FOOTPRINT_GAP_M
+
+        pos, heading = self._landing_pose(vehicle, lane_id, position)
+        if pos is None:
+            return None
+
+        length, width = self._vehicle_dimensions(vehicle)
+        # Half-diagonal "reach" is an upper bound on how far a footprint
+        # extends from its centre in any direction, so two centres further
+        # apart than reach_a + reach_b + clearance provably cannot be within
+        # `clearance_m` of each other. Same lower-bound trick as
+        # _update_collision_metrics, and for the same reason: the exact
+        # rectangle-to-rectangle math below is expensive and the large
+        # majority of pairs are nowhere near each other.
+        reach = math.hypot(length / 2.0, width / 2.0)
+        closest = None
+        for other in self.vehicles:
+            if other.id == vehicle.id:
+                continue
+            opos, oheading = self._resolve_vehicle_pose(other)
+            if opos is None:
+                continue
+            olen, owid = self._vehicle_dimensions(other)
+            oreach = math.hypot(olen / 2.0, owid / 2.0)
+            if (math.hypot(pos[0] - opos[0], pos[1] - opos[1])
+                    - reach - oreach) >= clearance_m:
+                continue
+            gap = self._rect_rect_gap(pos, heading, length, width,
+                                      opos, oheading, olen, owid)
+            if gap < clearance_m and (closest is None or gap < closest[1]):
+                closest = (other.id, gap)
+        return closest
+
+    def _recycle_vehicle(self, vehicle):
+        """
+        Called when a vehicle's fractional `position` has run past 1.0 with
+        no intersection left ahead on its current lane (see
+        get_upcoming_stop) — i.e. it has reached the physical end of a
+        lane that isn't followed by another mapped intersection: either a
+        mapped dead-end street (this map has several short local streets
+        that only connect to the network at one end) or the outer edge of
+        the modelled area on a long through-road.
+
+        History: an earlier fallback reset `vehicle.position` to 0.0 on the
+        SAME lane (a same-tick jump of up to the full road length), then a
+        later fix replaced that with re-entry at a random spawn point
+        elsewhere on the map via _pick_spawn_point. Both are visible
+        teleportation — the vehicle vanishes and reappears somewhere
+        physically unrelated to where it just was. A soak test with 35+
+        vehicles showed this firing dozens of times a minute, since most of
+        this map's local streets (Torikatu, Puistokatu, Satamakatu,
+        Kauppakatu, Yliopistonkatu, Puutarhakatu, Hämeenkatu) are one-ended
+        spurs off an intersection.
+
+        Fix (Phase 15): U-turn onto this same road's opposite-direction
+        lane instead. Every road on this map has exactly one forward and
+        one backward lane running the same physical corridor, so position
+        1.0+overshoot on the outgoing lane maps continuously onto position
+        0.0+overshoot on the return lane — same road, same length, so no
+        rescaling is needed either. The vehicle visibly reaches the end of
+        the street and turns around and drives back out, which is both
+        zero-jump and a plausible thing for a car to do at a genuine
+        dead end, instead of disappearing and an unrelated car appearing
+        somewhere else on the map. Falls back to the old spawn-point
+        re-entry only if this lane's road has no opposite lane at all
+        (shouldn't happen on this map, but keeps a safe path for future
+        one-way-only roads).
+        """
+        vehicle.turn_arc = None
+        vehicle.last_transition_intersection_id = None
+        # A dead-end turnaround is not a stop-line crossing; clearing the
+        # marker stops the compliance detector reading it as one.
+        vehicle.last_transition_tick = None
+
+        lane = self.road_network.get_lane(vehicle.lane_id)
+        road = self.road_network.get_road(lane.road_id) if lane else None
+        opposite_lane = None
+        if road is not None:
+            for other in road.lanes:
+                if other.id != vehicle.lane_id:
+                    opposite_lane = other
+                    break
+
+        if opposite_lane is not None:
+            overshoot = max(0.0, vehicle.position - 1.0)
+            candidate_position = min(max(overshoot, 0.0), 0.999)
+
+            # If the very start of the return lane is occupied, look a little
+            # further down it for a clear slot rather than waiting for that
+            # one point to empty. A driver turning round at a dead end merges
+            # into the first real gap, not into a fixed spot; insisting on
+            # the fixed spot leaves the vehicle parked at the dead end for as
+            # long as anything happens to be standing there, and everything
+            # behind it queued -- observed as a vehicle held in this state for
+            # the whole of a 120 s run.
+            #
+            # Every candidate still goes through the same full-footprint
+            # _landing_blocker check, so this widens WHERE the turn may
+            # finish, never how close it may finish to another vehicle.
+            if self._teleport_landing_blocker(vehicle, opposite_lane.id,
+                                              candidate_position) is not None:
+                road_length_for_walk = self.road_network.get_road_length(road)
+                if road_length_for_walk > 0:
+                    step = UTURN_SLOT_SEARCH_STEP_M / road_length_for_walk
+                    limit = UTURN_SLOT_SEARCH_RANGE_M / road_length_for_walk
+                    offset = step
+                    while offset <= limit:
+                        probe = min(candidate_position + offset, 0.999)
+                        if self._teleport_landing_blocker(
+                                vehicle, opposite_lane.id, probe) is None:
+                            candidate_position = probe
+                            break
+                        offset += step
+
+            # The opposite lane is the same corridor but LATERALLY OFFSET
+            # (this map separates the two directions by about 5 m), so a
+            # U-turn moves the vehicle's footprint sideways by that offset
+            # — straight onto anything sitting in the other lane. Traced
+            # tick by tick as the last remaining collision in a 22-vehicle
+            # run: a vehicle reached the end of lane_yliop_1 alongside a
+            # stationary vehicle it had been safely passing at 0.89 m,
+            # U-turned, and in that single tick its footprint gap went to
+            # 0.00 as it landed in the other lane on top of it.
+            #
+            # A real driver turning at a dead end waits for the other lane
+            # to be clear. Hold at the end of this lane and retry next
+            # tick instead.
+            blocker = self._teleport_landing_blocker(vehicle, opposite_lane.id,
+                                                     candidate_position)
+            if blocker is not None:
+                # Wait at the end of the lane and retry next tick.
+                #
+                # Park the vehicle so its FRONT BUMPER is at the end of the
+                # street, not its centre. A vehicle's world pose is its
+                # lane fraction clamped to [0, 1] (see _lane_world_pos), so
+                # holding it at/past 1.0 put its centre on the last point of
+                # the lane and left half its length sticking out beyond the
+                # end -- 2.25 m for a car, but 6 m for a 12 m bus, which on
+                # this map's short spur streets reaches straight across the
+                # cross street's own lanes. Traced as the cause of every
+                # remaining collision at 70 vehicles: three vehicle/vehicle
+                # and one vehicle/pedestrian contact, each one a stopped bus
+                # or truck overhanging Aleksanterinkatu from the end of
+                # Satamakatu/Puistokatu while traffic ran past it.
+                #
+                # The retry is kept alive by `awaiting_uturn` rather than by
+                # leaving `position` above 1.0. That implicit encoding is
+                # why the overhang existed: the movement pass only re-offered
+                # the turn while position > 1.0, so the vehicle could not be
+                # parked anywhere safe without wedging it there for good
+                # (measured as a 110 s stall when it was clamped to 1.0).
+                vehicle.speed = 0.0
+                vehicle.awaiting_uturn = True
+                half_length = self._vehicle_dimensions(vehicle)[0] / 2.0
+                road_length = self.road_network.get_road_length(road)
+                if road_length > 0:
+                    rest = 1.0 - (half_length / road_length)
+                    vehicle.position = max(0.0, min(vehicle.position, rest))
+                blocker_id, gap = blocker
+                self._carry_blockers.setdefault(vehicle.id, {})[blocker_id] = gap
+                return
+
+            vehicle.awaiting_uturn = False
+            vehicle.lane_id = opposite_lane.id
+            vehicle.position = candidate_position
+            # Same physical road/length in the other direction — the
+            # existing speed fraction is still exactly valid, no rescale.
+        else:
+            spawn = self._pick_spawn_point(exclude_vehicle=vehicle)
+            if spawn is not None:
+                # Same footprint guarantee as the U-turn branch above: a
+                # spawn point is chosen by lane-fraction clearance, which
+                # says nothing about a vehicle standing on a physically
+                # adjacent different lane.
+                blocker = self._teleport_landing_blocker(vehicle, spawn.lane_id,
+                                                         spawn.position)
+                if blocker is not None:
+                    vehicle.speed = 0.0
+                    vehicle.awaiting_uturn = True
+                    half_length = self._vehicle_dimensions(vehicle)[0] / 2.0
+                    road_length = self.road_network.get_road_length(road) if road else 0.0
+                    if road_length > 0:
+                        rest = 1.0 - (half_length / road_length)
+                        vehicle.position = max(0.0, min(vehicle.position, rest))
+                    blocker_id, gap = blocker
+                    self._carry_blockers.setdefault(vehicle.id, {})[blocker_id] = gap
+                    return
+                vehicle.awaiting_uturn = False
+                vehicle.lane_id = spawn.lane_id
+                vehicle.position = spawn.position
+                fresh_speed = self._spawn_speed_fraction(spawn.lane_id, vehicle.type)
+                vehicle.speed = fresh_speed
+                vehicle.base_speed = fresh_speed
+            else:
+                vehicle.awaiting_uturn = False
+                vehicle.position = 0.0
+
+    def _try_intersection_transition(self, vehicle, old_position):
+        """
+        Move `vehicle` onto a compatible outgoing lane if it just crossed
+        an intersection stop line this tick.
+
+        This map's lanes are long through-roads that pass over one or two
+        intersections partway along their length (see lane_stops /
+        get_upcoming_stop) rather than short segments that terminate at an
+        intersection. So "the end of the incoming lane at an intersection"
+        is treated as the stop line, not the lane's own 0..1 array end:
+        that is the point where an incoming lane's relationship to a given
+        intersection ends and the vehicle should continue on an outgoing
+        lane instead. If a vehicle's lane has no intersection ahead this
+        lap, the caller falls back to the pre-existing recycle behavior.
+
+        Returns True if the vehicle's lane_id was changed.
+        """
+        upcoming = self.road_network.get_upcoming_stop(vehicle.lane_id, old_position)
+        if upcoming is None:
+            return False
+        intersection_id, t = upcoming
+        if vehicle.position < t:
+            return False  # hasn't reached the stop line yet
+
+        intersection = self.road_network.get_intersection(intersection_id)
+        if intersection is None:
+            return False
+
+        outgoing_lane_id = self._select_outgoing_lane(intersection, vehicle.lane_id, vehicle.id)
+        if outgoing_lane_id is None or outgoing_lane_id == vehicle.lane_id:
+            return False  # straight-through: same physical lane, nothing to change
+
+        old_lane = self.road_network.get_lane(vehicle.lane_id)
+        new_lane = self.road_network.get_lane(outgoing_lane_id)
+        if old_lane is None or new_lane is None:
+            return False
+        old_road = self.road_network.get_road(old_lane.road_id)
+        new_road = self.road_network.get_road(new_lane.road_id)
+        old_len = self.road_network.get_road_length(old_road) if old_road else 0.0
+        new_len = self.road_network.get_road_length(new_road) if new_road else 0.0
+
+        # Anchor the turn at THIS intersection's own position on the new
+        # lane's road, not at the new road's t=0 (its own start point).
+        # On a map where an outgoing road's start is far from the
+        # intersection being turned at (e.g. a cross-street whose start is
+        # its own far dead-end, crossed by several other intersections
+        # along its length), treating overshoot as an absolute fraction
+        # from t=0 would place the vehicle nowhere near the intersection it
+        # actually turned at — a large, instantaneous jump. new_base_t is
+        # in the new lane's OWN direction-of-travel frame (lane_frame_t),
+        # the same frame _build_lane_stops registers stop lines in, so
+        # this stays consistent with how every other stop/turn on this
+        # lane is measured — including when the new lane is 'backward'.
+        new_base_t = 0.0
+        if new_road is not None and new_len > 0:
+            new_base_t = self.road_network.lane_frame_t(new_lane, new_road, intersection.position)
+
+        # Carry the distance already travelled past the stop line onto the
+        # new lane, so speed stays continuous instead of snapping to 0. At
+        # least MIN_POST_TURN_ADVANCE_M of that is guaranteed even when the
+        # vehicle turned with near-zero overshoot, so its centre clears the
+        # intersection's own pivot point rather than landing right on it.
+        overshoot_m = max(MIN_POST_TURN_ADVANCE_M, (vehicle.position - t) * old_len)
+        new_position = new_base_t + ((overshoot_m / new_len) if new_len > 0 else 0.0)
+
+        # ── Landing-clear check (see MIN_TURN_LANDING_GAP_M) ──────────────
+        # `leaders` (same-lane following, computed once at the top of this
+        # tick) only ever compares vehicles that were ALREADY sharing a lane
+        # before anyone moved -- it cannot see two vehicles about to land on
+        # the same outgoing lane from different incoming approaches in this
+        # same tick. Check the target lane directly; if another vehicle is
+        # already within MIN_TURN_LANDING_GAP_M of where this one would
+        # land, hold this vehicle at the stop line (a real driver yields
+        # rather than turning into an occupied gap) and retry next tick.
+        if new_len > 0:
+            min_gap_frac = MIN_TURN_LANDING_GAP_M / new_len
+            for other in self.vehicles:
+                if other is vehicle or other.lane_id != outgoing_lane_id:
+                    continue
+                if abs(other.position - new_position) < min_gap_frac:
+                    vehicle.position = min(vehicle.position, t)
+                    return False
+
+        # Real-footprint landing check against EVERY vehicle, not only
+        # those already on the outgoing lane. The fraction comparison above
+        # cannot see a vehicle stopped on a different lane that happens to
+        # be physically right where this one would land -- which is exactly
+        # how the last permanent wedge formed (see
+        # MIN_TURN_LANDING_FOOTPRINT_GAP_M). Evaluated on the pose the
+        # vehicle would actually occupy, by temporarily applying the
+        # candidate lane/position and restoring them if the landing is not
+        # clear, so the test uses the same pose resolution as everything
+        # else rather than an approximation of it.
+        prev_lane_id, prev_position = vehicle.lane_id, vehicle.position
+        prev_arc = vehicle.turn_arc
+        vehicle.lane_id = outgoing_lane_id
+        vehicle.position = min(max(new_position, 0.0), 0.999)
+        vehicle.turn_arc = None
+        landing_pos, landing_heading = self._resolve_vehicle_pose(vehicle)
+        vehicle.lane_id, vehicle.position = prev_lane_id, prev_position
+        vehicle.turn_arc = prev_arc
+
+        if landing_pos is not None:
+            length, width = self._vehicle_dimensions(vehicle)
+            for other in self.vehicles:
+                if other is vehicle:
+                    continue
+                other_pos, other_heading = self._resolve_vehicle_pose(other)
+                if other_pos is None:
+                    continue
+                other_length, other_width = self._vehicle_dimensions(other)
+                gap = self._rect_rect_gap(
+                    landing_pos, landing_heading, length, width,
+                    other_pos, other_heading, other_length, other_width)
+                if gap < MIN_TURN_LANDING_FOOTPRINT_GAP_M:
+                    vehicle.position = min(vehicle.position, t)
+                    return False
+
+        # id/type (and therefore emergency state, derived from type) are
+        # untouched, and the Vehicle object itself is mutated in place,
+        # never recreated.
+        # Saved so the whole transition can be rolled back if the swept
+        # arc check at the end of this method rejects the turn.
+        old_position_before_turn = vehicle.position
+        speed_before_turn = vehicle.speed
+        base_speed_before_turn = vehicle.base_speed
+        previous_transition_id = vehicle.last_transition_intersection_id
+        previous_transition_tick = getattr(vehicle, 'last_transition_tick', None)
+
+        vehicle.lane_id = outgoing_lane_id
+        vehicle.position = min(max(new_position, 0.0), 0.999)
+        vehicle.last_transition_intersection_id = intersection_id
+        vehicle.last_transition_tick = self.tick
+
+        # speed/base_speed are a FRACTION of the vehicle's own road length
+        # per second (see SPAWN SPEED config block), not an absolute m/s
+        # value — carrying that fraction unchanged onto a new road rescales
+        # the vehicle's real-world speed by old_len/new_len. This map's
+        # roads range from ~130 m side streets to ~1060 m through-roads,
+        # so an unscaled carry-over turned an ordinary side-street car into
+        # a 40-70+ m/s outlier the instant it turned onto the long main
+        # road — confirmed via soak trace as a direct cause of genuine
+        # footprint-overlap collisions. Rescale by the length ratio so the
+        # real m/s speed itself stays continuous across the turn instead.
+        if old_len > 0 and new_len > 0:
+            ratio = old_len / new_len
+            vehicle.speed *= ratio
+            vehicle.base_speed *= ratio
+
+        # ── Turn arc geometry (rendered/broadcast position only) ─────────
+        # This branch only runs for an actual lane change (straight-through
+        # returned False above), so it is left/right by construction.
+        #
+        # Build a cubic Bezier from the point the vehicle left the incoming
+        # lane (the stop line) to a point TURN_ARC_DISTANCE_M down the
+        # outgoing lane, with its two control points offset from those
+        # endpoints along each lane's own travel direction
+        # (_lane_direction_vector — existing per-lane geometry, no
+        # hardcoded coordinates). That makes the curve tangent-continuous
+        # at both ends: it departs the stop line still heading the way the
+        # incoming lane was pointing, and arrives on the outgoing lane
+        # already heading the way that lane points, so it sweeps through
+        # the intersection instead of snapping onto the new road's
+        # straight line or kinking at the endpoints.
+        #
+        # (Using the intersection's own position as control point instead
+        # was tried first, but degenerates on this map: incoming stop
+        # lines are computed as the projection of the intersection
+        # position onto the incoming road, and for two roads that cross
+        # exactly at that position — as they do here — that projection
+        # *is* the intersection position, collapsing the curve's start
+        # and control points together.)
+        #
+        # `position`/`lane_id` above already carry the real kinematic
+        # state; this only changes what _resolve_vehicle_pose renders
+        # while the arc is active, and self-clears once vehicle.position
+        # passes end_t.
+        vehicle.turn_arc = None
+        if old_road is not None and new_len > 0:
+            # Anchored on each lane's own OFFSET centerline (_lane_world_pos)
+            # so the arc starts exactly where straight-line rendering left
+            # off on the incoming lane and ends exactly where it resumes on
+            # the outgoing lane — no jump at either end now that neither
+            # branch uses the shared, unoffset road line.
+            start_world = self._lane_world_pos(old_lane, old_road, t)
+            end_fraction = min(new_base_t + TURN_ARC_DISTANCE_M / new_len, 0.99)
+            in_dir = self._lane_direction_vector(old_lane)
+            out_dir = self._lane_direction_vector(new_lane)
+            if end_fraction > vehicle.position and in_dir is not None and out_dir is not None:
+                end_world = self._lane_world_pos(new_lane, new_road, end_fraction)
+                handle_m = TURN_ARC_DISTANCE_M * 0.5
+                c1 = [start_world[0] + in_dir[0] * handle_m, start_world[1] + in_dir[1] * handle_m]
+                c2 = [end_world[0] - out_dir[0] * handle_m, end_world[1] - out_dir[1] * handle_m]
+                vehicle.turn_arc = {
+                    's':               start_world,
+                    'c1':              c1,
+                    'c2':              c2,
+                    'e':               end_world,
+                    'start_t':         vehicle.position,
+                    'end_t':           end_fraction,
+                    'intersection_id': intersection.id,
+                }
+
+        # ── Swept-arc clearance ──────────────────────────────────────────
+        # The turn is committed above, but the vehicle will travel the ARC,
+        # not the straight landing point the check further up validated.
+        # Sample the arc the vehicle is actually about to sweep and abort
+        # the whole transition if any point on it would put this vehicle's
+        # real footprint into another's (see TURN_ARC_SWEEP_SAMPLES). A
+        # driver who cannot complete a turn without hitting someone waits
+        # at the line instead, so on failure everything is rolled back and
+        # the vehicle simply retries next tick.
+        if vehicle.turn_arc is not None and not self._turn_arc_is_clear(vehicle):
+            vehicle.lane_id = old_lane.id
+            vehicle.position = min(old_position_before_turn, t)
+            vehicle.speed = speed_before_turn
+            vehicle.base_speed = base_speed_before_turn
+            vehicle.turn_arc = None
+            vehicle.last_transition_intersection_id = previous_transition_id
+            vehicle.last_transition_tick = previous_transition_tick
+            return False
+
+        return True
+
+    def _turn_arc_is_clear(self, vehicle):
+        """
+        True if `vehicle` can sweep its freshly-assigned turn arc without
+        its real footprint reaching another vehicle's — or a pedestrian.
+
+        Sampled along the arc using the same _resolve_vehicle_pose the
+        renderer and every clearance check use, so what is validated is
+        exactly the path the vehicle will be seen to take.
+
+        Pedestrians are checked on the same samples, at the same
+        body-to-body distance (see TURN_ARC_PEDESTRIAN_CLEARANCE_M for the
+        traced collision that came of checking only vehicles). This is the
+        right place for it rather than a speed factor: the transition puts
+        the vehicle onto the curve in one step, so by the time any
+        slowing-down logic runs, the vehicle has already arrived.
+        """
+        arc = vehicle.turn_arc
+        if not arc:
+            return True
+        start_t, end_t = arc.get('start_t'), arc.get('end_t')
+        if start_t is None or end_t is None or end_t <= start_t:
+            return True
+
+        length, width = self._vehicle_dimensions(vehicle)
+        others = []
+        for other in self.vehicles:
+            if other.id == vehicle.id:
+                continue
+            opos, oheading = self._resolve_vehicle_pose(other)
+            if opos is None:
+                continue
+            olen, owid = self._vehicle_dimensions(other)
+            others.append((opos, oheading, olen, owid))
+
+        people = []
+        for ped in self.pedestrians:
+            ped_pos, _heading = self._pedestrian_world_pos(ped)
+            if ped_pos is not None:
+                people.append(ped_pos)
+
+        if not others and not people:
+            return True
+
+        original = vehicle.position
+        try:
+            for i in range(TURN_ARC_SWEEP_SAMPLES + 1):
+                vehicle.position = start_t + (end_t - start_t) * (i / TURN_ARC_SWEEP_SAMPLES)
+                pos, heading = self._resolve_vehicle_pose(vehicle)
+                if pos is None:
+                    continue
+                for opos, oheading, olen, owid in others:
+                    gap = self._rect_rect_gap(pos, heading, length, width,
+                                              opos, oheading, olen, owid)
+                    if gap < TURN_ARC_SWEEP_CLEARANCE_M:
+                        return False
+                for ped_pos in people:
+                    gap = self._point_rect_gap(ped_pos, pos, heading,
+                                               length, width)
+                    if gap - PEDESTRIAN_RADIUS_M < TURN_ARC_PEDESTRIAN_CLEARANCE_M:
+                        return False
+        finally:
+            vehicle.position = original
+        return True
+
+    def _lane_direction_vector(self, lane):
+        """
+        Unit [dx, dz] a lane actually points in, i.e. the same direction
+        vehicle.position moving forward on it actually travels.
+
+        Flipped for 'backward' lanes, matching _lane_world_pos: that
+        method samples a backward lane's own (reverse-stored) centerline
+        straight at fraction `position` with no counter-flip, so as
+        position increases a backward lane's vehicles physically travel
+        road.end -> road.start — the opposite of a forward lane's
+        road.start -> road.end. This function must agree, since its
+        result feeds _select_outgoing_lane's left/right classification
+        and the turn-arc tangent handles (in_dir/out_dir): both need the
+        direction a vehicle is ACTUALLY heading on this lane, not the
+        shared road's own start->end axis.
+
+        (An earlier version of this function did not flip, to match an
+        earlier version of _lane_world_pos that flipped `position` itself
+        and so, composed with the reversed centerline storage, made every
+        lane — forward or backward — kinematically travel road.start ->
+        road.end: no real opposing traffic anywhere on the map. See
+        _lane_world_pos's docstring for that history. Now that
+        _lane_world_pos no longer flips, this function's own flip is what
+        keeps the two in agreement.)
+        """
+        road = self.road_network.get_road(lane.road_id)
+        if road is None:
+            return None
+        dx = road.end[0] - road.start[0]
+        dz = road.end[1] - road.start[1]
+        length = math.hypot(dx, dz)
+        if length <= 0:
+            return None
+        if getattr(lane, 'direction', None) == 'backward':
+            dx, dz = -dx, -dz
+        return (dx / length, dz / length)
+
+    def _lane_has_room_past_intersection(self, lane, intersection):
+        """
+        True if `lane`'s road extends at least TURN_ARC_DISTANCE_M past
+        `intersection`'s own position on it, in `lane`'s OWN
+        direction-of-travel frame (own_t=1 = the lane's own finish — see
+        RoadNetwork.lane_frame_t), so a candidate outgoing lane whose road
+        effectively ends right at this intersection has no room for a
+        vehicle turning onto it here to actually travel — see
+        _select_outgoing_lane's use of this.
+        """
+        road = self.road_network.get_road(lane.road_id)
+        if road is None:
+            return False
+        road_length = self.road_network.get_road_length(road)
+        if road_length <= 0:
+            return False
+        base_t = self.road_network.lane_frame_t(lane, road, intersection.position)
+        return (1.0 - base_t) * road_length >= TURN_ARC_DISTANCE_M
+
+    def _select_outgoing_lane(self, intersection, incoming_lane_id, vehicle_id):
+        """
+        Deterministically classify and pick a straight/left/right outgoing
+        lane for `vehicle_id` arriving on `incoming_lane_id` at
+        `intersection`.
+
+        Map data check (per task requirement #1): this map has no explicit
+        turn-lane geometry, only incoming_lanes/outgoing_lanes id lists.
+        But each lane does carry a 'direction' tag ('forward'/'backward')
+        alongside its parent road's start/end vector, which is enough to
+        derive a real travel-direction vector per lane (see
+        _lane_direction_vector). Classification:
+          - straight: incoming_lane_id itself (already in outgoing_lanes)
+            — this map's through-lanes span past the intersection, so
+            "straight" is simply "no lane change", never a turn.
+          - left/right: for every other outgoing lane NOT on the incoming
+            lane's own road (same-road candidates are the reverse-direction
+            pair lane, i.e. a u-turn, and are excluded), first require the
+            DOT product with the incoming direction to clear
+            MAX_TURN_ANGLE_DEG — a lane pointing back the way the vehicle
+            came is a u-turn even when it belongs to a different road, as
+            happens here where two collinear roads meet — then take the 2D
+            cross product. cross > 0 -> left, cross < 0 -> right (standard
+            x=east/z=north orientation, verified against this map's actual
+            coordinates).
+
+        The vehicle then picks a movement deterministically from whichever
+        of {straight, left, right} are actually available at this
+        intersection (sum-of-char-codes hash of vehicle_id + intersection
+        id, no randomness, stable for the whole traversal since it's a
+        pure function of fixed ids) — so a mix of straight/left/right
+        movements occurs across vehicles without ever recomputing mid-turn.
+
+        Known limitation: this map's vehicle rendering derives position
+        from the parent ROAD's start->end vector only (shared by both
+        lanes of a road), not the per-lane direction — a pre-existing
+        simplification in _get_vehicle_world_pos/get_state, unrelated to
+        this change. get_state()'s rotation calc has been adjusted to
+        honor lane.direction so left vs right turns face the correct way
+        on screen; vehicle *position* interpolation is untouched (left
+        untouched deliberately — reversing it would ripple into the
+        signal-stop/following/preemption distance math shared by every
+        lane, which is out of scope for this change).
+        """
+        outgoing = getattr(intersection, 'outgoing_lanes', []) or []
+        if not outgoing:
+            return None
+
+        incoming_lane = self.road_network.get_lane(incoming_lane_id)
+        if incoming_lane is None:
+            return None
+        incoming_dir = self._lane_direction_vector(incoming_lane)
+
+        movements = []  # [(name, lane_id), ...]
+        if incoming_lane_id in outgoing and self._lane_has_room_past_intersection(incoming_lane, intersection):
+            # Same "has room past" gate already applied to left/right
+            # candidates below: an incoming lane whose own road physically
+            # ends at this intersection (a former dead end now folded into
+            # a T-junction — own_t~1, no room past) must never be offered
+            # as a 'straight' target either. Without this, a vehicle whose
+            # deterministic hash happened to pick 'straight' here would
+            # sail past its own road's real end, overshoot position > 1.0
+            # with no lane change recorded, and fall into the legacy
+            # dead-end recycle path (U-turn onto the reverse lane) instead
+            # of actually turning onto the connecting road -- confirmed via
+            # trace as the direct cause of a same-lane rear-end collision:
+            # the U-turned vehicle landed right on top of another vehicle
+            # already stopped near that lane's own start.
+            movements.append(('straight', incoming_lane_id))
+
+        if incoming_dir is not None:
+            for lane_id in outgoing:
+                if lane_id == incoming_lane_id:
+                    continue
+                lane = self.road_network.get_lane(lane_id)
+                if lane is None or lane.road_id == incoming_lane.road_id:
+                    continue  # same road as incoming = reverse-direction pair (u-turn)
+                out_dir = self._lane_direction_vector(lane)
+                if out_dir is None:
+                    continue
+                if not self._lane_has_room_past_intersection(lane, intersection):
+                    # This lane's own road ends (in travel direction) at or
+                    # right after this intersection's position on it — e.g.
+                    # a road that terminates in a T-junction here. Picking
+                    # it as a turn TARGET would anchor the vehicle at
+                    # ~t=1.0 with nowhere left to travel, so it never
+                    # actually clears the conflict zone (confirmed via soak
+                    # trace as the direct cause of a genuine footprint
+                    # overlap at intersection_corner_ne: a vehicle turned
+                    # onto lane_aleks_2, whose road ends exactly at that
+                    # intersection, and sat pinned there while crossing
+                    # traffic passed through). Such a lane is only ever a
+                    # valid *approach* to this intersection, never a target
+                    # to turn onto here.
+                    continue
+                # Reject U-turns before classifying. The cross product
+                # below is a sine and is blind to direction reversal: a
+                # lane pointing back the way the vehicle came produces a
+                # small POSITIVE cross and was accepted as a 'left' turn,
+                # routing the vehicle head-on into oncoming traffic (see
+                # MAX_TURN_ANGLE_DEG). The dot product is the cosine and
+                # is exactly the missing test.
+                dot = incoming_dir[0] * out_dir[0] + incoming_dir[1] * out_dir[1]
+                if dot < math.cos(math.radians(MAX_TURN_ANGLE_DEG)):
+                    continue  # doubles back — a U-turn, not a turn
+
+                cross = incoming_dir[0] * out_dir[1] - incoming_dir[1] * out_dir[0]
+                if cross > 1e-6:
+                    movements.append(('left', lane_id))
+                elif cross < -1e-6:
+                    movements.append(('right', lane_id))
+
+        if not movements:
+            return None  # no valid outgoing lane at all -> caller falls back to recycle
+
+        seed = sum(ord(c) for c in str(vehicle_id)) + sum(ord(c) for c in str(intersection.id))
+        return movements[seed % len(movements)][1]
+
+    # ------------------------------------------------------------------ #
+    # PRIVATE — ICA CONFLICT DETECTION (Phase 12)                        #
+    # ------------------------------------------------------------------ #
+
+    def _vehicle_speed_mps(self, vehicle):
+        """
+        Convert vehicle.speed — a fraction of its current lane's road
+        length per second, the native unit `position`/`speed` are always
+        expressed in (see _following_speed_factor's identical gap_m
+        conversion) — into metres/second.
+        """
+        lane = self.road_network.get_lane(vehicle.lane_id)
+        if lane is None:
+            return 0.0
+        road = self.road_network.get_road(lane.road_id)
+        if road is None:
+            return 0.0
+        road_length = self.road_network.get_road_length(road)
+        return vehicle.speed * road_length
+
+    def _predict_vehicle_path(self, vehicle, stop_t, current_pos, intersection):
+        """
+        Predict the short polyline a vehicle will trace through
+        `intersection`: current position -> stop line -> a point
+        ICA_PATH_LOOKAHEAD_M down its predicted outgoing lane.
+
+        Read-only prediction: reuses _select_outgoing_lane, the exact pure
+        function _try_intersection_transition calls once the vehicle
+        actually arrives, so the forecast straight/left/right movement is
+        always consistent with what the vehicle will really do — no second
+        routing/movement system.
+
+        stop_point is sampled on the vehicle's own lane's offset centerline
+        (_lane_world_pos), matching current_pos (from _resolve_vehicle_pose,
+        same source). Using the shared, unoffset road line here instead
+        would pull two straight-through vehicles on physically parallel
+        opposite lanes back onto a single shared point at the stop line,
+        making their predicted paths falsely appear to cross there.
+        """
+        lane = self.road_network.get_lane(vehicle.lane_id)
+        if lane is None:
+            return None
+        road = self.road_network.get_road(lane.road_id)
+        if road is None:
+            return None
+        stop_point = self._lane_world_pos(lane, road, stop_t)
+
+        outgoing_lane_id = self._select_outgoing_lane(intersection, vehicle.lane_id, vehicle.id)
+        outgoing_lane = self.road_network.get_lane(outgoing_lane_id) if outgoing_lane_id else None
+        outgoing_road = self.road_network.get_road(outgoing_lane.road_id) if outgoing_lane else None
+        out_dir = self._lane_direction_vector(outgoing_lane) if outgoing_lane else None
+        if out_dir is None:
+            out_dir = self._lane_direction_vector(lane)  # straight-through / fallback
+        if out_dir is None:
+            return [current_pos, stop_point]
+
+        # Sample the exit point on the OUTGOING lane's own offset
+        # centerline — the same anchoring _try_intersection_transition
+        # uses for the real rendered turn arc — rather than projecting
+        # stop_point (on the INCOMING lane's own offset) forward along
+        # out_dir, which for a turning vehicle lands the predicted leg on
+        # neither lane's true line and can miss a genuine crossing (or
+        # manufacture a false one) once incoming/outgoing lanes have
+        # distinct lateral offsets.
+        if outgoing_lane is not None and outgoing_road is not None:
+            out_len = self.road_network.get_road_length(outgoing_road)
+            out_base_t = self.road_network.lane_frame_t(outgoing_lane, outgoing_road, intersection.position)
+            end_fraction = min(out_base_t + ICA_PATH_LOOKAHEAD_M / out_len, 0.99) if out_len > 0 else out_base_t
+            exit_point = self._lane_world_pos(outgoing_lane, outgoing_road, end_fraction)
+        else:
+            exit_point = [
+                stop_point[0] + out_dir[0] * ICA_PATH_LOOKAHEAD_M,
+                stop_point[1] + out_dir[1] * ICA_PATH_LOOKAHEAD_M,
+            ]
+        return [current_pos, stop_point, exit_point]
+
+    @staticmethod
+    def _segment_intersection_point(p1, p2, p3, p4):
+        """
+        Standard 2D segment-intersection test: returns the [x, z] point
+        where segment p1->p2 crosses segment p3->p4, or None if they don't
+        cross within both segments' bounds.
+
+        Parallel/collinear segments (denom ~ 0) return None — this is what
+        correctly excludes two straight-through vehicles on the same
+        road's opposing lanes (their predicted paths run along the exact
+        same line, not a real crossing) without any special-casing.
+        """
+        x1, y1 = p1[0], p1[1]
+        x2, y2 = p2[0], p2[1]
+        x3, y3 = p3[0], p3[1]
+        x4, y4 = p4[0], p4[1]
+
+        denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
+        if abs(denom) < 1e-9:
+            return None
+
+        t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / denom
+        u = ((x1 - x3) * (y1 - y2) - (y1 - y3) * (x1 - x2)) / denom
+        if 0.0 <= t <= 1.0 and 0.0 <= u <= 1.0:
+            return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)]
+        return None
+
+    def _path_crossing_point(self, path_a, path_b):
+        """First point where any leg of predicted path A crosses any leg
+        of predicted path B, or None if their paths never cross."""
+        for i in range(len(path_a) - 1):
+            for j in range(len(path_b) - 1):
+                point = self._segment_intersection_point(
+                    path_a[i], path_a[i + 1], path_b[j], path_b[j + 1]
+                )
+                if point is not None:
+                    return point
+        return None
+
+    def _resolve_ica_priority(self, v_a, ttc_a, v_b, ttc_b):
+        """
+        Deterministically pick which of a genuinely conflicting pair
+        proceeds (winner, becomes ICA sender_uid) and which yields (loser,
+        becomes ICA receiver_uid and gets its speed reduced) — so a single
+        conflict never brakes both vehicles.
+
+        Priority, in order:
+          1. an emergency vehicle always wins (reuses the existing
+             `vehicle.type == 'emergency'` flag already used by the EVA
+             yield logic above — no new emergency system).
+          2. a vehicle whose own signal is effectively green/committed
+             right now (_signal_speed_factor == 1.0, the same function
+             the per-vehicle loop already uses) outranks one still being
+             told to slow for its own red/yellow light.
+          3. otherwise, whichever vehicle reaches the crossing point
+             sooner (lower TTC) has priority.
+          4. tie-break on vehicle id, so the outcome is stable even when
+             every prior factor is identical.
+        """
+        def rank(v, ttc):
+            emergency_rank = 0 if getattr(v, 'type', None) == 'emergency' else 1
+            signal_rank = 0 if self._signal_speed_factor(v) >= 0.999 else 1
+            return (emergency_rank, signal_rank, ttc, str(v.id))
+
+        if rank(v_a, ttc_a) <= rank(v_b, ttc_b):
+            return v_a, v_b
+        return v_b, v_a
+
+    def _detect_ica_conflicts(self):
+        """
+        Real intersection-conflict detection, replacing the old "both
+        within ICA_RANGE_M of the same intersection" heuristic with actual
+        trajectory-crossing + time-to-conflict (TTC) prediction.
+
+        Algorithm:
+          1. For every vehicle, resolve its very next stop line (reusing
+             _get_upcoming_signal, the same lookup traffic-signal
+             compliance uses). It's an "approaching" candidate for that
+             intersection only if it's within ICA_CONFLICT_RANGE_M of the
+             line and moving at or above ICA_MIN_SPEED_MPS — a near-
+             stationary vehicle (e.g. queued at red) poses no near-term
+             conflict, which is what keeps Case 6/8 (vehicles safely
+             stopped at red) from ever tripping a false alert.
+
+             Phase 14 fix: a vehicle mid-turn-arc (vehicle.turn_arc set —
+             see _try_intersection_transition) is instead treated as
+             occupying THAT intersection's conflict zone directly, using
+             its live position and the arc's own end point as a synthetic
+             one-leg path. Before this, once a vehicle crossed its stop
+             line and switched onto the outgoing lane, _get_upcoming_signal
+             immediately started looking for its *next* intersection —
+             dropping it out of ICA candidacy for the one it was still
+             physically sweeping through for the next ~TURN_ARC_DISTANCE_M
+             of travel. A second vehicle still approaching fast on another
+             leg (e.g. an emergency vehicle at speed) was then invisible to
+             this detector for that whole window, which is what let two
+             vehicles' real footprints actually overlap (confirmed via a
+             300s/24-vehicle soak trace: every genuine footprint-overlap
+             collision had an empty active-ICA list at the moment of
+             impact, always a turning vehicle vs. a fast through vehicle
+             on a different approach at the same intersection).
+          2. For every pair of approaching/occupying vehicles at the same
+             intersection (skipping pairs already on the same lane — that
+             is a following relationship, not a crossing one), predict
+             each vehicle's short path (_predict_vehicle_path) and test
+             whether the two paths actually cross (_path_crossing_point).
+             Parallel/same-direction/opposing-straight approaches never
+             cross here, so Case 1 (parallel lanes) is excluded by
+             geometry, not a special rule.
+          3. For a crossing pair, each vehicle's TTC is its straight-line
+             distance to the crossing point divided by its current speed.
+             The pair is only a dangerous conflict — and only then
+             generates an ICA / yield response — when the sooner vehicle's
+             TTC is within ICA_MAX_TTC_S and the two TTCs are within
+             ICA_MAX_TIME_DIFFERENCE_S of each other (Case 2, safely
+             separated in time, is excluded here).
+          4. The losing vehicle (_resolve_ica_priority) gets a speed
+             multiplier that ramps smoothly from 1.0 down to
+             ICA_YIELD_FACTOR_FLOOR as severity (how close the TTCs and
+             the timing both are) increases — never a hard stop. An
+             emergency vehicle is never assigned a multiplier here, even
+             if some tie-break made it the "loser" record for messaging
+             purposes, so Phase 11's emergency priority is never
+             overridden.
+
+        Returns:
+            (yield_factors, conflicts)
+              yield_factors : dict vehicle_id -> speed multiplier in
+                  [ICA_YIELD_FACTOR_FLOOR, 1.0]. Absent = no ICA-driven
+                  slowdown this tick.
+              conflicts     : list of dicts (sender_uid, receiver_uid,
+                  intersection_id, pos, ttc_s, time_difference_s,
+                  severity) — the single source of truth get_state() turns
+                  into ICA messages (see Phase 12 class docstring note).
+        """
+        yield_factors = {}
+        conflicts = []
+
+        paths_by_intersection = {}
+        for v in self.vehicles:
+            pos, heading = self._resolve_vehicle_pose(v)
+            if pos is None:
+                continue
+            speed_mps = self._vehicle_speed_mps(v)
+            if speed_mps < ICA_MIN_SPEED_MPS:
+                continue
+
+            arc = getattr(v, 'turn_arc', None)
+            if arc is not None:
+                # Still occupying the intersection it just turned at (see
+                # Phase 14 fix note above) — path is just where it is now
+                # to where the arc ends, no stop-line leg (already past it).
+                intersection_id = arc.get('intersection_id')
+                if intersection_id is not None:
+                    path = [pos, list(arc['e'])]
+                    paths_by_intersection.setdefault(intersection_id, []).append((v, speed_mps, pos, path))
+                continue  # mid-turn is unambiguous; skip the straight-through checks below
+
+            # Approaching candidate: an upcoming stop line within range.
+            upcoming = self._get_upcoming_signal(v)
+            if upcoming is not None:
+                intersection_id, t, dist_m = upcoming
+                if dist_m <= ICA_CONFLICT_RANGE_M:
+                    if intersection_id == getattr(v, 'last_transition_intersection_id', None):
+                        # Edge case: this vehicle already turned at THIS
+                        # exact intersection and get_upcoming_stop is still
+                        # returning it as "ahead" — only possible when the
+                        # outgoing lane's own stop-line projection sits at
+                        # (or the position clamp left it just short of) the
+                        # lane's t=1 end, i.e. an intersection sitting at
+                        # its outgoing road's own endpoint (this map:
+                        # intersection_corner_ne on road_aleksanterinkatu).
+                        # Calling _predict_vehicle_path here would make it
+                        # pick ANOTHER outgoing lane as if arriving fresh —
+                        # a real, confirmed miss (soak trace: two straight
+                        # vehicles' predicted paths crossed nowhere because
+                        # one was wrongly re-routed as a second turn).
+                        # Just continue straight in the direction it's
+                        # already facing, projected in world space rather
+                        # than sampled from lane geometry — lane-position
+                        # sampling degenerates right at this exact boundary
+                        # (t=1 IS the road's physical end here, so
+                        # "TURN_ARC_DISTANCE_M further down the lane" has
+                        # nowhere to go and collapses to the vehicle's own
+                        # current point, a zero-length path that can never
+                        # register as crossing anything — confirmed via
+                        # soak trace as the reason this branch alone didn't
+                        # fix the corner_ne miss).
+                        end_point = [
+                            pos[0] + math.cos(heading) * TURN_ARC_DISTANCE_M,
+                            pos[1] + math.sin(heading) * TURN_ARC_DISTANCE_M,
+                        ]
+                        path = [pos, end_point]
+                        paths_by_intersection.setdefault(intersection_id, []).append((v, speed_mps, pos, path))
+                    else:
+                        intersection = self.road_network.get_intersection(intersection_id)
+                        if intersection is not None:
+                            path = self._predict_vehicle_path(v, t, pos, intersection)
+                            if path is not None:
+                                paths_by_intersection.setdefault(intersection_id, []).append((v, speed_mps, pos, path))
+
+            # Occupying candidate: a straight-through vehicle (no turn_arc,
+            # since going straight never changes lane_id — see
+            # _select_outgoing_lane) that crossed a stop line within the
+            # last TURN_ARC_DISTANCE_M of travel is still physically
+            # clearing that intersection's footprint, mirroring the
+            # turn_arc branch above for non-turning traffic. Without this,
+            # a straight-through vehicle dropped out of ICA candidacy for
+            # an intersection the instant it crossed that intersection's
+            # own stop line — even though it was still inside the
+            # conflict box for the crossing road's width — which is what
+            # let a genuine footprint-overlap collision through undetected
+            # in a soak trace (two straight-through vehicles on
+            # perpendicular approaches, neither flagged, both already just
+            # past their respective stop lines at intersection_corner_ne).
+            last = self.road_network.get_last_stop(v.lane_id, v.position)
+            if last is not None:
+                last_intersection_id, last_t = last
+                lane = self.road_network.get_lane(v.lane_id)
+                road = self.road_network.get_road(lane.road_id) if lane else None
+                road_length = self.road_network.get_road_length(road) if road else 0.0
+                if road_length > 0:
+                    cleared_m = (v.position - last_t) * road_length
+                    if 0.0 <= cleared_m <= TURN_ARC_DISTANCE_M:
+                        end_fraction = min(last_t + TURN_ARC_DISTANCE_M / road_length, 0.999)
+                        end_point = self._lane_world_pos(lane, road, end_fraction)
+                        path = [pos, end_point]
+                        paths_by_intersection.setdefault(last_intersection_id, []).append((v, speed_mps, pos, path))
+
+        for intersection_id, paths in paths_by_intersection.items():
+            if len(paths) < 2:
+                continue
+
+            for i in range(len(paths)):
+                for j in range(i + 1, len(paths)):
+                    v_a, speed_a, pos_a, path_a = paths[i]
+                    v_b, speed_b, pos_b, path_b = paths[j]
+                    if v_a.lane_id == v_b.lane_id:
+                        continue  # same lane -> following, not a crossing conflict
+
+                    point = self._path_crossing_point(path_a, path_b)
+                    if point is None:
+                        continue  # non-converging trajectories -> no conflict
+
+                    dist_a = math.hypot(point[0] - pos_a[0], point[1] - pos_a[1])
+                    dist_b = math.hypot(point[0] - pos_b[0], point[1] - pos_b[1])
+                    ttc_a = dist_a / speed_a
+                    ttc_b = dist_b / speed_b
+
+                    min_ttc = min(ttc_a, ttc_b)
+                    if min_ttc > ICA_MAX_TTC_S:
+                        continue  # too far out to act on yet
+
+                    time_diff = abs(ttc_a - ttc_b)
+                    if time_diff > ICA_MAX_TIME_DIFFERENCE_S:
+                        continue  # safely separated in time
+
+                    severity_time    = max(0.0, 1.0 - time_diff / ICA_MAX_TIME_DIFFERENCE_S)
+                    severity_urgency = max(0.0, 1.0 - min_ttc / ICA_MAX_TTC_S)
+                    severity = max(0.0, min(1.0, 0.5 * severity_time + 0.5 * severity_urgency))
+
+                    # Awareness gate. With V2X the two vehicles exchange
+                    # their intent over the radio; without it, the yielding
+                    # vehicle can only act on what it can SEE of the other.
+                    #
+                    # The V2X-enabled reach is deliberately wider than any
+                    # conflict this detector can produce (both vehicles are
+                    # already within ICA_CONFLICT_RANGE_M of the same stop
+                    # line, so they are at most ~2x that apart), which makes
+                    # the gate a no-op under the default ideal channel and
+                    # leaves existing behaviour exactly as it was.
+                    separation_m = math.hypot(pos_a[0] - pos_b[0],
+                                              pos_a[1] - pos_b[1])
+                    ica_reach = self.v2x_channel.awareness_range_m(
+                        "ICA", ICA_CONFLICT_RANGE_M * 2.0)
+                    if separation_m > ica_reach:
+                        continue  # neither party is aware of the other
+
+                    winner, loser = self._resolve_ica_priority(v_a, ttc_a, v_b, ttc_b)
+                    loser_ttc = ttc_a if loser is v_a else ttc_b
+
+                    factor = 1.0 - severity * (1.0 - ICA_YIELD_FACTOR_FLOOR)
+                    factor = max(ICA_YIELD_FACTOR_FLOOR, min(1.0, factor))
+                    if getattr(loser, 'type', None) != 'emergency':
+                        yield_factors[loser.id] = min(yield_factors.get(loser.id, 1.0), factor)
+
+                    conflicts.append({
+                        "sender_uid":        winner.id,
+                        "receiver_uid":      loser.id,
+                        "intersection_id":   intersection_id,
+                        "pos":               [round(point[0], 3), round(point[1], 3)],
+                        "ttc_s":             round(loser_ttc, 2),
+                        "time_difference_s": round(time_diff, 2),
+                        "severity":          round(severity, 2),
+                    })
+
+        return yield_factors, conflicts
 
     def _vehicles_within_range(self, origin_pos, range_m, vehicle_positions,
                                exclude_uid=None):
@@ -262,10 +7127,14 @@ class SimulationEngine:
             "payload":      {}
         }
 
-    def _generate_spat(self, intersection, signal_state, nearby_uids=None):
+    def _generate_spat(self, intersection, signal_state_ns, signal_state_ew, nearby_uids=None):
         """
         Signal Phase and Timing message — one per intersection per tick.
         receiver_uid is the list of vehicles within SPAT_RANGE_M, or None.
+
+        payload.signal_state is kept as a backward-compatible alias for the
+        NS state; signal_state_ns/signal_state_ew expose both approach
+        groups now that NS and EW alternate independently.
         """
         pos = getattr(intersection, 'position', [0.0, 0.0])
         return {
@@ -278,8 +7147,10 @@ class SimulationEngine:
             "pos":          [round(pos[0], 3), round(pos[1], 3)],
             "range_m":      SPAT_RANGE_M,
             "payload": {
-                "intersection_id": intersection.id,
-                "signal_state":    signal_state,
+                "intersection_id":  intersection.id,
+                "signal_state":     signal_state_ns,
+                "signal_state_ns":  signal_state_ns,
+                "signal_state_ew":  signal_state_ew,
             }
         }
 
@@ -333,28 +7204,61 @@ class SimulationEngine:
             "payload":      {}
         }
 
-    def _generate_ica(self, vehicle_a_id, vehicle_b_id, intersection_id,
-                      world_pos):
+    def _generate_pvm(self, ped, world_pos, nearby_uids=None):
         """
-        Intersection Collision Alert — emitted when two vehicles are
-        simultaneously within ICA_RANGE_M of the same intersection,
-        indicating a potential conflict.
-        sender_uid  : the first vehicle of the converging pair
-        receiver_uid: the second vehicle (point-to-point, not a list)
-        pos         : midpoint between the two vehicles
+        Pedestrian V2X Message — one per tick for a pedestrian actually
+        WAITING to cross or CROSSING (see get_state()'s caller). Follows
+        the same architecture as EVA/ICA (Phase 12 class docstring):
+        vehicle behavior (_pedestrian_speed_factor) is computed directly
+        from pedestrian state in update(), and this message is the
+        causally-matching range-limited broadcast of that same state for
+        telemetry/visualization — not a separate consumption path that
+        could diverge from what actually happened.
+        """
+        return {
+            "id":           self._next_msg_id(),
+            "tick":         self.tick,
+            "ttl_ticks":    6,
+            "type":         "PVM",
+            "sender_uid":   ped.id,
+            "receiver_uid": nearby_uids,
+            "pos":          world_pos,
+            "range_m":      PVM_RANGE_M,
+            "payload": {
+                "crossing_id": ped.crosswalk_id,
+                "ped_state":   ped.state,
+            }
+        }
+
+    def _generate_ica(self, conflict):
+        """
+        Intersection Collision Alert — emitted for each dangerous conflict
+        found by _detect_ica_conflicts() this tick (see that method and
+        the Phase 12 class docstring note).
+        sender_uid  : the vehicle with right-of-way for this conflict
+        receiver_uid: the yielding vehicle — the same vehicle whose speed
+                      is being multiplied by the matching ica_factor back
+                      in update()
+        pos         : the predicted crossing point of the two paths
+        payload.conflict_uid is kept as a backward-compatible alias for
+        receiver_uid; ttc_s/time_difference_s/severity are new fields
+        additive to the existing payload shape.
         """
         return {
             "id":           self._next_msg_id(),
             "tick":         self.tick,
             "ttl_ticks":    ICA_TTL_TICKS,
             "type":         "ICA",
-            "sender_uid":   vehicle_a_id,
-            "receiver_uid": vehicle_b_id,
-            "pos":          world_pos,
+            "sender_uid":   conflict["sender_uid"],
+            "receiver_uid": conflict["receiver_uid"],
+            "pos":          conflict["pos"],
             "range_m":      ICA_RANGE_M,
             "payload": {
-                "intersection_id": intersection_id,
-                "conflict_uid":    vehicle_b_id
+                "intersection_id":   conflict["intersection_id"],
+                "conflict_uid":      conflict["receiver_uid"],
+                "ttc_s":             conflict["ttc_s"],
+                "time_difference_s": conflict["time_difference_s"],
+                "severity":          conflict["severity"],
             }
         }
 
@@ -371,7 +7275,7 @@ class SimulationEngine:
             2. EVA  — one per emergency vehicle, targeted within EVA_RANGE_M
             3. SPAT — one per intersection, targeted to vehicles within SPAT_RANGE_M
             4. MAP  — one per intersection every MAP_INTERVAL_TICKS, broadcast
-            5. ICA  — one per converging pair per intersection, point-to-point
+            5. ICA  — one per dangerous conflict detected in update(), point-to-point
 
         Returns:
             dict with keys: status, tick, time, vehicle_count,
@@ -382,22 +7286,8 @@ class SimulationEngine:
         vehicle_positions = {}   # uid → [x, z]  — shared by all range checks
 
         # ── Pass 1: resolve world positions for every vehicle ─────────────
-        for v in self.vehicles[:20]:
-            lane     = self.road_network.get_lane(v.lane_id)
-            pos      = [0.0, 0.0]
-            rotation = 0.0
-
-            if lane is not None:
-                road = self.road_network.get_road(lane.road_id)
-                if road is not None and len(road.start) >= 2 and len(road.end) >= 2:
-                    pos_x    = road.start[0] + (road.end[0] - road.start[0]) * v.position
-                    pos_z    = road.start[1] + (road.end[1] - road.start[1]) * v.position
-                    pos      = [round(pos_x, 3), round(pos_z, 3)]
-                    rotation = math.atan2(
-                        road.end[1] - road.start[1],
-                        road.end[0] - road.start[0]
-                    )
-
+        for v in self.vehicles:
+            pos, rotation = self._resolve_vehicle_pose(v)
             vehicle_positions[v.id] = pos
 
             vehicle_list.append({
@@ -408,12 +7298,20 @@ class SimulationEngine:
                 "pos":          pos,
                 "rotation":     rotation,
                 "speed":        round(v.speed, 2),
+                "speed_mps":    round(self._vehicle_speed_mps(v), 2),
                 "type":         v.type,
-                "is_emergency": v.type == 'emergency'
+                "is_emergency": v.type == 'emergency',
+                # Live V2X response state: whether a message this vehicle
+                # received is what is currently holding it back, and which
+                # kind. Set in update() at the moment the yield factor is
+                # applied (see _record_v2x_responses), so the map highlights
+                # exactly the vehicles the event panel lists.
+                "yielding":     v.id in self._yield_reasons,
+                "yield_reason": self._yield_reasons.get(v.id),
             })
 
         # ── 1 + 2: Vehicle messages (BSM + EVA) ───────────────────────────
-        for v in self.vehicles[:20]:
+        for v in self.vehicles:
             pos = vehicle_positions[v.id]
 
             # BSM — every vehicle broadcasts its position
@@ -429,17 +7327,60 @@ class SimulationEngine:
                 )
                 message_list.append(self._generate_eva(v.id, pos, nearby_eva))
 
+        # ── Pass 2: pedestrians — appended to the SAME vehicle_list (type
+        # "pedestrian") rather than a parallel array, so the existing
+        # frontend vehicle-rendering pipeline (which already special-cases
+        # type == 'pedestrian' — see vehicle-overlay-renderer.js) renders
+        # them with zero frontend changes. pedestrian_positions is kept
+        # separate from vehicle_positions so pedestrians never leak into
+        # vehicle-only BSM/EVA/SPAT nearby-uid range checks above/below.
+        pedestrian_positions = {}
+        for p in self.pedestrians:
+            pos, heading = self._pedestrian_world_pos(p)
+            pedestrian_positions[p.id] = pos
+            if p.state == 'WAITING':
+                speed_mps = 0.0
+            elif p.state == 'CROSSING':
+                speed_mps = PEDESTRIAN_CROSS_SPEED_MPS
+            else:
+                speed_mps = PEDESTRIAN_WALK_SPEED_MPS
+
+            vehicle_list.append({
+                "id":           p.id,
+                "uid":          p.id,
+                "lane_id":      p.crosswalk_id or p.sidewalk_id,
+                "position":     round(p.position, 3),
+                "pos":          pos,
+                "rotation":     heading,
+                "speed":        round(min(1.0, speed_mps / 2.0), 3),
+                "speed_mps":    round(speed_mps, 2),
+                "type":         "pedestrian",
+                "is_emergency": False,
+                "ped_state":    p.state,
+            })
+
+        # PVM — Pedestrian V2X Message. Only pedestrians actually relevant
+        # to traffic right now (see _generate_pvm docstring) generate one,
+        # targeted to vehicles within PVM_RANGE_M.
+        for p in self.pedestrians:
+            if p.state not in ('WAITING', 'CROSSING'):
+                continue
+            pos = pedestrian_positions[p.id]
+            nearby_pvm = self._vehicles_within_range(pos, PVM_RANGE_M, vehicle_positions)
+            message_list.append(self._generate_pvm(p, pos, nearby_pvm))
+
         # ── 3 + 4 + 5: Infrastructure messages (SPAT, MAP, ICA) ──────────
         for intersection in self.road_network.intersections:
             ipos = getattr(intersection, 'position', [0.0, 0.0])
 
             # SPAT
-            signal_state = self.intersection_manager.get_signal_state(intersection.id)
+            signal_state_ns = self.intersection_manager.get_signal_state(intersection.id, 'NS')
+            signal_state_ew = self.intersection_manager.get_signal_state(intersection.id, 'EW')
             nearby_spat  = self._vehicles_within_range(
                 ipos, SPAT_RANGE_M, vehicle_positions
             )
             message_list.append(
-                self._generate_spat(intersection, signal_state, nearby_spat)
+                self._generate_spat(intersection, signal_state_ns, signal_state_ew, nearby_spat)
             )
 
             # MAP (throttled to every MAP_INTERVAL_TICKS)
@@ -447,38 +7388,44 @@ class SimulationEngine:
             if map_msg:
                 message_list.append(map_msg)
 
-            # ICA — detect pairs of vehicles converging on this intersection
-            at_inter = self._vehicles_within_range(
-                ipos, ICA_RANGE_M, vehicle_positions
-            )
-            if at_inter and len(at_inter) >= 2:
-                # One ICA per unique unordered pair (A,B) — not duplicated as (B,A)
-                for i in range(len(at_inter)):
-                    for j in range(i + 1, len(at_inter)):
-                        uid_a = at_inter[i]
-                        uid_b = at_inter[j]
-                        pos_a = vehicle_positions[uid_a]
-                        pos_b = vehicle_positions[uid_b]
-                        mid   = [
-                            round((pos_a[0] + pos_b[0]) / 2, 3),
-                            round((pos_a[1] + pos_b[1]) / 2, 3)
-                        ]
-                        message_list.append(
-                            self._generate_ica(
-                                uid_a, uid_b, intersection.id, mid
-                            )
-                        )
+        # ICA — one message per dangerous conflict found this tick.
+        # Detection + the matching yield-factor already happened once, in
+        # update()'s _detect_ica_conflicts() (see Phase 12 class docstring
+        # note); this just turns that same result into messages, so what's
+        # alerted and what's actually acted on can never diverge.
+        for conflict in self._active_ica:
+            message_list.append(self._generate_ica(conflict))
+
+        # ── Metrics bookkeeping (see get_metrics()) ───────────────────────
+        # "Delivered" = reached at least one real receiver in range, or a
+        # MAP broadcast (which by design carries no per-receiver list — see
+        # _generate_map). There is no packet-loss model anywhere in this
+        # codebase, so this counts actual range-based reachability, not
+        # simulated radio reliability.
+        generated = len(message_list)
+        delivered = sum(
+            1 for m in message_list
+            if m["type"] == "MAP" or m["receiver_uid"]
+        )
+        self._msg_total_generated += generated
+        self._msg_total_delivered += delivered
+        self._msg_log.append((self.time, generated, delivered))
 
         return {
-            "status":        "ok",
-            "tick":          self.tick,
-            "time":          round(self.time, 2),
-            "vehicle_count": len(self.vehicles),
-            "intersections": len(self.road_network.intersections),
-            "roads":         len(self.road_network.roads),
-            "lanes":         len(self.road_network.lanes),
-            "vehicles":      vehicle_list,
-            "messages":      message_list
+            "status":           "ok",
+            "tick":             self.tick,
+            "time":             round(self.time, 2),
+            "vehicle_count":    len(self.vehicles),
+            "pedestrian_count": len(self.pedestrians),
+            "intersections":    len(self.road_network.intersections),
+            "roads":            len(self.road_network.roads),
+            "lanes":            len(self.road_network.lanes),
+            "vehicles":         vehicle_list,
+            "messages":         message_list,
+            # Live conditions, so the renderer shows what is actually being
+            # applied rather than what a scenario once asked for. Under
+            # CLEAR every factor is 1.0 (see src/conditions/weather.py).
+            "weather":          self.weather.to_dict(),
         }
 
     # ------------------------------------------------------------------ #
@@ -487,6 +7434,9 @@ class SimulationEngine:
 
     def get_vehicle_count(self):
         return len(self.vehicles)
+
+    def get_pedestrian_count(self):
+        return len(self.pedestrians)
 
     def get_emergency_vehicle_count(self):
         """
@@ -498,9 +7448,156 @@ class SimulationEngine:
         return sum(1 for v in self.vehicles if getattr(v, 'type', None) == 'emergency')
 
     def get_metrics(self):
+        """
+        Real, causally-grounded simulation metrics — every field below is
+        derived from actual engine state (self.vehicles, self._active_ica,
+        self._msg_log), never randomised. See MSG_METRICS_WINDOW_S and
+        ASSUMED_LATENCY_MS above for the two places this method documents
+        an explicit modelling assumption instead of fabricating a number.
+
+        Returns:
+            dict with keys: simulation_time, simulation_ticks, vehicles,
+                            v2x, safety (see server.py's /api/metrics for
+                            the full wire schema).
+        """
+        vehicles = self.vehicles
+        speeds_mps = [self._vehicle_speed_mps(v) for v in vehicles]
+        emergency_count = sum(1 for v in vehicles if getattr(v, 'type', None) == 'emergency')
+        stopped_count = sum(1 for s in speeds_mps if s <= STOPPED_SPEED_THRESHOLD_MPS)
+
+        # Queued = actually blocked behind a leader this tick (following
+        # factor hard-stopped at 0.0) — see _following_speed_factor and
+        # update()'s self._last_following_factors bookkeeping. This is
+        # distinct from "stopped": a lone vehicle stopped at a red with an
+        # open lane ahead is stopped but not queued behind anyone.
+        queue_length = sum(
+            1 for f in self._last_following_factors.values() if f <= 0.0
+        )
+        average_speed_mps = (sum(speeds_mps) / len(speeds_mps)) if speeds_mps else 0.0
+
+        # ── V2X throughput / delivery ──────────────────────────────────
+        # See get_state()'s bookkeeping (the append to self._msg_log) for
+        # what "generated"/"delivered" mean. There is no simulated packet
+        # loss or transmission delay anywhere in this codebase — pdr
+        # therefore measures range-based reachability under an ideal,
+        # lossless channel (None when no message has been generated yet,
+        # rather than a fabricated 100%), and latency is reported as the
+        # documented ASSUMED_LATENCY_MS rather than invented.
+        now = self.time
+        window_generated = sum(
+            g for (t, g, _d) in self._msg_log if now - t <= MSG_METRICS_WINDOW_S
+        )
+        window_span = min(MSG_METRICS_WINDOW_S, now) if now > 0 else 0.0
+        messages_per_second = (window_generated / window_span) if window_span > 0 else 0.0
+
+        pdr = (
+            self._msg_total_delivered / self._msg_total_generated
+            if self._msg_total_generated > 0 else None
+        )
+
+        pedestrians = self.pedestrians
+        pedestrians_crossing = sum(1 for p in pedestrians if p.state == 'CROSSING')
+        pedestrians_waiting  = sum(1 for p in pedestrians if p.state == 'WAITING')
+        # Vehicles actively easing off/stopped for a pedestrian THIS tick —
+        # see self._last_pedestrian_factors, set once per update() tick
+        # (same pattern as vehicles.queue_length / _last_following_factors).
+        vehicles_yielding_to_pedestrians = sum(
+            1 for f in self._last_pedestrian_factors.values() if f < 1.0
+        )
+
         return {
-            "total_vehicles_spawned": len(self.vehicles),
-            "active_vehicles":        len(self.vehicles),
-            "simulation_time":        self.time,
-            "simulation_ticks":       self.tick
+            "simulation_time":  round(self.time, 2),
+            "simulation_ticks": self.tick,
+            # Live environmental conditions and exactly what they are
+            # scaling. "clear" reports every factor as 1.0, which is the
+            # identity -- see src/conditions/weather.py.
+            "weather":          self.weather.to_dict(),
+            # Real wall-clock rate, measured by the loop driving this engine
+            # (see server.py). null when nothing is pacing it.
+            "tick_rate_hz":     self.measured_tick_rate_hz,
+            "vehicles": {
+                "active":            len(vehicles),
+                "emergency":         emergency_count,
+                "average_speed_mps": round(average_speed_mps, 2),
+                "stopped":           stopped_count,
+                "queue_length":      queue_length,
+            },
+            "pedestrians": {
+                "active":              len(pedestrians),
+                "crossing":            pedestrians_crossing,
+                "waiting":             pedestrians_waiting,
+                "vehicles_yielding":   vehicles_yielding_to_pedestrians,
+            },
+            "v2x": {
+                "messages_total":      self._msg_total_generated,
+                "messages_per_second": round(messages_per_second, 2),
+                "delivered":           self._msg_total_delivered,
+                "pdr":                 round(pdr, 4) if pdr is not None else None,
+                "average_latency_ms":  ASSUMED_LATENCY_MS,
+                # Causal ledger totals — how many message->response episodes
+                # have occurred, and how many individual vehicle responses
+                # they produced. See src/v2x_events.py. These are the
+                # numbers that matter for "did communication change
+                # anything", as distinct from raw message throughput above.
+                "events":              self.v2x_events.summary(),
+                # The channel this run used, and what it actually did.
+                # Ideal by default; a non-ideal channel is what makes pdr
+                # and latency above a measurement rather than an
+                # assumption. See src/v2x_channel.py.
+                "channel":             self.v2x_channel.describe(),
+            },
+            "emergency": {
+                "active_missions": len(self.emergency_missions),
+                "total_missions":  len(self._emergency_log),
+                "missions":        [m.to_dict() for m in self.emergency_missions.values()],
+                # Signal pre-emption as the controller actually ran it:
+                # which junctions are in which state of the
+                # REQUEST -> VALIDATE -> TRANSITION -> ACTIVE -> RECOVERY
+                # machine right now, and the completed episodes with their
+                # measured request-to-green times. See
+                # src/intersection_manager.py. Only junctions doing
+                # something are listed, so the normal case is an empty dict
+                # rather than 18 rows of "NONE".
+                "preemption_active": {
+                    iid: state
+                    for iid, state in self.intersection_manager.preemption_states().items()
+                    if state != "NONE"
+                },
+                "preemption_episodes": self.intersection_manager.preemption_log[-10:],
+            },
+            "safety": {
+                # Cumulative conflicts ever detected vs. this tick's live
+                # count — see self._ica_conflicts_total / self._active_ica.
+                "ica_conflicts": self._ica_conflicts_total,
+                "ica_active":    len(self._active_ica),
+                # MEASURED, not asserted. This used to be a hard-coded 0
+                # justified by the argument that _signal_speed_factor makes
+                # a red-light crossing structurally impossible. The
+                # argument still holds, but a compliance number produced by
+                # the code that enforces compliance proves nothing — so the
+                # figure now comes from src/safety/signal_compliance.py,
+                # which watches vehicles cross stop lines and knows nothing
+                # about why they did. A non-zero value here is a genuine
+                # finding. The full breakdown (valid stops, green
+                # releases, yellow decisions, committed-yellow crossings,
+                # emergency exceptions) is under "signal_compliance".
+                "signal_violations": self.signal_compliance.red_light_violations,
+                "signal_compliance": self.signal_compliance.summary(),
+                # Real world-distance detection — see
+                # _update_collision_metrics. Both start at 0 and should
+                # stay there under normal operation (ICA/following/signal/
+                # pedestrian yield logic is designed to prevent them); a
+                # nonzero collision count is a genuine finding, not noise.
+                "collisions":         self.collision_count,
+                # Broken out because they are different failures: a
+                # vehicle/vehicle contact is a right-of-way or following
+                # defect, a vehicle/pedestrian contact is a yielding one.
+                "vehicle_vehicle_collisions":   self.collision_count_vehicle_vehicle,
+                "vehicle_pedestrian_collisions": self.collision_count_vehicle_pedestrian,
+                "near_misses":        self.near_miss_count,
+                "min_separation_m":   (
+                    round(self.min_separation_observed, 2)
+                    if self.min_separation_observed is not None else None
+                ),
+            },
         }

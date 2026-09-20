@@ -77,6 +77,7 @@ class OSMSupplementProvider {
     this._buildings  = null;
     this._vegetation = null;
     this._water      = null;
+    this._urban      = null;
     this._loaded     = false;
   }
 
@@ -97,17 +98,20 @@ class OSMSupplementProvider {
       buildingsUrl  = '/static/data/static/buildings.json',
       vegetationUrl = '/static/data/static/vegetation.json',
       waterUrl      = '/static/data/static/water.json',
+      urbanUrl      = '/static/data/static/urban.json',
     } = options;
 
-    const [buildings, vegetation, water] = await Promise.all([
+    const [buildings, vegetation, water, urban] = await Promise.all([
       this._fetchJson(buildingsUrl,  { buildings: [] }),
       this._fetchJson(vegetationUrl, { areas: [], trees: [] }),
       this._fetchJson(waterUrl,      { bodies: [], ways: [] }),
+      this._fetchJson(urbanUrl,      { plazas: [], parking: [], bus_stops: [] }),
     ]);
 
     this._buildings  = buildings;
     this._vegetation = vegetation;
     this._water      = water;
+    this._urban      = urban;
     this._loaded     = true;
 
     console.info(
@@ -115,7 +119,10 @@ class OSMSupplementProvider {
       `${(buildings.buildings  || []).length} buildings, ` +
       `${(vegetation.areas     || []).length} vegetation areas, ` +
       `${(vegetation.trees     || []).length} trees, ` +
-      `${(water.bodies         || []).length} water bodies`
+      `${(water.bodies         || []).length} water bodies, ` +
+      `${(urban.plazas         || []).length} plazas, ` +
+      `${(urban.parking        || []).length} parking areas, ` +
+      `${(urban.bus_stops      || []).length} bus stops`
     );
   }
 
@@ -149,6 +156,18 @@ class OSMSupplementProvider {
    */
   getWater() {
     return this._water || { bodies: [], ways: [] };
+  }
+
+  /**
+   * Returns the loaded street-furniture dataset: the market square, the
+   * parking lay-bys and the bus stops. Visual only - none of it is
+   * simulated, it exists so the map reads as a real town centre rather
+   * than a bare road graph.
+   *
+   * @returns {{ plazas: object[], parking: object[], bus_stops: object[] }}
+   */
+  getUrban() {
+    return this._urban || { plazas: [], parking: [], bus_stops: [] };
   }
 
   /** @returns {boolean} true if load() has completed */

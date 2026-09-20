@@ -1,0 +1,6 @@
+﻿
+vehicles= 25 pedestrians=25  ticks=1800  wall=  4.28s  tick_rate= 420.3 Hz  realtime_factor= 7.01x
+vehicles= 40 pedestrians=25  ticks=1800  wall=  7.91s  tick_rate= 227.7 Hz  realtime_factor= 3.79x
+vehicles= 50 pedestrians=25  ticks=1800  wall= 10.55s  tick_rate= 170.7 Hz  realtime_factor= 2.84x
+
+

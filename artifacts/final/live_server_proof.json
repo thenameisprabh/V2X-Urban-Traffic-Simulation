@@ -1,0 +1,189 @@
+{
+  "ai_status": {
+    "status": "ok",
+    "provider": "none",
+    "available": false,
+    "fallback": "deterministic keyword parser",
+    "fallback_active": true,
+    "supported_providers": [
+      "anthropic",
+      "openai",
+      "none"
+    ],
+    "configuration": {
+      "env_file": ".env (read at start-up, never overrides the shell)",
+      "anthropic": "ANTHROPIC_API_KEY=... (optionally KESKUSTORI_AI_MODEL)",
+      "openai": "OPENAI_API_KEY=... , optionally OPENAI_BASE_URL for any OpenAI-compatible server, and KESKUSTORI_AI_MODEL",
+      "force": "KESKUSTORI_AI_PROVIDER=anthropic|openai|none"
+    }
+  },
+  "prompts": [
+    {
+      "prompt": "A quiet street with a few cars and people",
+      "http_status": 200,
+      "source": "fallback",
+      "provider": "none",
+      "scenario_request": {
+        "scenario_type": "normal_traffic",
+        "traffic_density": "light",
+        "vehicle_count": 15,
+        "pedestrian_count": 10,
+        "emergency_vehicle": false,
+        "emergency_type": "ambulance",
+        "location": null,
+        "duration": 120,
+        "weather": "clear",
+        "requested_events": [],
+        "clear_existing": false
+      },
+      "actions": [
+        "Set traffic to 15 vehicles (light density) and 10 pedestrians",
+        "Removed 55 vehicles and 30 pedestrians from the previous scene"
+      ],
+      "emergency": null,
+      "state_before": {
+        "tick": 22107,
+        "vehicles": 70,
+        "pedestrians": 40,
+        "emergency_vehicles": []
+      },
+      "state_after": {
+        "tick": 22505,
+        "vehicles": 15,
+        "pedestrians": 10,
+        "emergency_vehicles": []
+      },
+      "active_missions_before": 0,
+      "active_missions_after": 0
+    },
+    {
+      "prompt": "Create heavy traffic around Keskustori with pedestrians.",
+      "http_status": 200,
+      "source": "fallback",
+      "provider": "none",
+      "scenario_request": {
+        "scenario_type": "heavy_traffic",
+        "traffic_density": "heavy",
+        "vehicle_count": 70,
+        "pedestrian_count": 40,
+        "emergency_vehicle": false,
+        "emergency_type": "ambulance",
+        "location": "keskustori",
+        "duration": 120,
+        "weather": "clear",
+        "requested_events": [
+          "pedestrian_crossing"
+        ],
+        "clear_existing": false
+      },
+      "actions": [
+        "Set traffic to 70 vehicles (heavy density) and 40 pedestrians"
+      ],
+      "emergency": null,
+      "state_before": {
+        "tick": 22751,
+        "vehicles": 15,
+        "pedestrians": 10,
+        "emergency_vehicles": []
+      },
+      "state_after": {
+        "tick": 23273,
+        "vehicles": 70,
+        "pedestrians": 40,
+        "emergency_vehicles": []
+      },
+      "active_missions_before": 0,
+      "active_missions_after": 0
+    },
+    {
+      "prompt": "Spawn an ambulance near the central intersection and make nearby traffic yield.",
+      "http_status": 200,
+      "source": "fallback",
+      "provider": "none",
+      "scenario_request": {
+        "scenario_type": "emergency_response",
+        "traffic_density": "moderate",
+        "vehicle_count": 45,
+        "pedestrian_count": 25,
+        "emergency_vehicle": true,
+        "emergency_type": "ambulance",
+        "location": "central intersection",
+        "duration": 120,
+        "weather": "clear",
+        "requested_events": [
+          "emergency_dispatch",
+          "vehicle_yielding"
+        ],
+        "clear_existing": false
+      },
+      "actions": [
+        "Set traffic to 45 vehicles (moderate density) and 25 pedestrians",
+        "Removed 25 vehicles and 15 pedestrians from the previous scene",
+        "Ambulance EV-01 dispatched to Keskustori Square",
+        "EVA broadcast active \u2014 nearby vehicles will yield"
+      ],
+      "emergency": {
+        "status": "ok",
+        "vehicle_id": "vehicle_0045",
+        "label": "Ambulance EV-01",
+        "kind": "ambulance",
+        "target_id": "intersection_main",
+        "target_name": "Keskustori Square",
+        "target_pos": [
+          200,
+          200
+        ],
+        "lane_id": "lane_main_ew_2",
+        "spawn_position": 0.3808
+      },
+      "state_before": {
+        "tick": 23497,
+        "vehicles": 70,
+        "pedestrians": 40,
+        "emergency_vehicles": []
+      },
+      "state_after": {
+        "tick": 24015,
+        "vehicles": 46,
+        "pedestrians": 25,
+        "emergency_vehicles": [
+          "vehicle_0045"
+        ]
+      },
+      "active_missions_before": 0,
+      "active_missions_after": 1
+    }
+  ],
+  "v2x": {
+    "message_id": "msg_770798",
+    "sender_id": "ped_0129",
+    "receiver_id": "vehicle_0045",
+    "message_type": "PVM",
+    "timestamp_tick": 24378,
+    "state_tick": 24378,
+    "distance_m": 13.32,
+    "range_m": 60.0,
+    "ledger_event_id": "v2x_000180",
+    "ledger_response": "YIELD",
+    "ledger_speed_before_mps": 2.47,
+    "ledger_speed_after_mps": 0.72,
+    "api_state_speed_mps": 0.72,
+    "api_state_yielding": true,
+    "api_state_yield_reason": "PVM",
+    "check_reason": true,
+    "check_in_range": true,
+    "check_slowed": true,
+    "check_consistent": true,
+    "check_exact": true
+  },
+  "safety": {
+    "ica_conflicts": 2797,
+    "ica_active": 0,
+    "signal_violations": 0,
+    "collisions": 0,
+    "vehicle_vehicle_collisions": 0,
+    "vehicle_pedestrian_collisions": 0,
+    "near_misses": 38,
+    "min_separation_m": 0.36
+  }
+}

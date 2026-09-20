@@ -1,0 +1,71 @@
+﻿
+============================================================================================================
+SIGNAL SWEEP -- 180 s, dt=0.0167
+============================================================================================================
+intersection               grp  lanes transitions  time in each state (s)                   crossings
+------------------------------------------------------------------------------------------------------------
+intersection_main          NS       2           8  GREEN:78.0, RED:89.9, YELLOW:12.1        1
+intersection_main          EW       2           7  GREEN:69.3, RED:102.7, YELLOW:8.0        1
+intersection_north         NS       2           9  GREEN:92.8, RED:75.1, YELLOW:12.1        1
+intersection_north         EW       2           9  GREEN:48.0, RED:119.9, YELLOW:12.1       1
+intersection_east          NS       2           9  GREEN:48.0, RED:119.9, YELLOW:12.1       1
+intersection_east          EW       2           9  GREEN:92.8, RED:75.1, YELLOW:12.1        1
+intersection_far_north     NS       2          11  GREEN:88.0, RED:75.9, YELLOW:16.1        1
+intersection_far_north     EW       4          10  GREEN:46.3, RED:121.7, YELLOW:12.1       1
+intersection_far_east      NS       4          10  GREEN:46.3, RED:121.7, YELLOW:12.1       1
+intersection_far_east      EW       2          11  GREEN:88.0, RED:75.9, YELLOW:16.1        1
+intersection_corner_ne     NS       2          12  GREEN:79.7, RED:84.2, YELLOW:16.1        1
+intersection_corner_ne     EW       2          12  GREEN:48.0, RED:115.9, YELLOW:16.1       1
+intersection_mid_e         NS       2          12  GREEN:79.7, RED:84.2, YELLOW:16.1        1
+intersection_mid_e         EW       2          12  GREEN:48.0, RED:115.9, YELLOW:16.1       1
+intersection_mid_n         NS       4          12  GREEN:48.0, RED:115.9, YELLOW:16.1       1
+intersection_mid_n         EW       2          12  GREEN:79.7, RED:84.2, YELLOW:16.1        1
+intersection_lansi_a       NS       0           0  RED:180.0                                0  (no approach on this 
+group -- nothing to serve)
+intersection_lansi_a       EW       4          11  GREEN:104.0, RED:59.9, YELLOW:16.1       1
+intersection_lansi_b       NS       2          12  GREEN:79.7, RED:84.2, YELLOW:16.1        1
+intersection_lansi_b       EW       2          12  GREEN:48.0, RED:115.9, YELLOW:16.1       1
+intersection_etela_a       NS       0           0  RED:180.0                                0  (no approach on this 
+group -- nothing to serve)
+intersection_etela_a       EW       4          11  GREEN:104.0, RED:59.9, YELLOW:16.1       1
+intersection_etela_b       NS       0           0  RED:180.0                                0  (no approach on this 
+group -- nothing to serve)
+intersection_etela_b       EW       4          11  GREEN:104.0, RED:59.9, YELLOW:16.1       1
+intersection_etelakatu_a   NS       2          12  GREEN:79.7, RED:84.2, YELLOW:16.1        1
+intersection_etelakatu_a   EW       2          12  GREEN:48.0, RED:115.9, YELLOW:16.1       1
+intersection_etelakatu_b   NS       2          12  GREEN:79.7, RED:84.2, YELLOW:16.1        1
+intersection_etelakatu_b   EW       2          12  GREEN:48.0, RED:115.9, YELLOW:16.1       1
+intersection_pohjois_a     NS       2          12  GREEN:79.7, RED:84.2, YELLOW:16.1        1
+intersection_pohjois_a     EW       2          12  GREEN:48.0, RED:115.9, YELLOW:16.1       1
+intersection_pohjois_b     NS       2          12  GREEN:79.7, RED:84.2, YELLOW:16.1        1
+intersection_pohjois_b     EW       2          12  GREEN:48.0, RED:115.9, YELLOW:16.1       1
+intersection_ita_a         NS       0           0  RED:180.0                                0  (no approach on this 
+group -- nothing to serve)
+intersection_ita_a         EW       4          11  GREEN:104.0, RED:59.9, YELLOW:16.1       1
+intersection_ita_b         NS       2          12  GREEN:79.7, RED:84.2, YELLOW:16.1        1
+intersection_ita_b         EW       2          12  GREEN:48.0, RED:115.9, YELLOW:16.1       1
+
+============================================================================================================
+BLOCKER 2A FOCUS -- the four groups reported as permanently GREEN
+============================================================================================================
+intersection_lansi_a       NS   transitions=0    lanes=0 crossings=0   RED:180.0s
+intersection_lansi_a       EW   transitions=11   lanes=4 crossings=1   GREEN:104.0s, RED:59.9s, YELLOW:16.1s
+
+intersection_etela_a       NS   transitions=0    lanes=0 crossings=0   RED:180.0s
+intersection_etela_a       EW   transitions=11   lanes=4 crossings=1   GREEN:104.0s, RED:59.9s, YELLOW:16.1s
+
+intersection_etela_b       NS   transitions=0    lanes=0 crossings=0   RED:180.0s
+intersection_etela_b       EW   transitions=11   lanes=4 crossings=1   GREEN:104.0s, RED:59.9s, YELLOW:16.1s
+
+intersection_ita_a         NS   transitions=0    lanes=0 crossings=0   RED:180.0s
+intersection_ita_a         EW   transitions=11   lanes=4 crossings=1   GREEN:104.0s, RED:59.9s, YELLOW:16.1s
+
+============================================================================================================
+groups stuck GREEN for the whole sweep : 0 / 36
+   of which starve a crossing          : 0
+groups permanently RED (no approach)   : 4
+groups permanently RED WITH approaches : 0   <-- would be a real defect
+
+crosswalks bound to a starved group    : 0 of 44
+
+

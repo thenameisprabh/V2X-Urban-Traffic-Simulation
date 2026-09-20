@@ -1,0 +1,62 @@
+{
+  "status": "ok",
+  "timestamp": 1788282711.1356046,
+  "simulation_time": 37.62,
+  "simulation_ticks": 2257,
+  "vehicles": {
+    "active": 43,
+    "emergency": 1,
+    "average_speed_mps": 6.9,
+    "stopped": 5,
+    "queue_length": 3
+  },
+  "pedestrians": {
+    "active": 32,
+    "crossing": 1,
+    "waiting": 7,
+    "vehicles_yielding": 1
+  },
+  "v2x": {
+    "messages_total": 17402,
+    "messages_per_second": 1311,
+    "delivered": 12761,
+    "pdr": 0.7333,
+    "average_latency_ms": 0,
+    "events": {
+      "total_events": 11,
+      "total_responses": 13,
+      "active_events": 3,
+      "window_size": 11
+    }
+  },
+  "safety": {
+    "ica_conflicts": 196,
+    "ica_active": 0,
+    "signal_violations": 0,
+    "collisions": 0,
+    "near_misses": 5,
+    "min_separation_m": 0.28
+  },
+  "emergency": {
+    "active_missions": 1,
+    "total_missions": 1,
+    "missions": [
+      {
+        "vehicle_id": "vehicle_0042",
+        "label": "Ambulance EV-01",
+        "kind": "ambulance",
+        "target_id": "intersection_main",
+        "target_pos": [
+          200,
+          200
+        ],
+        "state": "RESPONDING",
+        "dispatched_time": 34.95,
+        "arrived_time": null,
+        "cleared_time": null,
+        "closest_distance_m": 203.4,
+        "preempted_intersections": []
+      }
+    ]
+  }
+}

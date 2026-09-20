@@ -1,0 +1,198 @@
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+worst stall 60.4s  vehicle=vehicle_0034  from t=125.3
+
+--- held 20s ---
+{
+ "t": 56.9,
+ "held_s": 20.0,
+ "pos": [
+  197.5,
+  182.25
+ ],
+ "lane": "lane_main_ns_1",
+ "lane_t": 0.3229,
+ "heading_deg": 90.0,
+ "type": "car",
+ "awaiting_uturn": false,
+ "following_f": 1.0,
+ "pedestrian_f": 1.0,
+ "signal": {
+  "intersection": "intersection_main",
+  "dist_m": 4.8,
+  "state": "RED"
+ },
+ "gate_hold": null,
+ "crossing_gate_hold": null,
+ "blockers": {},
+ "crossing_band": {
+  "id": "crosswalk_main_ns",
+  "d_center_m": 27.75,
+  "half_len": 2.25
+ },
+ "crossing_dwell": 0.0,
+ "peds_near": []
+}
+
+--- held 21s ---
+{
+ "t": 57.4,
+ "held_s": 20.5,
+ "pos": [
+  197.5,
+  182.25
+ ],
+ "lane": "lane_main_ns_1",
+ "lane_t": 0.3229,
+ "heading_deg": 90.0,
+ "type": "car",
+ "awaiting_uturn": false,
+ "following_f": 1.0,
+ "pedestrian_f": 1.0,
+ "signal": {
+  "intersection": "intersection_main",
+  "dist_m": 4.8,
+  "state": "RED"
+ },
+ "gate_hold": null,
+ "crossing_gate_hold": null,
+ "blockers": {},
+ "crossing_band": {
+  "id": "crosswalk_main_ns",
+  "d_center_m": 27.75,
+  "half_len": 2.25
+ },
+ "crossing_dwell": 0.0,
+ "peds_near": []
+}
+
+--- held 40s ---
+{
+ "t": 165.3,
+ "held_s": 40.0,
+ "pos": [
+  327.97,
+  483.79
+ ],
+ "lane": "lane_puisto_1",
+ "lane_t": 0.0204,
+ "heading_deg": 82.6,
+ "type": "car",
+ "awaiting_uturn": false,
+ "following_f": 1.0,
+ "pedestrian_f": 0.0,
+ "signal": {
+  "intersection": "intersection_pohjois_b",
+  "dist_m": 154.9,
+  "state": "GREEN"
+ },
+ "gate_hold": null,
+ "crossing_gate_hold": null,
+ "blockers": {},
+ "crossing_band": {
+  "id": "crosswalk_mid_n_ns",
+  "d_center_m": 6.5,
+  "half_len": 2.25
+ },
+ "crossing_dwell": 0.0,
+ "peds_near": [
+  [
+   "ped_0002",
+   "SIDEWALK",
+   2.71
+  ],
+  [
+   "ped_0007",
+   "SIDEWALK",
+   11.65
+  ]
+ ]
+}
+
+--- held 41s ---
+{
+ "t": 165.8,
+ "held_s": 40.5,
+ "pos": [
+  327.97,
+  483.79
+ ],
+ "lane": "lane_puisto_1",
+ "lane_t": 0.0204,
+ "heading_deg": 82.6,
+ "type": "car",
+ "awaiting_uturn": false,
+ "following_f": 1.0,
+ "pedestrian_f": 0.0,
+ "signal": {
+  "intersection": "intersection_pohjois_b",
+  "dist_m": 154.9,
+  "state": "GREEN"
+ },
+ "gate_hold": null,
+ "crossing_gate_hold": null,
+ "blockers": {},
+ "crossing_band": {
+  "id": "crosswalk_mid_n_ns",
+  "d_center_m": 6.5,
+  "half_len": 2.25
+ },
+ "crossing_dwell": 0.0,
+ "peds_near": [
+  [
+   "ped_0002",
+   "SIDEWALK",
+   2.71
+  ],
+  [
+   "ped_0007",
+   "SIDEWALK",
+   10.99
+  ]
+ ]
+}
+
+--- held 60s ---
+{
+ "t": 185.3,
+ "held_s": 60.0,
+ "pos": [
+  327.97,
+  483.79
+ ],
+ "lane": "lane_puisto_1",
+ "lane_t": 0.0204,
+ "heading_deg": 82.6,
+ "type": "car",
+ "awaiting_uturn": false,
+ "following_f": 1.0,
+ "pedestrian_f": 0.0,
+ "signal": {
+  "intersection": "intersection_pohjois_b",
+  "dist_m": 154.9,
+  "state": "RED"
+ },
+ "gate_hold": null,
+ "crossing_gate_hold": null,
+ "blockers": {},
+ "crossing_band": {
+  "id": "crosswalk_mid_n_ns",
+  "d_center_m": 6.5,
+  "half_len": 2.25
+ },
+ "crossing_dwell": 0.0,
+ "peds_near": [
+  [
+   "ped_0007",
+   "SIDEWALK",
+   2.71
+  ]
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "t": 200.0,
+ "target": "vehicle_0045",
+ "wait_for_chain": [
+  {
+   "depth": 0,
+   "id": "vehicle_0045",
+   "type": "car",
+   "world": [
+    331.38,
+    477.5
+   ],
+   "heading_deg": 180.0,
+   "lane": "lane_aleks_2",
+   "lane_t": 0.31503,
+   "speed_mps": 0.0,
+   "stall_time_s": 117.8,
+   "deadlock_stall_trigger_s": 4.0,
+   "counts_as_stalled": true,
+   "following_factor": 0.0,
+   "pedestrian_factor": 1.0,
+   "signal": {
+    "intersection": "intersection_mid_n",
+    "dist_m": 1.4,
+    "state": "GREEN"
+   },
+   "gate_hold_s": null,
+   "crossing_gate_hold_s": null,
+   "creep_claim": null,
+   "deadlock_grants": 0,
+   "blocking_sources": {
+    "vehicle_0037": 1.004
+   }
+  },
+  {
+   "depth": 1,
+   "id": "vehicle_0037",
+   "type": "car",
+   "world": [
+    327.26,
+    479.02
+   ],
+   "heading_deg": 78.7,
+   "lane": "lane_satama_2",
+   "lane_t": 0.99019,
+   "speed_mps": 0.0,
+   "stall_time_s": 107.4,
+   "deadlock_stall_trigger_s": 4.0,
+   "counts_as_stalled": true,
+   "following_factor": 0.0,
+   "pedestrian_factor": 1.0,
+   "signal": {
+    "intersection": "intersection_mid_n",
+    "dist_m": 1.5,
+    "state": "RED"
+   },
+   "gate_hold_s": null,
+   "crossing_gate_hold_s": null,
+   "creep_claim": null,
+   "deadlock_grants": 0,
+   "blocking_sources": {
+    "vehicle_0009": 0.138
+   }
+  },
+  {
+   "depth": 2,
+   "id": "vehicle_0009",
+   "type": "car",
+   "world": [
+    328.5,
+    482.5
+   ],
+   "heading_deg": 0.0,
+   "lane": "lane_aleks_1",
+   "lane_t": 0.67841,
+   "speed_mps": 0.0,
+   "stall_time_s": 104.1,
+   "deadlock_stall_trigger_s": 4.0,
+   "counts_as_stalled": true,
+   "following_factor": 0.0,
+   "pedestrian_factor": 1.0,
+   "signal": {
+    "intersection": "intersection_corner_ne",
+    "dist_m": 128.5,
+    "state": "RED"
+   },
+   "gate_hold_s": null,
+   "crossing_gate_hold_s": null,
+   "creep_claim": null,
+   "deadlock_grants": 0,
+   "blocking_sources": {
+    "vehicle_0023": 1.004
+   }
+  },
+  {
+   "depth": 3,
+   "id": "vehicle_0023",
+   "type": "car",
+   "world": [
+    332.75,
+    481.81
+   ],
+   "heading_deg": -97.4,
+   "lane": "lane_puisto_2",
+   "lane_t": 0.98748,
+   "speed_mps": 0.0,
+   "stall_time_s": 116.5,
+   "deadlock_stall_trigger_s": 4.0,
+   "counts_as_stalled": true,
+   "following_factor": 0.0,
+   "pedestrian_factor": 1.0,
+   "signal": null,
+   "gate_hold_s": null,
+   "crossing_gate_hold_s": null,
+   "creep_claim": null,
+   "deadlock_grants": 0,
+   "blocking_sources": {
+    "vehicle_0045": 1.005
+   }
+  }
+ ],
+ "blocks_the_target_back (cycle)": [
+  "vehicle_0023"
+ ],
+ "deadlock_groups_this_tick": [
+  {
+   "members": [
+    "vehicle_0003",
+    "vehicle_0005",
+    "vehicle_0009",
+    "vehicle_0011",
+    "vehicle_0013",
+    "vehicle_0018",
+    "vehicle_0020",
+    "vehicle_0023",
+    "vehicle_0029",
+    "vehicle_0030",
+    "vehicle_0033",
+    "vehicle_0037",
+    "vehicle_0043",
+    "vehicle_0045"
+   ],
+   "winner": null,
+   "closest_gap_m": 1.004,
+   "stall_s": 117.83
+  }
+ ],
+ "deadlocks_resolved_total": 16,
+ "creep_factor": 0.18
+}

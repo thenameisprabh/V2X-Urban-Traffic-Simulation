@@ -1,0 +1,2950 @@
+{
+  "metadata": {
+    "version": "2.0",
+    "city": "Keskustori",
+    "crs": "EPSG:4326",
+    "description": "Redesigned downtown road network: 1 major square, 5 secondary junctions, 2 T-junctions, radiating arterials and local streets.",
+    "bounds": {
+      "min_x": -220,
+      "max_x": 890,
+      "min_z": -220,
+      "max_z": 960
+    }
+  },
+  "roads": [
+    {
+      "id": "road_main_ns",
+      "name": "Keskuskatu",
+      "geometry": [
+        [
+          200,
+          -160
+        ],
+        [
+          200,
+          900
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_main_ns_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              197.5,
+              -160.0
+            ],
+            [
+              197.5,
+              900.0
+            ]
+          ],
+          "speed_limit": 50
+        },
+        {
+          "id": "lane_main_ns_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              202.5,
+              900.0
+            ],
+            [
+              202.5,
+              -160.0
+            ]
+          ],
+          "speed_limit": 50
+        }
+      ],
+      "speed_limit": 50
+    },
+    {
+      "id": "road_main_ew",
+      "name": "Satakunnankatu",
+      "geometry": [
+        [
+          -160,
+          200
+        ],
+        [
+          830,
+          200
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_main_ew_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              -160.0,
+              202.5
+            ],
+            [
+              830.0,
+              202.5
+            ]
+          ],
+          "speed_limit": 50
+        },
+        {
+          "id": "lane_main_ew_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              830.0,
+              197.5
+            ],
+            [
+              -160.0,
+              197.5
+            ]
+          ],
+          "speed_limit": 50
+        }
+      ],
+      "speed_limit": 50
+    },
+    {
+      "id": "road_aleksanterinkatu",
+      "name": "Aleksanterinkatu",
+      "geometry": [
+        [
+          30,
+          480
+        ],
+        [
+          470,
+          480
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_aleks_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              30.0,
+              482.5
+            ],
+            [
+              470.0,
+              482.5
+            ]
+          ],
+          "speed_limit": 40
+        },
+        {
+          "id": "lane_aleks_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              470.0,
+              477.5
+            ],
+            [
+              30.0,
+              477.5
+            ]
+          ],
+          "speed_limit": 40
+        }
+      ],
+      "speed_limit": 40
+    },
+    {
+      "id": "road_hallituskatu",
+      "name": "Hallituskatu",
+      "geometry": [
+        [
+          470,
+          600
+        ],
+        [
+          470,
+          40
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_hallitus_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              472.5,
+              600.0
+            ],
+            [
+              472.5,
+              40.0
+            ]
+          ],
+          "speed_limit": 40
+        },
+        {
+          "id": "lane_hallitus_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              467.5,
+              40.0
+            ],
+            [
+              467.5,
+              600.0
+            ]
+          ],
+          "speed_limit": 40
+        }
+      ],
+      "speed_limit": 40
+    },
+    {
+      "id": "road_torikatu",
+      "name": "Torikatu",
+      "geometry": [
+        [
+          470,
+          340
+        ],
+        [
+          600,
+          315
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_torikatu_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              470.47,
+              342.46
+            ],
+            [
+              600.47,
+              317.46
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_torikatu_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              599.53,
+              312.54
+            ],
+            [
+              469.53,
+              337.54
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    },
+    {
+      "id": "road_puistokatu",
+      "name": "Puistokatu",
+      "geometry": [
+        [
+          330,
+          480
+        ],
+        [
+          352,
+          650
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_puisto_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              327.52,
+              480.32
+            ],
+            [
+              349.52,
+              650.32
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_puisto_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              354.48,
+              649.68
+            ],
+            [
+              332.48,
+              479.68
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    },
+    {
+      "id": "road_satamakatu",
+      "name": "Satamakatu",
+      "geometry": [
+        [
+          330,
+          480
+        ],
+        [
+          300,
+          330
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_satama_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              332.45,
+              479.51
+            ],
+            [
+              302.45,
+              329.51
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_satama_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              297.55,
+              330.49
+            ],
+            [
+              327.55,
+              480.49
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    },
+    {
+      "id": "road_kauppakatu",
+      "name": "Kauppakatu",
+      "geometry": [
+        [
+          200,
+          760
+        ],
+        [
+          40,
+          730
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_kauppa_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              200.46,
+              757.54
+            ],
+            [
+              40.46,
+              727.54
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_kauppa_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              39.54,
+              732.46
+            ],
+            [
+              199.54,
+              762.46
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    },
+    {
+      "id": "road_yliopistonkatu",
+      "name": "Yliopistonkatu",
+      "geometry": [
+        [
+          200,
+          760
+        ],
+        [
+          370,
+          735
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_yliop_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              200.36,
+              762.47
+            ],
+            [
+              370.36,
+              737.47
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_yliop_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              369.64,
+              732.53
+            ],
+            [
+              199.64,
+              757.53
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    },
+    {
+      "id": "road_puutarhakatu",
+      "name": "Puutarhakatu",
+      "geometry": [
+        [
+          760,
+          200
+        ],
+        [
+          730,
+          40
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_puutarha_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              762.46,
+              199.54
+            ],
+            [
+              732.46,
+              39.54
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_puutarha_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              727.54,
+              40.46
+            ],
+            [
+              757.54,
+              200.46
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    },
+    {
+      "id": "road_hameenkatu",
+      "name": "Hämeenkatu",
+      "geometry": [
+        [
+          760,
+          200
+        ],
+        [
+          790,
+          360
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_hameen_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              757.54,
+              200.46
+            ],
+            [
+              787.54,
+              360.46
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_hameen_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              792.46,
+              359.54
+            ],
+            [
+              762.46,
+              199.54
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    },
+    {
+      "id": "road_lansikatu",
+      "name": "Läntinenkatu",
+      "geometry": [
+        [
+          30,
+          480
+        ],
+        [
+          300,
+          330
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_lansikatu_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              31.21,
+              482.19
+            ],
+            [
+              301.21,
+              332.19
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_lansikatu_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              298.79,
+              327.81
+            ],
+            [
+              28.79,
+              477.81
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    },
+    {
+      "id": "road_etelakaari",
+      "name": "Eteläkaari",
+      "geometry": [
+        [
+          40,
+          730
+        ],
+        [
+          370,
+          735
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_etelakaari_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              39.96,
+              732.5
+            ],
+            [
+              369.96,
+              737.5
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_etelakaari_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              370.04,
+              732.5
+            ],
+            [
+              40.04,
+              727.5
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    },
+    {
+      "id": "road_etelakatu",
+      "name": "Eteläkatu",
+      "geometry": [
+        [
+          470,
+          40
+        ],
+        [
+          730,
+          40
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_etelakatu_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              470.0,
+              42.5
+            ],
+            [
+              730.0,
+              42.5
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_etelakatu_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              730.0,
+              37.5
+            ],
+            [
+              470.0,
+              37.5
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    },
+    {
+      "id": "road_pohjoiskuja",
+      "name": "Pohjoiskuja",
+      "geometry": [
+        [
+          470,
+          600
+        ],
+        [
+          352,
+          650
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_pohjoiskuja_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              469.02,
+              597.7
+            ],
+            [
+              351.02,
+              647.7
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_pohjoiskuja_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              352.98,
+              652.3
+            ],
+            [
+              470.98,
+              602.3
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    },
+    {
+      "id": "road_itakatu",
+      "name": "Itäkatu",
+      "geometry": [
+        [
+          600,
+          315
+        ],
+        [
+          790,
+          360
+        ]
+      ],
+      "lanes": [
+        {
+          "id": "lane_itakatu_1",
+          "direction": "forward",
+          "width": 3.5,
+          "centerline": [
+            [
+              599.42,
+              317.43
+            ],
+            [
+              789.42,
+              362.43
+            ]
+          ],
+          "speed_limit": 30
+        },
+        {
+          "id": "lane_itakatu_2",
+          "direction": "backward",
+          "width": 3.5,
+          "centerline": [
+            [
+              790.58,
+              357.57
+            ],
+            [
+              600.58,
+              312.57
+            ]
+          ],
+          "speed_limit": 30
+        }
+      ],
+      "speed_limit": 30
+    }
+  ],
+  "intersections": [
+    {
+      "id": "intersection_main",
+      "name": "Keskustori Square",
+      "position": [
+        200,
+        200
+      ],
+      "traffic_signal_id": "signal_main",
+      "incoming_lanes": [
+        "lane_main_ns_1",
+        "lane_main_ns_2",
+        "lane_main_ew_1",
+        "lane_main_ew_2"
+      ],
+      "outgoing_lanes": [
+        "lane_main_ns_1",
+        "lane_main_ns_2",
+        "lane_main_ew_1",
+        "lane_main_ew_2"
+      ],
+      "phases": [
+        {
+          "name": "Green NS",
+          "duration": 26.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        },
+        {
+          "name": "Green EW",
+          "duration": 26.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_north",
+      "name": "Aleksanterinkatu Junction",
+      "position": [
+        200,
+        480
+      ],
+      "traffic_signal_id": "signal_north",
+      "incoming_lanes": [
+        "lane_main_ns_1",
+        "lane_main_ns_2",
+        "lane_aleks_1",
+        "lane_aleks_2"
+      ],
+      "outgoing_lanes": [
+        "lane_main_ns_1",
+        "lane_main_ns_2",
+        "lane_aleks_1",
+        "lane_aleks_2"
+      ],
+      "phases": [
+        {
+          "name": "Green NS",
+          "duration": 24.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        },
+        {
+          "name": "Green EW",
+          "duration": 16.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_east",
+      "name": "Hallituskatu Junction",
+      "position": [
+        470,
+        200
+      ],
+      "traffic_signal_id": "signal_east",
+      "incoming_lanes": [
+        "lane_main_ew_1",
+        "lane_main_ew_2",
+        "lane_hallitus_1",
+        "lane_hallitus_2"
+      ],
+      "outgoing_lanes": [
+        "lane_main_ew_1",
+        "lane_main_ew_2",
+        "lane_hallitus_1",
+        "lane_hallitus_2"
+      ],
+      "phases": [
+        {
+          "name": "Green EW",
+          "duration": 24.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        },
+        {
+          "name": "Green NS",
+          "duration": 16.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        }
+      ]
+    },
+    {
+      "id": "intersection_far_north",
+      "name": "Pohjoisportti",
+      "position": [
+        200,
+        760
+      ],
+      "traffic_signal_id": "signal_far_north",
+      "incoming_lanes": [
+        "lane_main_ns_1",
+        "lane_main_ns_2",
+        "lane_kauppa_1",
+        "lane_kauppa_2",
+        "lane_yliop_1",
+        "lane_yliop_2"
+      ],
+      "outgoing_lanes": [
+        "lane_main_ns_1",
+        "lane_main_ns_2",
+        "lane_kauppa_1",
+        "lane_kauppa_2",
+        "lane_yliop_1",
+        "lane_yliop_2"
+      ],
+      "phases": [
+        {
+          "name": "Green NS",
+          "duration": 22.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        },
+        {
+          "name": "Green EW",
+          "duration": 14.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_far_east",
+      "name": "Itaportti",
+      "position": [
+        760,
+        200
+      ],
+      "traffic_signal_id": "signal_far_east",
+      "incoming_lanes": [
+        "lane_main_ew_1",
+        "lane_main_ew_2",
+        "lane_puutarha_1",
+        "lane_puutarha_2",
+        "lane_hameen_1",
+        "lane_hameen_2"
+      ],
+      "outgoing_lanes": [
+        "lane_main_ew_1",
+        "lane_main_ew_2",
+        "lane_puutarha_1",
+        "lane_puutarha_2",
+        "lane_hameen_1",
+        "lane_hameen_2"
+      ],
+      "phases": [
+        {
+          "name": "Green EW",
+          "duration": 22.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        },
+        {
+          "name": "Green NS",
+          "duration": 14.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        }
+      ]
+    },
+    {
+      "id": "intersection_corner_ne",
+      "name": "Koillinen Kulma",
+      "position": [
+        470,
+        480
+      ],
+      "traffic_signal_id": "signal_corner_ne",
+      "incoming_lanes": [
+        "lane_hallitus_1",
+        "lane_hallitus_2",
+        "lane_aleks_1",
+        "lane_aleks_2"
+      ],
+      "outgoing_lanes": [
+        "lane_hallitus_1",
+        "lane_hallitus_2",
+        "lane_aleks_1",
+        "lane_aleks_2"
+      ],
+      "phases": [
+        {
+          "name": "Green NS",
+          "duration": 18.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        },
+        {
+          "name": "Green EW",
+          "duration": 12.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_mid_e",
+      "name": "Torikatu Junction",
+      "position": [
+        470,
+        340
+      ],
+      "traffic_signal_id": "signal_mid_e",
+      "incoming_lanes": [
+        "lane_hallitus_1",
+        "lane_hallitus_2",
+        "lane_torikatu_1",
+        "lane_torikatu_2"
+      ],
+      "outgoing_lanes": [
+        "lane_hallitus_1",
+        "lane_hallitus_2",
+        "lane_torikatu_1",
+        "lane_torikatu_2"
+      ],
+      "phases": [
+        {
+          "name": "Green NS",
+          "duration": 18.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        },
+        {
+          "name": "Green EW",
+          "duration": 12.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_mid_n",
+      "name": "Puistokatu Junction",
+      "position": [
+        330,
+        480
+      ],
+      "traffic_signal_id": "signal_mid_n",
+      "incoming_lanes": [
+        "lane_aleks_1",
+        "lane_aleks_2",
+        "lane_puisto_1",
+        "lane_puisto_2",
+        "lane_satama_1",
+        "lane_satama_2"
+      ],
+      "outgoing_lanes": [
+        "lane_aleks_1",
+        "lane_aleks_2",
+        "lane_puisto_1",
+        "lane_puisto_2",
+        "lane_satama_1",
+        "lane_satama_2"
+      ],
+      "phases": [
+        {
+          "name": "Green EW",
+          "duration": 18.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        },
+        {
+          "name": "Green NS",
+          "duration": 12.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        }
+      ]
+    },
+    {
+      "id": "intersection_lansi_a",
+      "name": "Läntinen Risteys",
+      "position": [
+        30,
+        480
+      ],
+      "traffic_signal_id": "signal_lansi_a",
+      "incoming_lanes": [
+        "lane_aleks_1",
+        "lane_aleks_2",
+        "lane_lansikatu_1",
+        "lane_lansikatu_2"
+      ],
+      "outgoing_lanes": [
+        "lane_aleks_1",
+        "lane_aleks_2",
+        "lane_lansikatu_1",
+        "lane_lansikatu_2"
+      ],
+      "phases": [
+        {
+          "name": "Green EW",
+          "duration": 9999.0,
+          "state": "GREEN",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_lansi_b",
+      "name": "Satamankadun Pää",
+      "position": [
+        300,
+        330
+      ],
+      "traffic_signal_id": "signal_lansi_b",
+      "incoming_lanes": [
+        "lane_satama_1",
+        "lane_satama_2",
+        "lane_lansikatu_1",
+        "lane_lansikatu_2"
+      ],
+      "outgoing_lanes": [
+        "lane_satama_1",
+        "lane_satama_2",
+        "lane_lansikatu_1",
+        "lane_lansikatu_2"
+      ],
+      "phases": [
+        {
+          "name": "Green NS",
+          "duration": 18.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        },
+        {
+          "name": "Green EW",
+          "duration": 12.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_etela_a",
+      "name": "Kauppakadun Risteys",
+      "position": [
+        40,
+        730
+      ],
+      "traffic_signal_id": "signal_etela_a",
+      "incoming_lanes": [
+        "lane_kauppa_1",
+        "lane_kauppa_2",
+        "lane_etelakaari_1",
+        "lane_etelakaari_2"
+      ],
+      "outgoing_lanes": [
+        "lane_kauppa_1",
+        "lane_kauppa_2",
+        "lane_etelakaari_1",
+        "lane_etelakaari_2"
+      ],
+      "phases": [
+        {
+          "name": "Green EW",
+          "duration": 9999.0,
+          "state": "GREEN",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_etela_b",
+      "name": "Yliopistonkadun Pää",
+      "position": [
+        370,
+        735
+      ],
+      "traffic_signal_id": "signal_etela_b",
+      "incoming_lanes": [
+        "lane_yliop_1",
+        "lane_yliop_2",
+        "lane_etelakaari_1",
+        "lane_etelakaari_2"
+      ],
+      "outgoing_lanes": [
+        "lane_yliop_1",
+        "lane_yliop_2",
+        "lane_etelakaari_1",
+        "lane_etelakaari_2"
+      ],
+      "phases": [
+        {
+          "name": "Green EW",
+          "duration": 9999.0,
+          "state": "GREEN",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_etelakatu_a",
+      "name": "Hallituskadun Eteläpää",
+      "position": [
+        470,
+        40
+      ],
+      "traffic_signal_id": "signal_etelakatu_a",
+      "incoming_lanes": [
+        "lane_hallitus_1",
+        "lane_hallitus_2",
+        "lane_etelakatu_1",
+        "lane_etelakatu_2"
+      ],
+      "outgoing_lanes": [
+        "lane_hallitus_1",
+        "lane_hallitus_2",
+        "lane_etelakatu_1",
+        "lane_etelakatu_2"
+      ],
+      "phases": [
+        {
+          "name": "Green NS",
+          "duration": 18.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        },
+        {
+          "name": "Green EW",
+          "duration": 12.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_etelakatu_b",
+      "name": "Puutarhakadun Pää",
+      "position": [
+        730,
+        40
+      ],
+      "traffic_signal_id": "signal_etelakatu_b",
+      "incoming_lanes": [
+        "lane_puutarha_1",
+        "lane_puutarha_2",
+        "lane_etelakatu_1",
+        "lane_etelakatu_2"
+      ],
+      "outgoing_lanes": [
+        "lane_puutarha_1",
+        "lane_puutarha_2",
+        "lane_etelakatu_1",
+        "lane_etelakatu_2"
+      ],
+      "phases": [
+        {
+          "name": "Green NS",
+          "duration": 18.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        },
+        {
+          "name": "Green EW",
+          "duration": 12.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_pohjois_a",
+      "name": "Hallituskadun Pohjoispää",
+      "position": [
+        470,
+        600
+      ],
+      "traffic_signal_id": "signal_pohjois_a",
+      "incoming_lanes": [
+        "lane_hallitus_1",
+        "lane_hallitus_2",
+        "lane_pohjoiskuja_1",
+        "lane_pohjoiskuja_2"
+      ],
+      "outgoing_lanes": [
+        "lane_hallitus_1",
+        "lane_hallitus_2",
+        "lane_pohjoiskuja_1",
+        "lane_pohjoiskuja_2"
+      ],
+      "phases": [
+        {
+          "name": "Green NS",
+          "duration": 18.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        },
+        {
+          "name": "Green EW",
+          "duration": 12.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_pohjois_b",
+      "name": "Puistokadun Pää",
+      "position": [
+        352,
+        650
+      ],
+      "traffic_signal_id": "signal_pohjois_b",
+      "incoming_lanes": [
+        "lane_puisto_1",
+        "lane_puisto_2",
+        "lane_pohjoiskuja_1",
+        "lane_pohjoiskuja_2"
+      ],
+      "outgoing_lanes": [
+        "lane_puisto_1",
+        "lane_puisto_2",
+        "lane_pohjoiskuja_1",
+        "lane_pohjoiskuja_2"
+      ],
+      "phases": [
+        {
+          "name": "Green NS",
+          "duration": 18.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        },
+        {
+          "name": "Green EW",
+          "duration": 12.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_ita_a",
+      "name": "Torikadun Pää",
+      "position": [
+        600,
+        315
+      ],
+      "traffic_signal_id": "signal_ita_a",
+      "incoming_lanes": [
+        "lane_torikatu_1",
+        "lane_torikatu_2",
+        "lane_itakatu_1",
+        "lane_itakatu_2"
+      ],
+      "outgoing_lanes": [
+        "lane_torikatu_1",
+        "lane_torikatu_2",
+        "lane_itakatu_1",
+        "lane_itakatu_2"
+      ],
+      "phases": [
+        {
+          "name": "Green EW",
+          "duration": 9999.0,
+          "state": "GREEN",
+          "direction": "EW"
+        }
+      ]
+    },
+    {
+      "id": "intersection_ita_b",
+      "name": "Hämeenkadun Pää",
+      "position": [
+        790,
+        360
+      ],
+      "traffic_signal_id": "signal_ita_b",
+      "incoming_lanes": [
+        "lane_hameen_1",
+        "lane_hameen_2",
+        "lane_itakatu_1",
+        "lane_itakatu_2"
+      ],
+      "outgoing_lanes": [
+        "lane_hameen_1",
+        "lane_hameen_2",
+        "lane_itakatu_1",
+        "lane_itakatu_2"
+      ],
+      "phases": [
+        {
+          "name": "Green NS",
+          "duration": 18.0,
+          "state": "GREEN",
+          "direction": "NS"
+        },
+        {
+          "name": "Yellow NS",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "NS"
+        },
+        {
+          "name": "Green EW",
+          "duration": 12.0,
+          "state": "GREEN",
+          "direction": "EW"
+        },
+        {
+          "name": "Yellow EW",
+          "duration": 4.0,
+          "state": "YELLOW",
+          "direction": "EW"
+        }
+      ]
+    }
+  ],
+  "traffic_signals": [
+    {
+      "id": "signal_main",
+      "pos": [
+        200,
+        200
+      ],
+      "phase_duration": 60.0,
+      "phases": [
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 26
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 26
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_north",
+      "pos": [
+        200,
+        480
+      ],
+      "phase_duration": 48.0,
+      "phases": [
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 24
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 16
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_east",
+      "pos": [
+        470,
+        200
+      ],
+      "phase_duration": 48.0,
+      "phases": [
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 24
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 16
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_far_north",
+      "pos": [
+        200,
+        760
+      ],
+      "phase_duration": 44.0,
+      "phases": [
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 22
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 14
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_far_east",
+      "pos": [
+        760,
+        200
+      ],
+      "phase_duration": 44.0,
+      "phases": [
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 22
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 14
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_corner_ne",
+      "pos": [
+        470,
+        480
+      ],
+      "phase_duration": 38.0,
+      "phases": [
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 18
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 12
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_mid_e",
+      "pos": [
+        470,
+        340
+      ],
+      "phase_duration": 38.0,
+      "phases": [
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 18
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 12
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_mid_n",
+      "pos": [
+        330,
+        480
+      ],
+      "phase_duration": 38.0,
+      "phases": [
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 18
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 12
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_lansi_a",
+      "pos": [
+        30,
+        480
+      ],
+      "phase_duration": 9999.0,
+      "phases": [
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 9999.0
+        }
+      ]
+    },
+    {
+      "id": "signal_lansi_b",
+      "pos": [
+        300,
+        330
+      ],
+      "phase_duration": 38.0,
+      "phases": [
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 18.0
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 12.0
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_etela_a",
+      "pos": [
+        40,
+        730
+      ],
+      "phase_duration": 9999.0,
+      "phases": [
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 9999.0
+        }
+      ]
+    },
+    {
+      "id": "signal_etela_b",
+      "pos": [
+        370,
+        735
+      ],
+      "phase_duration": 9999.0,
+      "phases": [
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 9999.0
+        }
+      ]
+    },
+    {
+      "id": "signal_etelakatu_a",
+      "pos": [
+        470,
+        40
+      ],
+      "phase_duration": 38.0,
+      "phases": [
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 18.0
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 12.0
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_etelakatu_b",
+      "pos": [
+        730,
+        40
+      ],
+      "phase_duration": 38.0,
+      "phases": [
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 18.0
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 12.0
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_pohjois_a",
+      "pos": [
+        470,
+        600
+      ],
+      "phase_duration": 38.0,
+      "phases": [
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 18.0
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 12.0
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_pohjois_b",
+      "pos": [
+        352,
+        650
+      ],
+      "phase_duration": 38.0,
+      "phases": [
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 18.0
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 12.0
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    },
+    {
+      "id": "signal_ita_a",
+      "pos": [
+        600,
+        315
+      ],
+      "phase_duration": 9999.0,
+      "phases": [
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 9999.0
+        }
+      ]
+    },
+    {
+      "id": "signal_ita_b",
+      "pos": [
+        790,
+        360
+      ],
+      "phase_duration": 38.0,
+      "phases": [
+        {
+          "direction": "NS",
+          "state": "GREEN",
+          "duration": 18.0
+        },
+        {
+          "direction": "NS",
+          "state": "YELLOW",
+          "duration": 4.0
+        },
+        {
+          "direction": "EW",
+          "state": "GREEN",
+          "duration": 12.0
+        },
+        {
+          "direction": "EW",
+          "state": "YELLOW",
+          "duration": 4.0
+        }
+      ]
+    }
+  ],
+  "sidewalks": [
+    {
+      "id": "sidewalk_main_ns_a",
+      "geometry": [
+        [
+          193.5,
+          -160.0
+        ],
+        [
+          193.5,
+          900.0
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_main_ns_b",
+      "geometry": [
+        [
+          206.5,
+          -160.0
+        ],
+        [
+          206.5,
+          900.0
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_main_ew_a",
+      "geometry": [
+        [
+          -160.0,
+          206.5
+        ],
+        [
+          830.0,
+          206.5
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_main_ew_b",
+      "geometry": [
+        [
+          -160.0,
+          193.5
+        ],
+        [
+          830.0,
+          193.5
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_aleksanterinkatu_a",
+      "geometry": [
+        [
+          30.0,
+          486.5
+        ],
+        [
+          470.0,
+          486.5
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_aleksanterinkatu_b",
+      "geometry": [
+        [
+          30.0,
+          473.5
+        ],
+        [
+          470.0,
+          473.5
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_hallituskatu_a",
+      "geometry": [
+        [
+          476.5,
+          600.0
+        ],
+        [
+          476.5,
+          40.0
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_hallituskatu_b",
+      "geometry": [
+        [
+          463.5,
+          600.0
+        ],
+        [
+          463.5,
+          40.0
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_torikatu_a",
+      "geometry": [
+        [
+          471.23,
+          346.38
+        ],
+        [
+          601.23,
+          321.38
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_torikatu_b",
+      "geometry": [
+        [
+          468.77,
+          333.62
+        ],
+        [
+          598.77,
+          308.62
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_puistokatu_a",
+      "geometry": [
+        [
+          323.55,
+          480.83
+        ],
+        [
+          345.55,
+          650.83
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_puistokatu_b",
+      "geometry": [
+        [
+          336.45,
+          479.17
+        ],
+        [
+          358.45,
+          649.17
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_satamakatu_a",
+      "geometry": [
+        [
+          336.37,
+          478.73
+        ],
+        [
+          306.37,
+          328.73
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_satamakatu_b",
+      "geometry": [
+        [
+          323.63,
+          481.27
+        ],
+        [
+          293.63,
+          331.27
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_kauppakatu_a",
+      "geometry": [
+        [
+          201.2,
+          753.61
+        ],
+        [
+          41.2,
+          723.61
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_kauppakatu_b",
+      "geometry": [
+        [
+          198.8,
+          766.39
+        ],
+        [
+          38.8,
+          736.39
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_yliopistonkatu_a",
+      "geometry": [
+        [
+          200.95,
+          766.43
+        ],
+        [
+          370.95,
+          741.43
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_yliopistonkatu_b",
+      "geometry": [
+        [
+          199.05,
+          753.57
+        ],
+        [
+          369.05,
+          728.57
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_puutarhakatu_a",
+      "geometry": [
+        [
+          766.39,
+          198.8
+        ],
+        [
+          736.39,
+          38.8
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_puutarhakatu_b",
+      "geometry": [
+        [
+          753.61,
+          201.2
+        ],
+        [
+          723.61,
+          41.2
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_hameenkatu_a",
+      "geometry": [
+        [
+          753.61,
+          201.2
+        ],
+        [
+          783.61,
+          361.2
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_hameenkatu_b",
+      "geometry": [
+        [
+          766.39,
+          198.8
+        ],
+        [
+          796.39,
+          358.8
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_lansikatu_a",
+      "geometry": [
+        [
+          33.16,
+          485.68
+        ],
+        [
+          303.16,
+          335.68
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_lansikatu_b",
+      "geometry": [
+        [
+          26.84,
+          474.32
+        ],
+        [
+          296.84,
+          324.32
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_etelakaari_a",
+      "geometry": [
+        [
+          39.9,
+          736.5
+        ],
+        [
+          369.9,
+          741.5
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_etelakaari_b",
+      "geometry": [
+        [
+          40.1,
+          723.5
+        ],
+        [
+          370.1,
+          728.5
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_etelakatu_a",
+      "geometry": [
+        [
+          470.0,
+          46.5
+        ],
+        [
+          730.0,
+          46.5
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_etelakatu_b",
+      "geometry": [
+        [
+          470.0,
+          33.5
+        ],
+        [
+          730.0,
+          33.5
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_pohjoiskuja_a",
+      "geometry": [
+        [
+          467.46,
+          594.02
+        ],
+        [
+          349.46,
+          644.02
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_pohjoiskuja_b",
+      "geometry": [
+        [
+          472.54,
+          605.98
+        ],
+        [
+          354.54,
+          655.98
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_itakatu_a",
+      "geometry": [
+        [
+          598.5,
+          321.33
+        ],
+        [
+          788.5,
+          366.33
+        ]
+      ],
+      "width": 2.0
+    },
+    {
+      "id": "sidewalk_itakatu_b",
+      "geometry": [
+        [
+          601.5,
+          308.67
+        ],
+        [
+          791.5,
+          353.67
+        ]
+      ],
+      "width": 2.0
+    }
+  ],
+  "crosswalks": [
+    {
+      "id": "crosswalk_main_ns",
+      "pos": [
+        200,
+        200
+      ],
+      "traffic_signal_id": "signal_main",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_main_ew",
+      "pos": [
+        200,
+        200
+      ],
+      "traffic_signal_id": "signal_main",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_north_ns",
+      "pos": [
+        200,
+        480
+      ],
+      "traffic_signal_id": "signal_north",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_north_ew",
+      "pos": [
+        200,
+        480
+      ],
+      "traffic_signal_id": "signal_north",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_east_ns",
+      "pos": [
+        470,
+        200
+      ],
+      "traffic_signal_id": "signal_east",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_east_ew",
+      "pos": [
+        470,
+        200
+      ],
+      "traffic_signal_id": "signal_east",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_far_north_ns",
+      "pos": [
+        200,
+        760
+      ],
+      "traffic_signal_id": "signal_far_north",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_far_north_ew",
+      "pos": [
+        200,
+        760
+      ],
+      "traffic_signal_id": "signal_far_north",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_far_east_ns",
+      "pos": [
+        760,
+        200
+      ],
+      "traffic_signal_id": "signal_far_east",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_far_east_ew",
+      "pos": [
+        760,
+        200
+      ],
+      "traffic_signal_id": "signal_far_east",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_corner_ne_ns",
+      "pos": [
+        470,
+        480
+      ],
+      "traffic_signal_id": "signal_corner_ne",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_corner_ne_ew",
+      "pos": [
+        470,
+        480
+      ],
+      "traffic_signal_id": "signal_corner_ne",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_mid_e_ns",
+      "pos": [
+        470,
+        340
+      ],
+      "traffic_signal_id": "signal_mid_e",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_mid_e_ew",
+      "pos": [
+        470,
+        340
+      ],
+      "traffic_signal_id": "signal_mid_e",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_mid_n_ns",
+      "pos": [
+        330,
+        480
+      ],
+      "traffic_signal_id": "signal_mid_n",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_mid_n_ew",
+      "pos": [
+        330,
+        480
+      ],
+      "traffic_signal_id": "signal_mid_n",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_intersection_lansi_a_ew",
+      "pos": [
+        30,
+        480
+      ],
+      "traffic_signal_id": "signal_lansi_a",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_intersection_lansi_b_ns",
+      "pos": [
+        300,
+        330
+      ],
+      "traffic_signal_id": "signal_lansi_b",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_intersection_lansi_b_ew",
+      "pos": [
+        300,
+        330
+      ],
+      "traffic_signal_id": "signal_lansi_b",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_intersection_etela_a_ew",
+      "pos": [
+        40,
+        730
+      ],
+      "traffic_signal_id": "signal_etela_a",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_intersection_etela_b_ew",
+      "pos": [
+        370,
+        735
+      ],
+      "traffic_signal_id": "signal_etela_b",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_intersection_etelakatu_a_ns",
+      "pos": [
+        470,
+        40
+      ],
+      "traffic_signal_id": "signal_etelakatu_a",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_intersection_etelakatu_a_ew",
+      "pos": [
+        470,
+        40
+      ],
+      "traffic_signal_id": "signal_etelakatu_a",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_intersection_etelakatu_b_ns",
+      "pos": [
+        730,
+        40
+      ],
+      "traffic_signal_id": "signal_etelakatu_b",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_intersection_etelakatu_b_ew",
+      "pos": [
+        730,
+        40
+      ],
+      "traffic_signal_id": "signal_etelakatu_b",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_intersection_pohjois_a_ns",
+      "pos": [
+        470,
+        600
+      ],
+      "traffic_signal_id": "signal_pohjois_a",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_intersection_pohjois_a_ew",
+      "pos": [
+        470,
+        600
+      ],
+      "traffic_signal_id": "signal_pohjois_a",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_intersection_pohjois_b_ns",
+      "pos": [
+        352,
+        650
+      ],
+      "traffic_signal_id": "signal_pohjois_b",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_intersection_pohjois_b_ew",
+      "pos": [
+        352,
+        650
+      ],
+      "traffic_signal_id": "signal_pohjois_b",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_intersection_ita_a_ew",
+      "pos": [
+        600,
+        315
+      ],
+      "traffic_signal_id": "signal_ita_a",
+      "direction": "EW"
+    },
+    {
+      "id": "crosswalk_intersection_ita_b_ns",
+      "pos": [
+        790,
+        360
+      ],
+      "traffic_signal_id": "signal_ita_b",
+      "direction": "NS"
+    },
+    {
+      "id": "crosswalk_intersection_ita_b_ew",
+      "pos": [
+        790,
+        360
+      ],
+      "traffic_signal_id": "signal_ita_b",
+      "direction": "EW"
+    }
+  ],
+  "spawn_points": [
+    {
+      "id": "spawn_main_ns",
+      "lane_id": "lane_main_ns_1",
+      "offset": 40,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_main_ns_2",
+      "lane_id": "lane_main_ns_1",
+      "offset": 260,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_main_ew",
+      "lane_id": "lane_main_ew_1",
+      "offset": 40,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_main_ew_2",
+      "lane_id": "lane_main_ew_1",
+      "offset": 260,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_aleksanterinkatu",
+      "lane_id": "lane_aleks_1",
+      "offset": 30,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_hallituskatu",
+      "lane_id": "lane_hallitus_1",
+      "offset": 30,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_torikatu",
+      "lane_id": "lane_torikatu_1",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_puistokatu",
+      "lane_id": "lane_puisto_1",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_satamakatu",
+      "lane_id": "lane_satama_1",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_kauppakatu",
+      "lane_id": "lane_kauppa_1",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_yliopistonkatu",
+      "lane_id": "lane_yliop_1",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_puutarhakatu",
+      "lane_id": "lane_puutarha_1",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_hameenkatu",
+      "lane_id": "lane_hameen_1",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_main_ns_back",
+      "lane_id": "lane_main_ns_2",
+      "offset": 40,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_main_ew_back",
+      "lane_id": "lane_main_ew_2",
+      "offset": 40,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_aleksanterinkatu_back",
+      "lane_id": "lane_aleks_2",
+      "offset": 30,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_hallituskatu_back",
+      "lane_id": "lane_hallitus_2",
+      "offset": 30,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_torikatu_back",
+      "lane_id": "lane_torikatu_2",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_puistokatu_back",
+      "lane_id": "lane_puisto_2",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_satamakatu_back",
+      "lane_id": "lane_satama_2",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_kauppakatu_back",
+      "lane_id": "lane_kauppa_2",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_yliopistonkatu_back",
+      "lane_id": "lane_yliop_2",
+      "offset": 20,
+      "type": "vehicle"
+    },
+    {
+      "id": "spawn_puutarhakatu_back",
+      "lane_id": "lane_puutarha_2",
+      "offset": 20,
+      "type": "vehicle"
+    }
+  ]
+}

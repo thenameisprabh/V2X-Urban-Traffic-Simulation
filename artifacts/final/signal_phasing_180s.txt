@@ -1,0 +1,93 @@
+﻿
+🚑 [EMERGENCY] Ambulance EV-01 reached intersection_main after 16.1s
+🚑 [EMERGENCY] Ambulance EV-01 cleared after 27.5s — traffic resuming
+================================================================================================
+SIGNAL PHASING -- 180 s, 40 vehicles / 25 pedestrians, seed 1234; ambulance dispatched at t=60 s (vehicle_0040)
+================================================================================================
+intersection_main          G:NS26.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW26.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS7.2 > Y:NS4.0 > 
+R(ALLRED)2.5
+intersection_north         G:NS24.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW16.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS24.0 > Y:NS4.0 
+> R(ALLRED)2.5
+intersection_east          G:EW24.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS16.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW24.0 > Y:EW4.0 
+> R(ALLRED)2.5
+intersection_far_north     G:NS22.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW14.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS22.0 > Y:NS4.0 
+> R(ALLRED)2.5
+intersection_far_east      G:EW22.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS14.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW22.0 > Y:EW4.0 
+> R(ALLRED)2.5
+intersection_corner_ne     G:NS18.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW12.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS18.0 > Y:NS4.0 
+> R(ALLRED)2.5
+intersection_mid_e         G:NS18.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW12.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS18.0 > Y:NS4.0 
+> R(ALLRED)2.5
+intersection_mid_n         G:EW18.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS12.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW18.0 > Y:EW4.0 
+> R(ALLRED)2.5
+intersection_lansi_a       G:EW26.0 > Y:EW4.0 > R(PED)18.0 > G:EW26.0 > Y:EW4.0 > R(PED)18.0 > G:EW26.0 > Y:EW4.0 > 
+R(PED)18.0
+intersection_lansi_b       G:NS18.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW12.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS18.0 > Y:NS4.0 
+> R(ALLRED)2.5
+intersection_etela_a       G:EW26.0 > Y:EW4.0 > R(PED)18.0 > G:EW26.0 > Y:EW4.0 > R(PED)18.0 > G:EW26.0 > Y:EW4.0 > 
+R(PED)18.0
+intersection_etela_b       G:EW26.0 > Y:EW4.0 > R(PED)18.0 > G:EW26.0 > Y:EW4.0 > R(PED)18.0 > G:EW26.0 > Y:EW4.0 > 
+R(PED)18.0
+intersection_etelakatu_a   G:NS18.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW12.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS18.0 > Y:NS4.0 
+> R(ALLRED)2.5
+intersection_etelakatu_b   G:NS18.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW12.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS18.0 > Y:NS4.0 
+> R(ALLRED)2.5
+intersection_pohjois_a     G:NS18.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW12.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS18.0 > Y:NS4.0 
+> R(ALLRED)2.5
+intersection_pohjois_b     G:NS18.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW12.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS18.0 > Y:NS4.0 
+> R(ALLRED)2.5
+intersection_ita_a         G:EW26.0 > Y:EW4.0 > R(PED)18.0 > G:EW26.0 > Y:EW4.0 > R(PED)18.0 > G:EW26.0 > Y:EW4.0 > 
+R(PED)18.0
+intersection_ita_b         G:NS18.0 > Y:NS4.0 > R(ALLRED)2.5 > G:EW12.0 > Y:EW4.0 > R(ALLRED)2.5 > G:NS18.0 > Y:NS4.0 
+> R(ALLRED)2.5
+
+all-red clearance intervals observed : 104   min 2.517 s  max 2.517 s  (INTERGREEN_CLEARANCE_S = 2.5 s)
+   of which not 2.5 s               : 0 []
+yellow intervals observed            : 120   min 4.017 s  max 4.017 s
+   of which shorter than 3.0 s        : 0 []
+
+PROTECTED CROSSING OPPORTUNITY (crossing's own group RED long enough to walk it)
+crosswalk                intersection             grp   span  need windows longest
+crosswalk_corner_ne_ew   intersection_corner_ne   EW    13.0  11.3       5    27.1
+crosswalk_corner_ne_ns   intersection_corner_ne   NS    13.0  11.3       4    21.1
+crosswalk_east_ew        intersection_east        EW    13.0  11.3       3    25.1
+crosswalk_east_ns        intersection_east        NS    13.0  11.3       4    33.1
+crosswalk_etela_a_ew     intersection_etela_a     EW    14.6  12.7       4    18.0
+crosswalk_etela_b_ew     intersection_etela_b     EW    14.6  12.7       4    18.0
+crosswalk_etelakatu_a_ew intersection_etelakatu_a EW    13.0  11.3       5    27.1
+crosswalk_etelakatu_a_ns intersection_etelakatu_a NS    13.0  11.3       4    21.1
+crosswalk_etelakatu_b_ew intersection_etelakatu_b EW    13.0  11.3       5    27.1
+crosswalk_etelakatu_b_ns intersection_etelakatu_b NS    13.0  11.3       4    21.1
+crosswalk_far_east_ew    intersection_far_east    EW    13.0  11.3       4    23.1
+crosswalk_far_east_ns    intersection_far_east    NS    13.0  11.3       4    31.1
+crosswalk_far_north_ew   intersection_far_north   EW    13.0  11.3       4    31.1
+crosswalk_far_north_ns   intersection_far_north   NS    13.0  11.3       4    23.1
+crosswalk_ita_a_ew       intersection_ita_a       EW    13.0  11.3       4    18.0
+crosswalk_ita_b_ew       intersection_ita_b       EW    13.0  11.3       5    27.1
+crosswalk_ita_b_ns       intersection_ita_b       NS    13.0  11.3       4    21.1
+crosswalk_lansi_a_ew     intersection_lansi_a     EW    19.1  16.6       4    18.0
+crosswalk_lansi_b_ew     intersection_lansi_b     EW    13.0  11.3       5    27.1
+crosswalk_lansi_b_ns     intersection_lansi_b     NS    13.0  11.3       4    21.1
+crosswalk_main_ew        intersection_main        EW    13.0  11.3       4    35.1
+crosswalk_main_ns        intersection_main        NS    13.0  11.3       3    35.1
+crosswalk_mid_e_ew       intersection_mid_e       EW    13.0  11.3       5    27.1
+crosswalk_mid_e_ns       intersection_mid_e       NS    13.0  11.3       4    21.1
+crosswalk_mid_n_ew       intersection_mid_n       EW    13.0  11.3       4    21.1
+crosswalk_mid_n_ns       intersection_mid_n       NS    13.0  11.3       5    27.1
+crosswalk_north_ew       intersection_north       EW    13.0  11.3       4    33.1
+crosswalk_north_ns       intersection_north       NS    13.0  11.3       3    25.1
+crosswalk_pohjois_a_ew   intersection_pohjois_a   EW    13.0  11.3       5    27.1
+crosswalk_pohjois_a_ns   intersection_pohjois_a   NS    13.0  11.3       4    21.1
+crosswalk_pohjois_b_ew   intersection_pohjois_b   EW    13.0  11.3       5    27.1
+crosswalk_pohjois_b_ns   intersection_pohjois_b   NS    13.0  11.3       4    21.1
+
+RED-LINE COMPLIANCE (independent detector)
+stop lines crossed while own group RED, committed on YELLOW : 0
+stop lines crossed while own group RED, NOT committed       : 0
+engine safety: VV=0 VP=0 near_misses=4
+
+================================================================================================
+PROBLEMS: 0
+
+
+phasing exit=0
