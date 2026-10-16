@@ -50,7 +50,7 @@ RESPONSE_LABELS = {
     "EVA":  "YIELD",
     "ICA":  "YIELD",
     "PVM":  "YIELD",
-    "SPAT": "PREEMPT",
+    "SPAT": "STOP",
 }
 
 # One-line explanation of what each message type is, shown alongside the
@@ -59,7 +59,7 @@ EVENT_DESCRIPTIONS = {
     "EVA":  "Emergency Vehicle Alert",
     "ICA":  "Intersection Collision Alert",
     "PVM":  "Pedestrian Presence Message",
-    "SPAT": "Signal Phase & Timing (priority request)",
+    "SPAT": "Signal Phase & Timing",
 }
 
 
@@ -135,8 +135,25 @@ class V2XEventLog:
         log.end_tick()
     """
 
-    def __init__(self, max_events=120):
-        self._events = deque(maxlen=max_events)
+    def __init__(self, max_events=120, min_per_type=6):
+        # Bounded PER TYPE, not as one shared window.
+        #
+        # A single shared deque means the noisiest message type evicts
+        # every other one. Measured on the live server the moment SPaT
+        # responses were added: with an ambulance actively RESPONDING, the
+        # 60 most recent events were all SPaT and PVM and the EVA episode
+        # was gone from the ledger entirely -- so the emergency evidence
+        # an evaluator is looking for had been pushed out by signal
+        # braking, which happens constantly.
+        #
+        # The window is still bounded by `max_events` in total -- this is
+        # a window, not an archive -- but eviction now takes from whichever
+        # type has the MOST history, and never takes a type below
+        # `min_per_type`. So a flood of SPaT trims itself rather than the
+        # single EVA episode somebody is looking for.
+        self._by_type = {}
+        self._min_per_type = max(1, min_per_type)
+        self._max_events = max(1, max_events)
         self._open = {}          # (type, trigger_id) -> V2XEvent
         self._seq = 0
         self._tick = 0
@@ -196,8 +213,9 @@ class V2XEventLog:
                 detail=detail,
             )
             self._open[key] = event
-            self._events.append(event)
+            self._by_type.setdefault(event.type, deque()).append(event)
             self.total_events += 1
+            self._trim()
 
         event.last_tick = self._tick
         event.last_time = self._time
@@ -287,7 +305,8 @@ class V2XEventLog:
         remains available by asking for a larger limit or filtering by
         type. Recency order within the result is preserved.
         """
-        events = [e for e in self._events if not (active_only and e.closed)]
+        events = [e for e in self._all_events()
+                  if not (active_only and e.closed)]
         events.reverse()
         if not balance or limit <= 1:
             return [e.to_dict() for e in events[:limit]]
@@ -313,11 +332,41 @@ class V2XEventLog:
         chosen.sort(key=lambda e: e.started_tick, reverse=True)
         return [e.to_dict() for e in chosen[:limit]]
 
+    def _trim(self):
+        """
+        Hold the window at `max_events`, evicting from the largest type
+        first and never dropping a type below `min_per_type`.
+
+        When every type is already at its floor the oldest event overall
+        goes, so the bound is always honoured even with many types.
+        """
+        total = sum(len(b) for b in self._by_type.values())
+        while total > self._max_events:
+            over = {t: b for t, b in self._by_type.items()
+                    if len(b) > self._min_per_type}
+            if over:
+                biggest = max(over, key=lambda t: len(over[t]))
+                self._by_type[biggest].popleft()
+            else:
+                oldest = min(
+                    (b for b in self._by_type.values() if b),
+                    key=lambda b: b[0].started_tick, default=None)
+                if oldest is None:
+                    return
+                oldest.popleft()
+            total -= 1
+
+    def _all_events(self):
+        """Every retained event, oldest first, across all type buckets."""
+        merged = [e for bucket in self._by_type.values() for e in bucket]
+        merged.sort(key=lambda e: e.started_tick)
+        return merged
+
     def active(self):
         return [e.to_dict() for e in self._open.values()]
 
     def clear(self):
-        self._events.clear()
+        self._by_type.clear()
         self._open.clear()
         self._seq = 0
         self._touched = set()
@@ -329,5 +378,7 @@ class V2XEventLog:
             "total_events":    self.total_events,
             "total_responses": self.total_responses,
             "active_events":   len(self._open),
-            "window_size":     len(self._events),
+            "window_size":     sum(len(b) for b in self._by_type.values()),
+            "window_by_type":  {t: len(b) for t, b in
+                                sorted(self._by_type.items())},
         }

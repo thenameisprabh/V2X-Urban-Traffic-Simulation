@@ -249,14 +249,38 @@ def test_execute_refuses_an_unknown_location_rather_than_guessing(engine):
     assert not engine.vehicles
 
 
-def test_unsimulated_weather_is_reported_as_a_warning_not_silently_accepted(engine):
+def test_requested_weather_is_applied_and_its_limits_are_reported(engine):
+    """Weather used to be accepted and warned about as "recorded but NOT
+    simulated". It is applied now (src/conditions/weather.py), so the
+    assertion changes from "says it does nothing" to "does what it says,
+    and still names what it does not model".
+
+    The honesty requirement is unchanged and is what this test actually
+    guards: a scenario must never accept a setting and leave the caller to
+    guess which parts of it are real."""
     scenario = ScenarioRequest.model_validate(dict(VALID_AI_RESPONSE, weather="snow"))
     result = ScenarioManager().execute(scenario, engine)
 
     assert result["status"] == "ok"
-    assert any("NOT" in w and "simulated" in w for w in result["warnings"]), (
-        "accepting a weather setting the engine does not model, without "
-        "saying so, would be a fabricated feature")
+    # It really was applied to the engine.
+    assert engine.weather.condition.value == "snow"
+    assert engine.weather.desired_speed_factor < 1.0
+
+    # The report names what changed...
+    assert any("Weather set to 'snow'" in action for action in result["actions"]), \
+        result["actions"]
+    # ...and what is still not modelled.
+    assert any("does NOT" in warning or "NOT" in warning
+               for warning in result["warnings"]), (
+        "applying weather without naming its limits would imply a fuller "
+        "model than exists")
+
+
+def test_clear_weather_scenario_leaves_the_engine_clear(engine):
+    engine.set_weather("fog")
+    scenario = ScenarioRequest.model_validate(dict(VALID_AI_RESPONSE, weather="clear"))
+    ScenarioManager().execute(scenario, engine)
+    assert engine.weather.is_clear
 
 
 def test_clear_existing_replaces_rather_than_adds(engine):

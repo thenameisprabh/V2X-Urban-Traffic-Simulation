@@ -1,0 +1,1011 @@
+{
+ "junction": "intersection_main",
+ "seconds": 150.0,
+ "findings": {
+  "A_red_queue": {
+   "detail": "intersection_main: 2 vehicles stopped on the NS approach within 45 m while NS is RED (1 still moving)",
+   "sample": {
+    "tick": 25944,
+    "junction": "intersection_main",
+    "lights": {
+     "NS": "RED",
+     "EW": "GREEN"
+    },
+    "stopped": {
+     "NS": 2,
+     "EW": 0
+    },
+    "moving": {
+     "NS": 1,
+     "EW": 4
+    },
+    "crossing_peds": 12,
+    "yielding_for_peds": 1
+   }
+  },
+  "F_pedestrians_cross": {
+   "detail": "12 pedestrians on a crossing",
+   "sample": {
+    "tick": 25944,
+    "junction": "intersection_main",
+    "lights": {
+     "NS": "RED",
+     "EW": "GREEN"
+    },
+    "stopped": {
+     "NS": 2,
+     "EW": 0
+    },
+    "moving": {
+     "NS": 1,
+     "EW": 4
+    },
+    "crossing_peds": 12,
+    "yielding_for_peds": 1
+   }
+  },
+  "F_vehicles_yield": {
+   "detail": "1 MOVING vehicles slowed for a pedestrian; e.g. vehicle_0024 at 3.1 m/s, hazard None",
+   "sample": {
+    "tick": 25944,
+    "junction": "intersection_main",
+    "lights": {
+     "NS": "RED",
+     "EW": "GREEN"
+    },
+    "stopped": {
+     "NS": 2,
+     "EW": 0
+    },
+    "moving": {
+     "NS": 1,
+     "EW": 4
+    },
+    "crossing_peds": 12,
+    "yielding_for_peds": 1
+   }
+  },
+  "E_red_holds": {
+   "detail": "intersection_main: 2 vehicles on the NS approach still stopped after 3.6 s of continuous RED",
+   "sample": {
+    "tick": 25968,
+    "junction": "intersection_main",
+    "lights": {
+     "NS": "RED",
+     "EW": "GREEN"
+    },
+    "stopped": {
+     "NS": 2,
+     "EW": 0
+    },
+    "moving": {
+     "NS": 2,
+     "EW": 3
+    },
+    "crossing_peds": 12,
+    "yielding_for_peds": 1
+   }
+  },
+  "B_green_releases": {
+   "detail": "intersection_far_east: EW GREEN released the queue on that approach, 2 -> 1 stopped in 3.0 s, 3 moving",
+   "sample": {
+    "tick": 26514,
+    "junction": "intersection_far_east",
+    "lights": {
+     "NS": "RED",
+     "EW": "GREEN"
+    },
+    "stopped": {
+     "NS": 0,
+     "EW": 1
+    },
+    "moving": {
+     "NS": 3,
+     "EW": 3
+    },
+    "crossing_peds": 4,
+    "yielding_for_peds": 4
+   }
+  }
+ },
+ "compliance": {
+  "red_light_violations": 0,
+  "committed_yellow_crossings": 3,
+  "yellow_crossings": 42,
+  "green_crossings": 626,
+  "emergency_exceptions": 0,
+  "stop_line_crossings": 671,
+  "valid_stops": 250,
+  "green_releases": 242,
+  "observed_ticks": 26893,
+  "recent_violations": []
+ },
+ "console_errors": [
+  "[App] SimApiClient: window.updateVehicles never appeared after 10000 ms \u2014 polling not started"
+ ],
+ "samples": [
+  {
+   "tick": 25944,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 1,
+    "EW": 4
+   },
+   "crossing_peds": 12,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 25968,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 3
+   },
+   "crossing_peds": 12,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 25989,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 1,
+    "EW": 2
+   },
+   "crossing_peds": 12,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 26010,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 1,
+    "EW": 2
+   },
+   "crossing_peds": 12,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26030,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 1,
+    "EW": 2
+   },
+   "crossing_peds": 12,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26049,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 1,
+    "EW": 2
+   },
+   "crossing_peds": 11,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26066,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 1,
+    "EW": 2
+   },
+   "crossing_peds": 11,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26085,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 2
+   },
+   "crossing_peds": 11,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26104,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 2
+   },
+   "crossing_peds": 11,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26122,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 2
+   },
+   "crossing_peds": 10,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26141,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 1
+   },
+   "crossing_peds": 10,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26162,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 2
+   },
+   "crossing_peds": 9,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26183,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 3
+   },
+   "crossing_peds": 8,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26204,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 3
+   },
+   "crossing_peds": 7,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26224,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 3
+   },
+   "crossing_peds": 7,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26243,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 3
+   },
+   "crossing_peds": 7,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 26263,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 3,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 3
+   },
+   "crossing_peds": 8,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 26283,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 4,
+    "EW": 3
+   },
+   "crossing_peds": 8,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 26303,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 4,
+    "EW": 3
+   },
+   "crossing_peds": 7,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 26323,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 4,
+    "EW": 3
+   },
+   "crossing_peds": 7,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26342,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 4,
+    "EW": 3
+   },
+   "crossing_peds": 7,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26361,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 5,
+    "EW": 2
+   },
+   "crossing_peds": 7,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26380,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 5,
+    "EW": 1
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 26399,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 5,
+    "EW": 1
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 2
+  },
+  {
+   "tick": 26419,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 5,
+    "EW": 1
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 3
+  },
+  {
+   "tick": 26438,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 5,
+    "EW": 1
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 3
+  },
+  {
+   "tick": 26457,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 5,
+    "EW": 2
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 3
+  },
+  {
+   "tick": 26477,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 5,
+    "EW": 2
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 3
+  },
+  {
+   "tick": 26496,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 5,
+    "EW": 2
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 3
+  },
+  {
+   "tick": 26514,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 5,
+    "EW": 2
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 4
+  },
+  {
+   "tick": 26533,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 6,
+    "EW": 1
+   },
+   "crossing_peds": 5,
+   "yielding_for_peds": 4
+  },
+  {
+   "tick": 26551,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 1,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 6,
+    "EW": 1
+   },
+   "crossing_peds": 5,
+   "yielding_for_peds": 4
+  },
+  {
+   "tick": 26570,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 2
+   },
+   "crossing_peds": 5,
+   "yielding_for_peds": 3
+  },
+  {
+   "tick": 26586,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 2
+   },
+   "crossing_peds": 5,
+   "yielding_for_peds": 3
+  },
+  {
+   "tick": 26600,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 2
+   },
+   "crossing_peds": 5,
+   "yielding_for_peds": 3
+  },
+  {
+   "tick": 26616,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 2
+   },
+   "crossing_peds": 3,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 26633,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 2
+   },
+   "crossing_peds": 3,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 26652,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 3
+   },
+   "crossing_peds": 3,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 26672,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 3
+   },
+   "crossing_peds": 3,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 26690,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 3
+   },
+   "crossing_peds": 3,
+   "yielding_for_peds": 1
+  },
+  {
+   "tick": 26709,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 3
+   },
+   "crossing_peds": 3,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26728,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 3
+   },
+   "crossing_peds": 3,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26747,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 2,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 4,
+    "EW": 2
+   },
+   "crossing_peds": 3,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26766,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 4,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 2
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26785,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 4,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 2
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26804,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 4,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 1
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26823,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 4,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 1
+   },
+   "crossing_peds": 4,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26842,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 4,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 2,
+    "EW": 2
+   },
+   "crossing_peds": 5,
+   "yielding_for_peds": 0
+  },
+  {
+   "tick": 26861,
+   "junction": "intersection_main",
+   "lights": {
+    "NS": "RED",
+    "EW": "GREEN"
+   },
+   "stopped": {
+    "NS": 4,
+    "EW": 0
+   },
+   "moving": {
+    "NS": 3,
+    "EW": 3
+   },
+   "crossing_peds": 5,
+   "yielding_for_peds": 0
+  }
+ ],
+ "ok": false
+}

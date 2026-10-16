@@ -1,0 +1,15 @@
+[PASS] signal: approaches red, brakes, stops before the line -- t=14.917 s, 2.773 m short of the line, signal RED, from 10.0 m/s
+[PASS] signal: waits, gets green, proceeds and crosses -- waited 15.63 s; green t=30.55; >= 2.0 m/s at t=31.317; crossed t=32.6
+[PASS] crossing: vehicle detects the crossing pedestrian, slows/stops -- slowing from t=2.3 (9.956 m/s), below 30 % t=4.583, lowest while the pedestrian crossed 0.115 m/s, gap to pedestrian 11.349 m
+[PASS] crossing: pedestrian clears, vehicle resumes -- pedestrian off the crossing t=10.75, vehicle >= 2.0 m/s t=11.467; min gap 7.75 m
+[PASS] carriageway: vehicle predicts the conflict on its path and slows/stops -- hazard seen t=2.217 at 24.0 m; braking from t=2.417; lowest speed 0.0 m/s at t=6.767
+[PASS] carriageway: pedestrian clears, vehicle resumes -- path clear t=7.733, >= 2.0 m/s t=8.667; min gap 2.798 m
+[PASS] emergency: dispatched, EVA broadcast, nearby vehicles yield -- up to 6 vehicles yielding in one tick; 9 distinct
+[PASS] emergency: signal preemption served -- episodes granted: [('intersection_main', 7.05)]
+[PASS] emergency: progresses, stops only for genuine constraints, reaches destination -- arrival 21.93 s after dispatch; states {'EMERGENCY_PRIORITY': 1507, 'EMERGENCY_CAUTION': 1018, 'EMERGENCY_BLOCKED': 277}; stops necessary 2 / unnecessary 0; max stall 3.53 s; stops [(27.667, ['junction'], 'gate'), (30.95, ['pedestrian'], 'pedestrian')]
+[PASS] emergency: mission cleared -- state CLEARED, arrival->clear 24.78 s
+[PASS] whole run: no collision -- vv 0, vp 0
+[PASS] whole run: no red-light violation (independent detector) -- 0
+[PASS] whole run: no pedestrian under-yield (independent detector) -- under 0, over 3033 (hard 0), worst unyielded gap None
+
+REALISM SCENARIO: 13/13 checks passed (seed 2026, 120.0 s)

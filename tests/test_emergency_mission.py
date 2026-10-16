@@ -63,6 +63,23 @@ def test_dispatch_places_the_vehicle_on_an_approach_to_its_target():
         "the yielding and the preemption would never be observable")
 
 
+def test_dispatch_never_reuses_a_live_vehicle_id():
+    # The emergency id used to be vehicle_{len(vehicles)}: after any vehicle
+    # left, that named a car still on the map (release pass 2026-10-06).
+    engine = make_engine()
+    engine.spawn_agents({"vehicles": 12, "pedestrians": 0})
+    engine.vehicles = engine.vehicles[2:]          # two vehicles have left
+    result = engine.spawn_emergency_response(None, "ambulance")
+    assert result["status"] == "ok"
+    ids = [v.id for v in engine.vehicles]
+    assert len(ids) == len(set(ids))
+    amb = [v for v in engine.vehicles if v.type == "emergency"]
+    assert len(amb) == 1 and amb[0].id in engine.emergency_missions
+    engine.spawn_agents({"vehicles": 3, "pedestrians": 0})   # later spawns
+    ids = [v.id for v in engine.vehicles]
+    assert len(ids) == len(set(ids))
+
+
 def test_dispatch_to_an_unknown_place_is_refused_not_redirected():
     engine = make_engine()
     result = engine.spawn_emergency_response("Vulcan Central Station")

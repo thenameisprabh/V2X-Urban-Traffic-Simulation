@@ -8,17 +8,17 @@
     {
       "check": "2. City is immediately visible",
       "pass": true,
-      "detail": "159 distinct tones over 23828 sampled pixels of the map area; 79% of it is drawn content rather than flat background"
+      "detail": "183 distinct tones over 23828 sampled pixels of the map area; 85% of it is drawn content rather than flat background"
     },
     {
       "check": "3. Vehicles visible without extreme zoom",
       "pass": true,
-      "detail": "10 vehicles + 7 pedestrians in the 340 m default frame; a 4.5 m car draws 21 px long"
+      "detail": "3 vehicles + 5 pedestrians in the 340 m default frame; a 4.5 m car draws 21 px long"
     },
     {
       "check": "4. Traffic moves",
       "pass": true,
-      "detail": "64 vehicles moved >1 m in 4 s; network average 4.98 m/s"
+      "detail": "68 vehicles moved >1 m in 4 s; network average 5.52 m/s"
     },
     {
       "check": "5. Traffic light changes",
@@ -28,82 +28,82 @@
     {
       "check": "6. Red stops traffic",
       "pass": true,
-      "detail": "vehicle_0007 at intersection_far_east (signal_far_east_NS): t+7.9s approaching on RED [RED, 12.23 m/s, 71.4 m to stop line] -> t+19.6s stopped at RED [RED, 0.25 m/s, 5.3 m to stop line] -> t+22.1s still stopped at RED [RED, 0.08 m/s, 4.9 m to stop line]"
+      "detail": "vehicle_0024 at intersection_east (signal_east_NS): t+1.9s approaching on RED [RED, 2.12 m/s, 21.9 m to stop line] -> t+11.1s stopped at RED [RED, 0.16 m/s, 14.8 m to stop line] -> t+13.9s still stopped at RED [RED, 0.07 m/s, 14.5 m to stop line]"
     },
     {
       "check": "7. Green releases traffic",
       "pass": true,
-      "detail": "vehicle_0007 at intersection_far_east (signal_far_east_NS): t+7.9s approaching on RED [RED, 12.23 m/s, 71.4 m to stop line] -> t+19.6s stopped at RED [RED, 0.25 m/s, 5.3 m to stop line] -> t+22.1s still stopped at RED [RED, 0.08 m/s, 4.9 m to stop line] -> t+22.9s group turned GREEN [GREEN, 1.24 m/s, 4.6 m to stop line] -> t+23.8s accelerated and proceeded [GREEN, 3.4 m/s, 2.6 m to stop line]"
+      "detail": "vehicle_0024 at intersection_east (signal_east_NS): t+1.9s approaching on RED [RED, 2.12 m/s, 21.9 m to stop line] -> t+11.1s stopped at RED [RED, 0.16 m/s, 14.8 m to stop line] -> t+13.9s still stopped at RED [RED, 0.07 m/s, 14.5 m to stop line] -> t+15.8s group turned GREEN [GREEN, 0.57 m/s, 14.2 m to stop line] -> t+17.8s accelerated and proceeded [GREEN, 3.5 m/s, 10.4 m to stop line]"
     },
     {
       "check": "8. Pedestrian approaches a crosswalk",
       "pass": true,
-      "detail": "18 of 50 tracked pedestrians reached a crossing"
+      "detail": "38 of 65 tracked pedestrians reached a crossing"
     },
     {
       "check": "9. Pedestrian waits at the kerb",
       "pass": true,
-      "detail": "ped_0054 observed WAITING in 1 polls"
+      "detail": "ped_0005 observed WAITING in 1 polls"
     },
     {
       "check": "10. Pedestrian visibly crosses the road",
       "pass": true,
-      "detail": "ped_0001 completed a crossing, 10.87 m of travel across the street"
+      "detail": "ped_0016 completed a crossing, 11.63 m of travel across the street"
     },
     {
       "check": "11. Vehicle yields to a pedestrian",
       "pass": true,
-      "detail": "vehicle_0005 yielding (reason PVM) at 5.1 m from the nearest pedestrian, now 0.01 m/s"
+      "detail": "vehicle_0009 yielding (reason PVM) at 10.1 m from the nearest pedestrian, now 0.76 m/s"
     },
     {
       "check": "12. Prompt works (typed and submitted in the UI)",
       "pass": true,
-      "detail": "HTTP 200; panel rendered 3 action line(s): ['\u2713 Set traffic to 70 vehicles (heavy density) and 40 pedestrians']"
+      "detail": "HTTP 200; panel rendered 4 action line(s): ['\u2713 Cleared existing traffic']"
     },
     {
       "check": "13. Structured ScenarioRequest created",
       "pass": true,
-      "detail": "source=fallback provider=none -> {\"scenario_type\": \"emergency_response\", \"traffic_density\": \"heavy\", \"vehicle_count\": 70, \"pedestrian_count\": 40, \"emergency_vehicle\": true, \"emergency_type\": \"a"
+      "detail": "source=ai provider=openrouter -> {\"scenario_type\": \"heavy_traffic\", \"traffic_density\": \"heavy\", \"vehicle_count\": 50, \"pedestrian_count\": 20, \"emergency_vehicle\": true, \"emergency_type\": \"ambula"
     },
     {
       "check": "14. Scenario executes",
       "pass": true,
-      "detail": "Set traffic to 70 vehicles (heavy density) and 40 pedestrians; Ambulance EV-01 dispatched to Keskustori Square; EVA broadcast active \u2014 nearby vehicles will yield"
+      "detail": "Cleared existing traffic; Set traffic to 50 vehicles (heavy density) and 20 pedestrians; Ambulance EV-01 dispatched to Keskustori Square; EVA broadcast active \u2014 nearby vehicles wil"
     },
     {
       "check": "15. Ambulance appears",
       "pass": true,
-      "detail": "Ambulance EV-01 = vehicle_0070 on lane_main_ns_2; in /api/state: type=emergency at (202, 451) 13.21 m/s"
+      "detail": "Ambulance EV-01 = vehicle_0050 on lane_main_ns_1; in /api/state: type=emergency at (198, -32) 15.08 m/s"
     },
     {
       "check": "16. EVA is broadcast",
       "pass": true,
-      "detail": "v2x_000133 from Ambulance EV-01, peak 21 in range"
+      "detail": "v2x_000001 from Ambulance EV-01, peak 17 in range"
     },
     {
       "check": "17. Nearby vehicles yield",
       "pass": true,
-      "detail": "vehicle_0001 2.46->0.0 m/s; vehicle_0002 2.91->0.65 m/s; vehicle_0014 0.97->0.18 m/s; vehicle_0018 7.32->2.56 m/s"
+      "detail": "vehicle_0006 10.81->2.38 m/s; vehicle_0034 10.78->2.37 m/s; vehicle_0035 12.08->2.56 m/s; vehicle_0040 11.4->3.99 m/s"
     },
     {
       "check": "18. V2X panel shows sender / receiver / action",
       "pass": true,
-      "detail": "4/4 cards carry sender + receiver + before/after speed: [{\"type\": \"ICA\", \"sender\": \"Vehicle vehicle_0017\", \"sub\": \"Intersection Collision Alert\", \"responders\": [\"\\u2192 vehicle_0061 16.3 m YIELD 4.98 \\u2192 3.98 m/s\"]}, {\"type\": \"ICA\", \"sender\": \"Vehicle vehicle_0061\", \"sub\": \"Intersection Collision Alert\", \"responders\": [\"\\u2192 vehicle_0041 24.0 m YIELD 1.39 \\u2192 1.08 m/s\"]}]"
+      "detail": "4/4 cards carry sender + receiver + before/after speed: [{\"type\": \"PVM\", \"sender\": \"Pedestrian ped_0032\", \"sub\": \"Pedestrian Presence\", \"responders\": [\"\\u2192 veh 0027 12.1 m YIELD 0.19 \\u2192 0.08 m/s\", \"\\u2192 veh 0014 4.6 m YIELD 5.41 \\u2192 3.60 m/s\"]}, {\"type\": \"PVM\", \"sender\": \"Pedestrian ped_0029\", \"sub\": \"Pedestrian Presence\", \"responders\": [\"\\u2192 veh 0018 13.9 m YIELD 6.74 \\u2192 0.85 m/s\", \"\\u2192 veh 0021 27.1 m YIELD 2.98 \\u2192 2.47 m/s\"]}]"
     },
     {
-      "check": "19. Ambulance passes / mission completes",
+      "check": "19. Ambulance reaches its target and the mission completes",
       "pass": true,
-      "detail": "Ambulance EV-01 CLEARED: dispatched t=200.4 s, arrived t=241.68 s, cleared t=263.72 s, pre-empted ['intersection_main']"
+      "detail": "Ambulance EV-01 CLEARED/arrived: dispatched t=0.0 s, arrived t=15.13 s, cleared t=25.4 s, closest 2.5 m, longest stretch with no route progress 0.03 s, watchdog trips 0, pre-empted ['intersection_main']"
     },
     {
       "check": "20. Traffic recovers",
       "pass": true,
-      "detail": "peak 18 vehicles yielding to EVA -> 0 after the mission; network speed 4.33 at dispatch -> 5.16 m/s after"
+      "detail": "peak 11 vehicles yielding to EVA -> 0 after the mission; network speed 5.97 at dispatch -> 5.2 m/s after"
     },
     {
       "check": "21. No collisions",
       "pass": true,
-      "detail": "vehicle/vehicle=0 vehicle/pedestrian=0 near_misses=17 min_sep=0.26 m"
+      "detail": "vehicle/vehicle=0 vehicle/pedestrian=0 near_misses=7 min_sep=0.55 m"
     },
     {
       "check": "22. No JS errors",
@@ -112,15 +112,31 @@
     }
   ],
   "console_errors": [],
-  "tick_rate_hz": 55.6,
+  "tick_rate_hz": 39.9,
   "safety": {
-    "ica_conflicts": 2499,
+    "ica_conflicts": 1264,
     "ica_active": 0,
     "signal_violations": 0,
+    "signal_compliance": {
+      "red_light_violations": 0,
+      "committed_yellow_crossings": 2,
+      "yellow_crossings": 17,
+      "green_crossings": 305,
+      "emergency_exceptions": 0,
+      "stop_line_crossings": 324,
+      "valid_stops": 106,
+      "green_releases": 100,
+      "observed_ticks": 16895,
+      "recent_violations": []
+    },
+    "stop_line_guard": {
+      "holds": 0,
+      "recent": []
+    },
     "collisions": 0,
     "vehicle_vehicle_collisions": 0,
     "vehicle_pedestrian_collisions": 0,
-    "near_misses": 17,
-    "min_separation_m": 0.26
+    "near_misses": 7,
+    "min_separation_m": 0.55
   }
 }

@@ -1,0 +1,114 @@
+[route=off] seed=    7 target=intersection_main        outcome=arrived  arrival=26.2    closest=3.9     watchdog=0
+[route=off] seed=    7 target=intersection_north       outcome=arrived  arrival=18.55   closest=7.4     watchdog=0
+[route=off] seed=    7 target=intersection_east        outcome=timeout  arrival=None    closest=135.0   watchdog=2
+[route=off] seed=    7 target=intersection_far_north   outcome=arrived  arrival=31.7    closest=7.7     watchdog=0
+[route=off] seed=    7 target=intersection_far_east    outcome=arrived  arrival=18.05   closest=2.5     watchdog=0
+[route=off] seed=    7 target=intersection_corner_ne   outcome=arrived  arrival=38.17   closest=2.5     watchdog=0
+[route=off] seed=    7 target=intersection_mid_e       outcome=arrived  arrival=38.17   closest=7.0     watchdog=0
+[route=off] seed=    7 target=intersection_mid_n       outcome=arrived  arrival=28.38   closest=3.1     watchdog=0
+[route=off] seed=    7 target=intersection_lansi_a     outcome=arrived  arrival=32.45   closest=1.2     watchdog=0
+[route=off] seed=    7 target=intersection_lansi_b     outcome=arrived  arrival=34.68   closest=1.2     watchdog=0
+[route=off] seed=    7 target=intersection_etela_a     outcome=arrived  arrival=36.13   closest=1.2     watchdog=0
+[route=off] seed=    7 target=intersection_etela_b     outcome=arrived  arrival=21.57   closest=1.2     watchdog=0
+[route=off] seed=    7 target=intersection_etelakatu_a outcome=arrived  arrival=32.43   closest=3.9     watchdog=0
+[route=off] seed=    7 target=intersection_etelakatu_b outcome=arrived  arrival=26.12   closest=3.2     watchdog=0
+[route=off] seed=    7 target=intersection_pohjois_a   outcome=arrived  arrival=36.2    closest=2.3     watchdog=0
+[route=off] seed=    7 target=intersection_pohjois_b   outcome=arrived  arrival=26.45   closest=1.2     watchdog=0
+[route=off] seed=    7 target=intersection_ita_a       outcome=arrived  arrival=13.95   closest=4.1     watchdog=0
+[route=off] seed=    7 target=intersection_ita_b       outcome=arrived  arrival=22.45   closest=1.2     watchdog=0
+[route=off] seed= 1234 target=intersection_main        outcome=arrived  arrival=41.17   closest=7.4     watchdog=0
+[route=off] seed= 1234 target=intersection_north       outcome=arrived  arrival=85.43   closest=3.9     watchdog=1
+[route=off] seed= 1234 target=intersection_east        outcome=arrived  arrival=20.72   closest=3.9     watchdog=0
+[route=off] seed= 1234 target=intersection_far_north   outcome=arrived  arrival=21.45   closest=7.0     watchdog=0
+[route=off] seed= 1234 target=intersection_far_east    outcome=arrived  arrival=16.83   closest=2.5     watchdog=0
+[route=off] seed= 1234 target=intersection_corner_ne   outcome=arrived  arrival=37.95   closest=2.5     watchdog=0
+[route=off] seed= 1234 target=intersection_mid_e       outcome=arrived  arrival=31.53   closest=2.5     watchdog=0
+[route=off] seed= 1234 target=intersection_mid_n       outcome=arrived  arrival=29.67   closest=3.1     watchdog=0
+[route=off] seed= 1234 target=intersection_lansi_a     outcome=arrived  arrival=24.8    closest=1.2     watchdog=0
+[route=off] seed= 1234 target=intersection_lansi_b     outcome=arrived  arrival=41.4    closest=1.2     watchdog=0
+[route=off] seed= 1234 target=intersection_etela_a     outcome=arrived  arrival=23.03   closest=1.2     watchdog=0
+[route=off] seed= 1234 target=intersection_etela_b     outcome=arrived  arrival=14.58   closest=1.2     watchdog=0
+[route=off] seed= 1234 target=intersection_etelakatu_a outcome=arrived  arrival=22.9    closest=3.9     watchdog=0
+[route=off] seed= 1234 target=intersection_etelakatu_b outcome=arrived  arrival=31.03   closest=3.2     watchdog=0
+[route=off] seed= 1234 target=intersection_pohjois_a   outcome=arrived  arrival=34.17   closest=2.3     watchdog=0
+[route=off] seed= 1234 target=intersection_pohjois_b   outcome=arrived  arrival=16.43   closest=1.2     watchdog=0
+[route=off] seed= 1234 target=intersection_ita_a       outcome=arrived  arrival=18.82   closest=0.8     watchdog=0
+[route=off] seed= 1234 target=intersection_ita_b       outcome=arrived  arrival=23.53   closest=1.2     watchdog=0
+[route=on] seed=    7 target=intersection_main        outcome=arrived  arrival=26.32   closest=2.5     watchdog=0
+[route=on] seed=    7 target=intersection_north       outcome=arrived  arrival=18.77   closest=7.4     watchdog=0
+[route=on] seed=    7 target=intersection_east        outcome=arrived  arrival=50.33   closest=7.4     watchdog=0
+[route=on] seed=    7 target=intersection_far_north   outcome=arrived  arrival=31.7    closest=7.7     watchdog=0
+[route=on] seed=    7 target=intersection_far_east    outcome=arrived  arrival=18.05   closest=2.5     watchdog=0
+[route=on] seed=    7 target=intersection_corner_ne   outcome=arrived  arrival=38.17   closest=2.5     watchdog=0
+[route=on] seed=    7 target=intersection_mid_e       outcome=arrived  arrival=38.17   closest=7.0     watchdog=0
+[route=on] seed=    7 target=intersection_mid_n       outcome=arrived  arrival=28.65   closest=3.1     watchdog=0
+[route=on] seed=    7 target=intersection_lansi_a     outcome=arrived  arrival=32.45   closest=1.2     watchdog=0
+[route=on] seed=    7 target=intersection_lansi_b     outcome=arrived  arrival=34.68   closest=1.2     watchdog=0
+[route=on] seed=    7 target=intersection_etela_a     outcome=arrived  arrival=36.13   closest=1.2     watchdog=0
+[route=on] seed=    7 target=intersection_etela_b     outcome=arrived  arrival=21.57   closest=1.2     watchdog=0
+[route=on] seed=    7 target=intersection_etelakatu_a outcome=arrived  arrival=32.43   closest=3.9     watchdog=0
+[route=on] seed=    7 target=intersection_etelakatu_b outcome=arrived  arrival=26.12   closest=3.2     watchdog=0
+[route=on] seed=    7 target=intersection_pohjois_a   outcome=arrived  arrival=36.2    closest=2.3     watchdog=0
+[route=on] seed=    7 target=intersection_pohjois_b   outcome=arrived  arrival=26.45   closest=1.2     watchdog=0
+[route=on] seed=    7 target=intersection_ita_a       outcome=arrived  arrival=13.95   closest=4.1     watchdog=0
+[route=on] seed=    7 target=intersection_ita_b       outcome=arrived  arrival=22.45   closest=1.2     watchdog=0
+[route=on] seed= 1234 target=intersection_main        outcome=arrived  arrival=41.32   closest=7.4     watchdog=0
+[route=on] seed= 1234 target=intersection_north       outcome=arrived  arrival=54.4    closest=3.9     watchdog=0
+[route=on] seed= 1234 target=intersection_east        outcome=arrived  arrival=20.72   closest=3.9     watchdog=0
+[route=on] seed= 1234 target=intersection_far_north   outcome=arrived  arrival=20.67   closest=7.0     watchdog=0
+[route=on] seed= 1234 target=intersection_far_east    outcome=arrived  arrival=16.83   closest=2.5     watchdog=0
+[route=on] seed= 1234 target=intersection_corner_ne   outcome=arrived  arrival=37.95   closest=2.5     watchdog=0
+[route=on] seed= 1234 target=intersection_mid_e       outcome=arrived  arrival=31.53   closest=2.5     watchdog=0
+[route=on] seed= 1234 target=intersection_mid_n       outcome=arrived  arrival=34.18   closest=3.1     watchdog=0
+[route=on] seed= 1234 target=intersection_lansi_a     outcome=arrived  arrival=24.8    closest=1.2     watchdog=0
+[route=on] seed= 1234 target=intersection_lansi_b     outcome=arrived  arrival=41.4    closest=1.2     watchdog=0
+[route=on] seed= 1234 target=intersection_etela_a     outcome=arrived  arrival=23.03   closest=1.2     watchdog=0
+[route=on] seed= 1234 target=intersection_etela_b     outcome=arrived  arrival=14.58   closest=1.2     watchdog=0
+[route=on] seed= 1234 target=intersection_etelakatu_a outcome=arrived  arrival=22.9    closest=3.9     watchdog=0
+[route=on] seed= 1234 target=intersection_etelakatu_b outcome=arrived  arrival=31.03   closest=3.2     watchdog=0
+[route=on] seed= 1234 target=intersection_pohjois_a   outcome=arrived  arrival=34.17   closest=2.3     watchdog=0
+[route=on] seed= 1234 target=intersection_pohjois_b   outcome=arrived  arrival=16.43   closest=1.2     watchdog=0
+[route=on] seed= 1234 target=intersection_ita_a       outcome=arrived  arrival=18.82   closest=0.8     watchdog=0
+[route=on] seed= 1234 target=intersection_ita_b       outcome=arrived  arrival=23.53   closest=1.2     watchdog=0
+
+{
+ "off": {
+  "missions": 36,
+  "arrived": 35,
+  "timeout": 1,
+  "lost": 0,
+  "arrival_rate": 0.9722,
+  "mean_dispatch_to_arrival_s": 29.06,
+  "max_dispatch_to_arrival_s": 85.43,
+  "watchdog_trips": 3,
+  "vv_collisions": 0,
+  "vp_collisions": 0,
+  "red_light_violations": 0,
+  "emergency_exceptions": 0,
+  "non_arrivals": [
+   {
+    "seed": 7,
+    "target": "intersection_east",
+    "spawn_lane": "lane_hallitus_1",
+    "closest_distance_m": 135.0,
+    "max_no_progress_s": 117.92
+   }
+  ]
+ },
+ "on": {
+  "missions": 36,
+  "arrived": 36,
+  "timeout": 0,
+  "lost": 0,
+  "arrival_rate": 1.0,
+  "mean_dispatch_to_arrival_s": 28.91,
+  "max_dispatch_to_arrival_s": 54.4,
+  "watchdog_trips": 0,
+  "vv_collisions": 0,
+  "vp_collisions": 0,
+  "red_light_violations": 0,
+  "emergency_exceptions": 0,
+  "non_arrivals": []
+ }
+}
+EXIT=0

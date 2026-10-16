@@ -733,6 +733,28 @@
     .dot-ok   { background: var(--accent-green); box-shadow: 0 0 5px var(--accent-green); }
     .dot-idle { background: var(--text-tertiary); }
 
+    /* AI decision layer + simulated LiDAR (static/js/ai-panel.js) */
+    .ai-subhead { font-size: 10px; color: var(--text-tertiary); margin: 8px 0 4px;
+                  text-transform: uppercase; letter-spacing: .06em; }
+    .ai-chain { font-size: 10.5px; line-height: 1.45; color: var(--text-secondary); }
+    .ai-chain-head { color: var(--text-tertiary); margin-bottom: 4px; }
+    .ai-chain-step { display: grid; grid-template-columns: 74px 1fr; gap: 6px;
+                     padding: 3px 0; border-top: 1px solid rgba(148,163,184,.12); }
+    .ai-step-name { color: var(--text-tertiary); }
+    .ai-step-text { overflow-wrap: anywhere; }
+    .ai-toggle { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+    .ai-toggle .chip { font-size: 10px; padding: 2px 8px; border-radius: 4px; cursor: pointer;
+                       background: rgba(148,163,184,.08); color: var(--text-secondary);
+                       border: 1px solid rgba(148,163,184,.25); }
+    .ai-toggle .chip.active { border-color: var(--accent-amber, #f59e0b);
+                              color: var(--accent-amber, #f59e0b);
+                              background: rgba(245,158,11,.1); }
+    .ai-objects { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+    .ai-object { font-size: 10px; padding: 2px 6px; border-radius: 4px; cursor: pointer;
+                 background: transparent; color: var(--text-secondary);
+                 border: 1px solid rgba(148,163,184,.25); }
+    .ai-object.active { border-color: var(--accent-amber, #f59e0b); }
+
     .prompt-result {
       margin-top: 9px;
       border-top: 1px solid rgba(255,255,255,0.08);
@@ -803,7 +825,13 @@
       font-size: 10px; padding: 2px 0;
       border-top: 1px solid rgba(255,255,255,0.05);
     }
-    .v2x-resp-id    { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .v2x-resp-id    {
+      color: var(--text-secondary); overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap;
+      /* Enough for "veh 0084" / "ped 0016" so the receiver stays identifiable
+         when the row is crowded; the speed column gives way instead. */
+      min-width: 52px;
+    }
     .v2x-resp-tag   {
       font-size: 8.5px; font-weight: 700; letter-spacing: 0.05em;
       color: var(--accent-orange);
@@ -991,21 +1019,55 @@
 
     .research-row .rr-label {
       color: var(--text-dim, #8a94a6);
+      flex: 0 0 auto;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
+    /* Values wrap rather than clip. A LiDAR class breakdown or a road-graph
+       summary routinely exceeds the 280 px panel, and a clipped number is
+       worse than a two-line one. */
     .research-row .rr-value {
       font-variant-numeric: tabular-nums;
       font-weight: 600;
-      white-space: nowrap;
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: right;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .research-row .rr-value.ok    { color: var(--accent-green,  #4ade80); }
     .research-row .rr-value.warn  { color: var(--accent-orange, #fbbf24); }
     .research-row .rr-value.alert { color: var(--accent-red,    #f87171); }
     .research-row .rr-value.muted { color: var(--text-dim,      #8a94a6); font-weight: 500; }
+
+    /* LiDAR import controls */
+    .lidar-import { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .lidar-import-title { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-dim, #8a94a6); margin-bottom: 6px; }
+    .lidar-file { display: none; }
+    .lidar-buttons { display: flex; gap: 6px; margin-bottom: 6px; }
+    .lidar-buttons .v2x-btn { flex: 1; font-size: 11px; padding: 6px 4px; }
+    .lidar-status { font-size: 11px; color: var(--text-dim, #8a94a6); margin-bottom: 6px; overflow-wrap: anywhere; }
+    .lidar-status.alert { color: var(--accent-red, #f87171); }
+    .lidar-status.ok { color: var(--accent-green, #4ade80); }
+    .lidar-preview { width: 100%; height: auto; margin-top: 6px; border-radius: 6px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08); }
+    .lidar-explain { font-size: 11px; line-height: 1.45; color: var(--text-dim, #8a94a6); margin: 0 0 8px; }
+    .lidar-explain b { color: var(--text, #e5e7eb); font-weight: 600; }
+    .lidar-steps { list-style: none; display: flex; gap: 3px; padding: 0; margin: 0 0 8px; counter-reset: ldstep; }
+    .lidar-steps li { flex: 1; counter-increment: ldstep; font-size: 10px; text-align: center; padding: 4px 2px; border-radius: 4px;
+                      background: rgba(255,255,255,0.04); color: var(--text-dim, #8a94a6); border: 1px solid rgba(255,255,255,0.06); }
+    .lidar-steps li::before { content: counter(ldstep) ". "; opacity: .7; }
+    .lidar-steps li.active { border-color: #22d3ee; color: #e5e7eb; }
+    .lidar-steps li.done { background: rgba(74,222,128,0.12); border-color: rgba(74,222,128,0.35); color: #bbf7d0; }
+    .lidar-steps li.refused { background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.4); color: #fde68a; }
+    .lidar-drop { display: block; border: 1px dashed rgba(34,211,238,0.5); border-radius: 6px; padding: 10px 8px; margin-bottom: 6px;
+                  text-align: center; font-size: 11px; color: #a5f3fc; cursor: pointer; background: rgba(34,211,238,0.05); }
+    .lidar-drop:hover, .lidar-drop.over { background: rgba(34,211,238,0.12); }
+    .lidar-drop b { display: block; font-size: 12px; margin-bottom: 2px; color: #e5e7eb; }
+    .lidar-safety { font-size: 10.5px; line-height: 1.45; color: var(--text-dim, #8a94a6); margin-top: 6px; padding: 6px 8px;
+                    border-left: 2px solid rgba(251,191,36,0.6); background: rgba(251,191,36,0.05); border-radius: 0 4px 4px 0; }
+    .lidar-refusal { font-size: 11px; color: #fde68a; margin-top: 6px; overflow-wrap: anywhere; }
+    #ld-apply { width: 100%; margin-top: 6px; font-size: 11px; }
 
     .research-note {
       margin-top: 6px;
@@ -1829,6 +1891,10 @@
       <button class="v2x-btn v2x-btn-danger" id="btn-inject">
         🚑 Dispatch emergency vehicle
       </button>
+      <button class="v2x-btn v2x-btn-secondary" id="btn-realism" style="margin-top:6px"
+              title="Red-light stop, zebra crossing, pedestrian in the carriageway and an ambulance with preemption, all at once">
+        ▶ Load realism demo
+      </button>
 
     </div>
   </div>
@@ -1923,6 +1989,9 @@
         </div>
       </div>
 
+      <!-- AI decision layer + simulated-LiDAR perception (static/js/ai-panel.js) -->
+      <div id="ai-panels"></div>
+
       <!-- Emergency call status -->
       <div class="panel-section" id="emergency-section" hidden>
         <div class="section-label">Emergency call</div>
@@ -1941,6 +2010,21 @@
              lidar       -> /api/lidar/status
            Every one of them shows an em dash rather than a zero when a
            figure has not been measured. -->
+
+      <div class="panel-section">
+        <div class="section-label">Traffic <span class="research-pill" style="color:var(--accent-cyan,#22d3ee)">measured</span></div>
+        <div class="section-content">
+          <div class="research-rows">
+            <div class="research-row"><span class="rr-label">Signals (G / Y / all-red)</span><span class="rr-value muted" id="tr-signals">—</span></div>
+            <div class="research-row"><span class="rr-label">Vehicles stopped</span><span class="rr-value muted" id="tr-stopped">—</span></div>
+            <div class="research-row"><span class="rr-label">Red-light violations</span><span class="rr-value muted" id="tr-violations">—</span></div>
+            <div class="research-row"><span class="rr-label">Stop-line guard holds</span><span class="rr-value muted" id="tr-guard">—</span></div>
+            <div class="research-row"><span class="rr-label">Pedestrian conflicts</span><span class="rr-value muted" id="tr-ped-conflicts">—</span></div>
+            <div class="research-row"><span class="rr-label">Failed to yield</span><span class="rr-value muted" id="tr-ped-under">—</span></div>
+          </div>
+          <div class="research-note">Conflicts are predicted from geometry by an independent detector and compared with what vehicles actually did.</div>
+        </div>
+      </div>
 
       <div class="panel-section">
         <div class="section-label">Conditions</div>
@@ -1995,7 +2079,61 @@
             <div class="research-row"><span class="rr-label">Road graph</span><span class="rr-value muted" id="ld-graph">—</span></div>
             <div class="research-row"><span class="rr-label">Candidate map</span><span class="rr-value muted" id="ld-map">—</span></div>
           </div>
-          <div class="research-note" id="ld-note">No scan ingested this session.</div>
+          <div class="research-note" id="ld-note">No scan ingested this session. Upload one with Real LiDAR import below.</div>
+
+          <!-- LiDAR Environment Import: Import -> Preview -> Validate ->
+               Apply. Apply is a separate, confirmed request and the server
+               refuses any candidate that is not usable for simulation. -->
+          <div class="lidar-import">
+            <div class="lidar-import-title">Real LiDAR import</div>
+            <p class="lidar-explain">
+              A <b>LiDAR scan</b> is a 3-D point cloud of a street, recorded by a
+              laser scanner. Upload one here and the server reconstructs its road
+              surface and road network as a <b>candidate map</b> you can inspect.
+            </p>
+            <ol class="lidar-steps" id="ld-steps">
+              <li data-step="upload" class="active">Upload</li>
+              <li data-step="process">Process</li>
+              <li data-step="preview">Preview</li>
+              <li data-step="validate">Validate</li>
+              <li data-step="apply">Apply</li>
+            </ol>
+            <div class="research-rows">
+              <div class="research-row"><span class="rr-label">Authoritative map</span><span class="rr-value muted" id="ld-auth-map">—</span></div>
+              <div class="research-row"><span class="rr-label">Candidate</span><span class="rr-value muted" id="ld-cand-state">Not loaded</span></div>
+            </div>
+            <input type="file" id="ld-file" class="lidar-file">
+            <label class="lidar-drop" id="ld-drop" for="ld-file">
+              <b>1 &middot; Choose a point-cloud file</b>
+              <span id="ld-drop-formats">click here, or drop a file</span>
+            </label>
+            <div class="lidar-buttons">
+              <button class="v2x-btn v2x-btn-secondary" id="ld-choose">Choose LiDAR File</button>
+              <button class="v2x-btn" id="ld-process" disabled>2 &middot; Process LiDAR</button>
+            </div>
+            <div class="lidar-status" id="ld-status">Supported: loading…</div>
+            <div class="research-rows" id="ld-import-rows" hidden>
+              <div class="research-row"><span class="rr-label">File</span><span class="rr-value muted" id="ldi-file">—</span></div>
+              <div class="research-row"><span class="rr-label">Points</span><span class="rr-value muted" id="ldi-points">—</span></div>
+              <div class="research-row"><span class="rr-label">Ground points</span><span class="rr-value muted" id="ldi-ground">—</span></div>
+              <div class="research-row"><span class="rr-label">Road regions</span><span class="rr-value muted" id="ldi-regions">—</span></div>
+              <div class="research-row"><span class="rr-label">Objects</span><span class="rr-value muted" id="ldi-objects">—</span></div>
+              <div class="research-row"><span class="rr-label">Road segments / junctions</span><span class="rr-value muted" id="ldi-network">—</span></div>
+              <div class="research-row"><span class="rr-label">Candidate map</span><span class="rr-value muted" id="ldi-candidate">—</span></div>
+            </div>
+            <canvas id="ld-preview" class="lidar-preview" width="248" height="160" hidden></canvas>
+            <div class="research-note" id="ld-preview-note"></div>
+            <div class="lidar-refusal" id="ld-refusal" hidden></div>
+            <button class="v2x-btn v2x-btn-secondary" id="ld-apply" hidden>5 &middot; Apply to simulation…</button>
+            <div class="lidar-safety">
+              Importing <b>never replaces</b> the running map. The result is only a
+              candidate. Apply is a separate, confirmed step, and the server refuses
+              a candidate that cannot drive the simulation &mdash; a point cloud has
+              no signal plans, sidewalks or spawn points, so a scan-only candidate is
+              refused with its reason shown here. <code>data/maps/keskustori.json</code>
+              is never written.
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2230,6 +2368,21 @@
     }
   });
 
+  // Realism demo: the deterministic end-to-end scenario
+  // (src/experiments/realism.py) loaded into the live engine. The toast
+  // names the subjects the server actually placed.
+  document.getElementById('btn-realism').addEventListener('click', async function() {
+    try {
+      const res = await fetch('/api/demo/realism', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok || data.status !== 'ok') throw new Error(data.message || `HTTP ${res.status}`);
+      const names = Object.keys(data.subjects || {}).filter(k => k !== 'seed');
+      showToast('▶ Realism demo loaded: ' + names.join(', '), 'info');
+    } catch (err) {
+      showToast(`❌ Demo failed: ${err.message}`, 'error');
+    }
+  });
+
   // Export: real client-side download of the current metrics + road
   // network snapshot as JSON (no server-side session recording exists,
   // so this exports the live state at click time, not a fabricated file).
@@ -2459,12 +2612,22 @@
       const rows = responders.slice(0, 6).map(r => {
         const before = r.speed_before_mps.toFixed(2);
         const after  = r.speed_after_mps.toFixed(2);
+        // "0.00 → 0.00 m/s" is not a speed change, and calling it one made
+        // the receiver list read as if a stopped vehicle had just braked. A
+        // vehicle held at a standstill by the message IS responding to it --
+        // it is just not changing speed, so it says so.
+        const held = Math.abs(r.speed_before_mps - r.speed_after_mps) < 0.005;
         const speed  = r.response === 'PREEMPT'
           ? 'signal held green'
-          : `${before} → ${after} m/s`;
+          : held ? `holding at ${after} m/s`
+                 : `${before} → ${after} m/s`;
+        // Receiver ids were ellipsised to "vehic…" by the grid, which loses
+        // the one thing the row is for: WHICH agent responded. The type is
+        // already implied by the row, so only the number needs the space.
         const who = r.id.startsWith('signal:')
           ? `Signal ${escapeHtml(r.id.slice(7))}`
-          : escapeHtml(r.id);
+          : escapeHtml(r.id.replace(/^vehicle_/, 'veh ')
+                           .replace(/^ped_/, 'ped '));
         // Sender→receiver separation, measured by the engine at the closest
         // point of the episode (V2XEventLog.record_response). Omitted, not
         // guessed, when the engine could not resolve both positions.
@@ -2509,7 +2672,7 @@
         </div>
         ${factLine}
         <div class="v2x-role v2x-role-rx">Receivers · peak ${ev.receivers} in range ·
-             ${responders.length} changed speed</div>
+             ${responders.length} responded</div>
         ${rows}${more}
       </div>`;
     }).join('');
@@ -2548,7 +2711,10 @@
         `<div class="em-title">${escapeHtml(active.label)}</div>
          <div class="em-row"><span>Status</span><b>${escapeHtml(stateLabel)}</b></div>
          <div class="em-row"><span>Target</span><b>${escapeHtml(active.target_id)}</b></div>
-         <div class="em-row"><span>Distance</span><b>${active.closest_distance_m ?? '—'} m</b></div>
+         <div class="em-row"><span>Distance</span><b>${active.current_distance_m ?? '—'} m</b></div>
+         <div class="em-row"><span>Speed</span><b>${active.current_speed_mps ?? '—'} m/s</b></div>
+         <div class="em-row" title="${escapeHtml(active.eta_method || '')}"><span>ETA (estimate)</span><b>${active.eta_s != null ? active.eta_s + ' s' : '—'}</b></div>
+         <div class="em-row"><span>Vehicles yielding</span><b>${active.vehicles_yielding ?? '—'}</b></div>
          <div class="em-row"><span>Signals preempted</span><b>${preempted}</b></div>`;
     } catch (err) { /* transient */ }
   }
@@ -2741,6 +2907,24 @@
       }
     }
 
+    // -- traffic -------------------------------------------------------
+    const sig = data.signals;
+    if (sig) setRow('tr-signals', sig.green + ' / ' + sig.yellow + ' / ' + sig.all_red +
+                    ' of ' + sig.junctions, 'muted');
+    if (data.vehicles) setRow('tr-stopped', data.vehicles.stopped + ' of ' + data.vehicles.active, 'muted');
+    if (data.safety) {
+      setRow('tr-violations', data.safety.signal_violations,
+             data.safety.signal_violations > 0 ? 'alert' : 'ok');
+      const g = data.safety.stop_line_guard;
+      if (g) setRow('tr-guard', g.holds, g.holds > 0 ? 'warn' : 'ok');
+    }
+    const pc = data.pedestrians && data.pedestrians.conflicts;
+    if (pc) {
+      setRow('tr-ped-conflicts', pc.distinct_encounters + ' encounters \u00b7 ' +
+             pc.resolved_encounters + ' resolved', 'muted');
+      setRow('tr-ped-under', pc.under_yields, pc.under_yields > 0 ? 'alert' : 'ok');
+    }
+
     // -- independent signal compliance --------------------------------
     const sc = data.safety && data.safety.signal_compliance;
     if (sc) {
@@ -2787,13 +2971,18 @@
       setRow('ch-loss',
              cfg.packet_loss > 0 ? (cfg.packet_loss * 100).toFixed(0) + '%' : 'none',
              cfg.packet_loss > 0 ? 'warn' : 'muted');
+      const measured = stats.pdr !== null && stats.pdr !== undefined;
       setRow('ch-pdr',
-             stats.pdr === null || stats.pdr === undefined
-               ? null
-               : (stats.pdr * 100).toFixed(1) + '% of ' + stats.offered,
+             measured ? (stats.pdr * 100).toFixed(1) + '% of ' + stats.offered : null,
              'muted');
       const note = document.getElementById('ch-note');
-      if (note && !enabled) {
+      if (note && enabled && !measured) {
+        // An em dash here means "nothing has needed the channel yet",
+        // which is not the same as 100% and must not render as it.
+        note.textContent = 'No delivery opportunities yet — the channel is ' +
+                           'only exercised when a message could change behaviour ' +
+                           '(an emergency vehicle in range, a junction conflict).';
+      } else if (note && !enabled) {
         note.textContent = 'V2X off falls back to line of sight \u2014 vehicles still ' +
                            'see what is in front of them; they lose the advance warning.';
       } else if (note) {
@@ -2821,23 +3010,29 @@
           .forEach(function (id) { setRow(id, null, 'muted'); });
         if (note) {
           note.textContent = data.available
-            ? 'No scan ingested this session. POST /api/lidar/scan to reconstruct one.'
+            ? 'No scan ingested this session. Upload one with Real LiDAR import below.'
             : 'LiDAR subsystem unavailable: ' + (data.reason || 'unknown');
         }
         return;
       }
       setRow('ld-dataset', data.dataset, data.synthetic ? 'warn' : 'muted');
       setRow('ld-points', Number(data.point_count).toLocaleString(), 'muted');
+      // Top three classes only: a full breakdown of eight classes does not
+      // fit a 280 px panel and the tail is rarely what a reader is after.
       const byClass = data.objects_by_class || {};
+      const top = Object.keys(byClass)
+        .sort(function (a, b) { return byClass[b] - byClass[a]; })
+        .slice(0, 3)
+        .map(function (k) { return byClass[k] + ' ' + k; });
+      const others = Object.keys(byClass).length - top.length;
       setRow('ld-objects',
-             data.objects + ' (' + Object.keys(byClass).map(function (k) {
-               return byClass[k] + ' ' + k;
-             }).join(', ') + ')',
+             data.objects + ' · ' + top.join(', ') +
+             (others > 0 ? ' +' + others + ' more' : ''),
              data.objects > 0 ? 'ok' : 'warn');
       const graph = data.road_graph;
       setRow('ld-graph',
-             graph ? (graph.connected ? 'connected, ' : graph.components + ' components, ') +
-                     graph.edges + ' edges / ' + graph.junctions + ' junctions'
+             graph ? (graph.connected ? 'connected' : graph.components + ' parts') +
+                     ' · ' + graph.edges + ' edges, ' + graph.junctions + ' junctions'
                    : null,
              graph && graph.connected ? 'ok' : 'warn');
       const map = data.map_status || {};
@@ -2860,6 +3055,227 @@
 
   setInterval(pollLidar, 5000);
   pollLidar();
+
+  // ── LiDAR Environment Import ─────────────────────────────────────────
+  // Import -> Preview -> Validate -> Apply. Every figure shown comes from
+  // the server's own response; nothing is computed or assumed here.
+  (function lidarImport() {
+    const fileInput = document.getElementById('ld-file');
+    const chooseBtn = document.getElementById('ld-choose');
+    const processBtn = document.getElementById('ld-process');
+    const applyBtn = document.getElementById('ld-apply');
+    const statusEl = document.getElementById('ld-status');
+    const rows = document.getElementById('ld-import-rows');
+    const canvas = document.getElementById('ld-preview');
+    const previewNote = document.getElementById('ld-preview-note');
+    const steps = document.getElementById('ld-steps');
+    const candEl = document.getElementById('ld-cand-state');
+    const authEl = document.getElementById('ld-auth-map');
+    const refusalEl = document.getElementById('ld-refusal');
+    const drop = document.getElementById('ld-drop');
+    const dropFormats = document.getElementById('ld-drop-formats');
+    if (!fileInput || !chooseBtn || !processBtn) return;
+    let currentImport = null;
+    let droppedFile = null;
+
+    // Workflow indicator. `marks` maps a step to 'done' | 'active' |
+    // 'refused'; unlisted steps are plain. Driven only by server responses.
+    function setSteps(marks) {
+      if (!steps) return;
+      steps.querySelectorAll('li').forEach(function (li) {
+        li.className = marks[li.dataset.step] || '';
+      });
+    }
+    function setCandidate(text, tone) {
+      if (candEl) setRow('ld-cand-state', text, tone);
+    }
+    function chosenFile() { return droppedFile || fileInput.files[0]; }
+
+    // Which map is authoritative, and which one is running -- read from
+    // /api/lidar/status, never assumed.
+    async function refreshAuthoritative() {
+      try {
+        const res = await fetch('/api/lidar/status');
+        const data = await res.json();
+        const a = data.authoritative_map;
+        if (!a || !authEl) return;
+        const name = a.city || a.authoritative_path;
+        if (a.running_is_authoritative) {
+          setRow('ld-auth-map', name + ' \u00b7 ' + a.roads + ' roads \u00b7 running', 'ok');
+        } else {
+          setRow('ld-auth-map', name + ' on disk \u00b7 running: ' + (a.running_path || 'none'), 'warn');
+        }
+      } catch (err) { /* keep last value */ }
+    }
+    refreshAuthoritative();
+
+    if (drop) {
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+      });
+      drop.addEventListener('drop', function (e) {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!f) return;
+        droppedFile = f;
+        processBtn.disabled = false;
+        setSteps({ upload: 'done', process: 'active' });
+        status('Selected ' + f.name + ' (' + (f.size / 1024).toFixed(1) + ' KiB) \u2014 now press Process LiDAR');
+      });
+    }
+
+    function status(text, tone) {
+      statusEl.textContent = text;
+      statusEl.className = 'lidar-status' + (tone ? ' ' + tone : '');
+    }
+    function fmt(n) {
+      return (n === null || n === undefined) ? '—' : Number(n).toLocaleString();
+    }
+
+    fetch('/api/lidar/formats').then(r => r.json()).then(data => {
+      if (data.status !== 'ok') { status(data.message || 'LiDAR unavailable', 'alert'); return; }
+      fileInput.accept = data.supported.join(',');
+      const upper = data.supported.map(function (x) { return x.replace('.', '').toUpperCase(); });
+      if (dropFormats) dropFormats.textContent = 'Supported: ' + upper.join(' / ') + ' \u2014 click or drop a file';
+      status('Supported: ' + data.supported.join(' ') +
+             ' · refused: ' + Object.keys(data.unsupported).join(' '));
+    }).catch(() => status('Could not reach /api/lidar/formats', 'alert'));
+
+    chooseBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      droppedFile = null;
+      const f = fileInput.files[0];
+      processBtn.disabled = !f;
+      if (f) {
+        setSteps({ upload: 'done', process: 'active' });
+        status('Selected ' + f.name + ' (' + (f.size / 1024).toFixed(1) + ' KiB) \u2014 now press Process LiDAR');
+      }
+    });
+
+    processBtn.addEventListener('click', async () => {
+      const f = chosenFile();
+      if (!f) return;
+      processBtn.disabled = true;
+      applyBtn.hidden = true;
+      canvas.hidden = true;
+      previewNote.textContent = '';
+      if (refusalEl) { refusalEl.hidden = true; refusalEl.textContent = ''; }
+      setSteps({ upload: 'done', process: 'active' });
+      setCandidate('Processing\u2026', 'muted');
+      status('Uploading and processing ' + f.name + '…');
+      try {
+        const res = await fetch('/api/lidar/upload?filename=' + encodeURIComponent(f.name), {
+          method: 'POST', body: f,
+          headers: { 'Content-Type': 'application/octet-stream' },
+        });
+        const data = await res.json();
+        if (!res.ok || data.status !== 'ok') {
+          status('Rejected [' + (data.code || res.status) + ']: ' + (data.message || 'error'), 'alert');
+          rows.hidden = true;
+          setSteps({ upload: 'refused' });
+          setCandidate('Not loaded', 'muted');
+          return;
+        }
+        currentImport = data.import_id;
+        const st = data.stats;
+        rows.hidden = false;
+        setRow('ldi-file', data.filename, 'muted');
+        setRow('ldi-points', fmt(st.point_count), 'muted');
+        setRow('ldi-ground', fmt(st.ground_points), 'muted');
+        setRow('ldi-regions', fmt(st.road_regions), 'muted');
+        setRow('ldi-objects', fmt(st.objects), 'muted');
+        setRow('ldi-network', fmt(st.road_segments) + ' / ' + fmt(st.intersections), 'muted');
+        setRow('ldi-candidate',
+               st.usable_for_simulation ? 'usable'
+                 : (st.structurally_valid ? 'geometry only' : 'invalid'),
+               st.usable_for_simulation ? 'ok' : 'warn');
+        // Candidate verdict, straight from the server's validation.
+        if (st.usable_for_simulation) {
+          setCandidate('Valid \u2014 usable for simulation', 'ok');
+        } else if (st.structurally_valid) {
+          setCandidate('Valid geometry \u2014 refused for simulation', 'warn');
+        } else {
+          setCandidate('Invalid', 'alert');
+        }
+        const reason = st.usable_reason || (data.validation || {}).usable_reason;
+        if (!st.usable_for_simulation && reason && refusalEl) {
+          refusalEl.hidden = false;
+          refusalEl.textContent = 'Why it cannot drive the simulation: ' + reason;
+        }
+        setSteps({ upload: 'done', process: 'done', preview: 'active' });
+        status('Processed in ' + st.total_elapsed_s + ' s · import ' + currentImport, 'ok');
+        await showPreview(currentImport);
+        setSteps({ upload: 'done', process: 'done', preview: 'done',
+                   validate: st.usable_for_simulation ? 'done' : 'refused',
+                   apply: 'active' });
+        pollLidar();
+        refreshAuthoritative();
+      } catch (err) {
+        status('Upload failed: ' + err, 'alert');
+      } finally {
+        processBtn.disabled = false;
+      }
+    });
+
+    async function showPreview(id) {
+      const res = await fetch('/api/lidar/imports/' + id + '/preview');
+      const p = await res.json();
+      if (p.status !== 'ok' || !p.available) {
+        previewNote.textContent = 'No candidate to preview: ' + (p.reason || p.message || '');
+        return;
+      }
+      const b = p.bounds || {};
+      const w = canvas.width, h = canvas.height, pad = 6;
+      const sx = (w - 2 * pad) / Math.max(1, b.max_x - b.min_x);
+      const sz = (h - 2 * pad) / Math.max(1, b.max_z - b.min_z);
+      const k = Math.min(sx, sz);
+      const X = x => pad + (x - b.min_x) * k;
+      const Y = z => h - pad - (z - b.min_z) * k;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 1.2;
+      p.roads.forEach(r => {
+        ctx.beginPath();
+        r.geometry.forEach((pt, i) => i ? ctx.lineTo(X(pt[0]), Y(pt[1])) : ctx.moveTo(X(pt[0]), Y(pt[1])));
+        ctx.stroke();
+      });
+      ctx.fillStyle = '#fbbf24';
+      p.intersections.forEach(ix => {
+        ctx.beginPath();
+        ctx.arc(X(ix.position[0]), Y(ix.position[1]), 2.5, 0, 6.3);
+        ctx.fill();
+      });
+      canvas.hidden = false;
+      const v = p.validation || {};
+      const problems = (v.problems || []).slice(0, 2).join('; ');
+      previewNote.textContent = 'CANDIDATE preview — the running map is unchanged. ' +
+        (problems ? 'Problems: ' + problems + '. ' : '') +
+        (v.usable_for_simulation ? '' : (v.usable_reason || ''));
+      applyBtn.hidden = false;
+    }
+
+    applyBtn.addEventListener('click', async () => {
+      if (!currentImport) return;
+      if (!window.confirm('Replace the network the simulation is running on with this candidate? ' +
+                          'data/maps/keskustori.json on disk is never modified.')) return;
+      const res = await fetch('/api/lidar/imports/' + currentImport + '/apply', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirm: true }),
+      });
+      const data = await res.json();
+      if (data.applied) {
+        status('Applied: ' + ((data.result || {}).note || 'engine rebuilt'), 'ok');
+        setSteps({ upload: 'done', process: 'done', preview: 'done', validate: 'done', apply: 'done' });
+      } else {
+        status('Not applied [' + data.code + ']: ' + data.message, 'alert');
+        setSteps({ upload: 'done', process: 'done', preview: 'done', validate: 'refused', apply: 'refused' });
+      }
+      refreshAuthoritative();
+    });
+  })();
 
   setInterval(pollMetrics, 750);
   pollMetrics();
@@ -2969,6 +3385,8 @@
 <script src="/static/js/rendering/core/v2v-message-store.js?v=8.1b"></script>
 
 <script src="/static/js/rendering/layers/v2v-overlay-renderer.js"></script>
+<script src="/static/js/ai-panel.js"></script>
+<script src="/static/js/rendering/layers/ai-perception-renderer.js"></script>
 <script src="/static/js/rendering/core/rendering-bootstrap.js"></script>
 <script src="/static/js/api-client.js"></script>
 

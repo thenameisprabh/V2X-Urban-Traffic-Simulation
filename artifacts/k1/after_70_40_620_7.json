@@ -1,0 +1,88 @@
+{
+ "config": {
+  "vehicles": 70,
+  "pedestrians": 40,
+  "seconds": 620.0,
+  "seed": 7
+ },
+ "detector_under_yields": 2,
+ "captured": 2,
+ "distinct_pairs": 2,
+ "worst_unyielded_gap_m": 0.266,
+ "collisions_vp": 0,
+ "categories": {
+  "turning_arc": 2
+ },
+ "ped_state": {
+  "CROSSING": 2
+ },
+ "ped_in_road": {
+  "False": 2
+ },
+ "vtype": {
+  "car": 2
+ },
+ "f_in_lane_eq1": 2,
+ "records": [
+  {
+   "tick": 24394,
+   "time": 406.57,
+   "vehicle": "vehicle_0017",
+   "vtype": "car",
+   "speed": 7.08,
+   "lane": "lane_pohjoiskuja_1",
+   "pos_t": 0.0273,
+   "arc": true,
+   "arc_gating": true,
+   "ped": "ped_0124",
+   "ped_state": "CROSSING",
+   "ped_crosswalk": "crosswalk_pohjois_a_ew",
+   "ped_sidewalk": "sidewalk_pohjoiskuja_b",
+   "ped_in_road": false,
+   "ped_dist_nearest_lane_m": 2.17,
+   "ped_nearest_lane": "lane_pohjoiskuja_1",
+   "ped_on_own_lane": true,
+   "pred_gap": 0.497,
+   "ttc": 0.9,
+   "body_gap_now": 15.21,
+   "along": 16.6,
+   "lateral": 6.84,
+   "lane_half_w": 1.75,
+   "f_crosswalk": 0.0,
+   "f_in_lane": 1.0,
+   "f_turn": 1.0,
+   "stop_dist": 7.01,
+   "distance_available": 6.37
+  },
+  {
+   "tick": 36459,
+   "time": 607.65,
+   "vehicle": "vehicle_0026",
+   "vtype": "car",
+   "speed": 8.18,
+   "lane": "lane_pohjoiskuja_1",
+   "pos_t": 0.0273,
+   "arc": true,
+   "arc_gating": true,
+   "ped": "ped_0166",
+   "ped_state": "CROSSING",
+   "ped_crosswalk": "crosswalk_pohjois_a_ew",
+   "ped_sidewalk": "sidewalk_pohjoiskuja_a",
+   "ped_in_road": false,
+   "ped_dist_nearest_lane_m": 2.75,
+   "ped_nearest_lane": "lane_pohjoiskuja_1",
+   "ped_on_own_lane": true,
+   "pred_gap": 0.266,
+   "ttc": 0.9,
+   "body_gap_now": 12.24,
+   "along": 12.07,
+   "lateral": 8.76,
+   "lane_half_w": 1.75,
+   "f_crosswalk": 0.0,
+   "f_in_lane": 1.0,
+   "f_turn": 1.0,
+   "stop_dist": 8.85,
+   "distance_available": 7.36
+  }
+ ]
+}

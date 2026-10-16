@@ -1,0 +1,22 @@
+
+Signal behaviour at intersection_main, 150 s of live server
+
+  [OK ] A_red_queue  intersection_main: 2 vehicles stopped on the NS approach within 45 m while NS is RED (1 still moving)
+  [OK ] B_green_releases  intersection_far_east: EW GREEN released the queue on that approach, 2 -> 1 stopped in 3.0 s, 3 moving
+  [NOT SEEN] C_yellow_stop
+  [NOT SEEN] D_yellow_commit
+  [OK ] E_red_holds  intersection_main: 2 vehicles on the NS approach still stopped after 3.6 s of continuous RED
+  [OK ] F_pedestrians_cross  12 pedestrians on a crossing
+  [OK ] F_vehicles_yield  1 MOVING vehicles slowed for a pedestrian; e.g. vehicle_0024 at 3.1 m/s, hazard None
+
+  red-light violations      0
+  committed yellow crossings 3
+  yellow crossings           42
+  valid stops                250
+  green releases             242
+  console errors             1
+
+  frames in artifacts/pass_2026_09_27/shots/signals/
+
+all six behaviours observed with no violations: False
+EXIT=1

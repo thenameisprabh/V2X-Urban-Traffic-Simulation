@@ -1,0 +1,77 @@
+profiled 300 ticks at sim 300.0
+         34353850 function calls in 14.657 seconds
+
+   Ordered by: cumulative time
+   List reduced from 250 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.004    0.004   14.700   14.700 C:\Users\asus\AppData\Local\Temp\claude\c--Users-asus-Desktop-experimental\299aaa82-4ffb-49ba-b939-ae04f48109bf\scratchpad\degrade_probe2.py:43(run)
+      300    0.325    0.001   14.695    0.049 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:2048(update)
+      300    0.079    0.000    4.649    0.015 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\safety\pedestrian_conflict.py:368(observe)
+    15546    0.042    0.000    3.387    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\safety\pedestrian_conflict.py:760(_closest_conflict_on_routes)
+    20549    0.585    0.000    3.290    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\safety\pedestrian_conflict.py:1097(_closest_conflict)
+    15000    0.046    0.000    2.630    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:7597(_pedestrian_hazard_factor)
+    15000    0.676    0.000    2.577    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:7374(_pedestrian_path_conflict)
+   507836    0.457    0.000    2.447    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:4536(_lane_world_pos)
+    13048    0.195    0.000    2.401    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\safety\pedestrian_conflict.py:1052(project)
+   614422    1.170    0.000    2.198    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\road_network.py:101(polyline_point_at_fraction)
+   126133    0.227    0.000    2.054    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\safety\pedestrian_conflict.py:1033(point)
+   592581    0.539    0.000    1.463    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:4567(_resolve_vehicle_pose)
+      300    0.042    0.000    1.133    0.004 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:6398(_update_pedestrians)
+     7498    0.115    0.000    0.964    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:6075(_point_blocked_by_vehicle)
+     6890    0.010    0.000    0.931    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:6364(_pedestrian_blocked_ahead)
+   376782    0.525    0.000    0.853    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:7820(_point_rect_gap)
+      300    0.069    0.000    0.827    0.003 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:9369(_detect_ica_conflicts)
+    15187    0.052    0.000    0.825    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:8999(_select_outgoing_lane)
+     3973    0.226    0.000    0.812    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:8051(_landing_blocker)
+  4912003    0.739    0.000    0.739    0.000 {built-in method math.hypot}
+   285100    0.100    0.000    0.717    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:4531(_get_vehicle_world_pos)
+     5806    0.157    0.000    0.702    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:7292(_pedestrian_trajectory)
+    15000    0.023    0.000    0.690    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:5146(_crossing_entry_factor)
+   626745    0.486    0.000    0.655    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\road_network.py:87(polyline_length)
+    15000    0.182    0.000    0.650    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:4940(_intersection_entry_factor)
+  3045944    0.609    0.000    0.609    0.000 {method 'get' of 'dict' objects}
+    15000    0.069    0.000    0.583    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\safety\pedestrian_conflict.py:867(_predicted_turn)
+     7748    0.033    0.000    0.566    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:9245(_predict_vehicle_path)
+      300    0.142    0.000    0.550    0.002 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:4901(_update_intersection_occupancy)
+    15187    0.114    0.000    0.541    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:9057(_legal_movements)
+  3141957    0.438    0.000    0.526    0.000 {built-in method builtins.max}
+     7239    0.317    0.000    0.502    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:7067(_vehicle_path_samples)
+    15000    0.298    0.000    0.463    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:5940(_cross_traffic_clearance_factor)
+  3096489    0.426    0.000    0.443    0.000 {built-in method builtins.getattr}
+      300    0.249    0.001    0.425    0.001 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:7852(_update_collision_metrics)
+
+
+         34353850 function calls in 14.657 seconds
+
+   Ordered by: internal time
+   List reduced from 250 to 25 due to restriction <25>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+   614422    1.170    0.000    2.198    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\road_network.py:101(polyline_point_at_fraction)
+  4912003    0.739    0.000    0.739    0.000 {built-in method math.hypot}
+    15000    0.676    0.000    2.577    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:7374(_pedestrian_path_conflict)
+  3045944    0.609    0.000    0.609    0.000 {method 'get' of 'dict' objects}
+    20549    0.585    0.000    3.290    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\safety\pedestrian_conflict.py:1097(_closest_conflict)
+   592581    0.539    0.000    1.463    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:4567(_resolve_vehicle_pose)
+   376782    0.525    0.000    0.853    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:7820(_point_rect_gap)
+   626745    0.486    0.000    0.655    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\road_network.py:87(polyline_length)
+   507836    0.457    0.000    2.447    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:4536(_lane_world_pos)
+  3141957    0.438    0.000    0.526    0.000 {built-in method builtins.max}
+  3096489    0.426    0.000    0.443    0.000 {built-in method builtins.getattr}
+      300    0.325    0.001   14.695    0.049 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:2048(update)
+  2420921    0.318    0.000    0.318    0.000 {built-in method builtins.min}
+     7239    0.317    0.000    0.502    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:7067(_vehicle_path_samples)
+  2819108    0.312    0.000    0.312    0.000 {built-in method builtins.len}
+    15000    0.298    0.000    0.463    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:5940(_cross_traffic_clearance_factor)
+      300    0.249    0.001    0.425    0.001 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:7852(_update_collision_metrics)
+   126133    0.227    0.000    2.054    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\safety\pedestrian_conflict.py:1033(point)
+     3973    0.226    0.000    0.812    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:8051(_landing_blocker)
+  1748942    0.195    0.000    0.195    0.000 {built-in method builtins.abs}
+    13048    0.195    0.000    2.401    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\safety\pedestrian_conflict.py:1052(project)
+   443585    0.193    0.000    0.320    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\road_network.py:1555(get_road)
+   407207    0.191    0.000    0.338    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\road_network.py:1545(get_lane)
+    15000    0.182    0.000    0.650    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:4940(_intersection_entry_factor)
+   377521    0.169    0.000    0.274    0.000 C:\Users\asus\Desktop\experimental\keskustori-v2x\src\simulation_engine.py:7849(_vehicle_dimensions)
+
+

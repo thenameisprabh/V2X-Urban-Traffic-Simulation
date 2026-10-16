@@ -555,10 +555,28 @@ with sync_playwright() as pw:
         recovery.append((round(mm["simulation_time"], 1),
                          mm["vehicles"]["average_speed_mps"],
                          sum(1 for v in st["vehicles"] if v.get("yield_reason") == "EVA")))
-    check("19. Ambulance passes / mission completes",
-          mission is not None and mission.get("cleared_time") is not None,
-          f"{mission['label']} {mission['state']}: dispatched t={mission['dispatched_time']} s, "
+    # ARRIVAL, not merely "the mission ended".
+    #
+    # This check used to accept `cleared_time is not None`, which a mission
+    # that ran to the EMERGENCY_MAX_MISSION_S ceiling without ever reaching
+    # its target also satisfies -- the engine set state 'CLEARED' either way.
+    # That is how limitation 8 of the 2026-09-26 pass came to be: run 1 PASSED
+    # this check on a run where the ambulance never arrived, so the
+    # non-arrival was recorded as an unexplained oddity rather than as a
+    # failure. The engine now reports `outcome` ('arrived' / 'timeout' /
+    # 'lost') and `arrived`, and this asks for the success case by name.
+    check("19. Ambulance reaches its target and the mission completes",
+          mission is not None
+          and mission.get("outcome") == "arrived"
+          and mission.get("arrived_time") is not None
+          and mission.get("cleared_time") is not None,
+          f"{mission['label']} {mission['state']}/{mission.get('outcome')}: "
+          f"dispatched t={mission['dispatched_time']} s, "
           f"arrived t={mission['arrived_time']} s, cleared t={mission['cleared_time']} s, "
+          f"closest {mission.get('closest_distance_m')} m, "
+          f"longest stretch with no route progress "
+          f"{mission.get('max_no_progress_s')} s, "
+          f"watchdog trips {mission.get('watchdog_trips')}, "
           f"pre-empted {mission['preempted_intersections']}" if mission
           else f"mission for {ev_id} not complete after {mission_limit_s:.0f} sim-s")
 

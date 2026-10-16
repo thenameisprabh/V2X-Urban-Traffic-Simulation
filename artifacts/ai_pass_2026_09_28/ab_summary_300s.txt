@@ -1,0 +1,45 @@
+AI A/B: 70 v / 40 p, 300 s, ambulance to Keskustori at t=10 s. baseline = no AI stack; fallback = AI stack with the DETERMINISTIC FALLBACK policy (no AI model: none configured). live: not run (no provider).
+Same-seed runs diverge once any speed differs: compare totals/means, not seed pairs.
+
+metric                                             7      1234      2024        42        99         5     total/mean
+collisions_vv [base]                               0         0         0         0         0         0     0
+collisions_vv [fall]                               0         0         0         0         0         0     0
+collisions_vp [base]                               0         0         0         0         0         0     0
+collisions_vp [fall]                               0         0         0         0         0         0     0
+red_light_violations [base]                        0         0         0         0         0         0     0
+red_light_violations [fall]                        0         0         0         0         0         0     0
+under_yields [base]                                0         0         0         0         0         0     0
+under_yields [fall]                                0         0         0         0         0         0     0
+over_yields_hard [base]                          322        60       209       131       290        98     1110
+over_yields_hard [fall]                          403        89       236       582       119        98     1527
+over_yields_soft [base]                         8173      8412      6883      7836      9050      6362     46716
+over_yields_soft [fall]                         8832      8700      7210      7856      8960      6362     47920
+mean_speed_mps [base]                          4.347      4.49     4.387     4.405     4.284     4.239     4.359
+mean_speed_mps [fall]                          4.451     4.485     4.297     4.426     4.205     4.239     4.351
+stopped_vehicle_seconds [base]                4876.9    4756.5    4860.9    4783.4    5160.3    4927.8     29365.8
+stopped_vehicle_seconds [fall]                4721.3    4784.2    5041.3    4725.2    5463.0    4927.6     29662.6
+junction_transitions [base]                      183       204       191       188       197       188     1151
+junction_transitions [fall]                      187       212       189       189       191       188     1156
+longest_stall_s [base]                          21.9      31.8      27.5      23.8      31.9      31.2     28.017
+longest_stall_s [fall]                          26.8      31.8      27.5      24.3      32.4      31.2     29.0
+min_moving_vehicle_to_pedestrian_centre_m [base]       2.4      1.87      1.97      1.95      1.86      1.98     2.005
+min_moving_vehicle_to_pedestrian_centre_m [fall]      2.09      1.87      1.97      1.95      1.85      1.98     1.952
+braking.hard_ticks_gt3 [base]                  10654     10325     11268     10468     11953     10334     65002
+braking.hard_ticks_gt3 [fall]                  10306     10801     10899     11036     11398     10321     64761
+braking.severe_ticks_gt6 [base]                 3146      3569      3619      3837      3723      3385     21279
+braking.severe_ticks_gt6 [fall]                 3213      3441      3537      3838      3584      3387     21000
+braking.decel_p99 [base]                       4.408     4.707     4.852     4.889     4.826     4.602     4.714
+braking.decel_p99 [fall]                       4.434     4.709      4.74      4.94     4.719     4.595     4.689
+emergency.dispatch_to_arrival_s [base]          None      None      None      None      None      None     None
+emergency.dispatch_to_arrival_s [fall]          None      None      None      None      None      None     None
+emergency.stops_unnecessary [base]                 0         0         0         0         0         0     0
+emergency.stops_unnecessary [fall]                 0         0         0         0         0         0     0
+emergency.max_stall_s [base]                     0.0       0.0       0.0       0.0       0.0       0.0     0.0
+emergency.max_stall_s [fall]                     0.0      4.67       0.0       0.0       0.0       0.0     0.778
+
+seed 7 AI: cycles 700 fallback 700 accepted 333 modified 1 rejected 1 stale 0 | executor {'speed_applied': 5, 'speed_never_binding': 0, 'priority_applied': 15, 'route_taken': 0, 'route_not_taken': 0} | ledger APPLIED 20 | errors 0+0 | ms/tick base 46.68 ai 47.18
+seed 1234 AI: cycles 690 fallback 690 accepted 343 modified 1 rejected 1 stale 0 | executor {'speed_applied': 2, 'speed_never_binding': 0, 'priority_applied': 15, 'route_taken': 0, 'route_not_taken': 0} | ledger APPLIED 17 | errors 2+0 | ms/tick base 48.5 ai 53.9
+seed 2024 AI: cycles 666 fallback 666 accepted 263 modified 2 rejected 1 stale 0 | executor {'speed_applied': 6, 'speed_never_binding': 0, 'priority_applied': 15, 'route_taken': 0, 'route_not_taken': 0} | ledger APPLIED 21 | errors 0+0 | ms/tick base 47.65 ai 47.68
+seed 42 AI: cycles 682 fallback 682 accepted 261 modified 0 rejected 0 stale 0 | executor {'speed_applied': 3, 'speed_never_binding': 0, 'priority_applied': 15, 'route_taken': 0, 'route_not_taken': 0} | ledger APPLIED 18 | errors 0+0 | ms/tick base 47.65 ai 52.41
+seed 99 AI: cycles 673 fallback 673 accepted 231 modified 1 rejected 0 stale 0 | executor {'speed_applied': 5, 'speed_never_binding': 0, 'priority_applied': 15, 'route_taken': 0, 'route_not_taken': 0} | ledger APPLIED 20 | errors 2+0 | ms/tick base 49.93 ai 53.32
+seed 5 AI: cycles 709 fallback 709 accepted 220 modified 0 rejected 0 stale 0 | executor {'speed_applied': 2, 'speed_never_binding': 0, 'priority_applied': 0, 'route_taken': 0, 'route_not_taken': 0} | ledger APPLIED 2 | errors 0+0 | ms/tick base 44.93 ai 51.86

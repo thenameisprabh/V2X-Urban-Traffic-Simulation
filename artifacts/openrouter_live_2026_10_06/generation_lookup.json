@@ -1,0 +1,9 @@
+{
+ "check": "GET https://openrouter.ai/api/v1/generation?id=<id> (OpenRouter server-side generation record)",
+ "performed_at": "2026-10-06",
+ "results": {
+  "gen-1791295619-UPhrG0Pq2jipnT2ica4q": "HTTP 404 {\"error\":{\"message\":\"Generation ... not found\",\"code\":404}}",
+  "gen-1791295567-N9fUQjYL66iddH66sllE": "HTTP 404 {\"error\":{\"message\":\"Generation ... not found\",\"code\":404}}"
+ },
+ "conclusion": "Independent server-side confirmation NOT available for these free-tier generations; evidence rests on the HTTP response received (model, upstream provider, token usage, generation id)."
+}

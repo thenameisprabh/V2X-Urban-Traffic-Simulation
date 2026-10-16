@@ -1,0 +1,59 @@
+================================================================================================
+EXPERIMENT MATRIX 'study_fog'  —  10 runs
+================================================================================================
+conditions : baseline, v2x
+seeds      : [1234, 5678, 9012, 3456, 7890]
+population : 40 vehicles, 25 pedestrians
+duration   : 15 s warm-up + 120 s measured, weather=fog
+emergency  : dispatched at +30 s
+
+  [ 1/10] baseline       seed 1234 ...
+  [ 2/10] baseline       seed 5678 ...
+  [ 3/10] baseline       seed 9012 ...
+  [ 4/10] baseline       seed 3456 ...
+  [ 5/10] baseline       seed 7890 ...
+  [ 6/10] v2x            seed 1234 ...
+  [ 7/10] v2x            seed 5678 ...
+  [ 8/10] v2x            seed 9012 ...
+  [ 9/10] v2x            seed 3456 ...
+  [10/10] v2x            seed 7890 ...
+
+RESULTS BY CONDITION (mean over seeds, +/- standard deviation)
+------------------------------------------------------------------------------------------------
+condition                 VV          VP        near     sigviol     avg m/s     stopped   EV resp s    EV yield   EVA ticks
+baseline                0.00        0.00        0.80        0.00        4.34        0.05       31.40        3.00      898.80
+v2x                     0.00        0.00        0.60        0.00        4.18        0.06       31.40        8.60    12432.60
+
+standard deviations across seeds:
+  baseline         VV=0.00  VP=0.00  near=0.45  sigviol=0.00  avg m/s=0.06  stopped=0.00  EV resp s=6.52  EV yield=1.22  EVA ticks=332.99
+  v2x              VV=0.00  VP=0.00  near=0.55  sigviol=0.00  avg m/s=0.06  stopped=0.01  EV resp s=6.52  EV yield=2.51  EVA ticks=3629.66
+
+AGAINST 'baseline'
+------------------------------------------------------------------------------------------------
+
+v2x:
+   safety.vehicle_vehicle_collisions              0.000 ->     0.000             within seed noise
+   safety.vehicle_pedestrian_collisions           0.000 ->     0.000             within seed noise
+   safety.near_misses                             0.800 ->     0.600 (-25.0%)    within seed noise
+   safety.signal_violations                       0.000 ->     0.000             within seed noise
+   safety.deadlocks_resolved                      0.000 ->     0.200             within seed noise
+   safety.min_separation_m                        0.840 ->     1.226 (+46.0%)    within seed noise
+   traffic.average_speed_mps                      4.343 ->     4.181 (-3.7%)     differs
+   traffic.stopped_fraction                       0.055 ->     0.055 (+0.7%)     within seed noise
+   emergency.response_time_s                     31.404 ->    31.404 (+0.0%)     within seed noise
+   emergency.yielding_vehicles                    3.000 ->     8.600 (+186.7%)   BETTER
+   v2x.eva_yield_ticks                          898.800 -> 12432.600 (+1283.2%)  differs
+
+`within_noise` is true when the difference between condition means is no larger than the larger of the two standard deviations across seeds. Treat those rows as showing no measured effect, whatever the sign of the difference.
+
+SAFETY INVARIANTS ACROSS EVERY RUN
+------------------------------------------------------------------------------------------------
+  0 vehicle/vehicle collisions, 0 vehicle/pedestrian collisions, 0 red-light violations across all 10 runs
+
+================================================================================================
+10 runs in 372.2 s wall time
+wrote artifacts\experiments\study_fog.json
+wrote artifacts\experiments\study_fog.csv
+VERDICT: PASS (0 invariant failures)
+================================================================================================
+FOG_EXIT=0

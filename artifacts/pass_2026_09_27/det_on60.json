@@ -1,0 +1,20 @@
+{
+ "conflicts_detected": 6233,
+ "under_yields_uncommitted_turn": 0,
+ "observation_errors": 0,
+ "justified_yields": 5437,
+ "over_yields": 3105,
+ "over_yields_hard": 194,
+ "over_yields_straight_model": 3621,
+ "over_yields_hard_straight_model": 194,
+ "turn_model_reclassified": 507,
+ "early_anticipation": 9,
+ "early_anticipation_straight": 9,
+ "anticipatory_yields": 7624,
+ "held_yields": 2967,
+ "covered_by_other_hold": 722,
+ "not_yet_reacting": 60,
+ "under_yields": 14,
+ "clear_vehicle_ticks": 232062,
+ "vp_collisions": 0
+}

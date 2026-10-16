@@ -1,0 +1,9 @@
+TUNNELLING PROBE AFTER FIX  (forced RED held for every tick)
+==============================================================================
+60 Hz, 14 m/s, 40 m        crossed=no   final gap   26.64 m   violations=0   guard holds=0
+60 Hz, 33 m/s, 40 m        crossed=no   final gap   27.53 m   violations=0   guard holds=0
+dt=0.5, 25 m/s, 40 m       crossed=no   final gap    4.77 m   violations=0   guard holds=0
+dt=1.0, 25 m/s, 40 m       crossed=no   final gap    4.76 m   violations=0   guard holds=0
+dt=1.0, 45 m/s, 40 m       crossed=no   final gap    3.50 m   violations=0   guard holds=0
+dt=1.0, 90 m/s, 60 m       crossed=no   final gap    4.75 m   violations=0   guard holds=1
+dt=2.0, 120 m/s, 80 m      crossed=no   final gap    0.75 m   violations=0   guard holds=0

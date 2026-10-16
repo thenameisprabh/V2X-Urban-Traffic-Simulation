@@ -1,0 +1,5 @@
+Stress with the AI acting: 120 v / 60 p, 180 s, ambulance at 10 s. fallback = deterministic FALLBACK policy.
+seed 1234 baseline coll vv/vp 0/0 red 0 under 0 hard_over 200 longest_stall 28.5 s mean_speed 3.086 | EV arrival 17.72 s state CLEARED unnecessary_stops 0 max_stall 0.0
+seed 1234 fallback coll vv/vp 0/0 red 0 under 0 hard_over 505 longest_stall 28.5 s mean_speed 3.148 | EV arrival 16.43 s state CLEARED unnecessary_stops 0 max_stall 4.05 | AI errors 0 applied {'speed_applied': 3, 'speed_never_binding': 0, 'priority_applied': 15, 'route_taken': 0, 'route_not_taken': 0}
+seed 7 baseline coll vv/vp 0/0 red 0 under 0 hard_over 174 longest_stall 28.5 s mean_speed 3.131 | EV arrival 21.65 s state CLEARED unnecessary_stops 0 max_stall 1.2
+seed 7 fallback coll vv/vp 0/0 red 0 under 0 hard_over 276 longest_stall 28.5 s mean_speed 3.115 | EV arrival 21.65 s state CLEARED unnecessary_stops 0 max_stall 2.63 | AI errors 0 applied {'speed_applied': 5, 'speed_never_binding': 0, 'priority_applied': 4, 'route_taken': 0, 'route_not_taken': 0}

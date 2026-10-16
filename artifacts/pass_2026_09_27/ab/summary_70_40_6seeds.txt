@@ -1,0 +1,21 @@
+2026-09-27 engine A/B (before = attic/pre_2026_09_26, after = current), 70 v / 40 p, 300 s, tools/k1_ab_compare.py
+Summarised 2026-09-28 from the per-seed JSON beside this file. ms_per_tick omitted: runs were concurrent with a full pytest, not comparable.
+ seed engine  collisions_v collisions_v red_light_vi under_yields  over_yields over_yields_ mean_vehicle longest_stal
+    7 before             0            0            0           21         7918          393        4.193         33.4
+    7 after              0            0            0            0        10074          345         4.43         20.8
+ 1234 before             0            0            0            0        10699          503        4.399         31.3
+ 1234 after              0            0            0            0        11062          908        4.461         42.0
+ 2024 before             0            0            0           23         8866          326        4.194         48.8
+ 2024 after              0            0            0            0         9022          284        4.408         32.5
+   42 before             0            0            0            0         7340          281        4.379         33.9
+   42 after              0            0            0            0         8431          115        4.468         35.9
+   99 before             0            0            0           43         8022          380        4.143         32.9
+   99 after              0            0            0            0        10076          397        4.294         31.6
+    5 before             0            0            0            1         7156          203        3.972         32.8
+    5 after              0            0            0            0         6172          114        4.353         29.9
+TOTAL before {'collisions_vv': 0, 'collisions_vp': 0, 'red_light_violations': 0, 'under_yields': 88, 'over_yields': 50001, 'over_yields_hard': 2086}
+TOTAL after {'collisions_vv': 0, 'collisions_vp': 0, 'red_light_violations': 0, 'under_yields': 0, 'over_yields': 54837, 'over_yields_hard': 2163}
+
+120 v / 60 p, 180 s, seed 1234 (finished 2026-09-28 12:57):
+before  collisions_vv=0 collisions_vp=0 red_light_violations=0 under_yields=23 over_yields=8680 over_yields_hard=452 mean_vehicle_speed_mps=3.066 longest_stall_s=31.1
+after   collisions_vv=0 collisions_vp=0 red_light_violations=0 under_yields=0 over_yields=8201 over_yields_hard=193 mean_vehicle_speed_mps=3.145 longest_stall_s=28.5

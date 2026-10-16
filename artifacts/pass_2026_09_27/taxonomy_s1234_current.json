@@ -1,0 +1,2575 @@
+{
+ "config": {
+  "vehicles": 70,
+  "pedestrians": 40,
+  "seconds": 300.0,
+  "seed": 1234,
+  "engine": "current"
+ },
+ "detector": {
+  "over_yields": 16612,
+  "over_yields_hard": 916,
+  "under_yields": 0,
+  "justified_yields": 24187,
+  "anticipatory_yields": 28785,
+  "held_yields": 23088
+ },
+ "safety": {
+  "vp_collisions": 0,
+  "vv_collisions": 0
+ },
+ "over_yield_ticks_attributed": {
+  "_ticks_total": 6704,
+  "case_ticks/A_necessary_precaution": 4813,
+  "other_rule/in_lane/soft": 4017,
+  "hazard/predicted_turn/detector_disagrees/soft": 3951,
+  "other_rule/turning/soft": 3052,
+  "hazard/predicted_turn/detector_agrees/soft": 2753,
+  "hazard/no_predicted_turn/soft": 1794,
+  "case_ticks/B_useful_anticipation": 1430,
+  "other_rule/in_lane/hard": 900,
+  "case_ticks/C_unnecessary_braking": 267,
+  "case_ticks/D_projection_mismatch_unconfirmed": 194,
+  "other_rule/post-processing/soft": 129,
+  "case/A_necessary_precaution": 33,
+  "other_rule/post-processing/hard": 10,
+  "case/B_useful_anticipation": 6,
+  "other_rule/turning/hard": 6,
+  "case/C_unnecessary_braking": 4,
+  "case/D_projection_mismatch_unconfirmed": 3
+ },
+ "episodes": {
+  "A_necessary_precaution": 33,
+  "B_useful_anticipation": 6,
+  "C_unnecessary_braking": 4,
+  "D_projection_mismatch_unconfirmed": 3
+ },
+ "episode_ticks": {
+  "A_necessary_precaution": 4813,
+  "B_useful_anticipation": 1430,
+  "C_unnecessary_braking": 267,
+  "D_projection_mismatch_unconfirmed": 194
+ },
+ "examples": [
+  {
+   "t": 4.5,
+   "tick": 270,
+   "vehicle": "vehicle_0007",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0029",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_main_ns_1",
+   "predicted_outgoing_lane": "lane_main_ew_2",
+   "distance_to_stop_line_m": 27.72,
+   "predicted_turn_path": [
+    [
+     197.5,
+     187.0
+    ],
+    [
+     195.28,
+     194.16
+    ],
+    [
+     189.03,
+     197.45
+    ],
+    [
+     184.5,
+     197.5
+    ],
+    [
+     180.5,
+     197.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     191.96,
+     193.5
+    ],
+    [
+     195.34,
+     193.5
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 35.0,
+   "speed_before_mps": 13.174,
+   "speed_after_mps": 13.028,
+   "applied_pedestrian_factor": 0.9889,
+   "free_speed_mps": 13.174,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 1.566,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 156,
+   "min_factor": 0.3916286183595987,
+   "vehicle_stopped": false,
+   "ped_entered_path": true,
+   "min_gap_after_m": 3.783073429334676,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 11.9,
+   "tick": 714,
+   "vehicle": "vehicle_0046",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0036",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_far_north_ew",
+   "current_lane": "lane_main_ns_2",
+   "predicted_outgoing_lane": "lane_kauppa_1",
+   "distance_to_stop_line_m": 4.72,
+   "predicted_turn_path": [
+    [
+     202.5,
+     773.0
+    ],
+    [
+     198.27,
+     762.96
+    ],
+    [
+     189.73,
+     755.62
+    ],
+    [
+     185.23,
+     754.68
+    ],
+    [
+     181.29,
+     753.95
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     189.91,
+     759.54
+    ],
+    [
+     190.44,
+     756.71
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 11.0,
+   "speed_before_mps": 12.502,
+   "speed_after_mps": 0.087,
+   "applied_pedestrian_factor": 0.5155,
+   "free_speed_mps": 12.502,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 2.21,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 114,
+   "min_factor": 0.33058565890282143,
+   "vehicle_stopped": false,
+   "ped_entered_path": false,
+   "min_gap_after_m": 10.35664229483189,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "B_useful_anticipation"
+  },
+  {
+   "t": 24.483,
+   "tick": 1469,
+   "vehicle": "vehicle_0016",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0034",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_main_ew_1",
+   "predicted_outgoing_lane": "lane_main_ns_2",
+   "distance_to_stop_line_m": 21.99,
+   "predicted_turn_path": [
+    [
+     187.0,
+     202.5
+    ],
+    [
+     196.44,
+     198.0
+    ],
+    [
+     202.4,
+     189.08
+    ],
+    [
+     202.5,
+     184.5
+    ],
+    [
+     202.5,
+     180.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     193.5,
+     204.25
+    ],
+    [
+     193.5,
+     207.63
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 25.0,
+   "speed_before_mps": 12.13,
+   "speed_after_mps": 3.775,
+   "applied_pedestrian_factor": 0.885,
+   "free_speed_mps": 12.13,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 2.217,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 5,
+   "min_factor": 0.8849535687265945,
+   "vehicle_stopped": false,
+   "ped_entered_path": false,
+   "min_gap_after_m": 19.83892837268161,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "C_unnecessary_braking"
+  },
+  {
+   "t": 29.583,
+   "tick": 1775,
+   "vehicle": "vehicle_0051",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0005",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_midblock_08",
+   "current_lane": "lane_hallitus_1",
+   "predicted_outgoing_lane": "lane_torikatu_1",
+   "distance_to_stop_line_m": 56.98,
+   "predicted_turn_path": [
+    [
+     472.5,
+     353.0
+    ],
+    [
+     474.87,
+     345.19
+    ],
+    [
+     481.24,
+     340.44
+    ],
+    [
+     485.69,
+     339.53
+    ],
+    [
+     489.62,
+     338.78
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     469.67,
+     410.0
+    ],
+    [
+     472.55,
+     410.0
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 0.0,
+   "speed_before_mps": 9.22,
+   "speed_after_mps": 1.106,
+   "applied_pedestrian_factor": 0.12,
+   "free_speed_mps": 9.22,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 1.578,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 41,
+   "min_factor": 0.12,
+   "vehicle_stopped": false,
+   "ped_entered_path": false,
+   "min_gap_after_m": 0.7041956980589024,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "D_projection_mismatch_unconfirmed"
+  },
+  {
+   "t": 30.033,
+   "tick": 1802,
+   "vehicle": "vehicle_0027",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0034",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_main_ns",
+   "current_lane": "lane_main_ew_1",
+   "predicted_outgoing_lane": "lane_main_ns_1",
+   "distance_to_stop_line_m": 26.47,
+   "predicted_turn_path": [
+    [
+     187.0,
+     202.5
+    ],
+    [
+     194.16,
+     204.72
+    ],
+    [
+     197.45,
+     210.97
+    ],
+    [
+     197.5,
+     215.5
+    ],
+    [
+     197.5,
+     219.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     193.5,
+     210.0
+    ],
+    [
+     196.38,
+     210.0
+    ]
+   ],
+   "time_to_conflict_s": 2.7,
+   "distance_to_conflict_m": 32.0,
+   "speed_before_mps": 12.861,
+   "speed_after_mps": 1.129,
+   "applied_pedestrian_factor": 0.9627,
+   "free_speed_mps": 12.861,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 2.479,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 309,
+   "min_factor": 0.9098527790573755,
+   "vehicle_stopped": false,
+   "ped_entered_path": false,
+   "min_gap_after_m": 7.530845679426797,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "B_useful_anticipation"
+  },
+  {
+   "t": 35.05,
+   "tick": 2103,
+   "vehicle": "vehicle_0031",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0032",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_satama_2",
+   "predicted_outgoing_lane": "lane_aleks_1",
+   "distance_to_stop_line_m": 0.0,
+   "predicted_turn_path": [
+    [
+     325.0,
+     467.74
+    ],
+    [
+     331.11,
+     476.8
+    ],
+    [
+     340.9,
+     482.41
+    ],
+    [
+     345.5,
+     482.5
+    ],
+    [
+     349.5,
+     482.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     322.32,
+     473.5
+    ],
+    [
+     325.69,
+     473.5
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 2.0,
+   "speed_before_mps": 6.903,
+   "speed_after_mps": 0.087,
+   "applied_pedestrian_factor": 0.1314,
+   "free_speed_mps": 6.903,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 3.387,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 64,
+   "min_factor": 0.131404573131646,
+   "vehicle_stopped": true,
+   "ped_entered_path": true,
+   "min_gap_after_m": 2.0942760454657026,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 43.95,
+   "tick": 2637,
+   "vehicle": "vehicle_0051",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0019",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_mid_e_ew",
+   "current_lane": "lane_hallitus_1",
+   "predicted_outgoing_lane": "lane_torikatu_1",
+   "distance_to_stop_line_m": 5.15,
+   "predicted_turn_path": [
+    [
+     472.5,
+     353.0
+    ],
+    [
+     474.87,
+     345.19
+    ],
+    [
+     481.24,
+     340.44
+    ],
+    [
+     485.69,
+     339.53
+    ],
+    [
+     489.62,
+     338.78
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     479.33,
+     335.57
+    ],
+    [
+     479.87,
+     338.39
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 11.0,
+   "speed_before_mps": 9.22,
+   "speed_after_mps": 3.053,
+   "applied_pedestrian_factor": 0.699,
+   "free_speed_mps": 9.22,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 3.756,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 51,
+   "min_factor": 0.6089602027893136,
+   "vehicle_stopped": true,
+   "ped_entered_path": true,
+   "min_gap_after_m": 8.976974697875857,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 44.8,
+   "tick": 2688,
+   "vehicle": "vehicle_0009",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0038",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_mid_n_ns",
+   "current_lane": "lane_aleks_1",
+   "predicted_outgoing_lane": "lane_puisto_1",
+   "distance_to_stop_line_m": 15.66,
+   "predicted_turn_path": [
+    [
+     317.0,
+     482.5
+    ],
+    [
+     324.6,
+     484.84
+    ],
+    [
+     328.88,
+     491.19
+    ],
+    [
+     329.51,
+     495.69
+    ],
+    [
+     330.02,
+     499.66
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     329.68,
+     490.13
+    ],
+    [
+     332.53,
+     489.76
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 21.0,
+   "speed_before_mps": 9.9,
+   "speed_after_mps": 9.683,
+   "applied_pedestrian_factor": 0.978,
+   "free_speed_mps": 9.9,
+   "in_predicted_swept_corridor": true,
+   "swept_corridor_gap_m": -0.3,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 51,
+   "min_factor": 0.7618804659742981,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 9.905794670061676,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "D_projection_mismatch_unconfirmed"
+  },
+  {
+   "t": 67.183,
+   "tick": 4031,
+   "vehicle": "vehicle_0018",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0000",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_corner_ne_ew",
+   "current_lane": "lane_hallitus_2",
+   "predicted_outgoing_lane": "lane_aleks_2",
+   "distance_to_stop_line_m": 5.7,
+   "predicted_turn_path": [
+    [
+     467.5,
+     467.0
+    ],
+    [
+     465.28,
+     474.16
+    ],
+    [
+     459.03,
+     477.45
+    ],
+    [
+     454.5,
+     477.5
+    ],
+    [
+     450.5,
+     477.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     460.0,
+     473.5
+    ],
+    [
+     460.0,
+     476.38
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 11.0,
+   "speed_before_mps": 10.755,
+   "speed_after_mps": 0.374,
+   "applied_pedestrian_factor": 0.5992,
+   "free_speed_mps": 10.755,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 2.481,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 260,
+   "min_factor": 0.5617311370500158,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 11.613223787036002,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 65.933,
+   "tick": 3956,
+   "vehicle": "vehicle_0018",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0013",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_corner_ne_ew",
+   "current_lane": "lane_hallitus_2",
+   "predicted_outgoing_lane": "lane_aleks_2",
+   "distance_to_stop_line_m": 6.3,
+   "predicted_turn_path": [
+    [
+     467.5,
+     467.0
+    ],
+    [
+     465.28,
+     474.16
+    ],
+    [
+     459.03,
+     477.45
+    ],
+    [
+     454.5,
+     477.5
+    ],
+    [
+     450.5,
+     477.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     460.0,
+     482.97
+    ],
+    [
+     460.0,
+     480.1
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 14.0,
+   "speed_before_mps": 10.755,
+   "speed_after_mps": 0.611,
+   "applied_pedestrian_factor": 0.7013,
+   "free_speed_mps": 10.755,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 4.104,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 123,
+   "min_factor": 0.5617311370500158,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 9.080257405849785,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 83.65,
+   "tick": 5019,
+   "vehicle": "vehicle_0034",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0028",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_puisto_2",
+   "predicted_outgoing_lane": "lane_aleks_2",
+   "distance_to_stop_line_m": 11.99,
+   "predicted_turn_path": [
+    [
+     334.15,
+     492.57
+    ],
+    [
+     328.59,
+     483.35
+    ],
+    [
+     319.09,
+     477.59
+    ],
+    [
+     314.5,
+     477.5
+    ],
+    [
+     310.5,
+     477.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     329.79,
+     486.5
+    ],
+    [
+     333.16,
+     486.5
+    ]
+   ],
+   "time_to_conflict_s": 1.8,
+   "distance_to_conflict_m": 14.0,
+   "speed_before_mps": 7.803,
+   "speed_after_mps": 2.064,
+   "applied_pedestrian_factor": 0.9667,
+   "free_speed_mps": 7.803,
+   "in_predicted_swept_corridor": true,
+   "swept_corridor_gap_m": -0.037,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 68,
+   "min_factor": 0.8749773125844162,
+   "vehicle_stopped": false,
+   "ped_entered_path": true,
+   "min_gap_after_m": 9.700515245769578,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 87.1,
+   "tick": 5226,
+   "vehicle": "vehicle_0018",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0000",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_corner_ne_ew",
+   "current_lane": "lane_hallitus_2",
+   "predicted_outgoing_lane": "lane_aleks_2",
+   "distance_to_stop_line_m": 3.5,
+   "predicted_turn_path": [
+    [
+     467.5,
+     467.0
+    ],
+    [
+     465.28,
+     474.16
+    ],
+    [
+     459.03,
+     477.45
+    ],
+    [
+     454.5,
+     477.5
+    ],
+    [
+     450.5,
+     477.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     460.0,
+     483.03
+    ],
+    [
+     460.0,
+     480.16
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 9.0,
+   "speed_before_mps": 10.755,
+   "speed_after_mps": 2.557,
+   "applied_pedestrian_factor": 0.522,
+   "free_speed_mps": 10.755,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 4.208,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 34,
+   "min_factor": 0.5220428331908029,
+   "vehicle_stopped": true,
+   "ped_entered_path": true,
+   "min_gap_after_m": 7.506784384230077,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 87.85,
+   "tick": 5271,
+   "vehicle": "vehicle_0037",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0017",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_satama_2",
+   "predicted_outgoing_lane": "lane_aleks_1",
+   "distance_to_stop_line_m": 7.44,
+   "predicted_turn_path": [
+    [
+     325.0,
+     467.74
+    ],
+    [
+     331.11,
+     476.8
+    ],
+    [
+     340.9,
+     482.41
+    ],
+    [
+     345.5,
+     482.5
+    ],
+    [
+     349.5,
+     482.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     332.41,
+     473.5
+    ],
+    [
+     329.04,
+     473.5
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 15.0,
+   "speed_before_mps": 8.092,
+   "speed_after_mps": 0.795,
+   "applied_pedestrian_factor": 0.9737,
+   "free_speed_mps": 8.092,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 2.027,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 186,
+   "min_factor": 0.6375385140761929,
+   "vehicle_stopped": true,
+   "ped_entered_path": true,
+   "min_gap_after_m": 8.074739811653357,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 87.483,
+   "tick": 5249,
+   "vehicle": "vehicle_0069",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0000",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_corner_ne_ew",
+   "current_lane": "lane_hallitus_2",
+   "predicted_outgoing_lane": "lane_aleks_2",
+   "distance_to_stop_line_m": 13.93,
+   "predicted_turn_path": [
+    [
+     467.5,
+     467.0
+    ],
+    [
+     465.28,
+     474.16
+    ],
+    [
+     459.03,
+     477.45
+    ],
+    [
+     454.5,
+     477.5
+    ],
+    [
+     450.5,
+     477.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     460.0,
+     482.59
+    ],
+    [
+     460.0,
+     479.71
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 19.0,
+   "speed_before_mps": 9.21,
+   "speed_after_mps": 0.761,
+   "applied_pedestrian_factor": 0.9899,
+   "free_speed_mps": 9.21,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 3.79,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 373,
+   "min_factor": 0.855575139627965,
+   "vehicle_stopped": false,
+   "ped_entered_path": false,
+   "min_gap_after_m": 11.696345651905816,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "B_useful_anticipation"
+  },
+  {
+   "t": 95.617,
+   "tick": 5737,
+   "vehicle": "vehicle_0050",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0008",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_far_north_ew",
+   "current_lane": "lane_yliop_2",
+   "predicted_outgoing_lane": "lane_kauppa_1",
+   "distance_to_stop_line_m": 5.49,
+   "predicted_turn_path": [
+    [
+     212.5,
+     755.64
+    ],
+    [
+     201.36,
+     756.23
+    ],
+    [
+     189.77,
+     755.51
+    ],
+    [
+     185.23,
+     754.68
+    ],
+    [
+     181.29,
+     753.95
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     191.37,
+     751.77
+    ],
+    [
+     190.84,
+     754.59
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 11.0,
+   "speed_before_mps": 13.207,
+   "speed_after_mps": 0.359,
+   "applied_pedestrian_factor": 0.488,
+   "free_speed_mps": 13.207,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 2.679,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 246,
+   "min_factor": 0.4879583645701522,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 23.854947011939654,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 99.967,
+   "tick": 5998,
+   "vehicle": "vehicle_0022",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0010",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_main_ew_2",
+   "predicted_outgoing_lane": "lane_hallitus_1",
+   "distance_to_stop_line_m": 9.03,
+   "predicted_turn_path": [
+    [
+     483.0,
+     197.5
+    ],
+    [
+     475.84,
+     195.28
+    ],
+    [
+     472.55,
+     189.03
+    ],
+    [
+     472.5,
+     184.5
+    ],
+    [
+     472.5,
+     180.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     476.5,
+     203.12
+    ],
+    [
+     476.5,
+     199.74
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 12.0,
+   "speed_before_mps": 6.848,
+   "speed_after_mps": 1.07,
+   "applied_pedestrian_factor": 0.9971,
+   "free_speed_mps": 6.848,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 5.254,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 159,
+   "min_factor": 0.8822929086822551,
+   "vehicle_stopped": false,
+   "ped_entered_path": true,
+   "min_gap_after_m": 2.4286163524123507,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 110.683,
+   "tick": 6641,
+   "vehicle": "vehicle_0034",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0017",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_mid_n_ew",
+   "current_lane": "lane_puisto_2",
+   "predicted_outgoing_lane": "lane_aleks_2",
+   "distance_to_stop_line_m": 4.78,
+   "predicted_turn_path": [
+    [
+     334.15,
+     492.57
+    ],
+    [
+     328.59,
+     483.35
+    ],
+    [
+     319.09,
+     477.59
+    ],
+    [
+     314.5,
+     477.5
+    ],
+    [
+     310.5,
+     477.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     320.0,
+     476.41
+    ],
+    [
+     320.0,
+     479.29
+    ]
+   ],
+   "time_to_conflict_s": 1.5,
+   "distance_to_conflict_m": 11.0,
+   "speed_before_mps": 7.803,
+   "speed_after_mps": 0.087,
+   "applied_pedestrian_factor": 0.8259,
+   "free_speed_mps": 7.803,
+   "in_predicted_swept_corridor": true,
+   "swept_corridor_gap_m": -0.009,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 162,
+   "min_factor": 0.5296570124898521,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 13.211210973408825,
+   "closed": "agent_gone",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 125.95,
+   "tick": 7557,
+   "vehicle": "vehicle_0028",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0002",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_main_ew_1",
+   "predicted_outgoing_lane": "lane_main_ns_2",
+   "distance_to_stop_line_m": 25.37,
+   "predicted_turn_path": [
+    [
+     187.0,
+     202.5
+    ],
+    [
+     196.44,
+     198.0
+    ],
+    [
+     202.4,
+     189.08
+    ],
+    [
+     202.5,
+     184.5
+    ],
+    [
+     202.5,
+     180.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     193.5,
+     198.94
+    ],
+    [
+     193.5,
+     202.31
+    ]
+   ],
+   "time_to_conflict_s": 2.4,
+   "distance_to_conflict_m": 28.0,
+   "speed_before_mps": 11.684,
+   "speed_after_mps": 8.824,
+   "applied_pedestrian_factor": 0.9814,
+   "free_speed_mps": 11.684,
+   "in_predicted_swept_corridor": true,
+   "swept_corridor_gap_m": -0.174,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 73,
+   "min_factor": 0.8048174886238811,
+   "vehicle_stopped": false,
+   "ped_entered_path": true,
+   "min_gap_after_m": 10.837638932915723,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 127.65,
+   "tick": 7659,
+   "vehicle": "vehicle_0030",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0003",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_satama_2",
+   "predicted_outgoing_lane": "lane_puisto_1",
+   "distance_to_stop_line_m": 0.04,
+   "predicted_turn_path": [
+    [
+     325.0,
+     467.74
+    ],
+    [
+     327.05,
+     479.14
+    ],
+    [
+     328.91,
+     491.1
+    ],
+    [
+     329.51,
+     495.69
+    ],
+    [
+     330.02,
+     499.66
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     322.52,
+     473.5
+    ],
+    [
+     325.89,
+     473.5
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 2.0,
+   "speed_before_mps": 8.285,
+   "speed_after_mps": 0.087,
+   "applied_pedestrian_factor": 0.1095,
+   "free_speed_mps": 8.285,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 2.249,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 8,
+   "min_factor": 0.10948911374010277,
+   "vehicle_stopped": true,
+   "ped_entered_path": true,
+   "min_gap_after_m": 2.3321699371938207,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 125.783,
+   "tick": 7547,
+   "vehicle": "vehicle_0004",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0003",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_satama_2",
+   "predicted_outgoing_lane": "lane_aleks_1",
+   "distance_to_stop_line_m": 9.94,
+   "predicted_turn_path": [
+    [
+     325.0,
+     467.74
+    ],
+    [
+     331.11,
+     476.8
+    ],
+    [
+     340.9,
+     482.41
+    ],
+    [
+     345.5,
+     482.5
+    ],
+    [
+     349.5,
+     482.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     320.0,
+     473.5
+    ],
+    [
+     323.38,
+     473.5
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 13.0,
+   "speed_before_mps": 7.713,
+   "speed_after_mps": 0.125,
+   "applied_pedestrian_factor": 0.9325,
+   "free_speed_mps": 7.713,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 5.306,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 181,
+   "min_factor": 0.8851457678383634,
+   "vehicle_stopped": true,
+   "ped_entered_path": true,
+   "min_gap_after_m": 12.610654945479748,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 129.9,
+   "tick": 7794,
+   "vehicle": "vehicle_0025",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0002",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_main_ew_1",
+   "predicted_outgoing_lane": "lane_main_ns_2",
+   "distance_to_stop_line_m": 26.99,
+   "predicted_turn_path": [
+    [
+     187.0,
+     202.5
+    ],
+    [
+     196.44,
+     198.0
+    ],
+    [
+     202.4,
+     189.08
+    ],
+    [
+     202.5,
+     184.5
+    ],
+    [
+     202.5,
+     180.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     193.5,
+     204.27
+    ],
+    [
+     193.5,
+     207.64
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 30.0,
+   "speed_before_mps": 12.831,
+   "speed_after_mps": 4.602,
+   "applied_pedestrian_factor": 0.9299,
+   "free_speed_mps": 12.831,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 2.232,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 4,
+   "min_factor": 0.929876057181756,
+   "vehicle_stopped": false,
+   "ped_entered_path": false,
+   "min_gap_after_m": 19.861625033711952,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "C_unnecessary_braking"
+  },
+  {
+   "t": 133.383,
+   "tick": 8003,
+   "vehicle": "vehicle_0031",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0044",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_mid_e_ew",
+   "current_lane": "lane_hallitus_1",
+   "predicted_outgoing_lane": "lane_torikatu_1",
+   "distance_to_stop_line_m": 7.05,
+   "predicted_turn_path": [
+    [
+     472.5,
+     353.0
+    ],
+    [
+     474.87,
+     345.19
+    ],
+    [
+     481.24,
+     340.44
+    ],
+    [
+     485.69,
+     339.53
+    ],
+    [
+     489.62,
+     338.78
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     480.42,
+     341.24
+    ],
+    [
+     479.88,
+     338.41
+    ]
+   ],
+   "time_to_conflict_s": 2.1,
+   "distance_to_conflict_m": 12.0,
+   "speed_before_mps": 6.903,
+   "speed_after_mps": 6.827,
+   "applied_pedestrian_factor": 0.989,
+   "free_speed_mps": 6.903,
+   "in_predicted_swept_corridor": true,
+   "swept_corridor_gap_m": -0.3,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 58,
+   "min_factor": 0.8751625686772264,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 11.526785381860558,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 133.533,
+   "tick": 8012,
+   "vehicle": "vehicle_0031",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0048",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_mid_e_ew",
+   "current_lane": "lane_hallitus_1",
+   "predicted_outgoing_lane": "lane_torikatu_1",
+   "distance_to_stop_line_m": 6.03,
+   "predicted_turn_path": [
+    [
+     472.5,
+     353.0
+    ],
+    [
+     474.87,
+     345.19
+    ],
+    [
+     481.24,
+     340.44
+    ],
+    [
+     485.69,
+     339.53
+    ],
+    [
+     489.62,
+     338.78
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     480.08,
+     339.47
+    ],
+    [
+     480.62,
+     342.29
+    ]
+   ],
+   "time_to_conflict_s": 1.8,
+   "distance_to_conflict_m": 11.0,
+   "speed_before_mps": 6.903,
+   "speed_after_mps": 6.445,
+   "applied_pedestrian_factor": 0.9335,
+   "free_speed_mps": 6.903,
+   "in_predicted_swept_corridor": true,
+   "swept_corridor_gap_m": -0.056,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 52,
+   "min_factor": 0.7473546870560788,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 3.674665411533299,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 137.35,
+   "tick": 8241,
+   "vehicle": "vehicle_0053",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0016",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_east_ew",
+   "current_lane": "lane_hallitus_2",
+   "predicted_outgoing_lane": "lane_main_ew_2",
+   "distance_to_stop_line_m": 7.24,
+   "predicted_turn_path": [
+    [
+     467.5,
+     187.0
+    ],
+    [
+     465.28,
+     194.16
+    ],
+    [
+     459.03,
+     197.45
+    ],
+    [
+     454.5,
+     197.5
+    ],
+    [
+     450.5,
+     197.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     460.0,
+     197.12
+    ],
+    [
+     460.0,
+     200.0
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 12.0,
+   "speed_before_mps": 6.936,
+   "speed_after_mps": 2.614,
+   "applied_pedestrian_factor": 0.9843,
+   "free_speed_mps": 6.936,
+   "in_predicted_swept_corridor": true,
+   "swept_corridor_gap_m": -0.3,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 102,
+   "min_factor": 0.5958550558254896,
+   "vehicle_stopped": false,
+   "ped_entered_path": false,
+   "min_gap_after_m": 6.25,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "D_projection_mismatch_unconfirmed"
+  },
+  {
+   "t": 143.817,
+   "tick": 8629,
+   "vehicle": "vehicle_0006",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0048",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_mid_e_ew",
+   "current_lane": "lane_hallitus_1",
+   "predicted_outgoing_lane": "lane_torikatu_1",
+   "distance_to_stop_line_m": 9.1,
+   "predicted_turn_path": [
+    [
+     472.5,
+     353.0
+    ],
+    [
+     474.87,
+     345.19
+    ],
+    [
+     481.24,
+     340.44
+    ],
+    [
+     485.69,
+     339.53
+    ],
+    [
+     489.62,
+     338.78
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     480.99,
+     344.21
+    ],
+    [
+     480.45,
+     341.39
+    ]
+   ],
+   "time_to_conflict_s": 2.1,
+   "distance_to_conflict_m": 14.0,
+   "speed_before_mps": 7.869,
+   "speed_after_mps": 2.198,
+   "applied_pedestrian_factor": 0.9586,
+   "free_speed_mps": 7.869,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 2.193,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 170,
+   "min_factor": 0.7678128657322604,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 15.806560216259683,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 154.7,
+   "tick": 9282,
+   "vehicle": "vehicle_0056",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0009",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_etelakatu_a_ns",
+   "current_lane": "lane_etelakatu_2",
+   "predicted_outgoing_lane": "lane_hallitus_2",
+   "distance_to_stop_line_m": 3.5,
+   "predicted_turn_path": [
+    [
+     483.0,
+     37.5
+    ],
+    [
+     473.56,
+     42.0
+    ],
+    [
+     467.6,
+     50.92
+    ],
+    [
+     467.5,
+     55.5
+    ],
+    [
+     467.5,
+     59.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     472.49,
+     50.0
+    ],
+    [
+     469.62,
+     50.0
+    ]
+   ],
+   "time_to_conflict_s": 1.5,
+   "distance_to_conflict_m": 9.0,
+   "speed_before_mps": 6.765,
+   "speed_after_mps": 2.557,
+   "applied_pedestrian_factor": 0.83,
+   "free_speed_mps": 6.765,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 3.107,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 103,
+   "min_factor": 0.6109649148332374,
+   "vehicle_stopped": true,
+   "ped_entered_path": true,
+   "min_gap_after_m": 14.559552516815565,
+   "closed": "agent_gone",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 153.75,
+   "tick": 9225,
+   "vehicle": "vehicle_0056",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0042",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_etelakatu_a_ns",
+   "current_lane": "lane_etelakatu_2",
+   "predicted_outgoing_lane": "lane_hallitus_2",
+   "distance_to_stop_line_m": 4.78,
+   "predicted_turn_path": [
+    [
+     483.0,
+     37.5
+    ],
+    [
+     473.56,
+     42.0
+    ],
+    [
+     467.6,
+     50.92
+    ],
+    [
+     467.5,
+     55.5
+    ],
+    [
+     467.5,
+     59.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     466.41,
+     50.0
+    ],
+    [
+     469.29,
+     50.0
+    ]
+   ],
+   "time_to_conflict_s": 1.8,
+   "distance_to_conflict_m": 11.0,
+   "speed_before_mps": 6.765,
+   "speed_after_mps": 0.087,
+   "applied_pedestrian_factor": 0.9527,
+   "free_speed_mps": 6.765,
+   "in_predicted_swept_corridor": true,
+   "swept_corridor_gap_m": -0.002,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 62,
+   "min_factor": 0.6109649148332374,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 11.389779145143242,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 160.217,
+   "tick": 9613,
+   "vehicle": "vehicle_0058",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0018",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_north_ew",
+   "current_lane": "lane_main_ns_2",
+   "predicted_outgoing_lane": "lane_aleks_1",
+   "distance_to_stop_line_m": 3.5,
+   "predicted_turn_path": [
+    [
+     202.5,
+     493.0
+    ],
+    [
+     204.72,
+     485.84
+    ],
+    [
+     210.97,
+     482.55
+    ],
+    [
+     215.5,
+     482.5
+    ],
+    [
+     219.5,
+     482.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     210.0,
+     477.51
+    ],
+    [
+     210.0,
+     480.38
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 9.0,
+   "speed_before_mps": 6.856,
+   "speed_after_mps": 2.557,
+   "applied_pedestrian_factor": 0.8189,
+   "free_speed_mps": 6.856,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 3.671,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 56,
+   "min_factor": 0.7525077111799213,
+   "vehicle_stopped": true,
+   "ped_entered_path": true,
+   "min_gap_after_m": 6.972816444525016,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 164.367,
+   "tick": 9862,
+   "vehicle": "vehicle_0026",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0018",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_north_ew",
+   "current_lane": "lane_aleks_1",
+   "predicted_outgoing_lane": "lane_main_ns_2",
+   "distance_to_stop_line_m": 11.1,
+   "predicted_turn_path": [
+    [
+     187.0,
+     482.5
+    ],
+    [
+     196.44,
+     478.0
+    ],
+    [
+     202.4,
+     469.08
+    ],
+    [
+     202.5,
+     464.5
+    ],
+    [
+     202.5,
+     460.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     210.0,
+     482.28
+    ],
+    [
+     210.0,
+     485.15
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 30.0,
+   "speed_before_mps": 12.151,
+   "speed_after_mps": 2.827,
+   "applied_pedestrian_factor": 0.9819,
+   "free_speed_mps": 12.151,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 11.505,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 109,
+   "min_factor": 0.9436487114226249,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 26.613381430061896,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "C_unnecessary_braking"
+  },
+  {
+   "t": 159.65,
+   "tick": 9579,
+   "vehicle": "vehicle_0001",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0018",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_north_ew",
+   "current_lane": "lane_main_ns_2",
+   "predicted_outgoing_lane": "lane_aleks_1",
+   "distance_to_stop_line_m": 23.42,
+   "predicted_turn_path": [
+    [
+     202.5,
+     493.0
+    ],
+    [
+     204.72,
+     485.84
+    ],
+    [
+     210.97,
+     482.55
+    ],
+    [
+     215.5,
+     482.5
+    ],
+    [
+     219.5,
+     482.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     210.0,
+     476.85
+    ],
+    [
+     210.0,
+     479.73
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 31.0,
+   "speed_before_mps": 13.671,
+   "speed_after_mps": 5.166,
+   "applied_pedestrian_factor": 0.8893,
+   "free_speed_mps": 13.671,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 4.299,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 403,
+   "min_factor": 0.5763681753585982,
+   "vehicle_stopped": false,
+   "ped_entered_path": false,
+   "min_gap_after_m": 11.31595256533015,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "B_useful_anticipation"
+  },
+  {
+   "t": 172.267,
+   "tick": 10336,
+   "vehicle": "vehicle_0052",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0032",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_corner_ne_ew",
+   "current_lane": "lane_hallitus_2",
+   "predicted_outgoing_lane": "lane_aleks_2",
+   "distance_to_stop_line_m": 4.8,
+   "predicted_turn_path": [
+    [
+     467.5,
+     467.0
+    ],
+    [
+     465.28,
+     474.16
+    ],
+    [
+     459.03,
+     477.45
+    ],
+    [
+     454.5,
+     477.5
+    ],
+    [
+     450.5,
+     477.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     460.0,
+     476.39
+    ],
+    [
+     460.0,
+     479.27
+    ]
+   ],
+   "time_to_conflict_s": 1.8,
+   "distance_to_conflict_m": 10.0,
+   "speed_before_mps": 6.313,
+   "speed_after_mps": 0.054,
+   "applied_pedestrian_factor": 0.957,
+   "free_speed_mps": 6.313,
+   "in_predicted_swept_corridor": true,
+   "swept_corridor_gap_m": -0.3,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 116,
+   "min_factor": 0.6546922176524165,
+   "vehicle_stopped": false,
+   "ped_entered_path": false,
+   "min_gap_after_m": 6.25,
+   "closed": "agent_gone",
+   "detector_agreed_any_tick": true,
+   "case": "B_useful_anticipation"
+  },
+  {
+   "t": 170.033,
+   "tick": 10202,
+   "vehicle": "vehicle_0012",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0059",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_mid_n_ns",
+   "current_lane": "lane_aleks_1",
+   "predicted_outgoing_lane": "lane_puisto_1",
+   "distance_to_stop_line_m": 17.26,
+   "predicted_turn_path": [
+    [
+     317.0,
+     482.5
+    ],
+    [
+     324.6,
+     484.84
+    ],
+    [
+     328.88,
+     491.19
+    ],
+    [
+     329.51,
+     495.69
+    ],
+    [
+     330.02,
+     499.66
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     325.16,
+     490.71
+    ],
+    [
+     328.01,
+     490.34
+    ]
+   ],
+   "time_to_conflict_s": 2.4,
+   "distance_to_conflict_m": 22.0,
+   "speed_before_mps": 10.0,
+   "speed_after_mps": 1.166,
+   "applied_pedestrian_factor": 0.9956,
+   "free_speed_mps": 10.0,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 2.169,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 289,
+   "min_factor": 0.9404019558558151,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 23.97761588377246,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 182.033,
+   "tick": 10922,
+   "vehicle": "vehicle_0000",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0065",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_main_ns_2",
+   "predicted_outgoing_lane": "lane_main_ew_1",
+   "distance_to_stop_line_m": 5.13,
+   "predicted_turn_path": [
+    [
+     202.5,
+     213.0
+    ],
+    [
+     204.72,
+     205.84
+    ],
+    [
+     210.97,
+     202.55
+    ],
+    [
+     215.5,
+     202.5
+    ],
+    [
+     219.5,
+     202.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     196.22,
+     206.5
+    ],
+    [
+     199.59,
+     206.5
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 13.0,
+   "speed_before_mps": 7.221,
+   "speed_after_mps": 0.1,
+   "applied_pedestrian_factor": 0.9962,
+   "free_speed_mps": 7.221,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 5.893,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 158,
+   "min_factor": 0.7145153478066102,
+   "vehicle_stopped": true,
+   "ped_entered_path": true,
+   "min_gap_after_m": 8.790583534625268,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 195.317,
+   "tick": 11719,
+   "vehicle": "vehicle_0000",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0062",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_main_ew",
+   "current_lane": "lane_main_ns_2",
+   "predicted_outgoing_lane": "lane_main_ew_1",
+   "distance_to_stop_line_m": 4.78,
+   "predicted_turn_path": [
+    [
+     202.5,
+     213.0
+    ],
+    [
+     204.72,
+     205.84
+    ],
+    [
+     210.97,
+     202.55
+    ],
+    [
+     215.5,
+     202.5
+    ],
+    [
+     219.5,
+     202.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     210.0,
+     203.59
+    ],
+    [
+     210.0,
+     200.71
+    ]
+   ],
+   "time_to_conflict_s": 1.5,
+   "distance_to_conflict_m": 10.0,
+   "speed_before_mps": 7.221,
+   "speed_after_mps": 0.087,
+   "applied_pedestrian_factor": 0.8367,
+   "free_speed_mps": 7.221,
+   "in_predicted_swept_corridor": true,
+   "swept_corridor_gap_m": -0.3,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 115,
+   "min_factor": 0.5723768190014511,
+   "vehicle_stopped": false,
+   "ped_entered_path": false,
+   "min_gap_after_m": 6.25,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "B_useful_anticipation"
+  },
+  {
+   "t": 195.4,
+   "tick": 11724,
+   "vehicle": "vehicle_0016",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0062",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_main_ew",
+   "current_lane": "lane_main_ew_1",
+   "predicted_outgoing_lane": "lane_main_ns_2",
+   "distance_to_stop_line_m": 6.84,
+   "predicted_turn_path": [
+    [
+     187.0,
+     202.5
+    ],
+    [
+     196.44,
+     198.0
+    ],
+    [
+     202.4,
+     189.08
+    ],
+    [
+     202.5,
+     184.5
+    ],
+    [
+     202.5,
+     180.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     210.0,
+     203.49
+    ],
+    [
+     210.0,
+     200.62
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 26.0,
+   "speed_before_mps": 12.13,
+   "speed_after_mps": 0.927,
+   "applied_pedestrian_factor": 0.9055,
+   "free_speed_mps": 12.13,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 12.233,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 149,
+   "min_factor": 0.8849535687265945,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 25.684793341491105,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "C_unnecessary_braking"
+  },
+  {
+   "t": 196.817,
+   "tick": 11809,
+   "vehicle": "vehicle_0041",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0059",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_mid_n_ns",
+   "current_lane": "lane_satama_2",
+   "predicted_outgoing_lane": "lane_puisto_1",
+   "distance_to_stop_line_m": 4.78,
+   "predicted_turn_path": [
+    [
+     325.0,
+     467.74
+    ],
+    [
+     327.05,
+     479.14
+    ],
+    [
+     328.91,
+     491.1
+    ],
+    [
+     329.51,
+     495.69
+    ],
+    [
+     330.02,
+     499.66
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     331.78,
+     489.85
+    ],
+    [
+     328.93,
+     490.22
+    ]
+   ],
+   "time_to_conflict_s": 1.8,
+   "distance_to_conflict_m": 11.0,
+   "speed_before_mps": 7.386,
+   "speed_after_mps": 0.087,
+   "applied_pedestrian_factor": 0.8726,
+   "free_speed_mps": 7.386,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 1.763,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 230,
+   "min_factor": 0.55957382718341,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 2.7513389826018644,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 197.083,
+   "tick": 11825,
+   "vehicle": "vehicle_0032",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0059",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_mid_n_ns",
+   "current_lane": "lane_satama_2",
+   "predicted_outgoing_lane": "lane_puisto_1",
+   "distance_to_stop_line_m": 14.3,
+   "predicted_turn_path": [
+    [
+     325.0,
+     467.74
+    ],
+    [
+     327.05,
+     479.14
+    ],
+    [
+     328.91,
+     491.1
+    ],
+    [
+     329.51,
+     495.69
+    ],
+    [
+     330.02,
+     499.66
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     331.48,
+     489.89
+    ],
+    [
+     328.63,
+     490.26
+    ]
+   ],
+   "time_to_conflict_s": 2.1,
+   "distance_to_conflict_m": 20.0,
+   "speed_before_mps": 10.031,
+   "speed_after_mps": 0.052,
+   "applied_pedestrian_factor": 0.9375,
+   "free_speed_mps": 10.031,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 1.448,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 238,
+   "min_factor": 0.8491669336962192,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 24.73546810472405,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 202.917,
+   "tick": 12175,
+   "vehicle": "vehicle_0043",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0052",
+   "pedestrian_state": "CROSSING",
+   "pedestrian_crossing": true,
+   "pedestrian_crosswalk_id": "crosswalk_mid_n_ew",
+   "current_lane": "lane_puisto_2",
+   "predicted_outgoing_lane": "lane_aleks_2",
+   "distance_to_stop_line_m": 5.31,
+   "predicted_turn_path": [
+    [
+     334.15,
+     492.57
+    ],
+    [
+     328.59,
+     483.35
+    ],
+    [
+     319.09,
+     477.59
+    ],
+    [
+     314.5,
+     477.5
+    ],
+    [
+     310.5,
+     477.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     320.0,
+     475.61
+    ],
+    [
+     320.0,
+     478.48
+    ]
+   ],
+   "time_to_conflict_s": 1.8,
+   "distance_to_conflict_m": 11.0,
+   "speed_before_mps": 7.18,
+   "speed_after_mps": 0.066,
+   "applied_pedestrian_factor": 0.8976,
+   "free_speed_mps": 7.18,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 0.642,
+   "detector_model_agrees_on_true_route": true,
+   "hard": false,
+   "ticks": 125,
+   "min_factor": 0.7819943070734615,
+   "vehicle_stopped": true,
+   "ped_entered_path": false,
+   "min_gap_after_m": 5.101209857510508,
+   "closed": "followed",
+   "detector_agreed_any_tick": true,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 216.583,
+   "tick": 12995,
+   "vehicle": "vehicle_0030",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0054",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_puisto_2",
+   "predicted_outgoing_lane": "lane_aleks_1",
+   "distance_to_stop_line_m": 6.69,
+   "predicted_turn_path": [
+    [
+     334.15,
+     492.57
+    ],
+    [
+     335.31,
+     485.63
+    ],
+    [
+     340.98,
+     482.54
+    ],
+    [
+     345.5,
+     482.5
+    ],
+    [
+     349.5,
+     482.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     327.2,
+     486.5
+    ],
+    [
+     330.58,
+     486.5
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 14.0,
+   "speed_before_mps": 8.285,
+   "speed_after_mps": 0.588,
+   "applied_pedestrian_factor": 0.9104,
+   "free_speed_mps": 8.285,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 5.764,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 132,
+   "min_factor": 0.6227119831918206,
+   "vehicle_stopped": true,
+   "ped_entered_path": true,
+   "min_gap_after_m": 8.415728783120704,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "A_necessary_precaution"
+  },
+  {
+   "t": 218.783,
+   "tick": 13127,
+   "vehicle": "vehicle_0030",
+   "vehicle_type": "car",
+   "pedestrian": "ped_0052",
+   "pedestrian_state": "SIDEWALK",
+   "pedestrian_crossing": false,
+   "pedestrian_crosswalk_id": null,
+   "current_lane": "lane_puisto_2",
+   "predicted_outgoing_lane": "lane_aleks_1",
+   "distance_to_stop_line_m": 5.75,
+   "predicted_turn_path": [
+    [
+     334.15,
+     492.57
+    ],
+    [
+     335.31,
+     485.63
+    ],
+    [
+     340.98,
+     482.54
+    ],
+    [
+     345.5,
+     482.5
+    ],
+    [
+     349.5,
+     482.5
+    ]
+   ],
+   "pedestrian_path": [
+    [
+     328.62,
+     486.5
+    ],
+    [
+     331.99,
+     486.5
+    ]
+   ],
+   "time_to_conflict_s": null,
+   "distance_to_conflict_m": 8.0,
+   "speed_before_mps": 8.285,
+   "speed_after_mps": 0.302,
+   "applied_pedestrian_factor": 0.6227,
+   "free_speed_mps": 8.285,
+   "in_predicted_swept_corridor": false,
+   "swept_corridor_gap_m": 4.434,
+   "detector_model_agrees_on_true_route": false,
+   "hard": false,
+   "ticks": 51,
+   "min_factor": 0.6227119831918206,
+   "vehicle_stopped": true,
+   "ped_entered_path": true,
+   "min_gap_after_m": 8.33607353059517,
+   "closed": "followed",
+   "detector_agreed_any_tick": false,
+   "case": "A_necessary_precaution"
+  }
+ ]
+}

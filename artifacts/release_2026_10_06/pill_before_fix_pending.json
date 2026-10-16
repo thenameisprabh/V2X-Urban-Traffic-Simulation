@@ -1,0 +1,36 @@
+{
+ "shown": {
+  "ai-mode-pill": "FALLBACK",
+  "ai-mode-note": "Provider openrouter / nvidia/nemotron-3-ultra-550b-a55b:free FAILED (queue_expired). Fallback rules are active; the model is retried every cycle.",
+  "ai-connection": "FAILED — queue_expired",
+  "ai-calls": "2 sent · 0 ok · 1 failed (last: server_error) · budget 4/20",
+  "ai-source": "fallback 3",
+  "ai-stale": "0 items"
+ },
+ "status": {
+  "mode": "fallback",
+  "provider": "openrouter",
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "provider_state": "failed",
+  "last_decision_source": "fallback",
+  "decision_sources": {
+   "fallback": 3
+  },
+  "provider_calls": {
+   "requests": 2,
+   "successes": 0,
+   "failures": {
+    "server_error": 1
+   },
+   "last_error_category": "server_error",
+   "last_error": "RuntimeError: provider returned no choices: Upstream error from Nvidia: Service temporarily overloaded"
+  },
+  "llm_budget": {
+   "max_requests": 20,
+   "used": 4,
+   "remaining": 16
+  },
+  "fallback_active": true,
+  "connected": false
+ }
+}

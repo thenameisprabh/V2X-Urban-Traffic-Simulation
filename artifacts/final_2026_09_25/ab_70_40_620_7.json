@@ -1,0 +1,59 @@
+{
+ "config": {
+  "vehicles": 70,
+  "pedestrians": 40,
+  "seconds": 620.0,
+  "seed": 7,
+  "dt": 0.016666666666666666
+ },
+ "runs": [
+  {
+   "engine": "before",
+   "ms_per_tick": 29.59,
+   "collisions_vv": 0,
+   "collisions_vp": 0,
+   "red_light_violations": 0,
+   "near_misses": 46,
+   "min_separation_m": 0.21,
+   "under_yields": 14,
+   "worst_unyielded_gap_m": 0.296,
+   "over_yields": 13775,
+   "over_yields_hard": 470,
+   "justified_yields": 41445,
+   "anticipatory_yields": 60781,
+   "held_yields": 45896,
+   "not_yet_reacting": 264,
+   "distinct_encounters": 237,
+   "resolved_encounters": 236,
+   "yield_precision": 0.7505,
+   "mean_vehicle_speed_mps": 4.433,
+   "longest_stall_s": 31.3,
+   "longest_stall_vehicle": "vehicle_0025",
+   "progress_violations_total": 0
+  },
+  {
+   "engine": "after",
+   "ms_per_tick": 35.13,
+   "collisions_vv": 0,
+   "collisions_vp": 0,
+   "red_light_violations": 0,
+   "near_misses": 37,
+   "min_separation_m": 0.2,
+   "under_yields": 0,
+   "worst_unyielded_gap_m": null,
+   "over_yields": 17631,
+   "over_yields_hard": 828,
+   "justified_yields": 46085,
+   "anticipatory_yields": 60065,
+   "held_yields": 47573,
+   "not_yet_reacting": 160,
+   "distinct_encounters": 225,
+   "resolved_encounters": 225,
+   "yield_precision": 0.7233,
+   "mean_vehicle_speed_mps": 4.219,
+   "longest_stall_s": 43.1,
+   "longest_stall_vehicle": "vehicle_0033",
+   "progress_violations_total": 0
+  }
+ ]
+}

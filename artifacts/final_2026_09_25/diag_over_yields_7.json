@@ -1,0 +1,4649 @@
+{
+ "report": {
+  "config": [
+   70,
+   40,
+   300.0,
+   7
+  ],
+  "detector_hard_over_yields": 406,
+  "recaptured": 406,
+  "by_binding_rule": {
+   "in_lane": 404,
+   "post-processing": 2
+  },
+  "hazard_pedestrian_state": {
+   "SIDEWALK": 4
+  },
+  "speeds": {
+   "<0.5": 376,
+   ">=0.5": 30
+  },
+  "sample": [
+   {
+    "tick": 714,
+    "vehicle": "vehicle_0015",
+    "speed": 0.539,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   },
+   {
+    "tick": 715,
+    "vehicle": "vehicle_0015",
+    "speed": 0.533,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   },
+   {
+    "tick": 716,
+    "vehicle": "vehicle_0015",
+    "speed": 0.529,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   },
+   {
+    "tick": 717,
+    "vehicle": "vehicle_0015",
+    "speed": 0.524,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   },
+   {
+    "tick": 718,
+    "vehicle": "vehicle_0015",
+    "speed": 0.519,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   },
+   {
+    "tick": 719,
+    "vehicle": "vehicle_0015",
+    "speed": 0.515,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   },
+   {
+    "tick": 720,
+    "vehicle": "vehicle_0015",
+    "speed": 0.51,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   },
+   {
+    "tick": 721,
+    "vehicle": "vehicle_0015",
+    "speed": 0.505,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   },
+   {
+    "tick": 722,
+    "vehicle": "vehicle_0015",
+    "speed": 0.501,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   },
+   {
+    "tick": 723,
+    "vehicle": "vehicle_0015",
+    "speed": 0.497,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   },
+   {
+    "tick": 724,
+    "vehicle": "vehicle_0015",
+    "speed": 0.493,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   },
+   {
+    "tick": 725,
+    "vehicle": "vehicle_0015",
+    "speed": 0.488,
+    "rules": [
+     "in_lane"
+    ],
+    "hazard": null,
+    "arc": true,
+    "stall_s": 0.0
+   }
+  ]
+ },
+ "records": [
+  {
+   "tick": 714,
+   "vehicle": "vehicle_0015",
+   "speed": 0.539,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 715,
+   "vehicle": "vehicle_0015",
+   "speed": 0.533,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 716,
+   "vehicle": "vehicle_0015",
+   "speed": 0.529,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 717,
+   "vehicle": "vehicle_0015",
+   "speed": 0.524,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 718,
+   "vehicle": "vehicle_0015",
+   "speed": 0.519,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 719,
+   "vehicle": "vehicle_0015",
+   "speed": 0.515,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 720,
+   "vehicle": "vehicle_0015",
+   "speed": 0.51,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 721,
+   "vehicle": "vehicle_0015",
+   "speed": 0.505,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 722,
+   "vehicle": "vehicle_0015",
+   "speed": 0.501,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 723,
+   "vehicle": "vehicle_0015",
+   "speed": 0.497,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 724,
+   "vehicle": "vehicle_0015",
+   "speed": 0.493,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 725,
+   "vehicle": "vehicle_0015",
+   "speed": 0.488,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 726,
+   "vehicle": "vehicle_0015",
+   "speed": 0.484,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 727,
+   "vehicle": "vehicle_0015",
+   "speed": 0.481,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 728,
+   "vehicle": "vehicle_0015",
+   "speed": 0.477,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 729,
+   "vehicle": "vehicle_0015",
+   "speed": 0.473,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 730,
+   "vehicle": "vehicle_0015",
+   "speed": 0.47,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 731,
+   "vehicle": "vehicle_0015",
+   "speed": 0.466,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 732,
+   "vehicle": "vehicle_0015",
+   "speed": 0.462,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 733,
+   "vehicle": "vehicle_0015",
+   "speed": 0.459,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 734,
+   "vehicle": "vehicle_0015",
+   "speed": 0.456,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 735,
+   "vehicle": "vehicle_0015",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 736,
+   "vehicle": "vehicle_0015",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 737,
+   "vehicle": "vehicle_0015",
+   "speed": 0.447,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 738,
+   "vehicle": "vehicle_0015",
+   "speed": 0.444,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 739,
+   "vehicle": "vehicle_0015",
+   "speed": 0.44,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 740,
+   "vehicle": "vehicle_0015",
+   "speed": 0.438,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 741,
+   "vehicle": "vehicle_0015",
+   "speed": 0.435,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 742,
+   "vehicle": "vehicle_0015",
+   "speed": 0.432,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 743,
+   "vehicle": "vehicle_0015",
+   "speed": 0.429,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 744,
+   "vehicle": "vehicle_0015",
+   "speed": 0.427,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 745,
+   "vehicle": "vehicle_0015",
+   "speed": 0.424,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 746,
+   "vehicle": "vehicle_0015",
+   "speed": 0.422,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 747,
+   "vehicle": "vehicle_0015",
+   "speed": 0.419,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 748,
+   "vehicle": "vehicle_0015",
+   "speed": 0.417,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 749,
+   "vehicle": "vehicle_0015",
+   "speed": 0.414,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 750,
+   "vehicle": "vehicle_0015",
+   "speed": 0.412,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 751,
+   "vehicle": "vehicle_0015",
+   "speed": 0.41,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 752,
+   "vehicle": "vehicle_0015",
+   "speed": 0.408,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 753,
+   "vehicle": "vehicle_0015",
+   "speed": 0.405,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 754,
+   "vehicle": "vehicle_0015",
+   "speed": 0.404,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 755,
+   "vehicle": "vehicle_0015",
+   "speed": 0.401,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 756,
+   "vehicle": "vehicle_0015",
+   "speed": 0.4,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 757,
+   "vehicle": "vehicle_0015",
+   "speed": 0.398,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 758,
+   "vehicle": "vehicle_0015",
+   "speed": 0.395,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 759,
+   "vehicle": "vehicle_0015",
+   "speed": 0.394,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 760,
+   "vehicle": "vehicle_0015",
+   "speed": 0.392,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 761,
+   "vehicle": "vehicle_0015",
+   "speed": 0.39,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 762,
+   "vehicle": "vehicle_0015",
+   "speed": 0.388,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 763,
+   "vehicle": "vehicle_0015",
+   "speed": 0.386,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 764,
+   "vehicle": "vehicle_0015",
+   "speed": 0.385,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 765,
+   "vehicle": "vehicle_0015",
+   "speed": 0.383,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 766,
+   "vehicle": "vehicle_0015",
+   "speed": 0.382,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 767,
+   "vehicle": "vehicle_0015",
+   "speed": 0.38,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 768,
+   "vehicle": "vehicle_0015",
+   "speed": 0.378,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 769,
+   "vehicle": "vehicle_0015",
+   "speed": 0.377,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 770,
+   "vehicle": "vehicle_0015",
+   "speed": 0.375,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 771,
+   "vehicle": "vehicle_0015",
+   "speed": 0.374,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 772,
+   "vehicle": "vehicle_0015",
+   "speed": 0.373,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 773,
+   "vehicle": "vehicle_0015",
+   "speed": 0.371,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 774,
+   "vehicle": "vehicle_0015",
+   "speed": 0.37,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 775,
+   "vehicle": "vehicle_0015",
+   "speed": 0.368,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 776,
+   "vehicle": "vehicle_0015",
+   "speed": 0.367,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 777,
+   "vehicle": "vehicle_0015",
+   "speed": 0.366,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 778,
+   "vehicle": "vehicle_0015",
+   "speed": 0.364,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 779,
+   "vehicle": "vehicle_0015",
+   "speed": 0.363,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 780,
+   "vehicle": "vehicle_0015",
+   "speed": 0.362,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 781,
+   "vehicle": "vehicle_0015",
+   "speed": 0.36,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 782,
+   "vehicle": "vehicle_0015",
+   "speed": 0.359,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 783,
+   "vehicle": "vehicle_0015",
+   "speed": 0.358,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 784,
+   "vehicle": "vehicle_0015",
+   "speed": 0.357,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 785,
+   "vehicle": "vehicle_0015",
+   "speed": 0.356,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 786,
+   "vehicle": "vehicle_0015",
+   "speed": 0.355,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 787,
+   "vehicle": "vehicle_0015",
+   "speed": 0.353,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 788,
+   "vehicle": "vehicle_0015",
+   "speed": 0.353,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 789,
+   "vehicle": "vehicle_0015",
+   "speed": 0.351,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 790,
+   "vehicle": "vehicle_0015",
+   "speed": 0.351,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 791,
+   "vehicle": "vehicle_0015",
+   "speed": 0.349,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 792,
+   "vehicle": "vehicle_0015",
+   "speed": 0.348,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 793,
+   "vehicle": "vehicle_0015",
+   "speed": 0.347,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 794,
+   "vehicle": "vehicle_0015",
+   "speed": 0.346,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 795,
+   "vehicle": "vehicle_0015",
+   "speed": 0.345,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 796,
+   "vehicle": "vehicle_0015",
+   "speed": 0.344,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 797,
+   "vehicle": "vehicle_0015",
+   "speed": 0.343,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 798,
+   "vehicle": "vehicle_0015",
+   "speed": 0.342,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 799,
+   "vehicle": "vehicle_0015",
+   "speed": 0.342,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 800,
+   "vehicle": "vehicle_0015",
+   "speed": 0.341,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1103,
+   "vehicle": "vehicle_0060",
+   "speed": 0.05,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1104,
+   "vehicle": "vehicle_0060",
+   "speed": 0.054,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1105,
+   "vehicle": "vehicle_0060",
+   "speed": 0.059,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1106,
+   "vehicle": "vehicle_0060",
+   "speed": 0.063,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1107,
+   "vehicle": "vehicle_0060",
+   "speed": 0.068,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1108,
+   "vehicle": "vehicle_0060",
+   "speed": 0.073,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1109,
+   "vehicle": "vehicle_0060",
+   "speed": 0.078,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1110,
+   "vehicle": "vehicle_0060",
+   "speed": 0.082,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1111,
+   "vehicle": "vehicle_0060",
+   "speed": 0.087,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1112,
+   "vehicle": "vehicle_0060",
+   "speed": 0.092,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1113,
+   "vehicle": "vehicle_0060",
+   "speed": 0.098,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1114,
+   "vehicle": "vehicle_0060",
+   "speed": 0.103,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1115,
+   "vehicle": "vehicle_0060",
+   "speed": 0.109,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1116,
+   "vehicle": "vehicle_0060",
+   "speed": 0.114,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1117,
+   "vehicle": "vehicle_0060",
+   "speed": 0.12,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1118,
+   "vehicle": "vehicle_0060",
+   "speed": 0.125,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1119,
+   "vehicle": "vehicle_0060",
+   "speed": 0.131,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1120,
+   "vehicle": "vehicle_0060",
+   "speed": 0.137,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1121,
+   "vehicle": "vehicle_0060",
+   "speed": 0.143,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1122,
+   "vehicle": "vehicle_0060",
+   "speed": 0.149,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1123,
+   "vehicle": "vehicle_0060",
+   "speed": 0.155,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1124,
+   "vehicle": "vehicle_0060",
+   "speed": 0.162,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1125,
+   "vehicle": "vehicle_0060",
+   "speed": 0.168,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1126,
+   "vehicle": "vehicle_0060",
+   "speed": 0.175,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1127,
+   "vehicle": "vehicle_0060",
+   "speed": 0.181,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1128,
+   "vehicle": "vehicle_0060",
+   "speed": 0.188,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1129,
+   "vehicle": "vehicle_0060",
+   "speed": 0.195,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1130,
+   "vehicle": "vehicle_0060",
+   "speed": 0.202,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1131,
+   "vehicle": "vehicle_0060",
+   "speed": 0.209,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1132,
+   "vehicle": "vehicle_0060",
+   "speed": 0.216,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1133,
+   "vehicle": "vehicle_0060",
+   "speed": 0.223,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1134,
+   "vehicle": "vehicle_0060",
+   "speed": 0.23,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1135,
+   "vehicle": "vehicle_0060",
+   "speed": 0.237,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1136,
+   "vehicle": "vehicle_0060",
+   "speed": 0.244,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1137,
+   "vehicle": "vehicle_0060",
+   "speed": 0.252,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1138,
+   "vehicle": "vehicle_0060",
+   "speed": 0.258,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1139,
+   "vehicle": "vehicle_0060",
+   "speed": 0.266,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1140,
+   "vehicle": "vehicle_0060",
+   "speed": 0.273,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1141,
+   "vehicle": "vehicle_0060",
+   "speed": 0.28,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1142,
+   "vehicle": "vehicle_0060",
+   "speed": 0.287,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1143,
+   "vehicle": "vehicle_0060",
+   "speed": 0.294,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1144,
+   "vehicle": "vehicle_0060",
+   "speed": 0.3,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1145,
+   "vehicle": "vehicle_0060",
+   "speed": 0.307,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1146,
+   "vehicle": "vehicle_0060",
+   "speed": 0.314,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1147,
+   "vehicle": "vehicle_0060",
+   "speed": 0.32,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1148,
+   "vehicle": "vehicle_0060",
+   "speed": 0.326,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1645,
+   "vehicle": "vehicle_0016",
+   "speed": 0.375,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1646,
+   "vehicle": "vehicle_0016",
+   "speed": 0.366,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1647,
+   "vehicle": "vehicle_0016",
+   "speed": 0.357,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1648,
+   "vehicle": "vehicle_0016",
+   "speed": 0.348,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1649,
+   "vehicle": "vehicle_0016",
+   "speed": 0.339,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1650,
+   "vehicle": "vehicle_0016",
+   "speed": 0.33,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1651,
+   "vehicle": "vehicle_0016",
+   "speed": 0.321,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1652,
+   "vehicle": "vehicle_0016",
+   "speed": 0.312,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1653,
+   "vehicle": "vehicle_0016",
+   "speed": 0.302,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1654,
+   "vehicle": "vehicle_0016",
+   "speed": 0.293,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1655,
+   "vehicle": "vehicle_0016",
+   "speed": 0.284,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1656,
+   "vehicle": "vehicle_0016",
+   "speed": 0.274,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1657,
+   "vehicle": "vehicle_0016",
+   "speed": 0.265,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1658,
+   "vehicle": "vehicle_0016",
+   "speed": 0.256,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 1659,
+   "vehicle": "vehicle_0016",
+   "speed": 0.247,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 8311,
+   "vehicle": "vehicle_0013",
+   "speed": 0.315,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 8312,
+   "vehicle": "vehicle_0013",
+   "speed": 0.305,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 8313,
+   "vehicle": "vehicle_0013",
+   "speed": 0.294,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 8314,
+   "vehicle": "vehicle_0013",
+   "speed": 0.284,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 8315,
+   "vehicle": "vehicle_0013",
+   "speed": 0.273,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 8316,
+   "vehicle": "vehicle_0013",
+   "speed": 0.263,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 8317,
+   "vehicle": "vehicle_0013",
+   "speed": 0.253,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9440,
+   "vehicle": "vehicle_0060",
+   "speed": 0.289,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0015",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 6.0,
+    "factor": 0.6292
+   },
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9441,
+   "vehicle": "vehicle_0060",
+   "speed": 0.287,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0015",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 6.0,
+    "factor": 0.6292
+   },
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9442,
+   "vehicle": "vehicle_0060",
+   "speed": 0.286,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0015",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 6.0,
+    "factor": 0.6292
+   },
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9443,
+   "vehicle": "vehicle_0060",
+   "speed": 0.284,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0015",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 6.0,
+    "factor": 0.6292
+   },
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9444,
+   "vehicle": "vehicle_0060",
+   "speed": 0.282,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9445,
+   "vehicle": "vehicle_0060",
+   "speed": 0.281,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9446,
+   "vehicle": "vehicle_0060",
+   "speed": 0.279,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9447,
+   "vehicle": "vehicle_0060",
+   "speed": 0.278,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9448,
+   "vehicle": "vehicle_0060",
+   "speed": 0.276,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9449,
+   "vehicle": "vehicle_0060",
+   "speed": 0.274,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9450,
+   "vehicle": "vehicle_0060",
+   "speed": 0.273,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9451,
+   "vehicle": "vehicle_0060",
+   "speed": 0.271,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 9452,
+   "vehicle": "vehicle_0060",
+   "speed": 0.27,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": false,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14032,
+   "vehicle": "vehicle_0038",
+   "speed": 0.059,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14034,
+   "vehicle": "vehicle_0038",
+   "speed": 0.068,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14036,
+   "vehicle": "vehicle_0038",
+   "speed": 0.079,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14037,
+   "vehicle": "vehicle_0038",
+   "speed": 0.084,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14038,
+   "vehicle": "vehicle_0038",
+   "speed": 0.089,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14039,
+   "vehicle": "vehicle_0038",
+   "speed": 0.094,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14040,
+   "vehicle": "vehicle_0038",
+   "speed": 0.099,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14041,
+   "vehicle": "vehicle_0038",
+   "speed": 0.105,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14042,
+   "vehicle": "vehicle_0038",
+   "speed": 0.11,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14043,
+   "vehicle": "vehicle_0038",
+   "speed": 0.116,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14044,
+   "vehicle": "vehicle_0038",
+   "speed": 0.122,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14045,
+   "vehicle": "vehicle_0038",
+   "speed": 0.127,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14046,
+   "vehicle": "vehicle_0038",
+   "speed": 0.133,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14047,
+   "vehicle": "vehicle_0038",
+   "speed": 0.139,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14048,
+   "vehicle": "vehicle_0038",
+   "speed": 0.146,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14049,
+   "vehicle": "vehicle_0038",
+   "speed": 0.152,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14050,
+   "vehicle": "vehicle_0038",
+   "speed": 0.158,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14051,
+   "vehicle": "vehicle_0038",
+   "speed": 0.165,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14052,
+   "vehicle": "vehicle_0038",
+   "speed": 0.172,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14053,
+   "vehicle": "vehicle_0038",
+   "speed": 0.179,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14054,
+   "vehicle": "vehicle_0038",
+   "speed": 0.186,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14055,
+   "vehicle": "vehicle_0038",
+   "speed": 0.193,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14056,
+   "vehicle": "vehicle_0038",
+   "speed": 0.2,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14057,
+   "vehicle": "vehicle_0038",
+   "speed": 0.207,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14058,
+   "vehicle": "vehicle_0038",
+   "speed": 0.215,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14059,
+   "vehicle": "vehicle_0038",
+   "speed": 0.222,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14060,
+   "vehicle": "vehicle_0038",
+   "speed": 0.23,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14061,
+   "vehicle": "vehicle_0038",
+   "speed": 0.237,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14062,
+   "vehicle": "vehicle_0038",
+   "speed": 0.245,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14063,
+   "vehicle": "vehicle_0038",
+   "speed": 0.253,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14064,
+   "vehicle": "vehicle_0038",
+   "speed": 0.26,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14065,
+   "vehicle": "vehicle_0038",
+   "speed": 0.268,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14066,
+   "vehicle": "vehicle_0038",
+   "speed": 0.276,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14067,
+   "vehicle": "vehicle_0038",
+   "speed": 0.284,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14068,
+   "vehicle": "vehicle_0038",
+   "speed": 0.292,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14069,
+   "vehicle": "vehicle_0038",
+   "speed": 0.299,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14070,
+   "vehicle": "vehicle_0038",
+   "speed": 0.307,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14071,
+   "vehicle": "vehicle_0038",
+   "speed": 0.314,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 14072,
+   "vehicle": "vehicle_0038",
+   "speed": 0.322,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16484,
+   "vehicle": "vehicle_0028",
+   "speed": 0.565,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16485,
+   "vehicle": "vehicle_0028",
+   "speed": 0.56,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16486,
+   "vehicle": "vehicle_0028",
+   "speed": 0.556,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16487,
+   "vehicle": "vehicle_0028",
+   "speed": 0.552,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16488,
+   "vehicle": "vehicle_0028",
+   "speed": 0.548,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16489,
+   "vehicle": "vehicle_0028",
+   "speed": 0.544,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16490,
+   "vehicle": "vehicle_0028",
+   "speed": 0.54,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16491,
+   "vehicle": "vehicle_0028",
+   "speed": 0.537,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16492,
+   "vehicle": "vehicle_0028",
+   "speed": 0.534,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16493,
+   "vehicle": "vehicle_0028",
+   "speed": 0.53,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16494,
+   "vehicle": "vehicle_0028",
+   "speed": 0.527,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16495,
+   "vehicle": "vehicle_0028",
+   "speed": 0.523,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16496,
+   "vehicle": "vehicle_0028",
+   "speed": 0.521,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16497,
+   "vehicle": "vehicle_0028",
+   "speed": 0.518,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16498,
+   "vehicle": "vehicle_0028",
+   "speed": 0.515,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16499,
+   "vehicle": "vehicle_0028",
+   "speed": 0.512,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16500,
+   "vehicle": "vehicle_0028",
+   "speed": 0.51,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16501,
+   "vehicle": "vehicle_0028",
+   "speed": 0.507,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16502,
+   "vehicle": "vehicle_0028",
+   "speed": 0.505,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16503,
+   "vehicle": "vehicle_0028",
+   "speed": 0.502,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16504,
+   "vehicle": "vehicle_0028",
+   "speed": 0.5,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16505,
+   "vehicle": "vehicle_0028",
+   "speed": 0.498,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16506,
+   "vehicle": "vehicle_0028",
+   "speed": 0.495,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16507,
+   "vehicle": "vehicle_0028",
+   "speed": 0.493,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16508,
+   "vehicle": "vehicle_0028",
+   "speed": 0.491,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16509,
+   "vehicle": "vehicle_0028",
+   "speed": 0.489,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16510,
+   "vehicle": "vehicle_0028",
+   "speed": 0.488,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16511,
+   "vehicle": "vehicle_0028",
+   "speed": 0.486,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16512,
+   "vehicle": "vehicle_0028",
+   "speed": 0.484,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16513,
+   "vehicle": "vehicle_0028",
+   "speed": 0.482,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16514,
+   "vehicle": "vehicle_0028",
+   "speed": 0.481,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16515,
+   "vehicle": "vehicle_0028",
+   "speed": 0.479,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16516,
+   "vehicle": "vehicle_0028",
+   "speed": 0.478,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16517,
+   "vehicle": "vehicle_0028",
+   "speed": 0.476,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16518,
+   "vehicle": "vehicle_0028",
+   "speed": 0.476,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16519,
+   "vehicle": "vehicle_0028",
+   "speed": 0.473,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16520,
+   "vehicle": "vehicle_0028",
+   "speed": 0.473,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16521,
+   "vehicle": "vehicle_0028",
+   "speed": 0.471,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16522,
+   "vehicle": "vehicle_0028",
+   "speed": 0.47,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16523,
+   "vehicle": "vehicle_0028",
+   "speed": 0.469,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16524,
+   "vehicle": "vehicle_0028",
+   "speed": 0.468,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16525,
+   "vehicle": "vehicle_0028",
+   "speed": 0.467,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16526,
+   "vehicle": "vehicle_0028",
+   "speed": 0.466,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16527,
+   "vehicle": "vehicle_0028",
+   "speed": 0.465,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16528,
+   "vehicle": "vehicle_0028",
+   "speed": 0.464,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16529,
+   "vehicle": "vehicle_0028",
+   "speed": 0.463,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16530,
+   "vehicle": "vehicle_0028",
+   "speed": 0.463,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16531,
+   "vehicle": "vehicle_0028",
+   "speed": 0.461,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16532,
+   "vehicle": "vehicle_0028",
+   "speed": 0.461,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16533,
+   "vehicle": "vehicle_0028",
+   "speed": 0.46,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16534,
+   "vehicle": "vehicle_0028",
+   "speed": 0.459,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16535,
+   "vehicle": "vehicle_0028",
+   "speed": 0.459,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16536,
+   "vehicle": "vehicle_0028",
+   "speed": 0.458,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16537,
+   "vehicle": "vehicle_0028",
+   "speed": 0.457,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16538,
+   "vehicle": "vehicle_0028",
+   "speed": 0.457,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16539,
+   "vehicle": "vehicle_0028",
+   "speed": 0.456,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16540,
+   "vehicle": "vehicle_0028",
+   "speed": 0.456,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16541,
+   "vehicle": "vehicle_0028",
+   "speed": 0.455,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16542,
+   "vehicle": "vehicle_0028",
+   "speed": 0.455,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16543,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16544,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16545,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16546,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16547,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16548,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16549,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16550,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16551,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16552,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16553,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16554,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16555,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16556,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16557,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16558,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16559,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16560,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16561,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16562,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16563,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16564,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16565,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16566,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16567,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16568,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16569,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16570,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16571,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16572,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16573,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16574,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16575,
+   "vehicle": "vehicle_0028",
+   "speed": 0.448,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16576,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16577,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16578,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16579,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16580,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16581,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16582,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16583,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16584,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16585,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16586,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16587,
+   "vehicle": "vehicle_0028",
+   "speed": 0.449,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16588,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16589,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16590,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16591,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16592,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16593,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16594,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16595,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16596,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16597,
+   "vehicle": "vehicle_0028",
+   "speed": 0.45,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16598,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16599,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16600,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16601,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16602,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16603,
+   "vehicle": "vehicle_0028",
+   "speed": 0.451,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16604,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16605,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16606,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16607,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16608,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16609,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16610,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16611,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16612,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16613,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16614,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16615,
+   "vehicle": "vehicle_0028",
+   "speed": 0.452,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16616,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16617,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16618,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16619,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16620,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16621,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16622,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16623,
+   "vehicle": "vehicle_0028",
+   "speed": 0.453,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16624,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16625,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16626,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16627,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16628,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16629,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16630,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16631,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16632,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16633,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16634,
+   "vehicle": "vehicle_0028",
+   "speed": 0.455,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16635,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16636,
+   "vehicle": "vehicle_0028",
+   "speed": 0.455,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16637,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16638,
+   "vehicle": "vehicle_0028",
+   "speed": 0.455,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16639,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16640,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16641,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16642,
+   "vehicle": "vehicle_0028",
+   "speed": 0.455,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16643,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16644,
+   "vehicle": "vehicle_0028",
+   "speed": 0.455,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16645,
+   "vehicle": "vehicle_0028",
+   "speed": 0.454,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 16646,
+   "vehicle": "vehicle_0028",
+   "speed": 0.455,
+   "rules": [
+    "post-processing"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17587,
+   "vehicle": "vehicle_0056",
+   "speed": 0.057,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17591,
+   "vehicle": "vehicle_0056",
+   "speed": 0.083,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17592,
+   "vehicle": "vehicle_0056",
+   "speed": 0.089,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17593,
+   "vehicle": "vehicle_0056",
+   "speed": 0.095,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17595,
+   "vehicle": "vehicle_0056",
+   "speed": 0.108,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17596,
+   "vehicle": "vehicle_0056",
+   "speed": 0.114,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17597,
+   "vehicle": "vehicle_0056",
+   "speed": 0.12,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17598,
+   "vehicle": "vehicle_0056",
+   "speed": 0.127,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17599,
+   "vehicle": "vehicle_0056",
+   "speed": 0.134,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17600,
+   "vehicle": "vehicle_0056",
+   "speed": 0.14,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17601,
+   "vehicle": "vehicle_0056",
+   "speed": 0.147,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17602,
+   "vehicle": "vehicle_0056",
+   "speed": 0.154,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17603,
+   "vehicle": "vehicle_0056",
+   "speed": 0.161,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17604,
+   "vehicle": "vehicle_0056",
+   "speed": 0.168,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17605,
+   "vehicle": "vehicle_0056",
+   "speed": 0.176,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17606,
+   "vehicle": "vehicle_0056",
+   "speed": 0.183,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17607,
+   "vehicle": "vehicle_0056",
+   "speed": 0.191,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17608,
+   "vehicle": "vehicle_0056",
+   "speed": 0.199,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17609,
+   "vehicle": "vehicle_0056",
+   "speed": 0.206,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17610,
+   "vehicle": "vehicle_0056",
+   "speed": 0.214,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17611,
+   "vehicle": "vehicle_0056",
+   "speed": 0.222,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17612,
+   "vehicle": "vehicle_0056",
+   "speed": 0.23,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17613,
+   "vehicle": "vehicle_0056",
+   "speed": 0.238,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17614,
+   "vehicle": "vehicle_0056",
+   "speed": 0.247,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17615,
+   "vehicle": "vehicle_0056",
+   "speed": 0.255,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17616,
+   "vehicle": "vehicle_0056",
+   "speed": 0.264,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17617,
+   "vehicle": "vehicle_0056",
+   "speed": 0.272,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17618,
+   "vehicle": "vehicle_0056",
+   "speed": 0.281,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17619,
+   "vehicle": "vehicle_0056",
+   "speed": 0.29,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17620,
+   "vehicle": "vehicle_0056",
+   "speed": 0.298,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17621,
+   "vehicle": "vehicle_0056",
+   "speed": 0.307,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17622,
+   "vehicle": "vehicle_0056",
+   "speed": 0.316,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17623,
+   "vehicle": "vehicle_0056",
+   "speed": 0.325,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17624,
+   "vehicle": "vehicle_0056",
+   "speed": 0.334,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17625,
+   "vehicle": "vehicle_0056",
+   "speed": 0.343,
+   "rules": [
+    "in_lane"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  },
+  {
+   "tick": 17626,
+   "vehicle": "vehicle_0056",
+   "speed": 0.352,
+   "rules": [
+    "post-processing"
+   ],
+   "hazard": null,
+   "arc": true,
+   "stall_s": 0.0
+  }
+ ]
+}

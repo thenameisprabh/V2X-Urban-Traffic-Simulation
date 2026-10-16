@@ -1,0 +1,273 @@
+{
+  "results": [
+    {
+      "check": "1. Application loads cleanly",
+      "pass": true,
+      "detail": "title='V2X Simulation \u2014 Mission Control' console_errors=0"
+    },
+    {
+      "check": "2. City is immediately visible",
+      "pass": true,
+      "detail": "220 distinct tones over 23828 sampled pixels of the map area; 85% of it is drawn content rather than flat background"
+    },
+    {
+      "check": "3. Vehicles visible without extreme zoom",
+      "pass": true,
+      "detail": "12 vehicles + 3 pedestrians in the 340 m default frame; a 4.5 m car draws 21 px long"
+    },
+    {
+      "check": "4. Traffic moves",
+      "pass": true,
+      "detail": "44 vehicles moved >1 m in 4 s; network average 4.16 m/s"
+    },
+    {
+      "check": "5. Traffic light changes",
+      "pass": true,
+      "detail": "observed 109 sim-s (>= worst-case cycle 91 s + margin); 32/36 signal groups changed state, every one of the 32 groups with an approach did; 31 groups seen through a complete green-to-green cycle"
+    },
+    {
+      "check": "6. Red stops traffic",
+      "pass": true,
+      "detail": "vehicle_0053 at intersection_pohjois_a (signal_pohjois_a_EW): t+7.8s approaching on RED [RED, 6.4 m/s, 60.7 m to stop line] -> t+28.3s stopped at RED [RED, 0.2 m/s, 15.2 m to stop line] -> t+30.8s still stopped at RED [RED, 0.12 m/s, 14.8 m to stop line]"
+    },
+    {
+      "check": "7. Green releases traffic",
+      "pass": true,
+      "detail": "vehicle_0053 at intersection_pohjois_a (signal_pohjois_a_EW): t+7.8s approaching on RED [RED, 6.4 m/s, 60.7 m to stop line] -> t+28.3s stopped at RED [RED, 0.2 m/s, 15.2 m to stop line] -> t+30.8s still stopped at RED [RED, 0.12 m/s, 14.8 m to stop line] -> t+33.5s group turned GREEN [GREEN, 0.08 m/s, 14.5 m to stop line] -> t+36.2s accelerated and proceeded [GREEN, 3.58 m/s, 11.5 m to stop line]"
+    },
+    {
+      "check": "8. Pedestrian approaches a crosswalk",
+      "pass": true,
+      "detail": "23 of 33 tracked pedestrians reached a crossing"
+    },
+    {
+      "check": "9. Pedestrian waits at the kerb",
+      "pass": true,
+      "detail": "ped_0117 observed WAITING in 1 polls"
+    },
+    {
+      "check": "10. Pedestrian visibly crosses the road",
+      "pass": true,
+      "detail": "ped_0120 completed a crossing, 8.95 m of travel across the street"
+    },
+    {
+      "check": "11. Vehicle yields to a pedestrian",
+      "pass": true,
+      "detail": "vehicle_0023 yielding (reason PVM) at 8.7 m from the nearest pedestrian, now 3.62 m/s"
+    },
+    {
+      "check": "12. Prompt works (typed and submitted in the UI)",
+      "pass": true,
+      "detail": "HTTP 200; panel rendered 3 action line(s): ['\u2713 Set traffic to 60 vehicles (heavy density) and 20 pedestrians']"
+    },
+    {
+      "check": "13. Structured ScenarioRequest created",
+      "pass": true,
+      "detail": "source=ai provider=openrouter -> {\"scenario_type\": \"emergency_response\", \"traffic_density\": \"heavy\", \"vehicle_count\": 60, \"pedestrian_count\": 20, \"emergency_vehicle\": true, \"emergency_type\": \"a"
+    },
+    {
+      "check": "14. Scenario executes",
+      "pass": true,
+      "detail": "Set traffic to 60 vehicles (heavy density) and 20 pedestrians; Ambulance EV-01 dispatched to Keskustori Square; EVA broadcast active \u2014 nearby vehicles will yield"
+    },
+    {
+      "check": "15. Ambulance appears",
+      "pass": false,
+      "detail": "Ambulance EV-01 = vehicle_0060 on lane_main_ew_1; in /api/state: type=car at (455, 202) 2.43 m/s"
+    },
+    {
+      "check": "16. EVA is broadcast",
+      "pass": true,
+      "detail": "v2x_000487 from Ambulance EV-01, peak 11 in range"
+    },
+    {
+      "check": "17. Nearby vehicles yield",
+      "pass": true,
+      "detail": "vehicle_0076 11.2->3.58 m/s; vehicle_0070 13.67->0.0 m/s; vehicle_0024 2.67->0.0 m/s; vehicle_0039 4.75->0.0 m/s"
+    },
+    {
+      "check": "18. V2X panel shows sender / receiver / action",
+      "pass": true,
+      "detail": "4/4 cards carry sender + receiver + before/after speed: [{\"type\": \"SPAT\", \"sender\": \"Signal intersection_corner_ne\", \"sub\": \"Signal Priority\", \"responders\": [\"\\u2192 veh 0022 44.6 m SLOW 13.66 \\u2192 13.31 m/s\"]}, {\"type\": \"PVM\", \"sender\": \"Pedestrian ped_0175\", \"sub\": \"Pedestrian Presence\", \"responders\": [\"\\u2192 veh 0012 8.1 m YIELD 0.09 \\u2192 0.00 m/s\"]}]"
+    },
+    {
+      "check": "19. Ambulance reaches its target and the mission completes",
+      "pass": true,
+      "detail": "Ambulance EV-01 CLEARED/arrived: dispatched t=646.25 s, arrived t=690.25 s, cleared t=702.57 s, closest 7.4 m, longest stretch with no route progress 8.58 s, watchdog trips 0, pre-empted ['intersection_main']"
+    },
+    {
+      "check": "20. Traffic recovers",
+      "pass": true,
+      "detail": "peak 11 vehicles yielding to EVA -> 0 after the mission; network speed 5.28 at dispatch -> 4.64 m/s after"
+    },
+    {
+      "check": "21. No collisions",
+      "pass": true,
+      "detail": "vehicle/vehicle=0 vehicle/pedestrian=0 near_misses=31 min_sep=0.21 m"
+    },
+    {
+      "check": "22. No JS errors",
+      "pass": true,
+      "detail": "0 console errors"
+    }
+  ],
+  "console_errors": [],
+  "tick_rate_hz": 34.8,
+  "safety": {
+    "ica_conflicts": 4900,
+    "ica_active": 0,
+    "signal_violations": 91,
+    "signal_compliance": {
+      "red_light_violations": 91,
+      "committed_yellow_crossings": 8,
+      "yellow_crossings": 65,
+      "green_crossings": 1138,
+      "emergency_exceptions": 0,
+      "stop_line_crossings": 1302,
+      "valid_stops": 309,
+      "green_releases": 304,
+      "observed_ticks": 52376,
+      "recent_violations": [
+        {
+          "time": 647.617,
+          "tick": 38273,
+          "vehicle_id": "vehicle_0060",
+          "vehicle_type": "emergency",
+          "intersection_id": "intersection_main",
+          "group": "EW",
+          "lane_id": "lane_main_ew_1",
+          "stop_t": 0.350505,
+          "position_before": 0.126574,
+          "position_after": 0.622639,
+          "preemption_state": "NONE"
+        },
+        {
+          "time": 647.633,
+          "tick": 38274,
+          "vehicle_id": "vehicle_0060",
+          "vehicle_type": "emergency",
+          "intersection_id": "intersection_main",
+          "group": "EW",
+          "lane_id": "lane_main_ew_1",
+          "stop_t": 0.350505,
+          "position_before": 0.126802,
+          "position_after": 0.622699,
+          "preemption_state": "NONE"
+        },
+        {
+          "time": 647.65,
+          "tick": 38275,
+          "vehicle_id": "vehicle_0060",
+          "vehicle_type": "emergency",
+          "intersection_id": "intersection_main",
+          "group": "EW",
+          "lane_id": "lane_main_ew_1",
+          "stop_t": 0.350505,
+          "position_before": 0.12703,
+          "position_after": 0.622761,
+          "preemption_state": "NONE"
+        },
+        {
+          "time": 647.667,
+          "tick": 38276,
+          "vehicle_id": "vehicle_0060",
+          "vehicle_type": "emergency",
+          "intersection_id": "intersection_main",
+          "group": "EW",
+          "lane_id": "lane_main_ew_1",
+          "stop_t": 0.350505,
+          "position_before": 0.127259,
+          "position_after": 0.622823,
+          "preemption_state": "NONE"
+        },
+        {
+          "time": 647.683,
+          "tick": 38277,
+          "vehicle_id": "vehicle_0060",
+          "vehicle_type": "emergency",
+          "intersection_id": "intersection_main",
+          "group": "EW",
+          "lane_id": "lane_main_ew_1",
+          "stop_t": 0.350505,
+          "position_before": 0.127487,
+          "position_after": 0.622886,
+          "preemption_state": "NONE"
+        },
+        {
+          "time": 647.7,
+          "tick": 38278,
+          "vehicle_id": "vehicle_0060",
+          "vehicle_type": "emergency",
+          "intersection_id": "intersection_main",
+          "group": "EW",
+          "lane_id": "lane_main_ew_1",
+          "stop_t": 0.350505,
+          "position_before": 0.127715,
+          "position_after": 0.622949,
+          "preemption_state": "NONE"
+        },
+        {
+          "time": 647.717,
+          "tick": 38279,
+          "vehicle_id": "vehicle_0060",
+          "vehicle_type": "emergency",
+          "intersection_id": "intersection_main",
+          "group": "EW",
+          "lane_id": "lane_main_ew_1",
+          "stop_t": 0.350505,
+          "position_before": 0.127944,
+          "position_after": 0.623013,
+          "preemption_state": "NONE"
+        },
+        {
+          "time": 647.733,
+          "tick": 38280,
+          "vehicle_id": "vehicle_0060",
+          "vehicle_type": "emergency",
+          "intersection_id": "intersection_main",
+          "group": "EW",
+          "lane_id": "lane_main_ew_1",
+          "stop_t": 0.350505,
+          "position_before": 0.128172,
+          "position_after": 0.623078,
+          "preemption_state": "NONE"
+        },
+        {
+          "time": 647.75,
+          "tick": 38281,
+          "vehicle_id": "vehicle_0060",
+          "vehicle_type": "emergency",
+          "intersection_id": "intersection_main",
+          "group": "EW",
+          "lane_id": "lane_main_ew_1",
+          "stop_t": 0.350505,
+          "position_before": 0.1284,
+          "position_after": 0.623144,
+          "preemption_state": "NONE"
+        },
+        {
+          "time": 647.767,
+          "tick": 38282,
+          "vehicle_id": "vehicle_0060",
+          "vehicle_type": "emergency",
+          "intersection_id": "intersection_main",
+          "group": "EW",
+          "lane_id": "lane_main_ew_1",
+          "stop_t": 0.350505,
+          "position_before": 0.128629,
+          "position_after": 0.62321,
+          "preemption_state": "NONE"
+        }
+      ]
+    },
+    "stop_line_guard": {
+      "holds": 0,
+      "recent": []
+    },
+    "collisions": 0,
+    "vehicle_vehicle_collisions": 0,
+    "vehicle_pedestrian_collisions": 0,
+    "near_misses": 31,
+    "min_separation_m": 0.21
+  }
+}

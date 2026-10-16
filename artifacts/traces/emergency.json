@@ -1,0 +1,347 @@
+{
+  "rows": [
+    {
+      "t": 0.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 252.9,
+      "speed_mps": 7.58,
+      "vehicles_yielding": 0,
+      "eta_estimate_s": 33.4
+    },
+    {
+      "t": 2.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 234.5,
+      "speed_mps": 10.26,
+      "vehicles_yielding": 0,
+      "eta_estimate_s": 22.8
+    },
+    {
+      "t": 4.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 212.9,
+      "speed_mps": 11.18,
+      "vehicles_yielding": 0,
+      "eta_estimate_s": 19.0
+    },
+    {
+      "t": 6.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 190.2,
+      "speed_mps": 11.5,
+      "vehicles_yielding": 1,
+      "eta_estimate_s": 16.5
+    },
+    {
+      "t": 8.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 167.1,
+      "speed_mps": 11.52,
+      "vehicles_yielding": 3,
+      "eta_estimate_s": 14.5
+    },
+    {
+      "t": 10.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 144.3,
+      "speed_mps": 11.31,
+      "vehicles_yielding": 4,
+      "eta_estimate_s": 12.8
+    },
+    {
+      "t": 12.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 121.7,
+      "speed_mps": 11.27,
+      "vehicles_yielding": 4,
+      "eta_estimate_s": 10.8
+    },
+    {
+      "t": 14.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 99.9,
+      "speed_mps": 10.3,
+      "vehicles_yielding": 4,
+      "eta_estimate_s": 9.7
+    },
+    {
+      "t": 16.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 81.4,
+      "speed_mps": 8.07,
+      "vehicles_yielding": 4,
+      "eta_estimate_s": 10.1
+    },
+    {
+      "t": 18.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 67.8,
+      "speed_mps": 5.57,
+      "vehicles_yielding": 4,
+      "eta_estimate_s": 12.2
+    },
+    {
+      "t": 20.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 58.9,
+      "speed_mps": 3.49,
+      "vehicles_yielding": 4,
+      "eta_estimate_s": 16.9
+    },
+    {
+      "t": 22.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 53.5,
+      "speed_mps": 2.03,
+      "vehicles_yielding": 4,
+      "eta_estimate_s": 26.3
+    },
+    {
+      "t": 24.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 50.4,
+      "speed_mps": 1.12,
+      "vehicles_yielding": 4,
+      "eta_estimate_s": 44.9
+    },
+    {
+      "t": 26.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 48.8,
+      "speed_mps": 0.59,
+      "vehicles_yielding": 4,
+      "eta_estimate_s": 82.4
+    },
+    {
+      "t": 28.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 47.9,
+      "speed_mps": 0.3,
+      "vehicles_yielding": 4,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 30.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 47.5,
+      "speed_mps": 0.15,
+      "vehicles_yielding": 5,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 32.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 47.3,
+      "speed_mps": 0.08,
+      "vehicles_yielding": 5,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 34.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 46.9,
+      "speed_mps": 0.5,
+      "vehicles_yielding": 5,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 36.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 44.6,
+      "speed_mps": 1.69,
+      "vehicles_yielding": 6,
+      "eta_estimate_s": 26.3
+    },
+    {
+      "t": 38.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 40.9,
+      "speed_mps": 2.19,
+      "vehicles_yielding": 7,
+      "eta_estimate_s": 18.7
+    },
+    {
+      "t": 40.02,
+      "state": "RESPONDING",
+      "dist_to_target_m": 34.3,
+      "speed_mps": 4.78,
+      "vehicles_yielding": 7,
+      "eta_estimate_s": 7.2
+    },
+    {
+      "t": 42.02,
+      "state": "AT_SCENE",
+      "dist_to_target_m": 20.7,
+      "speed_mps": 8.93,
+      "vehicles_yielding": 8,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 44.02,
+      "state": "AT_SCENE",
+      "dist_to_target_m": 17.9,
+      "speed_mps": 0.0,
+      "vehicles_yielding": 8,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 46.02,
+      "state": "AT_SCENE",
+      "dist_to_target_m": 17.9,
+      "speed_mps": 0.0,
+      "vehicles_yielding": 8,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 48.02,
+      "state": "AT_SCENE",
+      "dist_to_target_m": 17.9,
+      "speed_mps": 0.0,
+      "vehicles_yielding": 8,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 50.02,
+      "state": "AT_SCENE",
+      "dist_to_target_m": 14.2,
+      "speed_mps": 4.42,
+      "vehicles_yielding": 8,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 52.02,
+      "state": "AT_SCENE",
+      "dist_to_target_m": 13.5,
+      "speed_mps": 4.06,
+      "vehicles_yielding": 8,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 54.02,
+      "state": "AT_SCENE",
+      "dist_to_target_m": 26.7,
+      "speed_mps": 9.26,
+      "vehicles_yielding": 6,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 56.02,
+      "state": "AT_SCENE",
+      "dist_to_target_m": 50.4,
+      "speed_mps": 13.9,
+      "vehicles_yielding": 6,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 58.02,
+      "state": "AT_SCENE",
+      "dist_to_target_m": 78.1,
+      "speed_mps": 13.9,
+      "vehicles_yielding": 6,
+      "eta_estimate_s": null
+    },
+    {
+      "t": 60.02,
+      "state": "AT_SCENE",
+      "dist_to_target_m": 105.9,
+      "speed_mps": 13.9,
+      "vehicles_yielding": 5,
+      "eta_estimate_s": null
+    }
+  ],
+  "events": [
+    "t+  0.02s  mission RESPONDING",
+    "t+ 17.18s  preemption intersection_main: TRANSITION",
+    "t+ 31.12s  preemption intersection_main: ACTIVE",
+    "t+ 41.50s  mission AT_SCENE",
+    "t+ 46.35s  preemption intersection_main: RECOVERY",
+    "t+ 61.75s  mission CLEARED, vehicle removed"
+  ],
+  "emergency": {
+    "active_missions": 0,
+    "total_missions": 1,
+    "missions": [],
+    "preemption_active": {},
+    "preemption_episodes": [
+      {
+        "state": "RECOVERY",
+        "group": "NS",
+        "requested_at": 32.183,
+        "granted_at": 46.117,
+        "released_at": 61.35,
+        "recovered_at": 72.133,
+        "reject_reason": null,
+        "transition_time_s": 13.933,
+        "intersection_id": "intersection_main"
+      }
+    ],
+    "preempt_withdrawals": [
+      {
+        "tick": 3681,
+        "time": 61.35,
+        "vehicle_id": "vehicle_0040",
+        "intersection_id": "intersection_main",
+        "blocker_id": "vehicle_0016",
+        "held_s": 4.02,
+        "reason": "preemption was holding the vehicle blocking this emergency vehicle's exit"
+      },
+      {
+        "tick": 3742,
+        "time": 62.367,
+        "vehicle_id": "vehicle_0040",
+        "intersection_id": "intersection_main",
+        "blocker_id": "vehicle_0016",
+        "held_s": 5.03,
+        "reason": "preemption was holding the vehicle blocking this emergency vehicle's exit"
+      },
+      {
+        "tick": 3803,
+        "time": 63.383,
+        "vehicle_id": "vehicle_0040",
+        "intersection_id": "intersection_main",
+        "blocker_id": "vehicle_0016",
+        "held_s": 6.05,
+        "reason": "preemption was holding the vehicle blocking this emergency vehicle's exit"
+      },
+      {
+        "tick": 3864,
+        "time": 64.4,
+        "vehicle_id": "vehicle_0040",
+        "intersection_id": "intersection_main",
+        "blocker_id": "vehicle_0016",
+        "held_s": 7.07,
+        "reason": "preemption was holding the vehicle blocking this emergency vehicle's exit"
+      }
+    ],
+    "preempt_withdrawal_count": 4,
+    "emergency_gate_releases": 115,
+    "turn_arc_stall_releases": 0,
+    "turn_arc_stall_release_blocked_ticks": 0
+  },
+  "safety": {
+    "ica_conflicts": 311,
+    "ica_active": 0,
+    "signal_violations": 0,
+    "signal_compliance": {
+      "red_light_violations": 0,
+      "committed_yellow_crossings": 0,
+      "yellow_crossings": 3,
+      "green_crossings": 63,
+      "emergency_exceptions": 0,
+      "stop_line_crossings": 66,
+      "valid_stops": 27,
+      "green_releases": 20,
+      "observed_ticks": 4605,
+      "recent_violations": []
+    },
+    "stop_line_guard": {
+      "holds": 0,
+      "recent": []
+    },
+    "collisions": 0,
+    "vehicle_vehicle_collisions": 0,
+    "vehicle_pedestrian_collisions": 0,
+    "near_misses": 2,
+    "min_separation_m": 0.63
+  }
+}

@@ -1,0 +1,350 @@
+C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:186: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:302: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+INFO:     Started server process [28552]
+INFO:     Waiting for application startup.
+2026-10-06 17:15:34 INFO [keskustori] Booting application context
+2026-10-06 17:15:34 INFO [keskustori] Application context booted
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+✅ Static files mounted at /static (no-cache mode)
+
+🚀 Starting KESKUSTORI V2X server...
+
+
+======================================================================
+🚀 KESKUSTORI V2X - TRAFFIC SIMULATION ENGINE v2.0
+======================================================================
+
+📍 [STARTUP] Loading road network...
+   ✅ Found: data/maps/keskustori.json
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+   ✅ Loaded: 16 roads
+
+🎯 [STARTUP] Initializing application context...
+
+🎮 [STARTUP] Initializing simulation engine...
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+📊 [STARTUP] Initializing utilities...
+🧠 [STARTUP] AI scenario interpreter: {'provider': 'openrouter', 'available': True, 'model': 'nvidia/nemotron-3-ultra-550b-a55b:free', 'sdk_installed': True, 'credential_present': True, 'mode': 'live', 'structured_output': False, 'unavailable_reason': None, 'calls': {'requests': 0, 'successes': 0, 'failures': {}, 'last_error_category': None, 'last_error': None}, 'base_url': 'https://openrouter.ai/api/v1', 'credential_source': 'OPENROUTER_API_KEY', 'reasoning_effort': 'low', 'fallback': 'deterministic keyword parser', 'fallback_active': False, 'supported_providers': ['anthropic', 'openai', 'none'], 'configuration': {'env_file': '.env (read at start-up, never overrides the shell)', 'anthropic': 'ANTHROPIC_API_KEY=... , or ANTHROPIC_AUTH_TOKEN, or a signed-in `ant auth login` profile -- any of the credential sources the Anthropic SDK resolves. Optionally KESKUSTORI_AI_MODEL and KESKUSTORI_AI_EFFORT', 'openai': 'OPENAI_API_KEY=... , optionally OPENAI_BASE_URL for any OpenAI-compatible server, and KESKUSTORI_AI_MODEL', 'force': 'KESKUSTORI_AI_PROVIDER=anthropic|openai|none'}}
+🧠 [STARTUP] AI config: {'env_file': 'C:\\Users\\asus\\Desktop\\experimental\\keskustori-v2x\\.env', 'env_file_keys_loaded': ['OPENROUTER_API_KEY', 'OPENAI_BASE_URL', 'KESKUSTORI_AI_PROVIDER', 'KESKUSTORI_AI_MODEL', 'KESKUSTORI_AI_DECISIONS'], 'ANTHROPIC_API_KEY': 'MISSING', 'ANTHROPIC_AUTH_TOKEN': 'MISSING', 'OPENAI_API_KEY': 'MISSING', 'OPENROUTER_API_KEY': 'PRESENT', 'OPENAI_BASE_URL': 'https://openrouter.ai/api/v1', 'OPENROUTER_BASE_URL': None, 'KESKUSTORI_AI_MAX_REQUESTS': 1, 'KESKUSTORI_AI_CADENCE_HZ': 2.0, 'KESKUSTORI_AI_PROVIDER': 'openrouter', 'KESKUSTORI_AI_MODEL': 'nvidia/nemotron-3-ultra-550b-a55b:free', 'KESKUSTORI_AI_EFFORT': None, 'KESKUSTORI_AI_TIMEOUT_S': 150.0, 'KESKUSTORI_AI_DECISIONS': 'ON'}
+🧠 [STARTUP] AI decision layer: mode=live provider=openrouter model=nvidia/nemotron-3-ultra-550b-a55b:free state=pending runtime=async
+
+✅ [STARTUP] Server initialization complete
+======================================================================
+🌐 API available at http://localhost:8000/api
+🎨 Dashboard available at http://localhost:8000
+======================================================================
+
+⏱️  [STARTUP] 1 ms timer resolution: granted
+🚗 [STARTUP] Auto-spawned 70 vehicles, 40 pedestrians
+▶️  [STARTUP] Simulation loop started automatically
+🔄 [LOOP] Starting simulation loop...
+INFO:     127.0.0.1:51403 - "GET /api/health HTTP/1.1" 200 OK
+   ⏱️  Tick: 60 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:51406 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 120 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 180 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:51409 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 240 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 300 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 360 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:51412 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 420 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:51415 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 480 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 540 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 600 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:51417 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 660 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:51419 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 720 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 780 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 840 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 900 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 960 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:62638 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /static/css/rendering.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /static/js/rendering/utils/geometry.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /static/js/rendering/utils/colour.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /static/js/rendering/core/render-constants.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /static/js/rendering/core/sim-projector.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 1020 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59666 - "GET /static/js/rendering/adapters/road-network-adapter.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /static/js/rendering/adapters/osm-supplement-provider.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /static/js/rendering/layers/terrain-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /static/js/rendering/layers/water-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /static/js/rendering/layers/vegetation-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /static/js/rendering/layers/urban-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /static/js/rendering/layers/road-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /static/js/rendering/layers/sidewalk-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /static/js/rendering/layers/crosswalk-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /static/js/rendering/layers/building-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /static/js/rendering/layers/vehicle-overlay-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /static/js/rendering/layers/traffic-signal-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /static/js/rendering/ui/view-mode-controller.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /static/js/rendering/ui/map-interaction.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /static/js/rendering/core/map-layer-manager.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /static/js/rendering/core/v2v-message-store.js?v=8.1b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /static/js/rendering/layers/v2v-overlay-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /static/js/ai-panel.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /static/js/rendering/layers/ai-perception-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /static/js/rendering/core/rendering-bootstrap.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /static/js/api-client.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/lidar/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/lidar/formats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/road-network HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/lidar/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 1080 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:56113 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/road-network HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /static/data/static/buildings.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /static/data/static/vegetation.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /static/data/static/water.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /static/data/static/urban.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/lidar/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 1140 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 1200 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:63464 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 1260 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62638 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/lidar/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/perception HTTP/1.1" 200 OK
+   ⏱️  Tick: 1320 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:56113 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51940 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57938 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59666 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63464 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65442 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56113 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 1380 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1440 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:51943 - "GET /static/js/rendering/utils/geometry.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 1500 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:51945 - "GET /static/js/rendering/utils/colour.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 1560 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59517 - "GET /static/js/rendering/core/render-constants.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 1620 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1680 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59520 - "GET /static/js/rendering/core/sim-projector.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 1740 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59522 - "GET /static/js/rendering/adapters/road-network-adapter.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 1800 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59524 - "GET /static/js/rendering/adapters/osm-supplement-provider.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 1860 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59527 - "GET /static/js/rendering/layers/terrain-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 1920 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59529 - "GET /static/js/rendering/layers/water-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 1980 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2040 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59531 - "GET /static/js/rendering/layers/vegetation-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2100 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59534 - "GET /static/js/rendering/layers/urban-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2160 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59536 - "GET /static/js/rendering/layers/road-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2220 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59538 - "GET /static/js/rendering/layers/sidewalk-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2280 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59540 - "GET /static/js/rendering/layers/crosswalk-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2340 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59542 - "GET /static/js/rendering/layers/building-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2400 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59545 - "GET /static/js/rendering/layers/traffic-signal-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2460 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59547 - "GET /static/js/rendering/layers/vehicle-overlay-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2520 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59550 - "GET /static/js/rendering/ui/view-mode-controller.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2580 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59553 - "GET /static/js/rendering/ui/map-interaction.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2640 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59556 - "GET /static/js/rendering/core/map-layer-manager.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2700 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59561 - "GET /static/js/rendering/core/v2v-message-store.js?v=8.1b HTTP/1.1" 200 OK
+   ⏱️  Tick: 2760 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57703 - "GET /static/js/rendering/layers/v2v-overlay-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2820 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2880 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57706 - "GET /static/js/ai-panel.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 2940 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57708 - "GET /static/js/rendering/layers/ai-perception-renderer.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 3000 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57710 - "GET /static/js/rendering/core/rendering-bootstrap.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 3060 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57713 - "GET /static/js/api-client.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 3120 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57715 - "GET /api/ai/decisions?limit=100 HTTP/1.1" 200 OK
+   ⏱️  Tick: 3180 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57717 - "GET /api/ai/decision/AI-00020 HTTP/1.1" 200 OK

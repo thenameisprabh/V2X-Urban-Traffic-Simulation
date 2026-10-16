@@ -1,0 +1,79 @@
+================================================================================================
+EXPERIMENT MATRIX 'study_clear'  —  15 runs
+================================================================================================
+conditions : baseline, v2x, v2x_lossy
+seeds      : [1234, 5678, 9012, 3456, 7890]
+population : 40 vehicles, 25 pedestrians
+duration   : 15 s warm-up + 120 s measured, weather=clear
+emergency  : dispatched at +30 s
+
+  [ 1/15] baseline       seed 1234 ...
+  [ 2/15] baseline       seed 5678 ...
+  [ 3/15] baseline       seed 9012 ...
+  [ 4/15] baseline       seed 3456 ...
+  [ 5/15] baseline       seed 7890 ...
+  [ 6/15] v2x            seed 1234 ...
+  [ 7/15] v2x            seed 5678 ...
+  [ 8/15] v2x            seed 9012 ...
+  [ 9/15] v2x            seed 3456 ...
+  [10/15] v2x            seed 7890 ...
+  [11/15] v2x_lossy      seed 1234 ...
+  [12/15] v2x_lossy      seed 5678 ...
+  [13/15] v2x_lossy      seed 9012 ...
+  [14/15] v2x_lossy      seed 3456 ...
+  [15/15] v2x_lossy      seed 7890 ...
+
+RESULTS BY CONDITION (mean over seeds, +/- standard deviation)
+------------------------------------------------------------------------------------------------
+condition                 VV          VP        near     sigviol     avg m/s     stopped   EV resp s    EV yield   EVA ticks
+baseline                0.00        0.00        1.80        0.00        5.64        0.11       18.78        5.40     2702.80
+v2x                     0.00        0.00        1.80        0.00        5.53        0.11       18.78        8.80    10163.00
+v2x_lossy               0.00        0.00        1.80        0.00        5.53        0.11       18.78        8.40     6715.60
+
+standard deviations across seeds:
+  baseline         VV=0.00  VP=0.00  near=1.64  sigviol=0.00  avg m/s=0.12  stopped=0.01  EV resp s=3.97  EV yield=1.82  EVA ticks=1732.91
+  v2x              VV=0.00  VP=0.00  near=1.64  sigviol=0.00  avg m/s=0.22  stopped=0.01  EV resp s=3.97  EV yield=2.77  EVA ticks=5883.18
+  v2x_lossy        VV=0.00  VP=0.00  near=1.64  sigviol=0.00  avg m/s=0.23  stopped=0.01  EV resp s=3.97  EV yield=2.51  EVA ticks=3965.39
+
+AGAINST 'baseline'
+------------------------------------------------------------------------------------------------
+
+v2x:
+   safety.vehicle_vehicle_collisions              0.000 ->     0.000             within seed noise
+   safety.vehicle_pedestrian_collisions           0.000 ->     0.000             within seed noise
+   safety.near_misses                             1.800 ->     1.800 (+0.0%)     within seed noise
+   safety.signal_violations                       0.000 ->     0.000             within seed noise
+   safety.deadlocks_resolved                      1.800 ->     1.400 (-22.2%)    within seed noise
+   safety.min_separation_m                        0.716 ->     0.716 (+0.0%)     within seed noise
+   traffic.average_speed_mps                      5.642 ->     5.526 (-2.1%)     within seed noise
+   traffic.stopped_fraction                       0.111 ->     0.108 (-2.9%)     within seed noise
+   emergency.response_time_s                     18.780 ->    18.780 (+0.0%)     within seed noise
+   emergency.yielding_vehicles                    5.400 ->     8.800 (+63.0%)    BETTER
+   v2x.eva_yield_ticks                         2702.800 -> 10163.000 (+276.0%)   differs
+
+v2x_lossy:
+   safety.vehicle_vehicle_collisions              0.000 ->     0.000             within seed noise
+   safety.vehicle_pedestrian_collisions           0.000 ->     0.000             within seed noise
+   safety.near_misses                             1.800 ->     1.800 (+0.0%)     within seed noise
+   safety.signal_violations                       0.000 ->     0.000             within seed noise
+   safety.deadlocks_resolved                      1.800 ->     1.400 (-22.2%)    within seed noise
+   safety.min_separation_m                        0.716 ->     0.716 (+0.0%)     within seed noise
+   traffic.average_speed_mps                      5.642 ->     5.529 (-2.0%)     within seed noise
+   traffic.stopped_fraction                       0.111 ->     0.110 (-0.8%)     within seed noise
+   emergency.response_time_s                     18.780 ->    18.780 (+0.0%)     within seed noise
+   emergency.yielding_vehicles                    5.400 ->     8.400 (+55.6%)    BETTER
+   v2x.eva_yield_ticks                         2702.800 ->  6715.600 (+148.5%)   differs
+
+`within_noise` is true when the difference between condition means is no larger than the larger of the two standard deviations across seeds. Treat those rows as showing no measured effect, whatever the sign of the difference.
+
+SAFETY INVARIANTS ACROSS EVERY RUN
+------------------------------------------------------------------------------------------------
+  0 vehicle/vehicle collisions, 0 vehicle/pedestrian collisions, 0 red-light violations across all 15 runs
+
+================================================================================================
+15 runs in 701.9 s wall time
+wrote artifacts\experiments\study_clear.json
+wrote artifacts\experiments\study_clear.csv
+VERDICT: PASS (0 invariant failures)
+================================================================================================
+CLEAR_EXIT=0

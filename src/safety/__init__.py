@@ -11,9 +11,23 @@ Modules:
     signal_compliance — red-light violations, valid stops, green releases,
         yellow decisions and emergency exceptions, detected by watching
         vehicles cross stop lines.
+    pedestrian_conflict — predicted vehicle/pedestrian conflicts, and
+        whether the vehicle that should have yielded did. Separates a
+        justified yield from an unnecessary one, which a collision count
+        alone cannot do.
+    emergency_observer — emergency-vehicle stops, each classified as
+        necessary or unnecessary from geometry and signal state alone,
+        plus max stall, mission timings and vehicles yielded.
 """
 
 from .signal_compliance import (SignalComplianceDetector,      # noqa: F401
                                 SignalViolation)
+from .pedestrian_conflict import (PedestrianConflict,          # noqa: F401
+                                  PedestrianConflictDetector,
+                                  CONFLICT_MARGIN_M,
+                                  PREDICTION_HORIZON_S)
+from .emergency_observer import EmergencyObserver               # noqa: F401
 
-__all__ = ["SignalComplianceDetector", "SignalViolation"]
+__all__ = ["SignalComplianceDetector", "SignalViolation",
+           "PedestrianConflictDetector", "PedestrianConflict",
+           "CONFLICT_MARGIN_M", "PREDICTION_HORIZON_S", "EmergencyObserver"]

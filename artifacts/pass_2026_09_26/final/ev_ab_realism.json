@@ -1,0 +1,409 @@
+{
+ "config": {
+  "vehicles": 0,
+  "pedestrians": 0,
+  "settle_s": 0.0,
+  "seeds": [
+   2026,
+   2027,
+   2028,
+   2029,
+   2030
+  ],
+  "dt": 0.016666666666666666
+ },
+ "runs": [
+  {
+   "seed": 2026,
+   "approach_lane": "lane_main_ew_1",
+   "dispatch_to_arrival_s": 21.93,
+   "arrival_to_clear_s": 24.78,
+   "mission_state": "CLEARED",
+   "max_stall_s": 3.53,
+   "stops_necessary": 2,
+   "stops_unnecessary": 0,
+   "stops": [
+    {
+     "time": 27.667,
+     "tick": 1660,
+     "necessary": true,
+     "constraints": [
+      "junction"
+     ],
+     "engine_cause": "gate",
+     "engine_state": "EMERGENCY_BLOCKED",
+     "duration_s": 1.283
+    },
+    {
+     "time": 30.95,
+     "tick": 1857,
+     "necessary": true,
+     "constraints": [
+      "pedestrian"
+     ],
+     "engine_cause": "pedestrian",
+     "engine_state": "EMERGENCY_BLOCKED",
+     "duration_s": 3.7
+    }
+   ],
+   "state_ticks": {
+    "EMERGENCY_PRIORITY": 1507,
+    "EMERGENCY_CAUTION": 1018,
+    "EMERGENCY_BLOCKED": 277
+   },
+   "vehicles_yielded": 9,
+   "preemption_transition_s": [
+    7.05
+   ],
+   "min_ev_pedestrian_gap_m": 2.001,
+   "collisions_vv_during": 0,
+   "collisions_vp_during": 0,
+   "red_light_violations_during": 0,
+   "emergency_exceptions": 0,
+   "exit_beside_ignored": null,
+   "gate_releases": 0,
+   "eva_yielded_vehicles": 9,
+   "engine": "before"
+  },
+  {
+   "seed": 2026,
+   "approach_lane": "lane_main_ew_1",
+   "dispatch_to_arrival_s": 21.93,
+   "arrival_to_clear_s": 24.78,
+   "mission_state": "CLEARED",
+   "max_stall_s": 3.53,
+   "stops_necessary": 2,
+   "stops_unnecessary": 0,
+   "stops": [
+    {
+     "time": 27.667,
+     "tick": 1660,
+     "necessary": true,
+     "constraints": [
+      "junction"
+     ],
+     "engine_cause": "gate",
+     "engine_state": "EMERGENCY_BLOCKED",
+     "duration_s": 1.283
+    },
+    {
+     "time": 30.95,
+     "tick": 1857,
+     "necessary": true,
+     "constraints": [
+      "pedestrian"
+     ],
+     "engine_cause": "pedestrian",
+     "engine_state": "EMERGENCY_BLOCKED",
+     "duration_s": 3.7
+    }
+   ],
+   "state_ticks": {
+    "EMERGENCY_PRIORITY": 1507,
+    "EMERGENCY_CAUTION": 1018,
+    "EMERGENCY_BLOCKED": 277
+   },
+   "vehicles_yielded": 9,
+   "preemption_transition_s": [
+    7.05
+   ],
+   "min_ev_pedestrian_gap_m": 2.001,
+   "collisions_vv_during": 0,
+   "collisions_vp_during": 0,
+   "red_light_violations_during": 0,
+   "emergency_exceptions": 0,
+   "exit_beside_ignored": 0,
+   "gate_releases": 0,
+   "eva_yielded_vehicles": 9,
+   "engine": "after"
+  },
+  {
+   "seed": 2027,
+   "approach_lane": "lane_main_ew_1",
+   "dispatch_to_arrival_s": 23.82,
+   "arrival_to_clear_s": 14.47,
+   "mission_state": "CLEARED",
+   "max_stall_s": 0.42,
+   "stops_necessary": 1,
+   "stops_unnecessary": 0,
+   "stops": [
+    {
+     "time": 25.233,
+     "tick": 1514,
+     "necessary": true,
+     "constraints": [
+      "junction"
+     ],
+     "engine_cause": "gate",
+     "engine_state": "EMERGENCY_BLOCKED",
+     "duration_s": 0.583
+    }
+   ],
+   "state_ticks": {
+    "EMERGENCY_PRIORITY": 1651,
+    "EMERGENCY_CAUTION": 621,
+    "EMERGENCY_BLOCKED": 24
+   },
+   "vehicles_yielded": 9,
+   "preemption_transition_s": [],
+   "min_ev_pedestrian_gap_m": 17.3,
+   "collisions_vv_during": 0,
+   "collisions_vp_during": 0,
+   "red_light_violations_during": 0,
+   "emergency_exceptions": 0,
+   "exit_beside_ignored": null,
+   "gate_releases": 0,
+   "eva_yielded_vehicles": 9,
+   "engine": "before"
+  },
+  {
+   "seed": 2027,
+   "approach_lane": "lane_main_ew_1",
+   "dispatch_to_arrival_s": 23.82,
+   "arrival_to_clear_s": 14.47,
+   "mission_state": "CLEARED",
+   "max_stall_s": 0.42,
+   "stops_necessary": 1,
+   "stops_unnecessary": 0,
+   "stops": [
+    {
+     "time": 25.233,
+     "tick": 1514,
+     "necessary": true,
+     "constraints": [
+      "junction"
+     ],
+     "engine_cause": "gate",
+     "engine_state": "EMERGENCY_BLOCKED",
+     "duration_s": 0.583
+    }
+   ],
+   "state_ticks": {
+    "EMERGENCY_PRIORITY": 1651,
+    "EMERGENCY_CAUTION": 621,
+    "EMERGENCY_BLOCKED": 24
+   },
+   "vehicles_yielded": 9,
+   "preemption_transition_s": [],
+   "min_ev_pedestrian_gap_m": 17.3,
+   "collisions_vv_during": 0,
+   "collisions_vp_during": 0,
+   "red_light_violations_during": 0,
+   "emergency_exceptions": 0,
+   "exit_beside_ignored": 0,
+   "gate_releases": 0,
+   "eva_yielded_vehicles": 9,
+   "engine": "after"
+  },
+  {
+   "seed": 2028,
+   "approach_lane": "lane_main_ew_1",
+   "dispatch_to_arrival_s": 23.02,
+   "arrival_to_clear_s": 11.52,
+   "mission_state": "CLEARED",
+   "max_stall_s": 0.0,
+   "stops_necessary": 0,
+   "stops_unnecessary": 0,
+   "stops": [],
+   "state_ticks": {
+    "EMERGENCY_PRIORITY": 1548,
+    "EMERGENCY_CAUTION": 523
+   },
+   "vehicles_yielded": 10,
+   "preemption_transition_s": [],
+   "min_ev_pedestrian_gap_m": 7.6,
+   "collisions_vv_during": 0,
+   "collisions_vp_during": 0,
+   "red_light_violations_during": 0,
+   "emergency_exceptions": 0,
+   "exit_beside_ignored": null,
+   "gate_releases": 0,
+   "eva_yielded_vehicles": 10,
+   "engine": "before"
+  },
+  {
+   "seed": 2028,
+   "approach_lane": "lane_main_ew_1",
+   "dispatch_to_arrival_s": 23.02,
+   "arrival_to_clear_s": 11.52,
+   "mission_state": "CLEARED",
+   "max_stall_s": 0.0,
+   "stops_necessary": 0,
+   "stops_unnecessary": 0,
+   "stops": [],
+   "state_ticks": {
+    "EMERGENCY_PRIORITY": 1548,
+    "EMERGENCY_CAUTION": 523
+   },
+   "vehicles_yielded": 10,
+   "preemption_transition_s": [],
+   "min_ev_pedestrian_gap_m": 7.6,
+   "collisions_vv_during": 0,
+   "collisions_vp_during": 0,
+   "red_light_violations_during": 0,
+   "emergency_exceptions": 0,
+   "exit_beside_ignored": 0,
+   "gate_releases": 0,
+   "eva_yielded_vehicles": 10,
+   "engine": "after"
+  },
+  {
+   "seed": 2029,
+   "approach_lane": "lane_main_ew_1",
+   "dispatch_to_arrival_s": 20.67,
+   "arrival_to_clear_s": 18.88,
+   "mission_state": "CLEARED",
+   "max_stall_s": 4.83,
+   "stops_necessary": 1,
+   "stops_unnecessary": 0,
+   "stops": [
+    {
+     "time": 22.533,
+     "tick": 1352,
+     "necessary": true,
+     "constraints": [
+      "junction",
+      "vehicle"
+     ],
+     "engine_cause": "gate",
+     "engine_state": "EMERGENCY_BLOCKED",
+     "duration_s": 5.0
+    }
+   ],
+   "state_ticks": {
+    "EMERGENCY_PRIORITY": 1409,
+    "EMERGENCY_CAUTION": 674,
+    "EMERGENCY_BLOCKED": 289
+   },
+   "vehicles_yielded": 8,
+   "preemption_transition_s": [],
+   "min_ev_pedestrian_gap_m": 2.6,
+   "collisions_vv_during": 0,
+   "collisions_vp_during": 0,
+   "red_light_violations_during": 0,
+   "emergency_exceptions": 0,
+   "exit_beside_ignored": null,
+   "gate_releases": 0,
+   "eva_yielded_vehicles": 8,
+   "engine": "before"
+  },
+  {
+   "seed": 2029,
+   "approach_lane": "lane_main_ew_1",
+   "dispatch_to_arrival_s": 20.67,
+   "arrival_to_clear_s": 18.9,
+   "mission_state": "CLEARED",
+   "max_stall_s": 4.83,
+   "stops_necessary": 1,
+   "stops_unnecessary": 0,
+   "stops": [
+    {
+     "time": 22.533,
+     "tick": 1352,
+     "necessary": true,
+     "constraints": [
+      "junction",
+      "vehicle"
+     ],
+     "engine_cause": "gate",
+     "engine_state": "EMERGENCY_BLOCKED",
+     "duration_s": 5.0
+    }
+   ],
+   "state_ticks": {
+    "EMERGENCY_PRIORITY": 1354,
+    "EMERGENCY_CAUTION": 730,
+    "EMERGENCY_BLOCKED": 289
+   },
+   "vehicles_yielded": 8,
+   "preemption_transition_s": [],
+   "min_ev_pedestrian_gap_m": 2.6,
+   "collisions_vv_during": 0,
+   "collisions_vp_during": 0,
+   "red_light_violations_during": 0,
+   "emergency_exceptions": 0,
+   "exit_beside_ignored": 0,
+   "gate_releases": 0,
+   "eva_yielded_vehicles": 8,
+   "engine": "after"
+  },
+  {
+   "seed": 2030,
+   "approach_lane": "lane_main_ew_1",
+   "dispatch_to_arrival_s": 23.43,
+   "arrival_to_clear_s": 14.32,
+   "mission_state": "CLEARED",
+   "max_stall_s": 0.45,
+   "stops_necessary": 1,
+   "stops_unnecessary": 0,
+   "stops": [
+    {
+     "time": 24.85,
+     "tick": 1491,
+     "necessary": true,
+     "constraints": [
+      "junction"
+     ],
+     "engine_cause": "gate",
+     "engine_state": "EMERGENCY_BLOCKED",
+     "duration_s": 0.617
+    }
+   ],
+   "state_ticks": {
+    "EMERGENCY_PRIORITY": 1610,
+    "EMERGENCY_CAUTION": 628,
+    "EMERGENCY_BLOCKED": 26
+   },
+   "vehicles_yielded": 10,
+   "preemption_transition_s": [],
+   "min_ev_pedestrian_gap_m": 16.649,
+   "collisions_vv_during": 0,
+   "collisions_vp_during": 0,
+   "red_light_violations_during": 0,
+   "emergency_exceptions": 0,
+   "exit_beside_ignored": null,
+   "gate_releases": 0,
+   "eva_yielded_vehicles": 10,
+   "engine": "before"
+  },
+  {
+   "seed": 2030,
+   "approach_lane": "lane_main_ew_1",
+   "dispatch_to_arrival_s": 23.43,
+   "arrival_to_clear_s": 14.32,
+   "mission_state": "CLEARED",
+   "max_stall_s": 0.45,
+   "stops_necessary": 1,
+   "stops_unnecessary": 0,
+   "stops": [
+    {
+     "time": 24.85,
+     "tick": 1491,
+     "necessary": true,
+     "constraints": [
+      "junction"
+     ],
+     "engine_cause": "gate",
+     "engine_state": "EMERGENCY_BLOCKED",
+     "duration_s": 0.617
+    }
+   ],
+   "state_ticks": {
+    "EMERGENCY_PRIORITY": 1610,
+    "EMERGENCY_CAUTION": 628,
+    "EMERGENCY_BLOCKED": 26
+   },
+   "vehicles_yielded": 10,
+   "preemption_transition_s": [],
+   "min_ev_pedestrian_gap_m": 16.649,
+   "collisions_vv_during": 0,
+   "collisions_vp_during": 0,
+   "red_light_violations_during": 0,
+   "emergency_exceptions": 0,
+   "exit_beside_ignored": 0,
+   "gate_releases": 0,
+   "eva_yielded_vehicles": 10,
+   "engine": "after"
+  }
+ ]
+}

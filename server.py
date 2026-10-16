@@ -43,6 +43,7 @@ try:
     from src.metrics import MetricsAggregator
     from src.core.application import ApplicationContext
     from src.ai import ScenarioInterpreter
+    from src.ai.provider import load_dotenv
 except ImportError as e:
     print(f"❌ CRITICAL: Import error: {e}")
     print("   Make sure these files exist in src/:")
@@ -52,6 +53,12 @@ except ImportError as e:
     print("   - scenario_manager.py")
     print("   - metrics.py")
     sys.exit(1)
+
+# keskustori-v2x/.env, before ANY configuration is read -- the AI settings
+# below are module-level and used to be read before the provider factory
+# loaded .env, so KESKUSTORI_AI_* lines in .env were silently ignored.
+# Never overrides a variable already set in the shell.
+DOTENV_LOADED_KEYS = load_dotenv(base_dir / ".env")
 
 # ============================================================
 # FASTAPI INITIALIZATION
@@ -66,6 +73,32 @@ lidar_last_run = None
 # None. Rebuilt per request so a stale suite cannot report readings
 # for vehicles that have since left the simulation.
 sensor_manager = None
+
+# The LiDAR import workflow's store for this process (see
+# src/lidar/import_service.py). Created lazily by _get_import_service so a
+# server running without numpy still starts and reports the subsystem
+# unavailable, exactly as /api/lidar/status already does.
+lidar_import_service = None
+
+# Where uploaded scans and written candidate maps land. Both are inside the
+# project and outside data/maps/, which holds exactly one file: the
+# authoritative map.
+LIDAR_UPLOAD_DIR = base_dir / "data" / "lidar" / "uploads"
+LIDAR_CANDIDATE_DIR = base_dir / "data" / "lidar" / "candidates"
+
+
+def _get_import_service():
+    """
+    The process-wide import store, or None when the LiDAR subsystem cannot
+    be imported at all (numpy missing). Callers turn None into a 503 with
+    the real reason rather than a generic failure.
+    """
+    global lidar_import_service
+    if lidar_import_service is None:
+        from src.lidar import LidarImportService
+        lidar_import_service = LidarImportService(
+            storage_dir=str(LIDAR_CANDIDATE_DIR))
+    return lidar_import_service
 
 app = FastAPI(
     title="KESKUSTORI V2X",
@@ -153,7 +186,7 @@ speed_multiplier = 1.0
 @app.on_event("startup")
 async def startup_event():
     """Initialize simulation on server startup"""
-    global road_network, simulation_engine, prompt_parser, scenario_manager
+    global road_network, simulation_engine, prompt_parser, scenario_manager, running_map_path
     global metrics_aggregator, app_context, scenario_interpreter
     
     print("\n" + "="*70)
@@ -177,6 +210,7 @@ async def startup_event():
             try:
                 road_network.load_from_json(path)
                 loaded = True
+                running_map_path = path
                 print(f"   ✅ Loaded: {len(road_network.roads)} roads")
                 break
             except Exception as e:
@@ -209,6 +243,20 @@ async def startup_event():
         road_network=road_network,
     )
     print(f"🧠 [STARTUP] AI scenario interpreter: {scenario_interpreter.describe()}")
+
+    # AI decision layer: simulated LiDAR perception + V2X context + policy
+    # (live model when one is configured, the deterministic FALLBACK when
+    # not) + safety validator + bounded engine hooks. See src/ai/stack.py.
+    _attach_ai_stack(simulation_engine)
+    print(f"🧠 [STARTUP] AI config: {_safe_ai_config()}")
+    if simulation_engine.ai_stack:
+        _st = simulation_engine.ai_stack.runtime.status()
+        print(f"🧠 [STARTUP] AI decision layer: mode={_st['mode']} "
+              f"provider={_st['provider']} model={_st['model']} "
+              f"state={_st['provider_state']} runtime={_st['runtime_mode']}"
+              + (f" reason={_st['unavailable_reason']}" if _st['unavailable_reason'] else ""))
+    else:
+        print("🧠 [STARTUP] AI decision layer: not attached")
     
     print("\n✅ [STARTUP] Server initialization complete")
     print("="*70)
@@ -738,6 +786,21 @@ async def get_state():
                     if vehicle.get("yielding"):
                         vehicle_data["yielding"] = True
                         vehicle_data["yield_reason"] = vehicle.get("yield_reason")
+                    # Predicted-path pedestrian hazard and emergency driving
+                    # state (SimulationEngine._pedestrian_hazard_factor /
+                    # _set_emergency_state). Dropped here until 2026-09-25,
+                    # which meant the map could never show them -- caught by
+                    # tools/browser_realism.py seeing a car brake to 0 m/s
+                    # with no hazard in /api/state.
+                    if vehicle.get("ped_hazard"):
+                        vehicle_data["ped_hazard"] = vehicle["ped_hazard"]
+                    if vehicle.get("emergency_state"):
+                        vehicle_data["emergency_state"] = vehicle["emergency_state"]
+                        vehicle_data["emergency_cause"] = vehicle.get("emergency_cause")
+                    # AI speed advisory in force (src/ai/executor.py) -- must
+                    # be allowlisted here or no client can ever see it.
+                    if vehicle.get("ai_advisory"):
+                        vehicle_data["ai_advisory"] = vehicle["ai_advisory"]
                     state["vehicles"].append(vehicle_data)
                 except Exception as e:
                     print(f"⚠️  Warning: Could not serialize vehicle: {e}")
@@ -790,6 +853,7 @@ async def get_metrics():
             "pedestrians":      m["pedestrians"],
             "v2x":              m["v2x"],
             "safety":           m["safety"],
+            "signals":          m.get("signals"),
             # Live environmental conditions and the factors they are
             # scaling. Present even when clear, where every factor is
             # exactly 1.0 -- see src/conditions/weather.py.
@@ -1052,27 +1116,271 @@ async def clear_simulation():
 # PROMPT / AI SCENARIO ENDPOINTS
 # ============================================================
 
+# ── AI decision layer ─────────────────────────────────────────────────────
+AI_DECISIONS_ENABLED = os.environ.get("KESKUSTORI_AI_DECISIONS", "on").strip().lower() \
+    not in ("off", "0", "false", "no")
+AI_TIMEOUT_S = float(os.environ.get("KESKUSTORI_AI_TIMEOUT_S", "5.0"))
+# Hard cap on model requests per server process (unset = no cap). A free or
+# metered endpoint (OpenRouter's free tier has a small daily quota) must not
+# be drained by a server left running; once used up, decisions fall back
+# and /api/ai/status says "budget_exhausted".
+_max_req = (os.environ.get("KESKUSTORI_AI_MAX_REQUESTS") or "").strip()
+AI_MAX_REQUESTS = int(_max_req) if _max_req.isdigit() else None
+AI_CADENCE_HZ = float(os.environ.get("KESKUSTORI_AI_CADENCE_HZ", "2.0"))
+
+
+def _safe_ai_config():
+    """What this process sees, without a single secret value."""
+    present = lambda k: "PRESENT" if os.environ.get(k) else "MISSING"  # noqa: E731
+    return {
+        "env_file": str(base_dir / ".env"),
+        "env_file_keys_loaded": list(DOTENV_LOADED_KEYS),
+        "ANTHROPIC_API_KEY": present("ANTHROPIC_API_KEY"),
+        "ANTHROPIC_AUTH_TOKEN": present("ANTHROPIC_AUTH_TOKEN"),
+        "OPENAI_API_KEY": present("OPENAI_API_KEY"),
+        "OPENROUTER_API_KEY": present("OPENROUTER_API_KEY"),
+        "OPENAI_BASE_URL": os.environ.get("OPENAI_BASE_URL") or None,
+        "OPENROUTER_BASE_URL": os.environ.get("OPENROUTER_BASE_URL") or None,
+        "KESKUSTORI_AI_MAX_REQUESTS": AI_MAX_REQUESTS,
+        "KESKUSTORI_AI_CADENCE_HZ": AI_CADENCE_HZ,
+        "KESKUSTORI_AI_PROVIDER": os.environ.get("KESKUSTORI_AI_PROVIDER") or None,
+        "KESKUSTORI_AI_MODEL": os.environ.get("KESKUSTORI_AI_MODEL") or None,
+        "KESKUSTORI_AI_EFFORT": os.environ.get("KESKUSTORI_AI_EFFORT") or None,
+        "KESKUSTORI_AI_TIMEOUT_S": AI_TIMEOUT_S,
+        "KESKUSTORI_AI_DECISIONS": "ON" if AI_DECISIONS_ENABLED else "OFF",
+    }
+
+
+def _attach_ai_stack(engine):
+    """
+    Give `engine` the AI decision layer. A live or local model, when one is
+    configured, runs ASYNC (worker thread: the 60 Hz loop never waits on
+    it, and late answers are rejected as stale by the validator); with no
+    provider the deterministic FALLBACK runs synchronously, which costs
+    milliseconds. The provider is resolved from the same configuration as
+    the interpreter's, so "live" means the same thing for prompts and for
+    decisions -- but it is its own instance: its per-call record
+    (latency, served model, request id) is written on the worker thread and
+    must not be overwritten by a concurrent prompt request.
+    """
+    if os.environ.get("KESKUSTORI_AI_STACK", "on").strip().lower() in ("off", "0", "false", "no"):
+        engine.ai_stack = None              # no perception, no AI: the pre-AI engine
+        return None
+    from src.ai.provider import get_provider
+    from src.ai.stack import AIStack
+    provider = get_provider()
+    live = provider.is_available()
+    engine.ai_stack = AIStack(engine, seed=0, provider=provider,
+                              mode="async" if live else "sync",
+                              timeout_s=AI_TIMEOUT_S,
+                              cadence_hz=AI_CADENCE_HZ,
+                              enabled=AI_DECISIONS_ENABLED,
+                              max_llm_requests=AI_MAX_REQUESTS)
+    return engine.ai_stack
+
+
+def _ai_stack():
+    return getattr(simulation_engine, "ai_stack", None) if simulation_engine else None
+
+
 @app.get("/api/ai/status")
 async def ai_status():
     """
-    What the AI layer is and whether it is live right now.
+    What the AI layer is and whether it is live right now -- for BOTH uses
+    of AI in this application: the scenario interpreter (prompts) and the
+    decision layer (perception -> decisions -> validator -> actions).
 
-    Reported honestly: with no provider configured this says so, and says
-    that prompts are handled by the deterministic parser. The UI shows this
-    verbatim rather than implying an AI is running when none is.
+    `mode` is one of live | local | fallback | replay | off and is derived
+    from the provider actually configured, never asserted: with no
+    credential it says "fallback". The interpreter's own fields stay at the
+    top level for the existing UI.
     """
-    global scenario_interpreter
-
     if scenario_interpreter is None:
         return JSONResponse({"status": "error",
                              "message": "Interpreter not initialized"},
                             status_code=500)
-    return JSONResponse({"status": "ok", **scenario_interpreter.describe()})
+    out = {"status": "ok", **scenario_interpreter.describe(),
+           "config": _safe_ai_config()}
+    stack = _ai_stack()
+    if stack is not None:
+        st = stack.status()
+        rt = st["ai"]
+        c = rt["counts"]
+        lat = rt["latency_ms"]
+        out.update({
+            "enabled": rt["enabled"],
+            "decisions_enabled": rt["decisions_enabled"],
+            "mode": rt["mode"],
+            "provider": rt["provider"],
+            "provider_state": rt["provider_state"],
+            "model": rt["model"],
+            "connected": rt["connected"],
+            "fallback_active": rt["fallback_active"],
+            "unavailable_reason": rt["unavailable_reason"],
+            "provider_error": rt["provider_error"],
+            "last_provider_error": rt["last_provider_error"],
+            "provider_calls": rt["provider_calls"],
+            "last_request_at": rt["last_request_at"],
+            "last_request": rt["last_request_sim_time"],
+            "last_decision": rt["last_decision_sim_time"],
+            "last_decision_source": rt["last_decision_source"],
+            "last_latency_ms": rt["last_latency_ms"],
+            "llm_budget": rt["llm_budget"],
+            "rate_limit_cooldown_s": rt["rate_limit_cooldown_s"],
+            "last_llm_block": rt["last_llm_block"],
+            "latency_ms": lat,
+            "latency_p50_ms": lat["p50"],
+            "latency_p95_ms": lat["p95"],
+            "decision_sources": rt["decision_sources"],
+            "provider_errors": sum(v for k, v in c.items()
+                                   if k in ("llm_timeout", "llm_provider_error")),
+            "rejected_model_decisions": c.get("rejected_llm", 0),
+            "fallback_count": c.get("fallback_decisions", 0),
+            "stale_count": c.get("items_stale", 0),
+            "stale_model_decisions": c.get("stale_llm", 0),
+            "errors": sum(c.get(k, 0) for k in ("llm_timeout", "llm_provider_error",
+                                                "malformed", "runtime_errors")),
+            "decision_layer": st,
+        })
+    return JSONResponse(out)
+
+
+@app.post("/api/ai/config")
+async def ai_config(request: Request):
+    """Turn the decision layer on/off, or force the deterministic fallback
+    (for a live A/B). Body: {"enabled": bool, "force_fallback": bool,
+    "cadence_hz": float}. Reports what is now in force."""
+    stack = _ai_stack()
+    if stack is None:
+        return JSONResponse({"status": "error", "message": "no AI stack"}, status_code=503)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    rt = stack.runtime
+    if "enabled" in body:
+        rt.enabled = bool(body["enabled"])
+        if not rt.enabled and stack.executor is not None:
+            stack.executor.clear(simulation_engine)
+    if "force_fallback" in body:
+        rt.force_fallback = bool(body["force_fallback"])
+    if "cadence_hz" in body:
+        rt.cadence_hz = max(0.2, min(10.0, float(body["cadence_hz"])))
+    return JSONResponse({"status": "ok", "enabled": rt.enabled,
+                         "mode": rt.ai_mode, "force_fallback": rt.force_fallback,
+                         "cadence_hz": rt.cadence_hz})
+
+
+@app.get("/api/ai/decisions")
+async def ai_decisions(limit: int = 20, actions_only: bool = False):
+    """Recent AI decision records from the causal ledger, newest first:
+    AI_PERCEPTION -> AI_PREDICTION -> AI_DECISION -> SAFETY_VALIDATION
+    (-> ACTION_APPLIED -> ACTION_RESULT), all in simulation time."""
+    stack = _ai_stack()
+    if stack is None:
+        return JSONResponse({"status": "ok", "decisions": [], "mode": "off"})
+    led = stack.runtime.ledger
+    return JSONResponse({"status": "ok", "mode": stack.runtime.ai_mode,
+                         "event_counts": dict(led.counts),
+                         "decisions": led.recent(limit=max(1, min(limit, 100)),
+                                                 with_actions_only=actions_only)})
+
+
+@app.get("/api/ai/decision/{decision_id}")
+async def ai_decision(decision_id: str):
+    stack = _ai_stack()
+    rec = stack.runtime.ledger.get(decision_id) if stack else None
+    if rec is None:
+        return JSONResponse({"status": "error", "message": "unknown decision"},
+                            status_code=404)
+    return JSONResponse({"status": "ok", "decision": rec.to_dict(full=True)})
+
+
+@app.get("/api/perception")
+async def perception(points: bool = False, sensor: Optional[str] = None):
+    """Latest SIMULATED-LiDAR perception frames: detections, confirmed
+    tracks (with map association), queues, timings. `points=true` adds a
+    subsampled point cloud for the UI's point view."""
+    stack = _ai_stack()
+    if stack is None:
+        return JSONResponse({"status": "ok", "available": False, "frames": []})
+    ps = stack.perception
+    frames = [f.to_dict(include_points=points, max_points=3000)
+              for sid, f in sorted(ps.latest.items())
+              if sensor is None or sid == sensor]
+    return JSONResponse({"status": "ok", "available": True,
+                         "sensor_kind": "simulated_lidar",
+                         "status_detail": ps.status(), "frames": frames})
+
+
+@app.get("/api/perception/object/{track_id}")
+async def perception_object(track_id: str):
+    """One tracked object's chain: raw points -> cluster -> detection ->
+    track -> prediction -> the AI decisions that cited it."""
+    stack = _ai_stack()
+    if stack is None:
+        return JSONResponse({"status": "error", "message": "no perception"}, status_code=503)
+    for sid, f in stack.perception.latest.items():
+        for t in f.tracks:
+            if t.track_id != track_id:
+                continue
+            det = t.last_detection
+            d = t.to_dict()
+            pred = stack.runtime.predictor.predict_object({
+                "id": t.track_id, "cls": t.cls, "position": t.position,
+                "velocity": t.velocity, "accel_long": d["longitudinal_accel_mps2"],
+                "sigma_pos": d["position_sigma_m"], "sigma_vel": d["velocity_sigma_mps"],
+                "association": t.association}, f.time)
+            cited = []
+            for rec in stack.runtime.ledger.recent(limit=100):
+                raw = stack.runtime.ledger.get(rec["decision_id"])
+                if raw is not None and raw.raw_response and track_id in raw.raw_response:
+                    cited.append({"decision_id": rec["decision_id"],
+                                  "sim_time": rec["sim_time"],
+                                  "summary": rec["summary"]})
+            pts = []
+            if f.cloud is not None and det is not None and det.point_indices is not None:
+                xyz = f.cloud.xyz[det.point_indices]
+                pts = [[round(float(p[0]), 2), round(float(p[1]), 2),
+                        round(float(p[2]), 2)] for p in xyz[:400]]
+            return JSONResponse({"status": "ok", "sensor_id": sid,
+                                 "sensor_kind": "simulated_lidar",
+                                 "frame_time": round(f.time, 3),
+                                 "raw_points": len(pts),
+                                 "points": pts,
+                                 "detection": det.to_dict() if det else None,
+                                 "track": d, "prediction": pred.to_dict(),
+                                 "cited_by_decisions": cited[:10]})
+    return JSONResponse({"status": "error", "message": "track not in the latest frames"},
+                        status_code=404)
 
 
 # ============================================================
 # LiDAR ENVIRONMENT RECONSTRUCTION
 # ============================================================
+
+# Which map file the running engine was built from. Set at startup and by
+# a successful LiDAR apply; reported by /api/lidar/status so the import
+# panel can show which map is authoritative and which one is running,
+# instead of a hard-coded name.
+running_map_path = None
+AUTHORITATIVE_MAP_PATH = "data/maps/keskustori.json"
+
+
+def _authoritative_map_status():
+    meta = getattr(road_network, "metadata", None) or {}
+    running = running_map_path
+    return {
+        "authoritative_path": AUTHORITATIVE_MAP_PATH,
+        "running_path": running,
+        "running_is_authoritative": (
+            running is not None
+            and os.path.normpath(running) == os.path.normpath(AUTHORITATIVE_MAP_PATH)),
+        "city": meta.get("city"),
+        "roads": len(getattr(road_network, "roads", []) or []),
+        "intersections": len(getattr(road_network, "intersections", []) or []),
+    }
+
 
 @app.get("/api/lidar/status")
 async def lidar_status():
@@ -1111,6 +1419,7 @@ async def lidar_status():
         "map_status":  (run or {}).get("map_status"),
         "notes":       (run or {}).get("notes", []),
         "last_run":    run,
+        "authoritative_map": _authoritative_map_status(),
     })
 
 
@@ -1234,6 +1543,384 @@ async def lidar_scan(request: Request):
         print(f"[ERROR] lidar_scan: {error}")
         return JSONResponse({"status": "error", "message": str(error)},
                             status_code=500)
+
+
+# ============================================================
+# LIDAR IMPORT WORKFLOW
+#   upload -> import -> preview -> validate -> apply
+#
+# The authoritative map is never a step in this chain. Importing a scan
+# produces a CANDIDATE map held in memory, previewing it renders that
+# candidate, and applying it is a separate request that must name the
+# import explicitly and passes through a gate that currently refuses every
+# scan-derived candidate for a stated reason (no point cloud contains
+# signal plans, sidewalks or spawn points). See src/lidar/import_service.py.
+# ============================================================
+
+
+def _lidar_unavailable_response(error):
+    return JSONResponse(
+        {"status": "error", "code": "subsystem_unavailable",
+         "message": f"LiDAR subsystem unavailable: {error}"},
+        status_code=503)
+
+
+@app.get("/api/lidar/formats")
+async def lidar_formats():
+    """
+    Exactly what this project can and cannot read, with the reason each
+    refused format is refused. The UI reads this to populate its file
+    picker's `accept` list, so the picker can never offer a format the
+    server would then reject.
+    """
+    try:
+        from src.lidar import supported_formats
+    except ImportError as error:
+        return _lidar_unavailable_response(error)
+    return JSONResponse({"status": "ok", **supported_formats()})
+
+
+@app.post("/api/lidar/upload")
+async def lidar_upload(request: Request):
+    """
+    Receive a point-cloud file and import it.
+
+        POST /api/lidar/upload?filename=site.pcd
+        Content-Type: application/octet-stream
+        <raw file bytes>
+
+    A raw body rather than a multipart form on purpose: multipart needs
+    `python-multipart`, and this project's dependency floor (numpy, scipy,
+    fastapi) is a stated property of it -- a browser sends a File object as
+    a raw body with one line of fetch, so the form encoding buys nothing
+    here. `tools/import_lidar.py` posts the same way.
+
+    The body is streamed to disk against the size cap as it arrives, so an
+    oversized upload is refused during transfer rather than after it has
+    been buffered in memory.
+    """
+    try:
+        from src.lidar import MAX_FILE_BYTES, safe_upload_name
+    except ImportError as error:
+        return _lidar_unavailable_response(error)
+
+    filename = safe_upload_name(request.query_params.get("filename")
+                                or "upload.pcd")
+
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > MAX_FILE_BYTES:
+        return JSONResponse(
+            {"status": "error", "code": "too_large",
+             "message": (f"Upload is {int(declared) / (1024 * 1024):.1f} MiB; "
+                         f"the limit is {MAX_FILE_BYTES // (1024 * 1024)} MiB."),
+             "detail": {"limit_bytes": MAX_FILE_BYTES}},
+            status_code=413)
+
+    LIDAR_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    target = LIDAR_UPLOAD_DIR / f"{int(time.time() * 1000)}_{filename}"
+
+    written = 0
+    try:
+        with open(target, "wb") as handle:
+            async for chunk in request.stream():
+                written += len(chunk)
+                if written > MAX_FILE_BYTES:
+                    handle.close()
+                    target.unlink(missing_ok=True)
+                    return JSONResponse(
+                        {"status": "error", "code": "too_large",
+                         "message": (f"Upload exceeded the "
+                                     f"{MAX_FILE_BYTES // (1024 * 1024)} MiB "
+                                     f"limit and was discarded."),
+                         "detail": {"limit_bytes": MAX_FILE_BYTES}},
+                        status_code=413)
+                handle.write(chunk)
+    except Exception as error:
+        target.unlink(missing_ok=True)
+        return JSONResponse({"status": "error", "code": "upload_failed",
+                             "message": f"Upload failed: {error}"},
+                            status_code=500)
+
+    if written == 0:
+        target.unlink(missing_ok=True)
+        return JSONResponse(
+            {"status": "error", "code": "empty_file",
+             "message": f"{filename} is empty (0 bytes)."}, status_code=400)
+
+    try:
+        config = _lidar_config_from_query(request)
+    except ValueError as error:
+        target.unlink(missing_ok=True)
+        return JSONResponse({"status": "error", "code": "bad_config",
+                             "message": str(error)}, status_code=400)
+
+    return _run_import(target, original_name=filename, config=config,
+                       cleanup_on_reject=target)
+
+
+def _lidar_config_from_query(request):
+    """Pipeline overrides passed as query parameters, typed and checked."""
+    from src.lidar import PipelineConfig
+    overrides = {}
+    for key, value in request.query_params.items():
+        if key == "filename":
+            continue
+        if key not in PipelineConfig.__slots__:
+            raise ValueError(
+                f"unknown pipeline setting {key!r}. Known settings: "
+                f"{', '.join(sorted(PipelineConfig.__slots__))}")
+        try:
+            overrides[key] = float(value) if "." in value else int(value)
+        except ValueError:
+            overrides[key] = value
+    return overrides
+
+
+def _run_import(path, original_name, config=None, cleanup_on_reject=None):
+    """
+    Shared body of every import route: run the workflow, translate an
+    ImportValidationError into a 400 carrying its own code and message, and
+    let anything else surface as a 500 rather than be recorded as a bad file.
+    """
+    from src.lidar import ImportValidationError
+
+    global lidar_last_run
+    try:
+        service = _get_import_service()
+        record = service.import_file(str(path), config=config,
+                                     original_name=original_name)
+    except ImportValidationError as error:
+        if cleanup_on_reject is not None:
+            Path(cleanup_on_reject).unlink(missing_ok=True)
+        return JSONResponse(error.to_dict(), status_code=400)
+    except Exception as error:
+        print(f"[ERROR] lidar import: {error}")
+        return JSONResponse(
+            {"status": "error", "code": "pipeline_failed",
+             "message": f"The file was read, but the pipeline failed: {error}"},
+            status_code=500)
+
+    # Keep /api/lidar/status reporting the most recent run whichever route
+    # produced it, so the existing telemetry panel does not go blank when a
+    # scan arrives through the import workflow instead of /api/lidar/scan.
+    stats = record.stats
+    lidar_last_run = {
+        "source":      record.filename,
+        "synthetic":   False,
+        "points_in":   stats.get("point_count"),
+        "objects":     stats.get("objects"),
+        "objects_by_class": stats.get("objects_by_class"),
+        "road_graph":  (record.environment or {}).get("road_graph"),
+        "notes":       record.notes,
+        "elapsed_s":   stats.get("pipeline_elapsed_s"),
+        "import_id":   record.import_id,
+        "map_status": {
+            "candidate_built":  stats.get("candidate_built"),
+            "roads":            stats.get("road_segments"),
+            "intersections":    stats.get("intersections"),
+            "structurally_valid": stats.get("structurally_valid"),
+            "connected":        (record.candidate_validation or {}).get("connected"),
+            "usable_for_simulation": stats.get("usable_for_simulation"),
+            "usable_reason":    stats.get("usable_reason"),
+            "authoritative_map_untouched": True,
+        },
+        "accuracy":    None,
+    }
+
+    return JSONResponse({
+        "status":     "ok",
+        "import_id":  record.import_id,
+        "filename":   record.filename,
+        "import_status": record.status,
+        "stats":      record.stats,
+        "validation": record.candidate_validation,
+        "notes":      record.notes,
+        "environment": record.environment,
+        "next_step":  (f"GET /api/lidar/imports/{record.import_id}/preview "
+                       f"to inspect the candidate before deciding anything."),
+        "authoritative_map_untouched": True,
+    })
+
+
+@app.post("/api/lidar/import")
+async def lidar_import(request: Request):
+    """
+    Import a point-cloud file already on disk.
+
+        {"path": "data/lidar/uploads/site.pcd", "config": {...}}
+
+    The path must resolve inside the project directory -- an API that reads
+    any path on the host is a different feature with a different threat
+    model. Uploading is the other way in (/api/lidar/upload).
+    """
+    try:
+        import src.lidar as _lidar_pkg                                # noqa: F401
+    except ImportError as error:
+        return _lidar_unavailable_response(error)
+
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+
+    raw_path = body.get("path")
+    if not raw_path:
+        return JSONResponse(
+            {"status": "error", "code": "no_path",
+             "message": ('Provide {"path": "..."} for a file already on '
+                         'disk, or POST the bytes to /api/lidar/upload.')},
+            status_code=400)
+
+    path = Path(raw_path)
+    if not path.is_absolute():
+        path = base_dir / path
+    resolved = path.resolve()
+    if base_dir.resolve() not in resolved.parents:
+        return JSONResponse(
+            {"status": "error", "code": "path_outside_project",
+             "message": "path must be inside the project directory"},
+            status_code=400)
+
+    return _run_import(resolved, original_name=resolved.name,
+                       config=body.get("config"))
+
+
+@app.get("/api/lidar/imports")
+async def lidar_imports():
+    """Every import this process holds, newest first."""
+    try:
+        service = _get_import_service()
+    except ImportError as error:
+        return _lidar_unavailable_response(error)
+    return JSONResponse({
+        "status":  "ok",
+        "imports": [r.to_dict() for r in service.records()],
+        "authoritative_map_untouched": True,
+    })
+
+
+@app.get("/api/lidar/imports/{import_id}")
+async def lidar_import_detail(import_id: str):
+    """One import's full record, including its candidate map."""
+    try:
+        from src.lidar import ImportValidationError
+        service = _get_import_service()
+    except ImportError as error:
+        return _lidar_unavailable_response(error)
+    try:
+        record = service.require(import_id)
+    except ImportValidationError as error:
+        return JSONResponse(error.to_dict(), status_code=404)
+    return JSONResponse({"status": "ok",
+                         **record.to_dict(include_candidate=True)})
+
+
+@app.get("/api/lidar/imports/{import_id}/preview")
+async def lidar_import_preview(import_id: str):
+    """
+    The reconstructed road geometry, drawable, with its validation attached
+    and `is_candidate_only: true` on the wire.
+
+    This is the step the workflow exists for: look at what the scan produced
+    before anyone decides whether it should replace anything.
+    """
+    try:
+        from src.lidar import ImportValidationError
+        service = _get_import_service()
+    except ImportError as error:
+        return _lidar_unavailable_response(error)
+    try:
+        preview = service.preview(import_id)
+    except ImportValidationError as error:
+        return JSONResponse(error.to_dict(), status_code=404)
+    return JSONResponse({"status": "ok", **preview})
+
+
+@app.post("/api/lidar/imports/{import_id}/apply")
+async def lidar_import_apply(import_id: str, request: Request):
+    """
+    Apply a candidate map to the running simulation.
+
+    Refuses unless the candidate is structurally valid and usable for
+    simulation. A scan-derived candidate currently fails the second gate by
+    construction, and the refusal says exactly why -- that is the designed
+    outcome of this endpoint today, not an unfinished path.
+
+    `{"confirm": true}` is required even when the gates pass: an apply that
+    can happen by replaying a URL is not the explicit human decision this
+    workflow is built around. `data/maps/keskustori.json` is not written by
+    any branch of this route.
+    """
+    try:
+        from src.lidar import ImportValidationError
+        service = _get_import_service()
+    except ImportError as error:
+        return _lidar_unavailable_response(error)
+
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+
+    if not body.get("confirm"):
+        return JSONResponse(
+            {"status": "refused", "applied": False, "code": "not_confirmed",
+             "message": ("Applying a candidate map replaces the network the "
+                         "simulation is running on. Re-send with "
+                         '{"confirm": true}.'),
+             "authoritative_map_untouched": True},
+            status_code=400)
+
+    try:
+        result = service.apply(import_id,
+                               apply_callback=_apply_candidate_to_simulation,
+                               force=bool(body.get("force")))
+    except ImportValidationError as error:
+        return JSONResponse(error.to_dict(), status_code=404)
+
+    return JSONResponse(result,
+                        status_code=200 if result.get("applied") else 409)
+
+
+def _apply_candidate_to_simulation(candidate):
+    """
+    Swap the running simulation onto a candidate map.
+
+    Reached only after every gate in LidarImportService.apply has passed.
+    The candidate is written to data/lidar/candidates/ first and the engine
+    is rebuilt from that file, so what ran is on disk and reproducible.
+    data/maps/keskustori.json is not touched; a restart loads it again.
+    """
+    global road_network, simulation_engine, is_running, running_map_path
+
+    from src.lidar import write_candidate_map
+
+    LIDAR_CANDIDATE_DIR.mkdir(parents=True, exist_ok=True)
+    path = LIDAR_CANDIDATE_DIR / f"applied_{int(time.time())}.json"
+    write_candidate_map(candidate, str(path))
+
+    was_running = is_running
+    is_running = False
+    try:
+        new_network = RoadNetwork()
+        new_network.load_from_json(str(path))
+        new_engine = SimulationEngine(new_network)
+        _attach_ai_stack(new_engine)
+        road_network = new_network
+        simulation_engine = new_engine
+        running_map_path = str(path)
+    finally:
+        is_running = was_running
+
+    return {
+        "candidate_path": str(path),
+        "roads":          len(road_network.roads),
+        "intersections":  len(road_network.intersections),
+        "vehicles":       0,
+        "note":           ("The engine was rebuilt on the candidate map and "
+                           "starts empty. data/maps/keskustori.json is "
+                           "unchanged on disk."),
+    }
 
 
 @app.post("/api/scenario/prompt")
@@ -1661,6 +2348,40 @@ async def dispatch_emergency(request: Request):
         simulation_task = asyncio.create_task(simulation_loop())
 
     return JSONResponse(result)
+
+
+@app.post("/api/demo/realism")
+async def load_realism_demo(request: Request):
+    """
+    Reset the live engine to the deterministic end-to-end realism scenario
+    (src/experiments/realism.py): a car stopping at a red light, a car
+    yielding at a zebra, a car yielding to a pedestrian in the carriageway,
+    and an ambulance with EVA and signal preemption, among background
+    traffic. The same builder tools/realism_scenario.py measures headless.
+
+    Body (optional): {"seed": 2026}
+    """
+    global simulation_engine, is_running, simulation_task
+
+    if simulation_engine is None:
+        return JSONResponse({"status": "error",
+                             "message": "Simulation engine not initialized"},
+                            status_code=500)
+    try:
+        data = await request.json()
+    except Exception:
+        data = {}
+    from src.experiments import realism
+    try:
+        subjects = realism.build(simulation_engine,
+                                 seed=int(data.get("seed", realism.DEFAULT_SEED)))
+    except Exception as error:
+        return JSONResponse({"status": "error", "message": str(error)},
+                            status_code=500)
+    if not is_running:
+        is_running = True
+        simulation_task = asyncio.create_task(simulation_loop())
+    return JSONResponse({"status": "ok", "subjects": subjects})
 
 
 @app.get("/api/locations")

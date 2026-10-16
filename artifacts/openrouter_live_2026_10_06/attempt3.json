@@ -1,0 +1,263 @@
+{
+  "provider_resolved": {
+    "provider": "openrouter",
+    "available": true,
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "sdk_installed": true,
+    "credential_present": true,
+    "mode": "live",
+    "structured_output": false,
+    "unavailable_reason": null,
+    "calls": {
+      "requests": 0,
+      "successes": 0,
+      "failures": {},
+      "last_error_category": null,
+      "last_error": null
+    },
+    "base_url": "https://openrouter.ai/api/v1",
+    "credential_source": "OPENROUTER_API_KEY",
+    "reasoning_effort": "low"
+  },
+  "request_budget": {
+    "max_llm_requests": 1,
+    "llm_scope": "ego-not-green",
+    "timeout_s": 120.0
+  },
+  "runtime_status": {
+    "mode": "fallback",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "provider_state": "budget_exhausted",
+    "connected": null,
+    "unavailable_reason": null,
+    "provider_error": null,
+    "provider_calls": {
+      "requests": 1,
+      "successes": 1,
+      "failures": {},
+      "last_error_category": null,
+      "last_error": null
+    },
+    "latency_ms": {
+      "last": 95440.57,
+      "p50": 95440.6,
+      "p95": 95440.6,
+      "n": 1
+    },
+    "decision_sources": {
+      "fallback": 97,
+      "llm": 1
+    },
+    "tokens": {
+      "input_tokens": 3543,
+      "output_tokens": 1557
+    },
+    "llm_budget": {
+      "max_requests": 1,
+      "used": 1,
+      "remaining": 0
+    },
+    "last_llm_block": "gated"
+  },
+  "provider_last_call": {
+    "latency_ms": 95440.57,
+    "model_requested": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "model_served": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "input_tokens": 3543,
+    "output_tokens": 1557,
+    "stop_reason": "stop",
+    "request_id": "gen-1791295619-UPhrG0Pq2jipnT2ica4q",
+    "response_id": "gen-1791295619-UPhrG0Pq2jipnT2ica4q",
+    "upstream_provider": "Nvidia",
+    "response_wrapping": "none"
+  },
+  "runtime_counts": {
+    "fallback_decisions": 97,
+    "llm_requests": 1,
+    "llm_skipped_budget_exhausted": 7,
+    "llm_skipped_gated": 90,
+    "llm_success": 1,
+    "source_fallback": 97,
+    "source_llm": 1
+  },
+  "model_records": [
+    {
+      "decision_id": "AI-00062",
+      "scope": "ego:vehicle_0020",
+      "decision_source": "llm",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "request_id": "gen-1791295619-UPhrG0Pq2jipnT2ica4q",
+      "latency_ms": 95440.57,
+      "superseded_by": null,
+      "provider_error": null,
+      "status": "ACCEPTED"
+    }
+  ],
+  "wall_s": 120.5,
+  "decision": {
+    "decision_id": "AI-00062",
+    "scope": "ego:vehicle_0020",
+    "decision_source": "llm",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "request_id": "gen-1791295619-UPhrG0Pq2jipnT2ica4q",
+    "latency_ms": 95440.57,
+    "timestamp": "2026-10-06T14:08:34.409+00:00",
+    "simulation_tick": 1141,
+    "sim_time_s": 19.017,
+    "context_hash": "910517a27dc99aaaef276f8c36ea7368c7b301d8d060c4ed852ab95dfde1ace7",
+    "fallback_reason": null,
+    "provider_error": null,
+    "superseded_by": null,
+    "call": {
+      "model_requested": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "model_served": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "upstream_provider": "Nvidia",
+      "request_id": "gen-1791295619-UPhrG0Pq2jipnT2ica4q",
+      "response_id": "gen-1791295619-UPhrG0Pq2jipnT2ica4q",
+      "latency_ms": 95440.57,
+      "input_tokens": 3543,
+      "output_tokens": 1557,
+      "stop_reason": "stop",
+      "response_wrapping": "none"
+    },
+    "raw_response_chars": 1072,
+    "ledger_chain": [
+      "AI_PERCEPTION",
+      "AI_PREDICTION",
+      "AI_DECISION",
+      "SAFETY_VALIDATION",
+      "ACTION_APPLIED",
+      "ACTION_RESULT"
+    ],
+    "context_seen": {
+      "ego": {
+        "vehicle_id": "vehicle_0020",
+        "type": "emergency",
+        "position": [
+          83.1,
+          202.5
+        ],
+        "heading_rad": 0.0,
+        "speed_mps": 14.22,
+        "lane_id": "lane_main_ew_1",
+        "emergency_state": "EMERGENCY_CAUTION",
+        "next_intersection_id": "intersection_main",
+        "approach_group": "EW",
+        "distance_to_stop_line_m": 103.9,
+        "route": {
+          "mission_state": "RESPONDING",
+          "target_id": "intersection_main",
+          "target_pos": [
+            200.0,
+            200.0
+          ]
+        },
+        "source": "ego self-knowledge"
+      },
+      "approach_signal": "RED",
+      "signals": [
+        {
+          "intersection_id": "intersection_main",
+          "ns": "YELLOW",
+          "ew": "RED",
+          "time_to_change_s": 1.02,
+          "preemption": "TRANSITION",
+          "age_s": 0.0
+        }
+      ],
+      "emergency": [],
+      "context_keys": [
+        "conflicts",
+        "context_hash",
+        "controllable_vehicles",
+        "ego",
+        "emergency",
+        "environment",
+        "limitations",
+        "map",
+        "objects",
+        "perception_notes",
+        "predictions",
+        "queues",
+        "schema",
+        "scope",
+        "signals",
+        "time",
+        "v2x"
+      ],
+      "allowed_actions_and_hard_rules": "system prompt (src/ai/llm_policy.py SYSTEM_PROMPT) + JSON schema"
+    },
+    "proposed": {
+      "priority_requests": [
+        {
+          "emergency_vehicle_id": "vehicle_0020",
+          "intersection_id": "intersection_main",
+          "duration_s": 3.0,
+          "confidence": 0.95,
+          "reason": "Emergency vehicle approaching on red signal; request preemption to clear intersection.",
+          "evidence": [
+            "spat_intersection_main",
+            "vehicle_0020"
+          ]
+        }
+      ],
+      "actions": [],
+      "explanation": "Ego emergency vehicle (vehicle_0020) is approaching intersection_main on a red EW signal; a priority request is made to preempt the signal. Vehicle_0009 is ahead in the same lane and slower; the safety layer will handle collision avoidance, so no speed advisory is issued for vehicle_0009 per rules. A vehicle-vehicle conflict hazard is recorded."
+    },
+    "evidence": [
+      "spat_intersection_main",
+      "vehicle_0020"
+    ],
+    "validation": {
+      "status": "ACCEPTED",
+      "items": [
+        {
+          "kind": "priority",
+          "status": "ACCEPTED",
+          "reasons": []
+        },
+        {
+          "kind": "hazard",
+          "status": "ACCEPTED",
+          "reasons": []
+        }
+      ]
+    },
+    "action_applied": [
+      {
+        "type": "ACTION_APPLIED",
+        "sim_time": 19.033,
+        "tick": 1142,
+        "kind": "priority",
+        "vehicle_id": "vehicle_0020",
+        "intersection_id": "intersection_main",
+        "group": "EW",
+        "engine_already_requesting": false,
+        "preemption_state": "TRANSITION"
+      }
+    ],
+    "action_result": [
+      {
+        "type": "ACTION_RESULT",
+        "sim_time": 22.033,
+        "tick": 1322,
+        "kind": "priority",
+        "vehicle_id": "vehicle_0020",
+        "applied_ticks": 30,
+        "signal_for_group": "RED",
+        "preemption": "TRANSITION"
+      }
+    ]
+  },
+  "result": {
+    "ambulance": "vehicle_0020",
+    "dispatch_to_arrival_s": 18.37,
+    "priority_applied_total": 15,
+    "collisions_vv": 0,
+    "collisions_vp": 0,
+    "red_light_violations": 0,
+    "sim_time_s": 28.37
+  }
+}

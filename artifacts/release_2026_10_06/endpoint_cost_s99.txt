@@ -1,0 +1,6 @@
+{"sim_s": 30, "tick_ms": 37.6, "get_metrics_ms": 0.5, "ai_status_ms": 0.1, "ai_status_json_ms": 0.1, "ai_status_bytes": 2444}
+{"sim_s": 60, "tick_ms": 46.4, "get_metrics_ms": 0.6, "ai_status_ms": 0.1, "ai_status_json_ms": 0.1, "ai_status_bytes": 2452}
+{"sim_s": 90, "tick_ms": 45.6, "get_metrics_ms": 0.6, "ai_status_ms": 0.1, "ai_status_json_ms": 0.1, "ai_status_bytes": 2455}
+{"sim_s": 120, "tick_ms": 41.1, "get_metrics_ms": 0.5, "ai_status_ms": 0.1, "ai_status_json_ms": 0.1, "ai_status_bytes": 2461}
+{"sim_s": 150, "tick_ms": 40.8, "get_metrics_ms": 0.7, "ai_status_ms": 0.1, "ai_status_json_ms": 0.1, "ai_status_bytes": 2461}
+{"sim_s": 180, "tick_ms": 46.0, "get_metrics_ms": 1.1, "ai_status_ms": 0.1, "ai_status_json_ms": 0.1, "ai_status_bytes": 2464}

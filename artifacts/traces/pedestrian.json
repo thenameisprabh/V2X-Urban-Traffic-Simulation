@@ -1,0 +1,333 @@
+{
+  "rows": [
+    {
+      "t": 0.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 10.0,
+      "gap_to_crossing_m": 44.83,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 1.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 10.0,
+      "gap_to_crossing_m": 34.83,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 2.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 8.878,
+      "gap_to_crossing_m": 24.97,
+      "ped_factor": 0.888
+    },
+    {
+      "t": 3.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 5.233,
+      "gap_to_crossing_m": 18.11,
+      "ped_factor": 0.523
+    },
+    {
+      "t": 4.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 3.085,
+      "gap_to_crossing_m": 14.06,
+      "ped_factor": 0.308
+    },
+    {
+      "t": 5.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 1.818,
+      "gap_to_crossing_m": 11.67,
+      "ped_factor": 0.182
+    },
+    {
+      "t": 6.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 1.072,
+      "gap_to_crossing_m": 10.27,
+      "ped_factor": 0.107
+    },
+    {
+      "t": 7.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 0.632,
+      "gap_to_crossing_m": 9.44,
+      "ped_factor": 0.063
+    },
+    {
+      "t": 8.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 0.372,
+      "gap_to_crossing_m": 8.95,
+      "ped_factor": 0.037
+    },
+    {
+      "t": 9.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 0.219,
+      "gap_to_crossing_m": 8.66,
+      "ped_factor": 0.022
+    },
+    {
+      "t": 10.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 0.129,
+      "gap_to_crossing_m": 8.49,
+      "ped_factor": 0.013
+    },
+    {
+      "t": 11.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 0.076,
+      "gap_to_crossing_m": 8.39,
+      "ped_factor": 0.008
+    },
+    {
+      "t": 12.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 0.045,
+      "gap_to_crossing_m": 8.33,
+      "ped_factor": 0.005
+    },
+    {
+      "t": 13.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 0.026,
+      "gap_to_crossing_m": 8.3,
+      "ped_factor": 0.003
+    },
+    {
+      "t": 14.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 0.016,
+      "gap_to_crossing_m": 8.28,
+      "ped_factor": 0.002
+    },
+    {
+      "t": 15.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.5,
+      "vehicle_speed_mps": 0.009,
+      "gap_to_crossing_m": 8.27,
+      "ped_factor": 0.001
+    },
+    {
+      "t": 16.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.65,
+      "vehicle_speed_mps": 0.005,
+      "gap_to_crossing_m": 8.26,
+      "ped_factor": 0.001
+    },
+    {
+      "t": 17.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.79,
+      "vehicle_speed_mps": 0.003,
+      "gap_to_crossing_m": 8.26,
+      "ped_factor": 0.0
+    },
+    {
+      "t": 18.0,
+      "ped_state": "CROSSING",
+      "ped_progress": 0.94,
+      "vehicle_speed_mps": 0.002,
+      "gap_to_crossing_m": 8.25,
+      "ped_factor": 0.0
+    },
+    {
+      "t": 19.0,
+      "ped_state": "SIDEWALK",
+      "ped_progress": null,
+      "vehicle_speed_mps": 1.475,
+      "gap_to_crossing_m": 7.82,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 20.0,
+      "ped_state": "SIDEWALK",
+      "ped_progress": null,
+      "vehicle_speed_mps": 4.075,
+      "gap_to_crossing_m": 5.03,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 21.0,
+      "ped_state": "SIDEWALK",
+      "ped_progress": null,
+      "vehicle_speed_mps": 6.675,
+      "gap_to_crossing_m": -0.37,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 22.0,
+      "ped_state": "SIDEWALK",
+      "ped_progress": null,
+      "vehicle_speed_mps": 9.275,
+      "gap_to_crossing_m": -8.37,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 23.0,
+      "ped_state": "SIDEWALK",
+      "ped_progress": null,
+      "vehicle_speed_mps": 10.0,
+      "gap_to_crossing_m": -18.27,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 24.0,
+      "ped_state": "SIDEWALK",
+      "ped_progress": null,
+      "vehicle_speed_mps": 10.0,
+      "gap_to_crossing_m": -28.27,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 25.0,
+      "ped_state": "SIDEWALK",
+      "ped_progress": null,
+      "vehicle_speed_mps": 10.0,
+      "gap_to_crossing_m": -38.27,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 26.0,
+      "ped_state": "SIDEWALK",
+      "ped_progress": null,
+      "vehicle_speed_mps": 10.0,
+      "gap_to_crossing_m": -48.27,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 27.0,
+      "ped_state": "SIDEWALK",
+      "ped_progress": null,
+      "vehicle_speed_mps": 10.0,
+      "gap_to_crossing_m": -58.27,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 28.0,
+      "ped_state": "SIDEWALK",
+      "ped_progress": null,
+      "vehicle_speed_mps": 10.0,
+      "gap_to_crossing_m": -68.27,
+      "ped_factor": 1.0
+    },
+    {
+      "t": 29.0,
+      "ped_state": "SIDEWALK",
+      "ped_progress": null,
+      "vehicle_speed_mps": 10.0,
+      "gap_to_crossing_m": -78.27,
+      "ped_factor": 1.0
+    }
+  ],
+  "events": [
+    "t= 15.00s  pedestrian released to finish crossing (input)"
+  ],
+  "detector": {
+    "conflicts_detected": 764,
+    "distinct_encounters": 1,
+    "resolved_encounters": 1,
+    "active_encounters": 0,
+    "justified_yields": 764,
+    "over_yields": 0,
+    "over_yields_hard": 0,
+    "anticipatory_yields": 83,
+    "held_yields": 153,
+    "covered_by_other_hold": 0,
+    "not_yet_reacting": 0,
+    "under_yields": 0,
+    "clear_vehicle_ticks": 800,
+    "observed_ticks": 1800,
+    "yield_precision": 1.0,
+    "worst_unyielded_gap_m": null,
+    "recent_conflicts": [
+      {
+        "time": 15.833,
+        "tick": 950,
+        "vehicle_id": "subject",
+        "vehicle_type": "car",
+        "pedestrian_id": "ped_test",
+        "pedestrian_state": "CROSSING",
+        "time_to_conflict_s": 0.6,
+        "gap_m": 0.418,
+        "vehicle_speed_mps": 0.006,
+        "yielded": true,
+        "crosswalk_id": "crosswalk_midblock_00"
+      },
+      {
+        "time": 15.85,
+        "tick": 951,
+        "vehicle_id": "subject",
+        "vehicle_type": "car",
+        "pedestrian_id": "ped_test",
+        "pedestrian_state": "CROSSING",
+        "time_to_conflict_s": 0.6,
+        "gap_m": 0.437,
+        "vehicle_speed_mps": 0.006,
+        "yielded": true,
+        "crosswalk_id": "crosswalk_midblock_00"
+      },
+      {
+        "time": 15.867,
+        "tick": 952,
+        "vehicle_id": "subject",
+        "vehicle_type": "car",
+        "pedestrian_id": "ped_test",
+        "pedestrian_state": "CROSSING",
+        "time_to_conflict_s": 0.6,
+        "gap_m": 0.456,
+        "vehicle_speed_mps": 0.006,
+        "yielded": true,
+        "crosswalk_id": "crosswalk_midblock_00"
+      },
+      {
+        "time": 15.883,
+        "tick": 953,
+        "vehicle_id": "subject",
+        "vehicle_type": "car",
+        "pedestrian_id": "ped_test",
+        "pedestrian_state": "CROSSING",
+        "time_to_conflict_s": 0.6,
+        "gap_m": 0.475,
+        "vehicle_speed_mps": 0.006,
+        "yielded": true,
+        "crosswalk_id": "crosswalk_midblock_00"
+      },
+      {
+        "time": 15.9,
+        "tick": 954,
+        "vehicle_id": "subject",
+        "vehicle_type": "car",
+        "pedestrian_id": "ped_test",
+        "pedestrian_state": "CROSSING",
+        "time_to_conflict_s": 0.6,
+        "gap_m": 0.494,
+        "vehicle_speed_mps": 0.006,
+        "yielded": true,
+        "crosswalk_id": "crosswalk_midblock_00"
+      }
+    ],
+    "model": "geometric projection over 3.0s at 10 steps; vehicle along its turn arc and lane, constant-velocity pedestrian, not a behavioural prediction"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "shown": {
+    "ai-mode-pill": "FALLBACK",
+    "ai-mode-note": "Model request budget used up (1 of 1, KESKUSTORI_AI_MAX_REQUESTS). Fallback rules are active.",
+    "ai-provider": "OpenRouter / nvidia/nemotron-3-ultra-550b-a55b:free",
+    "ai-connection": "request budget used up \u2014 fallback only",
+    "ai-calls": "1 sent \u00b7 1 ok \u00b7 0 failed \u00b7 budget 1/1 \u00b7 1 answers rejected",
+    "ai-latency": "16141 ms \u00b7 16141 / 16141 ms (n=1)",
+    "ai-decisions": "46",
+    "ai-source": "fallback 46",
+    "ai-validator": "6 / 0 / 0",
+    "ai-stale": "0 items \u00b7 1 model answer too late",
+    "ai-applied": "speed 0 \u00b7 priority 0 \u00b7 route 0"
+  },
+  "status": {
+    "mode": "fallback",
+    "provider": "openrouter",
+    "provider_state": "budget_exhausted",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "connected": null,
+    "fallback_active": true,
+    "provider_error": null,
+    "unavailable_reason": null,
+    "provider_calls": {
+      "requests": 1,
+      "successes": 1,
+      "failures": {},
+      "last_error_category": null,
+      "last_error": null
+    },
+    "decision_sources": {
+      "fallback": 50
+    },
+    "latency_ms": {
+      "last": 16141.0,
+      "p50": 16141.0,
+      "p95": 16141.0,
+      "n": 1
+    },
+    "last_request_at": "2026-10-06T14:15:36.959+00:00",
+    "last_decision_source": "fallback",
+    "last_latency_ms": 16141.0,
+    "llm_budget": {
+      "max_requests": 1,
+      "used": 1,
+      "remaining": 0
+    },
+    "rejected_model_decisions": 1,
+    "config": {
+      "env_file": "C:\\Users\\asus\\Desktop\\experimental\\keskustori-v2x\\.env",
+      "env_file_keys_loaded": [
+        "OPENROUTER_API_KEY",
+        "OPENAI_BASE_URL",
+        "KESKUSTORI_AI_PROVIDER",
+        "KESKUSTORI_AI_MODEL",
+        "KESKUSTORI_AI_DECISIONS"
+      ],
+      "ANTHROPIC_API_KEY": "MISSING",
+      "ANTHROPIC_AUTH_TOKEN": "MISSING",
+      "OPENAI_API_KEY": "MISSING",
+      "OPENROUTER_API_KEY": "PRESENT",
+      "OPENAI_BASE_URL": "https://openrouter.ai/api/v1",
+      "OPENROUTER_BASE_URL": null,
+      "KESKUSTORI_AI_MAX_REQUESTS": 1,
+      "KESKUSTORI_AI_CADENCE_HZ": 2.0,
+      "KESKUSTORI_AI_PROVIDER": "openrouter",
+      "KESKUSTORI_AI_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "KESKUSTORI_AI_EFFORT": null,
+      "KESKUSTORI_AI_TIMEOUT_S": 150.0,
+      "KESKUSTORI_AI_DECISIONS": "ON"
+    }
+  },
+  "checks": [
+    {
+      "check": "no credential value in page, scripts or status",
+      "pass": true,
+      "detail": "1 credential value(s) searched in DOM (152336 chars), 26 scripts, status (5135 chars)"
+    },
+    {
+      "check": "pill matches mode",
+      "pass": true,
+      "detail": "FALLBACK vs fallback (last source fallback)"
+    },
+    {
+      "check": "provider/model row",
+      "pass": true,
+      "detail": "OpenRouter / nvidia/nemotron-3-ultra-550b-a55b:free"
+    },
+    {
+      "check": "model calls row is the provider counter",
+      "pass": true,
+      "detail": "1 sent \u00b7 1 ok \u00b7 0 failed \u00b7 budget 1/1 \u00b7 1 answers rejected vs {'requests': 1, 'successes': 1, 'failures': {}, 'last_error_category': None, 'last_error': None}"
+    },
+    {
+      "check": "source row lists only reported sources",
+      "pass": true,
+      "detail": "fallback 46 vs {'fallback': 50}"
+    }
+  ]
+}

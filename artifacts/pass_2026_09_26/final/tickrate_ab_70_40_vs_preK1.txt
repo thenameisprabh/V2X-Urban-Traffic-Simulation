@@ -1,0 +1,1 @@
+{"config": [70, 40, 3], "baseline": "pre_k1_2026_09_25", "before": {"ms_per_tick": [12.59, 12.78, 12.68], "median_ms": 12.68, "median_hz": 78.9}, "after": {"ms_per_tick": [16.67, 16.56, 16.55], "median_ms": 16.56, "median_hz": 60.4}, "after_over_before": 1.306}

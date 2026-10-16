@@ -1,0 +1,21 @@
+{
+ "config": [
+  70,
+  40,
+  300.0,
+  1234,
+  "no_turn"
+ ],
+ "detector_over_yields": 11360,
+ "detector_over_yields_hard": 510,
+ "detector_under_yields": 0,
+ "attributed": {
+  "in_lane": 4465,
+  "hazard/no_turn": 3943,
+  "turning": 2295,
+  "in_lane/hard": 504,
+  "post-processing": 147,
+  "post-processing/hard": 6
+ },
+ "disagree_examples": []
+}

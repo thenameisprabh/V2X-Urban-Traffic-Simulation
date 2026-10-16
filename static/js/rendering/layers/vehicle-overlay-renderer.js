@@ -145,6 +145,141 @@ class VehicleOverlayRenderer {
             if (!snap || !disp) continue;
             this._drawVehicle(ctx, proj, uid, snap, disp, timestamp, showLabels, showWheels);
         }
+
+        this._drawSafetyAnnotations(ctx, proj, timestamp);
+    }
+
+    /**
+     * Make the pedestrian and emergency behaviour readable on the map:
+     *
+     *  - a vehicle that is actually braking for a pedestrian on its
+     *    predicted path (hazard factor < 1) gets a dashed red link to that
+     *    pedestrian and a short tag: "PED IN ROAD" or "PED CROSSING";
+     *  - an emergency vehicle carries its driving state: PRIORITY, CAUTION
+     *    or BLOCKED, with the binding cause when it is not PRIORITY.
+     *
+     * Everything drawn comes from /api/state fields set by the engine at
+     * the moment the speed was applied (ped_hazard, emergency_state,
+     * emergency_cause) -- nothing is inferred here, and the annotation
+     * disappears the tick the condition ends.
+     */
+    _drawSafetyAnnotations(ctx, proj, timestamp) {
+        const pulse = 0.65 + 0.35 * Math.sin(timestamp * 0.008);
+        ctx.save();
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+
+        // Label decluttering (2026-09-27).
+        //
+        // Every vehicle braking for a pedestrian used to draw its own tag,
+        // with nothing stopping two tags landing on the same pixels. A queue
+        // of four cars all correctly slowing for one pedestrian on a crossing
+        // therefore drew four identical boxes on top of each other, which
+        // rendered as the unreadable "SLOW \u00b7 PED CROSSING W \u00b7 PED CROSSING"
+        // (captured on the live server, artifacts/pass_2026_09_27/shots/).
+        // A research UI that becomes less legible the more correct behaviour
+        // there is to show is the wrong way round.
+        //
+        // Two rules, both about legibility only \u2014 nothing about which
+        // vehicles are annotated, and every dashed causal link is still drawn
+        // for every yielding vehicle, so no behaviour is hidden:
+        //
+        //   1. one tag per PEDESTRIAN being yielded to, on the nearest
+        //      vehicle. Four cars slowing for one person is one fact, and
+        //      the four links already show who is doing it.
+        //   2. a tag whose box would overlap one already placed this frame is
+        //      dropped rather than drawn over it.
+        //
+        // Emergency state tags are never dropped by rule 1 (they are per
+        // vehicle and there is rarely more than one), only by rule 2.
+        const nearestByPed = new Map();
+        for (const uid of this._uidOrder) {
+            const snap = this._snapshots.get(uid);
+            const disp = this._display.get(uid);
+            if (!snap || !disp) continue;
+            const hz = snap.pedHazard;
+            if (!hz || typeof hz.factor !== 'number' || hz.factor >= 1.0) continue;
+            const ped = this._display.get(String(hz.pedestrian_id));
+            if (!ped) { nearestByPed.set(uid, uid); continue; }
+            const key = String(hz.pedestrian_id);
+            const d2 = (disp.x - ped.x) ** 2 + (disp.z - ped.z) ** 2;
+            const best = nearestByPed.get(key);
+            if (!best || d2 < best.d2) nearestByPed.set(key, { uid, d2 });
+        }
+        const tagOwner = new Set();
+        for (const v of nearestByPed.values()) {
+            tagOwner.add(typeof v === 'string' ? v : v.uid);
+        }
+
+        // Below this zoom a 10 px text box is wider than the vehicle it
+        // belongs to, and at the far end of the range it is wider than the
+        // whole city. Zoomed out, the dashed causal links and the pedestrian
+        // rings still show every yield -- only the words are dropped, and
+        // they come back the moment the vehicles are big enough to carry
+        // them. Measured: the default view opens at 4.71 px/m, so this never
+        // binds unless the viewer deliberately zooms out.
+        const SAFETY_TAG_MIN_SCALE = 1.8;
+        const tagsLegible = proj.scale >= SAFETY_TAG_MIN_SCALE;
+
+        const placed = [];
+        const placeTag = (cx, cy, text, bg) => {
+            if (!tagsLegible) return false;
+            const w = ctx.measureText(text).width + 8;
+            const box = { x0: cx - w / 2, y0: cy - 12, x1: cx + w / 2, y1: cy + 1 };
+            for (const b of placed) {
+                if (box.x0 < b.x1 && box.x1 > b.x0
+                    && box.y0 < b.y1 && box.y1 > b.y0) return false;
+            }
+            placed.push(box);
+            _drawTag(ctx, cx, cy, text, bg);
+            return true;
+        };
+
+        for (const uid of this._uidOrder) {
+            const snap = this._snapshots.get(uid);
+            const disp = this._display.get(uid);
+            if (!snap || !disp) continue;
+            const { cx, cy } = proj.project(disp.x, disp.z);
+
+            const hz = snap.pedHazard;
+            if (hz && typeof hz.factor === 'number' && hz.factor < 1.0) {
+                const ped = this._display.get(String(hz.pedestrian_id));
+                if (ped) {
+                    // The causal link is drawn for EVERY yielding vehicle,
+                    // whether or not it gets the text tag.
+                    const p = proj.project(ped.x, ped.z);
+                    ctx.setLineDash([4, 3]);
+                    ctx.strokeStyle = `rgba(255,70,70,${(0.85 * pulse).toFixed(3)})`;
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(p.cx, p.cy);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.beginPath();
+                    ctx.arc(p.cx, p.cy, 7, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                if (tagOwner.has(uid)) {
+                    const tag = hz.kind === 'PEDESTRIAN_CROSSING'
+                        ? 'PED CROSSING' : 'PED IN ROAD';
+                    placeTag(cx, cy - 12,
+                             (hz.factor <= 0 ? 'STOP \u00b7 ' : 'SLOW \u00b7 ') + tag,
+                             'rgba(185,28,28,0.9)');
+                }
+            }
+
+            if (snap.is_emergency && snap.emergencyState) {
+                const short = snap.emergencyState.replace('EMERGENCY_', '');
+                const text = short + (snap.emergencyCause ? ' \u00b7 ' + snap.emergencyCause : '');
+                const bg = short === 'PRIORITY' ? 'rgba(22,101,52,0.9)'
+                         : short === 'CAUTION'  ? 'rgba(161,98,7,0.92)'
+                         :                        'rgba(153,27,27,0.92)';
+                placeTag(cx, cy - (hz && hz.factor < 1.0 ? 26 : 12), text, bg);
+            }
+        }
+        ctx.restore();
     }
 
     resize() { /* projects live — no cache */ }
@@ -194,7 +329,15 @@ class VehicleOverlayRenderer {
                     // readable on the map without opening a panel.
                     pedState: v.ped_state ?? null,
                     yielding: v.yielding === true,
-                    is_emergency: v.is_emergency === true || (v.type ?? '').toLowerCase() === 'emergency'
+                    is_emergency: v.is_emergency === true || (v.type ?? '').toLowerCase() === 'emergency',
+                    // Predicted-path pedestrian hazard (engine
+                    // _pedestrian_hazard_factor) and emergency driving state.
+                    pedHazard: v.ped_hazard ?? null,
+                    emergencyState: v.emergency_state ?? null,
+                    emergencyCause: v.emergency_cause ?? null,
+                    // An AI speed advisory that was the BINDING constraint on
+                    // the last tick (engine _ai_bound) -- not merely issued.
+                    aiBinding: !!(v.ai_advisory && v.ai_advisory.binding)
                 });
                 this._display.set(uid, {
                     x: pos[0], z: pos[1], rot: newRot,
@@ -210,7 +353,15 @@ class VehicleOverlayRenderer {
                     type: (v.type ?? 'car').toLowerCase(),
                     pedState: v.ped_state ?? null,
                     yielding: v.yielding === true,
-                    is_emergency: v.is_emergency === true || (v.type ?? '').toLowerCase() === 'emergency'
+                    is_emergency: v.is_emergency === true || (v.type ?? '').toLowerCase() === 'emergency',
+                    // Predicted-path pedestrian hazard (engine
+                    // _pedestrian_hazard_factor) and emergency driving state.
+                    pedHazard: v.ped_hazard ?? null,
+                    emergencyState: v.emergency_state ?? null,
+                    emergencyCause: v.emergency_cause ?? null,
+                    // An AI speed advisory that was the BINDING constraint on
+                    // the last tick (engine _ai_bound) -- not merely issued.
+                    aiBinding: !!(v.ai_advisory && v.ai_advisory.binding)
                 });
             }
         }
@@ -344,6 +495,11 @@ class VehicleOverlayRenderer {
             _drawYieldMarker(ctx, halfLenPx, halfWidPx, timestamp);
         }
 
+        // AI advisory actually slowing this vehicle — see _drawAIAdvisoryMarker.
+        if (snap.aiBinding && !isPed) {
+            _drawAIAdvisoryMarker(ctx, halfLenPx, halfWidPx);
+        }
+
         ctx.restore();
 
         if (showLabels) {
@@ -355,6 +511,22 @@ class VehicleOverlayRenderer {
 // ---------------------------------------------------------------------------
 // Drawing helpers
 // ---------------------------------------------------------------------------
+
+/**
+ * Thin amber outline around a vehicle whose commanded speed an AI advisory
+ * lowered on the last tick. Drawn only while binding, so a vehicle the
+ * deterministic layer was already holding is never shown as "AI-slowed".
+ */
+function _drawAIAdvisoryMarker(ctx, halfLenPx, halfWidPx) {
+    const pad = 2.5;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.9)';
+    ctx.lineWidth = 1.25;
+    ctx.setLineDash([3, 2]);
+    ctx.strokeRect(-halfLenPx - pad, -halfWidPx - pad,
+                   2 * (halfLenPx + pad), 2 * (halfWidPx + pad));
+    ctx.restore();
+}
 
 function _fallbackStyle(type) {
     const defaults = {
@@ -703,6 +875,14 @@ function _drawYieldMarker(ctx, halfLenPx, halfWidPx, timestamp) {
     ctx.lineWidth   = Math.max(0.8, halfWidPx * 0.18);
     ctx.lineCap     = 'round';
     ctx.stroke();
+}
+
+function _drawTag(ctx, cx, cy, text, bg) {
+    const w = ctx.measureText(text).width + 8;
+    ctx.fillStyle = bg;
+    ctx.fillRect(cx - w / 2, cy - 12, w, 13);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(text, cx, cy);
 }
 
 function _drawLabels(ctx, cx, cy, uid, speed, halfWidPx) {

@@ -1,0 +1,26 @@
+{
+  "what": "fallback run 70/40 seed 7, 90 s, ambulance at 10 s; pre-change code (attic/pre_live_ai_2026_10_01) vs new code; hash over every decision (tick, scope, context_hash, raw_response, status) + every vehicle lane/position each second",
+  "pre_change": {
+    "decisions": 270,
+    "hash": "847d9220e1385711cb4564ae7c100763ef29e4322d7b715323e25d79c6ef7e51",
+    "executor": {
+      "speed_applied": 2,
+      "priority_applied": 15,
+      "route_taken": 0
+    },
+    "vehicles": 70,
+    "tick": 5400
+  },
+  "new": {
+    "decisions": 270,
+    "hash": "847d9220e1385711cb4564ae7c100763ef29e4322d7b715323e25d79c6ef7e51",
+    "executor": {
+      "speed_applied": 2,
+      "priority_applied": 15,
+      "route_taken": 0
+    },
+    "vehicles": 70,
+    "tick": 5400
+  },
+  "identical": true
+}

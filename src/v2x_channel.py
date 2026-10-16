@@ -178,6 +178,15 @@ class V2XChannel:
     reaches, and counts what it did so the effect is measurable.
     """
 
+    # Delivery-state table bounds. Entries are keyed by
+    # (message type, sender, receiver); vehicle ids are monotonic, so a
+    # long run accumulates entries for agents that have left. Neither
+    # figure affects behaviour -- anything older than the stale window is
+    # already past message_hold_s and would be treated as "no current
+    # message" whether it is in the table or not.
+    MAX_DELIVERY_STATE = 20000
+    STALE_DELIVERY_STATE_S = 10.0
+
     def __init__(self, config=None, weather=None):
         self.config = config or ChannelConfig()
         self.weather = weather
@@ -325,6 +334,14 @@ class V2XChannel:
                                   else (state or {}).get("last_delivery")),
             }
             self._delivery_state[key] = state
+
+        # Bound the table. Keys are (type, sender, receiver) and vehicle
+        # ids are monotonic, so a long soak with repeated emergency
+        # missions accumulates entries for vehicles that left the
+        # simulation long ago. Pruning on a size trigger keeps the common
+        # path free of a per-call time check.
+        if len(self._delivery_state) > self.MAX_DELIVERY_STATE:
+            self.forget(before_time=now - self.STALE_DELIVERY_STATE_S)
 
         last_delivery = state.get("last_delivery")
         if last_delivery is None:

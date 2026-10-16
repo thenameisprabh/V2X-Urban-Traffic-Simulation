@@ -1,0 +1,195 @@
+{
+ "config": {
+  "secs": 45.0,
+  "seed": 2027,
+  "entry": "on"
+ },
+ "rows": [
+  {
+   "case": "across_turn",
+   "must_yield": true,
+   "may_yield": false,
+   "must_not_yield": false,
+   "min_body_gap_m": 7.75,
+   "yielded_for_subject": true,
+   "min_factor_for_subject": 0.0,
+   "stopped_for_subject": true,
+   "yield_ticks_any_cause": 343,
+   "hazard_kinds": [
+    "PEDESTRIAN_CROSSING"
+   ],
+   "committed_turn": true,
+   "subjects_started_crossing": [
+    "ped_subject_0"
+   ],
+   "subjects_completed": [
+    "ped_subject_0"
+   ],
+   "resumed_after_clear_mps": 11.977,
+   "vehicle_pedestrian_collisions": 0,
+   "vehicle_vehicle_collisions": 0,
+   "red_light_violations": 0,
+   "detector_under_yields": 0,
+   "entry_check": "on"
+  },
+  {
+   "case": "multiple",
+   "must_yield": true,
+   "may_yield": false,
+   "must_not_yield": false,
+   "min_body_gap_m": 7.75,
+   "yielded_for_subject": true,
+   "min_factor_for_subject": 0.0,
+   "stopped_for_subject": true,
+   "yield_ticks_any_cause": 286,
+   "hazard_kinds": [
+    "PEDESTRIAN_CROSSING"
+   ],
+   "committed_turn": true,
+   "subjects_started_crossing": [
+    "ped_subject_0",
+    "ped_subject_1",
+    "ped_subject_2"
+   ],
+   "subjects_completed": [
+    "ped_subject_0",
+    "ped_subject_1",
+    "ped_subject_2"
+   ],
+   "resumed_after_clear_mps": 11.977,
+   "vehicle_pedestrian_collisions": 0,
+   "vehicle_vehicle_collisions": 0,
+   "red_light_violations": 0,
+   "detector_under_yields": 0,
+   "entry_check": "on"
+  },
+  {
+   "case": "perpendicular",
+   "must_yield": true,
+   "may_yield": false,
+   "must_not_yield": false,
+   "min_body_gap_m": 3.995,
+   "yielded_for_subject": true,
+   "min_factor_for_subject": 0.0371,
+   "stopped_for_subject": true,
+   "yield_ticks_any_cause": 322,
+   "hazard_kinds": [
+    "PEDESTRIAN_CROSSING"
+   ],
+   "committed_turn": true,
+   "subjects_started_crossing": [
+    "ped_subject_0"
+   ],
+   "subjects_completed": [
+    "ped_subject_0"
+   ],
+   "resumed_after_clear_mps": 11.977,
+   "vehicle_pedestrian_collisions": 0,
+   "vehicle_vehicle_collisions": 0,
+   "red_light_violations": 0,
+   "detector_under_yields": 0,
+   "entry_check": "on"
+  },
+  {
+   "case": "already_crossing",
+   "must_yield": false,
+   "may_yield": true,
+   "must_not_yield": false,
+   "min_body_gap_m": 6.991,
+   "yielded_for_subject": false,
+   "min_factor_for_subject": 1.0,
+   "stopped_for_subject": false,
+   "yield_ticks_any_cause": 0,
+   "hazard_kinds": [],
+   "committed_turn": true,
+   "subjects_started_crossing": [
+    "ped_subject_0"
+   ],
+   "subjects_completed": [
+    "ped_subject_0"
+   ],
+   "resumed_after_clear_mps": 11.977,
+   "vehicle_pedestrian_collisions": 0,
+   "vehicle_vehicle_collisions": 0,
+   "red_light_violations": 0,
+   "detector_under_yields": 0,
+   "entry_check": "on"
+  },
+  {
+   "case": "late_entry",
+   "must_yield": false,
+   "may_yield": true,
+   "must_not_yield": false,
+   "min_body_gap_m": 1.877,
+   "yielded_for_subject": false,
+   "min_factor_for_subject": 1.0,
+   "stopped_for_subject": false,
+   "yield_ticks_any_cause": 146,
+   "hazard_kinds": [],
+   "committed_turn": true,
+   "subjects_started_crossing": [
+    "ped_subject_0"
+   ],
+   "subjects_completed": [
+    "ped_subject_0"
+   ],
+   "resumed_after_clear_mps": 5.07,
+   "vehicle_pedestrian_collisions": 0,
+   "vehicle_vehicle_collisions": 0,
+   "red_light_violations": 0,
+   "detector_under_yields": 0,
+   "entry_check": "on"
+  },
+  {
+   "case": "parallel_behind",
+   "must_yield": false,
+   "may_yield": false,
+   "must_not_yield": true,
+   "min_body_gap_m": 147.2,
+   "yielded_for_subject": false,
+   "min_factor_for_subject": 1.0,
+   "stopped_for_subject": false,
+   "yield_ticks_any_cause": 0,
+   "hazard_kinds": [],
+   "committed_turn": true,
+   "subjects_started_crossing": [
+    "ped_subject_0"
+   ],
+   "subjects_completed": [
+    "ped_subject_0"
+   ],
+   "resumed_after_clear_mps": 11.977,
+   "vehicle_pedestrian_collisions": 0,
+   "vehicle_vehicle_collisions": 0,
+   "red_light_violations": 0,
+   "detector_under_yields": 0,
+   "entry_check": "on"
+  },
+  {
+   "case": "straight_ahead_far",
+   "must_yield": false,
+   "may_yield": false,
+   "must_not_yield": true,
+   "min_body_gap_m": 266.057,
+   "yielded_for_subject": false,
+   "min_factor_for_subject": 1.0,
+   "stopped_for_subject": false,
+   "yield_ticks_any_cause": 0,
+   "hazard_kinds": [],
+   "committed_turn": true,
+   "subjects_started_crossing": [
+    "ped_subject_0"
+   ],
+   "subjects_completed": [
+    "ped_subject_0"
+   ],
+   "resumed_after_clear_mps": 11.977,
+   "vehicle_pedestrian_collisions": 0,
+   "vehicle_vehicle_collisions": 0,
+   "red_light_violations": 0,
+   "detector_under_yields": 0,
+   "entry_check": "on"
+  }
+ ],
+ "all_ok": true
+}

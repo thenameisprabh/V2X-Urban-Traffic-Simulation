@@ -1,0 +1,9 @@
+set {'status': 'ok', 'multiplier': 1.0}
+multiplier 1.0: 305 ticks, 5.080 sim-s, sim-s per tick 0.01666 (x0.999 of 1/60)
+set {'status': 'ok', 'multiplier': 2.0}
+multiplier 2.0: 265 ticks, 8.830 sim-s, sim-s per tick 0.03332 (x1.999 of 1/60)
+set {'status': 'ok', 'multiplier': 0.5}
+multiplier 0.5: 230 ticks, 1.910 sim-s, sim-s per tick 0.00830 (x0.498 of 1/60)
+set {'status': 'ok', 'multiplier': 1.0}
+multiplier 1.0: 235 ticks, 3.910 sim-s, sim-s per tick 0.01664 (x0.998 of 1/60)
+PASS speed control scales sim-time per tick

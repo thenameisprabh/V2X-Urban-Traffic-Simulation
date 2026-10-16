@@ -1,0 +1,12 @@
+LIDAR IMPORT TRACE  (SYNTHETIC full-city scan written to a real .pcd file)
+------------------------------------------------------------------------
+1 file imported      trace_full_scan.pcd  6.0 MiB
+2 cloud processed    150,403 points -> 117,517 after preprocessing; stages: load, voxel_downsample, remove_statistical_outliers, ground_segmentation, clustering, detection, kerb_split, surface_grid, carriageway_grid, road_graph, corridors, markings
+  bounding box       [-159.955, -159.916, -0.082] .. [829.803, 899.898, 0.196]
+3 environment        ground 117,517 pts, 1 road regions, carriageway 28945.0 m2, 0 objects, 121 markings
+4 road graph         139 nodes, 160 edges, connected=True
+5 candidate map      160 road segments, 322 lanes, 26 intersections, structurally valid=True
+6 preview            160 roads drawable, is_candidate_only=True
+7 apply              refused [not_usable_for_simulation]: A map with no traffic signals, sidewalks or spawn points cannot drive this simulation. Those sections are not present in a point cloud; a candidate supplies geometry, and the rest has to come from a human or another source.
+  authoritative map untouched: True
+  pipeline 5.0084 s, total 5.373 s

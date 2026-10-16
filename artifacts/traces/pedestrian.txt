@@ -1,0 +1,38 @@
+PEDESTRIAN TRACE  (midblock crossing crosswalk_midblock_00 on lane_main_ns_1)
+vehicle 45 m out at 10 m/s; pedestrian pinned mid-crossing for 15 s, then released
+------------------------------------------------------------------------
+t=  0.00s  ped CROSSING  progress 0.5   vehicle 10.000 m/s  gap 44.83  ped factor 1.0
+t=  1.00s  ped CROSSING  progress 0.5   vehicle 10.000 m/s  gap 34.83  ped factor 1.0
+t=  2.00s  ped CROSSING  progress 0.5   vehicle  8.878 m/s  gap 24.97  ped factor 0.888
+t=  3.00s  ped CROSSING  progress 0.5   vehicle  5.233 m/s  gap 18.11  ped factor 0.523
+t=  4.00s  ped CROSSING  progress 0.5   vehicle  3.085 m/s  gap 14.06  ped factor 0.308
+t=  5.00s  ped CROSSING  progress 0.5   vehicle  1.818 m/s  gap 11.67  ped factor 0.182
+t=  6.00s  ped CROSSING  progress 0.5   vehicle  1.072 m/s  gap 10.27  ped factor 0.107
+t=  7.00s  ped CROSSING  progress 0.5   vehicle  0.632 m/s  gap 9.44  ped factor 0.063
+t=  8.00s  ped CROSSING  progress 0.5   vehicle  0.372 m/s  gap 8.95  ped factor 0.037
+t=  9.00s  ped CROSSING  progress 0.5   vehicle  0.219 m/s  gap 8.66  ped factor 0.022
+t= 10.00s  ped CROSSING  progress 0.5   vehicle  0.129 m/s  gap 8.49  ped factor 0.013
+t= 11.00s  ped CROSSING  progress 0.5   vehicle  0.076 m/s  gap 8.39  ped factor 0.008
+t= 12.00s  ped CROSSING  progress 0.5   vehicle  0.045 m/s  gap 8.33  ped factor 0.005
+t= 13.00s  ped CROSSING  progress 0.5   vehicle  0.026 m/s  gap 8.3  ped factor 0.003
+t= 14.00s  ped CROSSING  progress 0.5   vehicle  0.016 m/s  gap 8.28  ped factor 0.002
+t= 15.00s  ped CROSSING  progress 0.5   vehicle  0.009 m/s  gap 8.27  ped factor 0.001
+t= 16.00s  ped CROSSING  progress 0.65  vehicle  0.005 m/s  gap 8.26  ped factor 0.001
+t= 17.00s  ped CROSSING  progress 0.79  vehicle  0.003 m/s  gap 8.26  ped factor 0.0
+t= 18.00s  ped CROSSING  progress 0.94  vehicle  0.002 m/s  gap 8.25  ped factor 0.0
+t= 19.00s  ped SIDEWALK  progress None  vehicle  1.475 m/s  gap 7.82  ped factor 1.0
+t= 20.00s  ped SIDEWALK  progress None  vehicle  4.075 m/s  gap 5.03  ped factor 1.0
+t= 21.00s  ped SIDEWALK  progress None  vehicle  6.675 m/s  gap -0.37  ped factor 1.0
+t= 22.00s  ped SIDEWALK  progress None  vehicle  9.275 m/s  gap -8.37  ped factor 1.0
+t= 23.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -18.27  ped factor 1.0
+t= 24.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -28.27  ped factor 1.0
+t= 25.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -38.27  ped factor 1.0
+t= 26.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -48.27  ped factor 1.0
+t= 27.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -58.27  ped factor 1.0
+t= 28.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -68.27  ped factor 1.0
+t= 29.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -78.27  ped factor 1.0
+------------------------------------------------------------------------
+t= 15.00s  pedestrian released to finish crossing (input)
+detector: conflicts 764, justified 764, under-yields 0, encounters resolved 1/1
+vehicle/pedestrian collisions: 0
+PVM ledger: ped_test -> subject YIELD 10.00 -> 0.00 m/s

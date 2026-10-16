@@ -1,0 +1,12 @@
+[route=off] seed=    7 target=intersection_main        outcome=arrived  arrival=26.2    closest=3.9     watchdog=0
+[route=off] seed=    7 target=intersection_north       outcome=arrived  arrival=18.55   closest=7.4     watchdog=0
+[route=off] seed=    7 target=intersection_east        outcome=timeout  arrival=None    closest=135.0   watchdog=2
+[route=off] seed=    7 target=intersection_far_north   outcome=arrived  arrival=31.7    closest=7.7     watchdog=0
+[route=off] seed=    7 target=intersection_far_east    outcome=arrived  arrival=18.05   closest=2.5     watchdog=0
+[route=off] seed=    7 target=intersection_corner_ne   outcome=arrived  arrival=38.17   closest=2.5     watchdog=0
+[route=off] seed=    7 target=intersection_mid_e       outcome=arrived  arrival=38.17   closest=7.0     watchdog=0
+[route=off] seed=    7 target=intersection_mid_n       outcome=arrived  arrival=28.38   closest=3.1     watchdog=0
+[route=off] seed=    7 target=intersection_lansi_a     outcome=arrived  arrival=32.45   closest=1.2     watchdog=0
+[route=off] seed=    7 target=intersection_lansi_b     outcome=arrived  arrival=34.68   closest=1.2     watchdog=0
+[route=off] seed=    7 target=intersection_etela_a     outcome=arrived  arrival=36.13   closest=1.2     watchdog=0
+[route=off] seed=    7 target=intersection_etela_b     outcome=arrived  arrival=21.57   closest=1.2     watchdog=0

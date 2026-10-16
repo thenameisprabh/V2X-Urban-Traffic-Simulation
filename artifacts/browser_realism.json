@@ -1,0 +1,46 @@
+{
+  "passed": 8,
+  "total": 8,
+  "checks": [
+    {
+      "check": "1. Realism demo button is on the page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "2. Demo subjects are in the live simulation",
+      "pass": true,
+      "detail": "['subject_carriageway', 'subject_crossing', 'subject_signal']"
+    },
+    {
+      "check": "3. Carriageway car brakes for the pedestrian, and the link is drawn",
+      "pass": true,
+      "detail": "PEDESTRIAN_IN_CARRIAGEWAY ped ped_carriageway at 7.0 m, factor 0.4669, 1.61 m/s, 359 red pixels"
+    },
+    {
+      "check": "4. Crossing car yields to the pedestrian on the zebra",
+      "pass": true,
+      "detail": "('PVM', 3.25)"
+    },
+    {
+      "check": "5. Signal car is stopped (red light)",
+      "pass": true,
+      "detail": "('SPAT', 0.07)"
+    },
+    {
+      "check": "6. Ambulance shows EMERGENCY_PRIORITY",
+      "pass": true,
+      "detail": "(None, 15.22)"
+    },
+    {
+      "check": "7. Ambulance shows a CAUTION or BLOCKED state with its cause",
+      "pass": true,
+      "detail": "{'ev_EMERGENCY_PRIORITY': (None, 15.22), 'ev_EMERGENCY_CAUTION': ('vehicle', 14.97), 'ev_EMERGENCY_BLOCKED': ('pedestrian', 0.0)}"
+    },
+    {
+      "check": "8. No JS errors",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

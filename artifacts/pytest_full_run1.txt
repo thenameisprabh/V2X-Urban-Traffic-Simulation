@@ -1,0 +1,76 @@
+........................................................................ [ 13%]
+.................................s...................................... [ 27%]
+........................................................................ [ 40%]
+........................................................................ [ 54%]
+...................F.................................................... [ 68%]
+........................................................................ [ 81%]
+........................................................................ [ 95%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+_____ test_live_traffic_yields_to_conflicts_and_hits_no_pedestrian[1234] ______
+
+seed = 1234
+
+    @pytest.mark.parametrize("seed", [1234, 4242])
+    def test_live_traffic_yields_to_conflicts_and_hits_no_pedestrian(seed):
+        """
+        The measured claim, asserted: no moving vehicle comes to a full stop
+        for a pedestrian who is neither in its path nor at the crossing ahead
+        of it, and nobody is hit.
+    
+        Measured on seed 1234 / 40 vehicles / 25 pedestrians / 120 s:
+        102 conflicts, 101 justified yields, 1 under-yield (one tick of
+        detection latency -- the vehicle was fully stopped 16.7 ms later),
+        0 hard over-yields, 0 collisions.
+        """
+        random.seed(seed)
+        with contextlib.redirect_stdout(io.StringIO()):
+            network = RoadNetwork()
+            network.load_from_json(str(MAP_PATH))
+            engine = SimulationEngine(network)
+            engine.spawn_agents({"vehicles": 30, "pedestrians": 20})
+            for _ in range(60 * 60):
+                engine.update(DT)
+    
+        detector = engine.pedestrian_conflict
+        assert engine.collision_count_vehicle_pedestrian == 0
+        # The safety number: nobody was closing on a pedestrian without the
+        # pedestrian rule slowing them.
+>       assert detector.under_yields == 0
+E       assert 1 == 0
+E        +  where 1 = <src.safety.pedestrian_conflict.PedestrianConflictDetector object at 0x000002180C6FEF90>.under_yields
+
+tests\test_pedestrian_conflict.py:457: AssertionError
+============================== warnings summary ===============================
+server.py:179
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:179: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+  C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:280
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:280: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_pedestrian_conflict.py::test_live_traffic_yields_to_conflicts_and_hits_no_pedestrian[1234]
+1 failed, 525 passed, 1 skipped, 4 warnings in 2430.23s (0:40:30)

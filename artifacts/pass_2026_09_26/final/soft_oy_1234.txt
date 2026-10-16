@@ -1,0 +1,235 @@
+{
+ "config": [
+  70,
+  40,
+  300.0,
+  1234,
+  "current"
+ ],
+ "detector_over_yields": 16612,
+ "detector_over_yields_hard": 916,
+ "detector_under_yields": 0,
+ "attributed": {
+  "in_lane": 4017,
+  "hazard/predicted_turn/detector_model_disagrees": 3951,
+  "turning": 3052,
+  "hazard/predicted_turn/detector_model_agrees": 2753,
+  "hazard/no_turn": 1794,
+  "in_lane/hard": 900,
+  "post-processing": 129,
+  "post-processing/hard": 10,
+  "turning/hard": 6
+ },
+ "disagree_examples": [
+  {
+   "t": 4.5,
+   "vehicle": "vehicle_0007",
+   "speed": 13.03,
+   "factor": 0.989,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 35.0,
+    "factor": 0.9889
+   },
+   "dist_to_stop": 27.7
+  },
+  {
+   "t": 4.52,
+   "vehicle": "vehicle_0007",
+   "speed": 13.03,
+   "factor": 0.989,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 35.0,
+    "factor": 0.9889
+   },
+   "dist_to_stop": 27.5
+  },
+  {
+   "t": 4.53,
+   "vehicle": "vehicle_0007",
+   "speed": 13.03,
+   "factor": 0.989,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 35.0,
+    "factor": 0.9889
+   },
+   "dist_to_stop": 27.3
+  },
+  {
+   "t": 4.55,
+   "vehicle": "vehicle_0007",
+   "speed": 12.82,
+   "factor": 0.973,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 34.0,
+    "factor": 0.9728
+   },
+   "dist_to_stop": 27.1
+  },
+  {
+   "t": 4.57,
+   "vehicle": "vehicle_0007",
+   "speed": 12.82,
+   "factor": 0.973,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 34.0,
+    "factor": 0.9728
+   },
+   "dist_to_stop": 26.9
+  },
+  {
+   "t": 4.58,
+   "vehicle": "vehicle_0007",
+   "speed": 12.6,
+   "factor": 0.956,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 33.0,
+    "factor": 0.9564
+   },
+   "dist_to_stop": 26.6
+  },
+  {
+   "t": 4.6,
+   "vehicle": "vehicle_0007",
+   "speed": 12.6,
+   "factor": 0.956,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 33.0,
+    "factor": 0.9564
+   },
+   "dist_to_stop": 26.4
+  },
+  {
+   "t": 4.62,
+   "vehicle": "vehicle_0007",
+   "speed": 12.38,
+   "factor": 0.94,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 32.0,
+    "factor": 0.9398
+   },
+   "dist_to_stop": 26.2
+  },
+  {
+   "t": 4.63,
+   "vehicle": "vehicle_0007",
+   "speed": 12.38,
+   "factor": 0.94,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 32.0,
+    "factor": 0.9398
+   },
+   "dist_to_stop": 26.0
+  },
+  {
+   "t": 4.65,
+   "vehicle": "vehicle_0007",
+   "speed": 12.16,
+   "factor": 0.923,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 31.0,
+    "factor": 0.9229
+   },
+   "dist_to_stop": 25.8
+  },
+  {
+   "t": 4.67,
+   "vehicle": "vehicle_0007",
+   "speed": 12.16,
+   "factor": 0.923,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 31.0,
+    "factor": 0.9229
+   },
+   "dist_to_stop": 25.6
+  },
+  {
+   "t": 4.68,
+   "vehicle": "vehicle_0007",
+   "speed": 11.93,
+   "factor": 0.906,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 30.0,
+    "factor": 0.9057
+   },
+   "dist_to_stop": 25.4
+  },
+  {
+   "t": 4.7,
+   "vehicle": "vehicle_0007",
+   "speed": 11.93,
+   "factor": 0.906,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 30.0,
+    "factor": 0.9057
+   },
+   "dist_to_stop": 25.2
+  },
+  {
+   "t": 4.72,
+   "vehicle": "vehicle_0007",
+   "speed": 11.93,
+   "factor": 0.906,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 30.0,
+    "factor": 0.9057
+   },
+   "dist_to_stop": 25.0
+  },
+  {
+   "t": 4.73,
+   "vehicle": "vehicle_0007",
+   "speed": 11.7,
+   "factor": 0.888,
+   "hazard": {
+    "kind": "PEDESTRIAN_IN_CARRIAGEWAY",
+    "pedestrian_id": "ped_0029",
+    "pedestrian_state": "SIDEWALK",
+    "conflict_distance_m": 29.0,
+    "factor": 0.8882
+   },
+   "dist_to_stop": 24.8
+  }
+ ]
+}

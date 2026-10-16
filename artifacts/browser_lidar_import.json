@@ -1,0 +1,101 @@
+{
+  "passed": 19,
+  "total": 19,
+  "checks": [
+    {
+      "check": "1. Import panel is present",
+      "pass": true,
+      "detail": "REAL LIDAR IMPORT"
+    },
+    {
+      "check": "2. Supported formats are listed to the user",
+      "pass": true,
+      "detail": "Supported: .pcd .ply .xyz .txt .csv .pts \u00b7 refused: .las .laz .e57 .bin"
+    },
+    {
+      "check": "2a. The panel explains what a LiDAR scan is and that the result is a candidate",
+      "pass": true,
+      "detail": "A LiDAR scan is a 3-D point cloud of a street, recorded by a laser scanner. Upload one here and the server reconstructs "
+    },
+    {
+      "check": "2b. The workflow Upload -> Process -> Preview -> Validate -> Apply is shown",
+      "pass": true,
+      "detail": "Upload -> Process -> Preview -> Validate -> Apply"
+    },
+    {
+      "check": "2c. The file drop area names the formats (from /api/lidar/formats)",
+      "pass": true,
+      "detail": "1 \u00b7 Choose a point-cloud file\nSupported: PCD / PLY / XYZ / TXT / CSV / PTS \u2014 click or drop a file"
+    },
+    {
+      "check": "2d. The authoritative map shown matches /api/lidar/status",
+      "pass": true,
+      "detail": "Keskustori \u00b7 16 roads \u00b7 running"
+    },
+    {
+      "check": "2e. Candidate state starts as Not loaded",
+      "pass": true,
+      "detail": "Not loaded"
+    },
+    {
+      "check": "2f. The panel states importing never replaces the running map",
+      "pass": true,
+      "detail": "Importing never replaces the running map. The result is only a candidate. Apply is a separate, confirmed step, and the s"
+    },
+    {
+      "check": "3. Process button enables once a file is chosen",
+      "pass": true,
+      "detail": "Selected sample_scan.pcd (4474.7 KiB) \u2014 now press Process LiDAR"
+    },
+    {
+      "check": "4. Point count is shown",
+      "pass": true,
+      "detail": "109,684"
+    },
+    {
+      "check": "5. Ground points are shown",
+      "pass": true,
+      "detail": "78,243"
+    },
+    {
+      "check": "6. Road network figures are shown",
+      "pass": true,
+      "detail": "segments/junctions 269 / 24"
+    },
+    {
+      "check": "7. Candidate status is shown",
+      "pass": true,
+      "detail": "invalid"
+    },
+    {
+      "check": "7a. Candidate verdict and the reason it cannot drive the simulation are shown",
+      "pass": true,
+      "detail": "Invalid | Why it cannot drive the simulation: A map with no traffic signals, sidewalks or spawn points cannot drive this simulatio"
+    },
+    {
+      "check": "8. Candidate map is previewed before anything is applied",
+      "pass": true,
+      "detail": "1649 non-empty pixels drawn on the preview canvas"
+    },
+    {
+      "check": "9. Preview says plainly it is only a candidate",
+      "pass": true,
+      "detail": "CANDIDATE preview \u2014 the running map is unchanged. Problems: road network is not connected: 16 components. A map with no traffic si"
+    },
+    {
+      "check": "10. Apply is refused, with the reason shown to the user",
+      "pass": true,
+      "detail": "Not applied [structurally_invalid]: The candidate map failed structural validation and will not be applied."
+    },
+    {
+      "check": "11. The running map is unchanged",
+      "pass": true,
+      "detail": "16 roads before and after"
+    },
+    {
+      "check": "12. No JS errors (the 409 from the refusal is expected)",
+      "pass": true,
+      "detail": "1 expected 409 log line(s), 0 faults"
+    }
+  ]
+}

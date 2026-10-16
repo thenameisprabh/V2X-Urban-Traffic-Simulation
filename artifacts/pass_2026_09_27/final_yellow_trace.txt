@@ -1,0 +1,20 @@
+YELLOW behaviour, 70 v / 40 p, 300 s, seed 1234
+
+  C  could stop safely, and stopped        31
+  D  could not stop safely, and continued  22
+     could stop but continued anyway       2
+     could not stop but stopped anyway     4
+     unresolved inside the follow window   58
+
+  red-light violations        0
+  committed yellow crossings  5
+  yellow crossings            28
+  collisions v-v / v-p        0 / 0
+
+  C: vehicle_0030 at intersection_lansi_b NS, 17.11 m out at 3.74 m/s (needs 3.83 m) -> stopped
+
+  C: vehicle_0058 at intersection_etela_b EW, 32.23 m out at 6.27 m/s (needs 9.05 m) -> stopped
+  D: vehicle_0066 at intersection_etelakatu_b NS, 2.25 m out at 6.25 m/s (needs 9.02 m) -> continued through
+  D: vehicle_0015 at intersection_ita_b NS, 6.21 m out at 8.29 m/s (needs 14.76 m) -> continued through
+
+both yellow behaviours observed, no red-light violations: True

@@ -1,0 +1,50 @@
+server started, waiting for it to answer
+{"status":"ok","service":"KESKUSTORI V2X","version":"2.0","timestamp":1790503058.4928074}
+=== 1/5 browser acceptance ===
+exit=1
+  File "C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position 105: character maps to <undefined>
+=== 2/5 LiDAR browser acceptance ===
+exit=0
+  [PASS] 11. The running map is unchanged - 16 roads before and after
+  [PASS] 12. No JS errors (the 409 from the refusal is expected) - 1 expected 409 log line(s), 0 faults
+
+LIDAR IMPORT UI: 19/19 checks passed
+=== 3/5 realism demo, run 1 ===
+exit=0
+  [PASS] 7. Ambulance shows a CAUTION or BLOCKED state with its cause - {'ev_EMERGENCY_PRIORITY': (None, 15.22), 'ev_EMERGENCY_CAUTION': ('vehicle', 13.95), 'ev_EMERGENCY_BLOCKED': ('gate', 0.0)}
+  [PASS] 8. No JS errors
+
+REALISM DEMO UI: 8/8 checks passed
+=== 4/5 realism demo, run 2 ===
+exit=0
+  [PASS] 7. Ambulance shows a CAUTION or BLOCKED state with its cause - {'ev_EMERGENCY_PRIORITY': (None, 15.22), 'ev_EMERGENCY_CAUTION': ('vehicle', 14.97), 'ev_EMERGENCY_BLOCKED': ('pedestrian', 0.0)}
+  [PASS] 8. No JS errors
+
+REALISM DEMO UI: 8/8 checks passed
+=== 5/5 signal behaviour demo ===
+exit=1
+Signal behaviour at intersection_main, 180 s of live server
+
+  [OK ] A_red_queue  intersection_north: 2 vehicles stopped on the NS approach within 45 m while NS is RED (0 still moving)
+  [OK ] B_green_releases  intersection_mid_n: NS GREEN released the queue on that approach, 2 -> 0 stopped in 2.4 s, 5 moving
+  [NOT SEEN] C_yellow_stop
+  [NOT SEEN] D_yellow_commit
+  [OK ] E_red_holds  intersection_north: 2 vehicles on the NS approach still stopped after 5.3 s of continuous RED
+  [OK ] F_pedestrians_cross  3 pedestrians on a crossing
+  [OK ] F_vehicles_yield  1 MOVING vehicles slowed for a pedestrian; e.g. vehicle_0034 at 4.22 m/s, hazard {'kind': 'PEDESTRIAN_CROSSING', 'pedestrian_id': 'ped_0005', 'pedestrian_state': 'CROSSING', 'conflict_distance_m': 9.0, 'factor': 0.4845}
+
+  red-light violations      7
+  committed yellow crossings 1
+  yellow crossings           248
+  valid stops                60
+  green releases             54
+  console errors             0
+
+  frames in artifacts/pass_2026_09_27/shots/signals/
+
+all six behaviours observed with no violations: False
+=== stopping the server ===
+BROWSER ACCEPTANCE COMPLETE

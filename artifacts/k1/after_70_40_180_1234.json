@@ -1,0 +1,19 @@
+{
+ "config": {
+  "vehicles": 70,
+  "pedestrians": 40,
+  "seconds": 180.0,
+  "seed": 1234
+ },
+ "detector_under_yields": 0,
+ "captured": 0,
+ "distinct_pairs": 0,
+ "worst_unyielded_gap_m": null,
+ "collisions_vp": 0,
+ "categories": {},
+ "ped_state": {},
+ "ped_in_road": {},
+ "vtype": {},
+ "f_in_lane_eq1": 0,
+ "records": []
+}

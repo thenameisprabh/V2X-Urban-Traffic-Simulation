@@ -1,0 +1,242 @@
+[
+ {
+  "sim_s": 10.0,
+  "ms_per_tick": 11.49,
+  "vehicles": 50,
+  "below_0.3mps": 0,
+  "mean_mps": 6.78,
+  "not_moved_1m_in_10s": 0
+ },
+ {
+  "sim_s": 20.0,
+  "ms_per_tick": 12.55,
+  "vehicles": 50,
+  "below_0.3mps": 6,
+  "mean_mps": 5.2,
+  "not_moved_1m_in_10s": 0
+ },
+ {
+  "sim_s": 30.0,
+  "ms_per_tick": 14.07,
+  "vehicles": 50,
+  "below_0.3mps": 10,
+  "mean_mps": 3.25,
+  "not_moved_1m_in_10s": 5
+ },
+ {
+  "sim_s": 40.0,
+  "ms_per_tick": 15.07,
+  "vehicles": 50,
+  "below_0.3mps": 13,
+  "mean_mps": 4.24,
+  "not_moved_1m_in_10s": 1
+ },
+ {
+  "sim_s": 50.0,
+  "ms_per_tick": 13.84,
+  "vehicles": 50,
+  "below_0.3mps": 8,
+  "mean_mps": 4.72,
+  "not_moved_1m_in_10s": 4
+ },
+ {
+  "sim_s": 60.0,
+  "ms_per_tick": 13.67,
+  "vehicles": 50,
+  "below_0.3mps": 16,
+  "mean_mps": 5.29,
+  "not_moved_1m_in_10s": 4
+ },
+ {
+  "sim_s": 70.0,
+  "ms_per_tick": 14.02,
+  "vehicles": 50,
+  "below_0.3mps": 7,
+  "mean_mps": 5.36,
+  "not_moved_1m_in_10s": 3
+ },
+ {
+  "sim_s": 80.0,
+  "ms_per_tick": 13.64,
+  "vehicles": 50,
+  "below_0.3mps": 10,
+  "mean_mps": 3.99,
+  "not_moved_1m_in_10s": 3
+ },
+ {
+  "sim_s": 90.0,
+  "ms_per_tick": 14.47,
+  "vehicles": 50,
+  "below_0.3mps": 12,
+  "mean_mps": 4.58,
+  "not_moved_1m_in_10s": 2
+ },
+ {
+  "sim_s": 100.0,
+  "ms_per_tick": 13.95,
+  "vehicles": 50,
+  "below_0.3mps": 8,
+  "mean_mps": 5.24,
+  "not_moved_1m_in_10s": 2
+ },
+ {
+  "sim_s": 110.0,
+  "ms_per_tick": 14.14,
+  "vehicles": 50,
+  "below_0.3mps": 13,
+  "mean_mps": 4.45,
+  "not_moved_1m_in_10s": 6
+ },
+ {
+  "sim_s": 120.0,
+  "ms_per_tick": 13.7,
+  "vehicles": 50,
+  "below_0.3mps": 10,
+  "mean_mps": 4.94,
+  "not_moved_1m_in_10s": 3
+ },
+ {
+  "sim_s": 130.0,
+  "ms_per_tick": 14.6,
+  "vehicles": 50,
+  "below_0.3mps": 7,
+  "mean_mps": 3.88,
+  "not_moved_1m_in_10s": 5
+ },
+ {
+  "sim_s": 140.0,
+  "ms_per_tick": 14.39,
+  "vehicles": 50,
+  "below_0.3mps": 9,
+  "mean_mps": 4.81,
+  "not_moved_1m_in_10s": 2
+ },
+ {
+  "sim_s": 150.0,
+  "ms_per_tick": 13.86,
+  "vehicles": 50,
+  "below_0.3mps": 13,
+  "mean_mps": 4.18,
+  "not_moved_1m_in_10s": 7
+ },
+ {
+  "sim_s": 160.0,
+  "ms_per_tick": 14.26,
+  "vehicles": 50,
+  "below_0.3mps": 4,
+  "mean_mps": 5.44,
+  "not_moved_1m_in_10s": 1
+ },
+ {
+  "sim_s": 170.0,
+  "ms_per_tick": 13.34,
+  "vehicles": 50,
+  "below_0.3mps": 11,
+  "mean_mps": 4.53,
+  "not_moved_1m_in_10s": 4
+ },
+ {
+  "sim_s": 180.0,
+  "ms_per_tick": 13.47,
+  "vehicles": 50,
+  "below_0.3mps": 8,
+  "mean_mps": 5.26,
+  "not_moved_1m_in_10s": 2
+ },
+ {
+  "sim_s": 190.0,
+  "ms_per_tick": 13.71,
+  "vehicles": 50,
+  "below_0.3mps": 14,
+  "mean_mps": 4.24,
+  "not_moved_1m_in_10s": 8
+ },
+ {
+  "sim_s": 200.0,
+  "ms_per_tick": 14.7,
+  "vehicles": 50,
+  "below_0.3mps": 5,
+  "mean_mps": 5.47,
+  "not_moved_1m_in_10s": 0
+ },
+ {
+  "sim_s": 210.0,
+  "ms_per_tick": 14.67,
+  "vehicles": 50,
+  "below_0.3mps": 11,
+  "mean_mps": 5.26,
+  "not_moved_1m_in_10s": 2
+ },
+ {
+  "sim_s": 220.0,
+  "ms_per_tick": 14.11,
+  "vehicles": 50,
+  "below_0.3mps": 6,
+  "mean_mps": 5.56,
+  "not_moved_1m_in_10s": 4
+ },
+ {
+  "sim_s": 230.0,
+  "ms_per_tick": 13.68,
+  "vehicles": 50,
+  "below_0.3mps": 8,
+  "mean_mps": 5.66,
+  "not_moved_1m_in_10s": 1
+ },
+ {
+  "sim_s": 240.0,
+  "ms_per_tick": 13.55,
+  "vehicles": 50,
+  "below_0.3mps": 11,
+  "mean_mps": 4.15,
+  "not_moved_1m_in_10s": 7
+ },
+ {
+  "sim_s": 250.0,
+  "ms_per_tick": 14.14,
+  "vehicles": 50,
+  "below_0.3mps": 6,
+  "mean_mps": 5.35,
+  "not_moved_1m_in_10s": 2
+ },
+ {
+  "sim_s": 260.0,
+  "ms_per_tick": 12.27,
+  "vehicles": 50,
+  "below_0.3mps": 5,
+  "mean_mps": 5.56,
+  "not_moved_1m_in_10s": 1
+ },
+ {
+  "sim_s": 270.0,
+  "ms_per_tick": 13.79,
+  "vehicles": 50,
+  "below_0.3mps": 2,
+  "mean_mps": 5.61,
+  "not_moved_1m_in_10s": 0
+ },
+ {
+  "sim_s": 280.0,
+  "ms_per_tick": 13.75,
+  "vehicles": 50,
+  "below_0.3mps": 9,
+  "mean_mps": 4.87,
+  "not_moved_1m_in_10s": 1
+ },
+ {
+  "sim_s": 290.0,
+  "ms_per_tick": 13.68,
+  "vehicles": 50,
+  "below_0.3mps": 7,
+  "mean_mps": 4.68,
+  "not_moved_1m_in_10s": 2
+ },
+ {
+  "sim_s": 300.0,
+  "ms_per_tick": 13.64,
+  "vehicles": 50,
+  "below_0.3mps": 8,
+  "mean_mps": 5.25,
+  "not_moved_1m_in_10s": 1
+ }
+]

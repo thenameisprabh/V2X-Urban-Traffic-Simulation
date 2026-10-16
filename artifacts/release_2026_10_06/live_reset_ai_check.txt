@@ -1,0 +1,5 @@
+before reset: 26 AI cycles over 12.4 sim-s (vehicles 70)
+reset: {'status': 'ok', 'message': 'Simulation reset'}
+spawn: ok
+after reset:  40 AI cycles over 18.1 sim-s (vehicles 40, sim time 27.1)
+PASS AI decision layer keeps cycling after reset

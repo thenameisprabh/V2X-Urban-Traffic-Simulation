@@ -1,0 +1,910 @@
+{
+ "report": {
+  "window_wall_s": 908.1,
+  "ticks_advanced": 25772,
+  "sim_seconds_advanced": 429.5,
+  "measured_ticks_per_wall_s": 28.4,
+  "server_tick_rate_hz_min_mean_max": [
+   8.9,
+   28.3,
+   44.9
+  ],
+  "vehicles_end": 70,
+  "pedestrians_end": 40,
+  "collisions_vv_new": 0,
+  "collisions_vp_new": 0,
+  "red_light_violations_new": 0,
+  "pedestrian_conflicts_cumulative": {
+   "under_yields": 1,
+   "over_yields": 12340,
+   "over_yields_hard": 354,
+   "justified_yields": 40249,
+   "worst_unyielded_gap_m": 0.154,
+   "distinct_encounters": 197,
+   "resolved_encounters": 196
+  },
+  "v2x_events": {
+   "total_events": 376,
+   "total_responses": 826
+  },
+  "server_error_lines_new": 0,
+  "api_poll_failures": 0
+ },
+ "samples": [
+  {
+   "wall_s": 7.2,
+   "ticks": 654,
+   "tick_rate_hz": 39.1,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 14.4,
+   "ticks": 925,
+   "tick_rate_hz": 36.1,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 21.5,
+   "ticks": 1212,
+   "tick_rate_hz": 38.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 28.7,
+   "ticks": 1503,
+   "tick_rate_hz": 41.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 35.8,
+   "ticks": 1780,
+   "tick_rate_hz": 38.7,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 43.0,
+   "ticks": 2040,
+   "tick_rate_hz": 33.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 50.2,
+   "ticks": 2273,
+   "tick_rate_hz": 31.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 57.4,
+   "ticks": 2510,
+   "tick_rate_hz": 32.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 64.7,
+   "ticks": 2733,
+   "tick_rate_hz": 29.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 71.9,
+   "ticks": 2947,
+   "tick_rate_hz": 30.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 79.1,
+   "ticks": 3149,
+   "tick_rate_hz": 28.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 86.3,
+   "ticks": 3374,
+   "tick_rate_hz": 33.1,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 93.5,
+   "ticks": 3604,
+   "tick_rate_hz": 32.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 100.6,
+   "ticks": 3836,
+   "tick_rate_hz": 32.7,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 107.8,
+   "ticks": 4057,
+   "tick_rate_hz": 30.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 115.0,
+   "ticks": 4285,
+   "tick_rate_hz": 32.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 122.2,
+   "ticks": 4510,
+   "tick_rate_hz": 29.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 129.4,
+   "ticks": 4735,
+   "tick_rate_hz": 31.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 136.6,
+   "ticks": 4961,
+   "tick_rate_hz": 29.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 143.8,
+   "ticks": 5193,
+   "tick_rate_hz": 32.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 150.9,
+   "ticks": 5434,
+   "tick_rate_hz": 35.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 158.1,
+   "ticks": 5685,
+   "tick_rate_hz": 36.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 165.3,
+   "ticks": 5956,
+   "tick_rate_hz": 39.6,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 172.4,
+   "ticks": 6233,
+   "tick_rate_hz": 37.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 179.6,
+   "ticks": 6506,
+   "tick_rate_hz": 35.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 186.8,
+   "ticks": 6770,
+   "tick_rate_hz": 34.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 193.9,
+   "ticks": 7028,
+   "tick_rate_hz": 33.7,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 201.1,
+   "ticks": 7252,
+   "tick_rate_hz": 28.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 208.3,
+   "ticks": 7466,
+   "tick_rate_hz": 29.1,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 215.5,
+   "ticks": 7664,
+   "tick_rate_hz": 31.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 222.8,
+   "ticks": 7874,
+   "tick_rate_hz": 27.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 230.0,
+   "ticks": 8068,
+   "tick_rate_hz": 25.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 237.2,
+   "ticks": 8269,
+   "tick_rate_hz": 32.1,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 244.4,
+   "ticks": 8508,
+   "tick_rate_hz": 33.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 251.6,
+   "ticks": 8744,
+   "tick_rate_hz": 32.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 258.9,
+   "ticks": 8959,
+   "tick_rate_hz": 28.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 266.1,
+   "ticks": 9185,
+   "tick_rate_hz": 34.1,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 273.2,
+   "ticks": 9417,
+   "tick_rate_hz": 34.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 280.4,
+   "ticks": 9665,
+   "tick_rate_hz": 32.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 287.6,
+   "ticks": 9922,
+   "tick_rate_hz": 37.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 294.8,
+   "ticks": 10190,
+   "tick_rate_hz": 36.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 301.9,
+   "ticks": 10442,
+   "tick_rate_hz": 34.7,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 309.1,
+   "ticks": 10701,
+   "tick_rate_hz": 35.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 316.3,
+   "ticks": 10947,
+   "tick_rate_hz": 34.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 323.5,
+   "ticks": 11178,
+   "tick_rate_hz": 32.1,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 330.7,
+   "ticks": 11402,
+   "tick_rate_hz": 31.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 337.9,
+   "ticks": 11625,
+   "tick_rate_hz": 30.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 345.1,
+   "ticks": 11834,
+   "tick_rate_hz": 26.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 352.4,
+   "ticks": 12040,
+   "tick_rate_hz": 27.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 359.6,
+   "ticks": 12242,
+   "tick_rate_hz": 28.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 366.8,
+   "ticks": 12449,
+   "tick_rate_hz": 28.1,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 374.0,
+   "ticks": 12674,
+   "tick_rate_hz": 32.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 381.2,
+   "ticks": 12897,
+   "tick_rate_hz": 28.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 388.4,
+   "ticks": 13105,
+   "tick_rate_hz": 29.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 395.7,
+   "ticks": 13309,
+   "tick_rate_hz": 28.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 402.9,
+   "ticks": 13518,
+   "tick_rate_hz": 29.1,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 410.1,
+   "ticks": 13742,
+   "tick_rate_hz": 27.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 417.3,
+   "ticks": 13974,
+   "tick_rate_hz": 35.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 424.4,
+   "ticks": 14220,
+   "tick_rate_hz": 35.6,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 431.6,
+   "ticks": 14457,
+   "tick_rate_hz": 30.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 438.9,
+   "ticks": 14673,
+   "tick_rate_hz": 30.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 446.0,
+   "ticks": 14906,
+   "tick_rate_hz": 33.6,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 453.3,
+   "ticks": 15116,
+   "tick_rate_hz": 22.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 460.5,
+   "ticks": 15332,
+   "tick_rate_hz": 31.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 467.7,
+   "ticks": 15580,
+   "tick_rate_hz": 35.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 474.9,
+   "ticks": 15816,
+   "tick_rate_hz": 31.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 482.1,
+   "ticks": 16039,
+   "tick_rate_hz": 31.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 489.3,
+   "ticks": 16270,
+   "tick_rate_hz": 32.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 496.5,
+   "ticks": 16502,
+   "tick_rate_hz": 31.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 503.7,
+   "ticks": 16724,
+   "tick_rate_hz": 30.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 510.9,
+   "ticks": 16944,
+   "tick_rate_hz": 29.7,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 518.1,
+   "ticks": 17162,
+   "tick_rate_hz": 31.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 525.3,
+   "ticks": 17384,
+   "tick_rate_hz": 30.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 532.5,
+   "ticks": 17618,
+   "tick_rate_hz": 33.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 539.7,
+   "ticks": 17850,
+   "tick_rate_hz": 32.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 547.0,
+   "ticks": 18066,
+   "tick_rate_hz": 27.6,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 554.2,
+   "ticks": 18261,
+   "tick_rate_hz": 29.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 561.4,
+   "ticks": 18483,
+   "tick_rate_hz": 32.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 568.6,
+   "ticks": 18731,
+   "tick_rate_hz": 30.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 575.8,
+   "ticks": 19022,
+   "tick_rate_hz": 44.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 582.9,
+   "ticks": 19322,
+   "tick_rate_hz": 40.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 590.1,
+   "ticks": 19601,
+   "tick_rate_hz": 40.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 597.2,
+   "ticks": 19884,
+   "tick_rate_hz": 38.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 604.4,
+   "ticks": 20125,
+   "tick_rate_hz": 31.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 611.7,
+   "ticks": 20388,
+   "tick_rate_hz": 37.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 619.0,
+   "ticks": 20618,
+   "tick_rate_hz": 30.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 626.2,
+   "ticks": 20837,
+   "tick_rate_hz": 22.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 633.5,
+   "ticks": 21016,
+   "tick_rate_hz": 25.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 640.6,
+   "ticks": 21261,
+   "tick_rate_hz": 36.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 647.8,
+   "ticks": 21490,
+   "tick_rate_hz": 32.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 655.0,
+   "ticks": 21682,
+   "tick_rate_hz": 30.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 662.3,
+   "ticks": 21856,
+   "tick_rate_hz": 30.0,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 669.5,
+   "ticks": 22033,
+   "tick_rate_hz": 29.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 676.7,
+   "ticks": 22218,
+   "tick_rate_hz": 27.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 684.0,
+   "ticks": 22395,
+   "tick_rate_hz": 25.6,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 691.2,
+   "ticks": 22594,
+   "tick_rate_hz": 26.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 698.5,
+   "ticks": 22772,
+   "tick_rate_hz": 18.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 705.8,
+   "ticks": 22912,
+   "tick_rate_hz": 18.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 713.1,
+   "ticks": 23083,
+   "tick_rate_hz": 25.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 720.4,
+   "ticks": 23251,
+   "tick_rate_hz": 15.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 727.7,
+   "ticks": 23408,
+   "tick_rate_hz": 22.7,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 735.1,
+   "ticks": 23556,
+   "tick_rate_hz": 15.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 742.5,
+   "ticks": 23669,
+   "tick_rate_hz": 14.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 750.0,
+   "ticks": 23752,
+   "tick_rate_hz": 9.6,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 757.7,
+   "ticks": 23852,
+   "tick_rate_hz": 8.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 765.2,
+   "ticks": 23965,
+   "tick_rate_hz": 14.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 772.6,
+   "ticks": 24083,
+   "tick_rate_hz": 15.6,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 780.0,
+   "ticks": 24196,
+   "tick_rate_hz": 15.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 787.3,
+   "ticks": 24332,
+   "tick_rate_hz": 20.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 794.8,
+   "ticks": 24454,
+   "tick_rate_hz": 13.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 802.2,
+   "ticks": 24558,
+   "tick_rate_hz": 14.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 809.4,
+   "ticks": 24685,
+   "tick_rate_hz": 20.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 816.8,
+   "ticks": 24813,
+   "tick_rate_hz": 19.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 824.3,
+   "ticks": 24948,
+   "tick_rate_hz": 15.1,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 831.7,
+   "ticks": 25053,
+   "tick_rate_hz": 14.4,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 839.1,
+   "ticks": 25157,
+   "tick_rate_hz": 14.7,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 846.5,
+   "ticks": 25266,
+   "tick_rate_hz": 15.5,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 853.9,
+   "ticks": 25390,
+   "tick_rate_hz": 17.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 861.3,
+   "ticks": 25476,
+   "tick_rate_hz": 11.2,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 868.7,
+   "ticks": 25570,
+   "tick_rate_hz": 12.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 876.1,
+   "ticks": 25681,
+   "tick_rate_hz": 14.9,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 883.6,
+   "ticks": 25789,
+   "tick_rate_hz": 15.8,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 891.0,
+   "ticks": 25892,
+   "tick_rate_hz": 14.3,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 898.4,
+   "ticks": 26007,
+   "tick_rate_hz": 13.7,
+   "vehicles": 70,
+   "collisions": 0
+  },
+  {
+   "wall_s": 905.7,
+   "ticks": 26112,
+   "tick_rate_hz": 16.0,
+   "vehicles": 70,
+   "collisions": 0
+  }
+ ]
+}

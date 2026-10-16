@@ -1,0 +1,44 @@
+EMERGENCY TRACE  (seed 1234, 40 vehicles, 25 pedestrians, Ambulance EV-01 dispatched to intersection_main)
+------------------------------------------------------------------------
+t+  0.02s  RESPONDING  dist  252.9 m  speed  7.58 m/s  yielding 0  ETA est 33.4
+t+  2.02s  RESPONDING  dist  234.5 m  speed 10.26 m/s  yielding 0  ETA est 22.8
+t+  4.02s  RESPONDING  dist  212.9 m  speed 11.18 m/s  yielding 0  ETA est 19.0
+t+  6.02s  RESPONDING  dist  190.2 m  speed 11.50 m/s  yielding 1  ETA est 16.5
+t+  8.02s  RESPONDING  dist  167.1 m  speed 11.52 m/s  yielding 3  ETA est 14.5
+t+ 10.02s  RESPONDING  dist  144.3 m  speed 11.31 m/s  yielding 4  ETA est 12.8
+t+ 12.02s  RESPONDING  dist  121.7 m  speed 11.27 m/s  yielding 4  ETA est 10.8
+t+ 14.02s  RESPONDING  dist   99.9 m  speed 10.30 m/s  yielding 4  ETA est 9.7
+t+ 16.02s  RESPONDING  dist   81.4 m  speed  8.07 m/s  yielding 4  ETA est 10.1
+t+ 18.02s  RESPONDING  dist   67.8 m  speed  5.57 m/s  yielding 4  ETA est 12.2
+t+ 20.02s  RESPONDING  dist   58.9 m  speed  3.49 m/s  yielding 4  ETA est 16.9
+t+ 22.02s  RESPONDING  dist   53.5 m  speed  2.03 m/s  yielding 4  ETA est 26.3
+t+ 24.02s  RESPONDING  dist   50.4 m  speed  1.12 m/s  yielding 4  ETA est 44.9
+t+ 26.02s  RESPONDING  dist   48.8 m  speed  0.59 m/s  yielding 4  ETA est 82.4
+t+ 28.02s  RESPONDING  dist   47.9 m  speed  0.30 m/s  yielding 4  ETA est None
+t+ 30.02s  RESPONDING  dist   47.5 m  speed  0.15 m/s  yielding 5  ETA est None
+t+ 32.02s  RESPONDING  dist   47.3 m  speed  0.08 m/s  yielding 5  ETA est None
+t+ 34.02s  RESPONDING  dist   46.9 m  speed  0.50 m/s  yielding 5  ETA est None
+t+ 36.02s  RESPONDING  dist   44.6 m  speed  1.69 m/s  yielding 6  ETA est 26.3
+t+ 38.02s  RESPONDING  dist   40.9 m  speed  2.19 m/s  yielding 7  ETA est 18.7
+t+ 40.02s  RESPONDING  dist   34.3 m  speed  4.78 m/s  yielding 7  ETA est 7.2
+t+ 42.02s  AT_SCENE    dist   20.7 m  speed  8.93 m/s  yielding 8  ETA est None
+t+ 44.02s  AT_SCENE    dist   17.9 m  speed  0.00 m/s  yielding 8  ETA est None
+t+ 46.02s  AT_SCENE    dist   17.9 m  speed  0.00 m/s  yielding 8  ETA est None
+t+ 48.02s  AT_SCENE    dist   17.9 m  speed  0.00 m/s  yielding 8  ETA est None
+t+ 50.02s  AT_SCENE    dist   14.2 m  speed  4.42 m/s  yielding 8  ETA est None
+t+ 52.02s  AT_SCENE    dist   13.5 m  speed  4.06 m/s  yielding 8  ETA est None
+t+ 54.02s  AT_SCENE    dist   26.7 m  speed  9.26 m/s  yielding 6  ETA est None
+t+ 56.02s  AT_SCENE    dist   50.4 m  speed 13.90 m/s  yielding 6  ETA est None
+t+ 58.02s  AT_SCENE    dist   78.1 m  speed 13.90 m/s  yielding 6  ETA est None
+t+ 60.02s  AT_SCENE    dist  105.9 m  speed 13.90 m/s  yielding 5  ETA est None
+------------------------------------------------------------------------
+t+  0.02s  mission RESPONDING
+t+ 17.18s  preemption intersection_main: TRANSITION
+t+ 31.12s  preemption intersection_main: ACTIVE
+t+ 41.50s  mission AT_SCENE
+t+ 46.35s  preemption intersection_main: RECOVERY
+t+ 61.75s  mission CLEARED, vehicle removed
+EVA ledger: 1 episode(s), 14 vehicle responses, 14 with a measured slowdown
+  e.g. vehicle_0005 at 51.6 m: 4.27 -> 0.00 m/s
+preemption episodes 1, withdrawals 4, emergency gate releases 115
+safety: VV 0  VP 0  red violations 0  emergency exceptions 0

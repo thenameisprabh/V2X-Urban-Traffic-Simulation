@@ -8,3 +8,14 @@ scratch_*
 server_*.log
 server_log.txt
 .scrpath
+
+# Local secrets (API keys) -- never commit
+.env
+.env.*
+!.env.example
+
+# LiDAR upload store written at runtime by POST /api/lidar/upload (not source data)
+data/lidar/uploads/
+
+# Pre-edit backup copies made before each development pass (local only)
+attic/pre_*/

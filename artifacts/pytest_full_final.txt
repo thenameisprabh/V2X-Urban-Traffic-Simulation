@@ -1,0 +1,113 @@
+........................................................................ [ 13%]
+.................................s.......................F..F........... [ 26%]
+........................................................................ [ 40%]
+........................................................................ [ 53%]
+........................................................................ [ 67%]
+........................................................................ [ 80%]
+...........................F............................................ [ 93%]
+.................................                                        [100%]
+================================== FAILURES ===================================
+________________ test_no_permanent_stall_at_any_density[25-25] ________________
+
+vehicles = 25, pedestrians = 25
+
+    @pytest.mark.soak
+    @pytest.mark.parametrize("vehicles,pedestrians", [
+        (10, 0), (25, 0), (25, 25), (40, 25), (50, 25),
+    ])
+    def test_no_permanent_stall_at_any_density(vehicles, pedestrians):
+        """
+        The headline property, at every density the scenario presets use.
+    
+        Real congestion is allowed — a jam is a legitimate traffic state and a
+        vehicle in one may wait a long time. A vehicle that is STILL waiting
+        after every blocker has had time to clear is not congestion.
+        """
+        engine = build(vehicles, pedestrians)
+        worst = run(engine, 180)
+        offenders = {vid: round(s, 1) for vid, s in worst.items()
+                     if s > MAX_TOLERABLE_STALL_S}
+>       assert not offenders, (
+            f"{len(offenders)} vehicle(s) stalled beyond {MAX_TOLERABLE_STALL_S}s "
+            f"at {vehicles}v/{pedestrians}p: {offenders}")
+E       AssertionError: 1 vehicle(s) stalled beyond 75.0s at 25v/25p: {'vehicle_0001': 149.1}
+E       assert not {'vehicle_0001': 149.1}
+
+tests\test_intersection_progression.py:240: AssertionError
+---------------------------- Captured stdout call -----------------------------
+   \u2705 Loaded 16 roads\n   \u2705 Loaded 32 lanes\n   \u2705 Loaded 18 intersections\n   \u2705 Loaded 23 spawn points\n\U0001f6a6 IntersectionManager initialized with 18 intersections\n\U0001f3ae SimulationEngine initialized\n   \U0001f4cd Road Network: 16 roads, 32 lanes\n   \U0001f6a6 Intersections: 18\n   \U0001f4cd Spawn Points: 23
+__________ test_progression_did_not_buy_flow_with_collisions[25-25] ___________
+
+vehicles = 25, pedestrians = 25
+
+    @pytest.mark.soak
+    @pytest.mark.parametrize("vehicles,pedestrians", [(25, 25), (40, 25)])
+    def test_progression_did_not_buy_flow_with_collisions(vehicles, pedestrians):
+        engine = build(vehicles, pedestrians)
+        run(engine, 150)
+        safety = engine.get_metrics()["safety"]
+>       assert safety["collisions"] == 0, (
+            f"{safety['collisions']} footprint collisions at {vehicles}v/"
+            f"{pedestrians}p — deadlock resolution must not drive vehicles "
+            "into each other")
+E       AssertionError: 1 footprint collisions at 25v/25p — deadlock resolution must not drive vehicles into each other
+E       assert 1 == 0
+
+tests\test_intersection_progression.py:255: AssertionError
+---------------------------- Captured stdout call -----------------------------
+   \u2705 Loaded 16 roads\n   \u2705 Loaded 32 lanes\n   \u2705 Loaded 18 intersections\n   \u2705 Loaded 23 spawn points\n\U0001f6a6 IntersectionManager initialized with 18 intersections\n\U0001f3ae SimulationEngine initialized\n   \U0001f4cd Road Network: 16 roads, 32 lanes\n   \U0001f6a6 Intersections: 18\n   \U0001f4cd Spawn Points: 23
+__________________ test_no_collisions_at_any_density[25-25] ___________________
+
+vehicles = 25, pedestrians = 25
+
+    @pytest.mark.parametrize("vehicles,pedestrians", [
+        (12, 12), (25, 25), (40, 25),
+    ])
+    def test_no_collisions_at_any_density(vehicles, pedestrians):
+        engine, _samples = run(vehicles, pedestrians, seconds=120)
+        safety = engine.get_metrics()["safety"]
+>       assert safety["collisions"] == 0, (
+            f"{safety['collisions']} real footprint collisions at {vehicles} "
+            f"vehicles / {pedestrians} pedestrians "
+            f"(min separation {safety['min_separation_m']} m)")
+E       AssertionError: 1 real footprint collisions at 25 vehicles / 25 pedestrians (min separation 0.0 m)
+E       assert 1 == 0
+
+tests\test_traffic_flow.py:81: AssertionError
+---------------------------- Captured stdout call -----------------------------
+   \u2705 Loaded 16 roads\n   \u2705 Loaded 32 lanes\n   \u2705 Loaded 18 intersections\n   \u2705 Loaded 23 spawn points\n\U0001f6a6 IntersectionManager initialized with 18 intersections\n\U0001f3ae SimulationEngine initialized\n   \U0001f4cd Road Network: 16 roads, 32 lanes\n   \U0001f6a6 Intersections: 18\n   \U0001f4cd Spawn Points: 23
+============================== warnings summary ===============================
+server.py:179
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:179: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+  C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:280
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:280: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_intersection_progression.py::test_no_permanent_stall_at_any_density[25-25]
+FAILED tests/test_intersection_progression.py::test_progression_did_not_buy_flow_with_collisions[25-25]
+FAILED tests/test_traffic_flow.py::test_no_collisions_at_any_density[25-25]
+3 failed, 533 passed, 1 skipped, 4 warnings in 5198.55s (1:26:38)

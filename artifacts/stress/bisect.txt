@@ -1,0 +1,4 @@
+{"variant": "current", "ms_per_tick": 46.75, "longest_stall_s": 94.0, "stalled_over_60s_at_end": 4, "vv": 0, "vp": 0, "near": 39, "minsep": 0.19}
+{"variant": "old_arcs", "ms_per_tick": 30.33, "longest_stall_s": 31.3, "stalled_over_60s_at_end": 0, "vv": 0, "vp": 0, "near": 15, "minsep": 0.21}
+{"variant": "old_yellow", "ms_per_tick": 29.55, "longest_stall_s": 37.8, "stalled_over_60s_at_end": 0, "vv": 0, "vp": 0, "near": 23, "minsep": 0.2}
+{"variant": "no_detector", "ms_per_tick": 36.32, "longest_stall_s": 94.0, "stalled_over_60s_at_end": 4, "vv": 0, "vp": 0, "near": 39, "minsep": 0.19}

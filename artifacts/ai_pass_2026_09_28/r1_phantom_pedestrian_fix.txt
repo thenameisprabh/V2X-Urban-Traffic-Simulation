@@ -1,0 +1,30 @@
+R1 (pedestrian caution) false positives: vehicle fragments classified as pedestrians.
+
+Found on the live server, 2026-09-28: decision AI-00020 slowed vehicle_0004
+4.79 -> 1.29 m/s (YIELD_TO_PEDESTRIAN) for a predicted conflict at 0.97 m /
+0 s with LiDAR track trk_rsu_keskustori_10, while the ACTION_RESULT measured
+the nearest real pedestrian at 20.42 m throughout the advisory.
+
+Cause (measured, artifacts/ai_pass_2026_09_28/phase2a_perception_6seeds.json):
+the partial-view detector classifies fragments of vehicles as PEDESTRIAN
+44-89 times per minute per seed at the Keskustori RSU (confusion
+'vehicle->PEDESTRIAN'); a fragment sits on its own vehicle, so R1 predicts a
+conflict at ~0 m and brakes the car for itself.
+
+Fix (src/ai/context_builder.py, FRAGMENT_MARGIN_M): a LiDAR-only pedestrian
+track inside the footprint (+0.3 m) of a vehicle whose position, heading and
+type are known (BSM/EVA or its own track) is physically impossible -- two
+bodies cannot overlap -- and is suppressed. Every suppression is listed in
+the context (perception_notes.suppressed_vehicle_fragments). PVM senders are
+never suppressed.
+
+Measurement: seeds 7 and 1234, 70 v / 40 p, 120 s each, AI stack with the
+deterministic fallback, ground-truth check = ACTION_RESULT's closest real
+pedestrian during the advisory.
+
+  filter OFF   R1 actions applied 33   phantom (no pedestrian within 10 m) 32
+  filter ON    R1 actions applied  1   phantom                             0
+               (71 fragment suppressions sampled at the 0.5 s decision cadence)
+
+Limitations of this measurement: the AI ledger keeps the last 300 decision
+records, so early records of a 120 s run may be evicted in both conditions.

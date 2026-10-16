@@ -1,0 +1,72 @@
+=== yellow behaviour, full tick resolution ===
+exit=0
+     could stop but continued anyway       2
+     could not stop but stopped anyway     4
+     unresolved inside the follow window   58
+
+  red-light violations        0
+  committed yellow crossings  5
+  yellow crossings            28
+  collisions v-v / v-p        0 / 0
+
+  C: vehicle_0030 at intersection_lansi_b NS, 17.11 m out at 3.74 m/s (needs 3.83 m) -> stopped
+
+  C: vehicle_0058 at intersection_etela_b EW, 32.23 m out at 6.27 m/s (needs 9.05 m) -> stopped
+  D: vehicle_0066 at intersection_etelakatu_b NS, 2.25 m out at 6.25 m/s (needs 9.02 m) -> continued through
+  D: vehicle_0015 at intersection_ita_b NS, 6.21 m out at 8.29 m/s (needs 14.76 m) -> continued through
+
+both yellow behaviours observed, no red-light violations: True
+=== turning-pedestrian scenarios ===
+exit=0
+case               yield?  expect  minfac  gap m   turned  crossed   resumed  vp  uy 
+-------------------------------------------------------------------------------------
+across_turn        YES     YES     0.000   7.75    True    1/1       11.98    0   0  
+multiple           YES     YES     0.000   7.75    True    3/3       11.98    0   0  
+perpendicular      YES     YES     0.037   3.995   True    1/1       11.98    0   0  
+already_crossing   no      either  1.000   6.991   True    1/1       11.98    0   0  
+late_entry         no      either  1.000   1.877   True    1/1       5.07     0   0  
+parallel_behind    no      no      1.000   147.2   True    1/1       11.98    0   0  
+straight_ahead_far no      no      1.000   266.057 True    1/1       11.98    0   0  
+
+all cases behaved as specified: True
+=== stress 70/40/180 ===
+exit=0
+    "seconds": 180,
+    "seed": 1234,
+    "pedestrian_detector": true
+  },
+  "ms_per_tick": 39.25,
+  "sustainable_hz": 25.5,
+  "vehicles_at_end": 70,
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "red_violations": 0,
+  "stop_line_guard_holds": 0,
+  "near_misses": 12,
+  "min_separation_m": 0.44,
+  "longest_continuous_stall_s": 37.3,
+  "longest_stall_vehicle": "vehicle_0023",
+  "vehicles_stalled_over_60s_at_end": [],
+  "pedestrian_under_yields": 0
+}
+=== stress 120/60/180 ===
+exit=0
+    "seconds": 180,
+    "seed": 1234,
+    "pedestrian_detector": true
+  },
+  "ms_per_tick": 81.23,
+  "sustainable_hz": 12.3,
+  "vehicles_at_end": 120,
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "red_violations": 0,
+  "stop_line_guard_holds": 0,
+  "near_misses": 16,
+  "min_separation_m": 0.2,
+  "longest_continuous_stall_s": 28.5,
+  "longest_stall_vehicle": "vehicle_0107",
+  "vehicles_stalled_over_60s_at_end": [],
+  "pedestrian_under_yields": 0
+}
+HEADLESS-1 COMPLETE

@@ -1,0 +1,22 @@
+  [PASS] 1. Import panel is present - REAL LIDAR IMPORT
+  [PASS] 2. Supported formats are listed to the user - Supported: .pcd .ply .xyz .txt .csv .pts · refused: .las .laz .e57 .bin
+  [PASS] 2a. The panel explains what a LiDAR scan is and that the result is a candidate - A LiDAR scan is a 3-D point cloud of a street, recorded by a laser scanner. Upload one here and the server reconstructs 
+  [PASS] 2b. The workflow Upload -> Process -> Preview -> Validate -> Apply is shown - Upload -> Process -> Preview -> Validate -> Apply
+  [PASS] 2c. The file drop area names the formats (from /api/lidar/formats) - 1 · Choose a point-cloud file
+Supported: PCD / PLY / XYZ / TXT / CSV / PTS — click or drop a file
+  [PASS] 2d. The authoritative map shown matches /api/lidar/status - Keskustori · 16 roads · running
+  [PASS] 2e. Candidate state starts as Not loaded - Not loaded
+  [PASS] 2f. The panel states importing never replaces the running map - Importing never replaces the running map. The result is only a candidate. Apply is a separate, confirmed step, and the s
+  [PASS] 3. Process button enables once a file is chosen - Selected sample_scan.pcd (4474.7 KiB) — now press Process LiDAR
+  [PASS] 4. Point count is shown - 109,684
+  [PASS] 5. Ground points are shown - 78,243
+  [PASS] 6. Road network figures are shown - segments/junctions 269 / 24
+  [PASS] 7. Candidate status is shown - invalid
+  [PASS] 7a. Candidate verdict and the reason it cannot drive the simulation are shown - Invalid | Why it cannot drive the simulation: A map with no traffic signals, sidewalks or spawn points cannot drive this simulatio
+  [PASS] 8. Candidate map is previewed before anything is applied - 1649 non-empty pixels drawn on the preview canvas
+  [PASS] 9. Preview says plainly it is only a candidate - CANDIDATE preview — the running map is unchanged. Problems: road network is not connected: 16 components. A map with no traffic si
+  [PASS] 10. Apply is refused, with the reason shown to the user - Not applied [structurally_invalid]: The candidate map failed structural validation and will not be applied.
+  [PASS] 11. The running map is unchanged - 16 roads before and after
+  [PASS] 12. No JS errors (the 409 from the refusal is expected) - 1 expected 409 log line(s), 0 faults
+
+LIDAR IMPORT UI: 19/19 checks passed

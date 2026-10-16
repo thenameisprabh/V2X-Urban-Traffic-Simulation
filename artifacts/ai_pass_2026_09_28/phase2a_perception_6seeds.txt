@@ -1,0 +1,19 @@
+seed 7 rsu_keskustori: frames 600 pts 20305.6 scan 13.553ms detect 28.8ms | recall>=1/5/10 0.9479/0.9967/0.9971 class_recall>=10 0.9927 precision 1.0 class_prec 0.9779 splits 97 merges 8 pos_err 0.247/1.546 unseen 0.0139
+seed 7 vehicle_mount: frames 294 pts 21121.1 scan 12.654ms detect 34.133ms | recall>=1/5/10 0.9117/1.0/1.0 class_recall>=10 0.9942 precision 0.9934 class_prec 0.9326 splits 32 merges 0 pos_err 0.5/1.839 unseen 0.0179
+seed 7: engine 29.871 ms/tick, perception 12.061 ms/tick amortised (11.266 excluding evaluation); stage totals {'snapshot': 228.8, 'scan': 11851.9, 'detect': 27315.2, 'evaluate': 2863.5}
+seed 1234 rsu_keskustori: frames 600 pts 20303.6 scan 14.094ms detect 29.609ms | recall>=1/5/10 0.9461/0.987/0.9863 class_recall>=10 0.9834 precision 1.0 class_prec 0.978 splits 82 merges 0 pos_err 0.266/1.673 unseen 0.0346
+seed 1234 vehicle_mount: frames 324 pts 21060.7 scan 13.71ms detect 33.656ms | recall>=1/5/10 0.875/0.9871/0.9857 class_recall>=10 0.957 precision 0.9956 class_prec 0.9314 splits 19 merges 25 pos_err 0.267/1.614 unseen 0.0235
+seed 1234: engine 34.505 ms/tick, perception 12.858 ms/tick amortised (11.998 excluding evaluation); stage totals {'snapshot': 252.9, 'scan': 12898.6, 'detect': 28670.2, 'evaluate': 3094.4}
+seed 2024 rsu_keskustori: frames 600 pts 20301.2 scan 13.596ms detect 26.671ms | recall>=1/5/10 0.9876/1.0/1.0 class_recall>=10 0.9979 precision 1.0 class_prec 0.9791 splits 69 merges 0 pos_err 0.298/1.774 unseen 0.0282
+seed 2024 vehicle_mount: frames 303 pts 21579.3 scan 13.827ms detect 40.292ms | recall>=1/5/10 0.9483/1.0/1.0 class_recall>=10 0.9947 precision 0.9869 class_prec 0.9346 splits 19 merges 0 pos_err 1.329/1.73 unseen 0.0102
+seed 2024: engine 33.038 ms/tick, perception 12.532 ms/tick amortised (11.693 excluding evaluation); stage totals {'snapshot': 246.8, 'scan': 12346.9, 'detect': 28211.1, 'evaluate': 3019.9}
+seed 42 rsu_keskustori: frames 600 pts 20302.6 scan 13.528ms detect 27.621ms | recall>=1/5/10 0.9402/1.0/1.0 class_recall>=10 0.9967 precision 1.0 class_prec 0.9772 splits 82 merges 0 pos_err 0.263/1.788 unseen 0.0143
+seed 42 vehicle_mount: frames 322 pts 21160.2 scan 13.176ms detect 32.931ms | recall>=1/5/10 0.8631/0.9984/1.0 class_recall>=10 0.9825 precision 0.98 class_prec 0.9227 splits 23 merges 0 pos_err 0.301/1.907 unseen 0.0149
+seed 42: engine 33.953 ms/tick, perception 12.253 ms/tick amortised (11.416 excluding evaluation); stage totals {'snapshot': 238.9, 'scan': 12359.6, 'detect': 27176.3, 'evaluate': 3014.1}
+seed 99 rsu_keskustori: frames 600 pts 20304.3 scan 13.82ms detect 28.635ms | recall>=1/5/10 0.9465/0.9975/0.9974 class_recall>=10 0.992 precision 1.0 class_prec 0.9757 splits 90 merges 9 pos_err 0.256/1.588 unseen 0.0169
+seed 99 vehicle_mount: frames 361 pts 21128.4 scan 13.003ms detect 33.538ms | recall>=1/5/10 0.9141/0.988/0.9878 class_recall>=10 0.9744 precision 0.9954 class_prec 0.9203 splits 42 merges 9 pos_err 0.48/2.093 unseen 0.0036
+seed 99: engine 32.784 ms/tick, perception 13.092 ms/tick amortised (12.211 excluding evaluation); stage totals {'snapshot': 240.5, 'scan': 12986.2, 'detect': 29288.5, 'evaluate': 3172.0}
+seed 5 rsu_keskustori: frames 600 pts 20300.8 scan 14.167ms detect 29.952ms | recall>=1/5/10 0.9521/0.9878/0.9877 class_recall>=10 0.978 precision 1.0 class_prec 0.982 splits 76 merges 36 pos_err 0.24/1.418 unseen 0.0591
+seed 5 vehicle_mount: frames 395 pts 21037.8 scan 13.396ms detect 31.978ms | recall>=1/5/10 0.8934/0.9719/0.972 class_recall>=10 0.9515 precision 0.9952 class_prec 0.9583 splits 35 merges 38 pos_err 0.249/1.477 unseen 0.0115
+seed 5: engine 30.619 ms/tick, perception 13.742 ms/tick amortised (12.818 excluding evaluation); stage totals {'snapshot': 246.3, 'scan': 13791.6, 'detect': 30602.6, 'evaluate': 3323.5}
+wrote artifacts/ai_pass_2026_09_28/phase2a_perception_6seeds.json

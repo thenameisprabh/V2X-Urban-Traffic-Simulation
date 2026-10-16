@@ -1,0 +1,184 @@
+{
+  "live": [
+    {
+      "seed": 1234,
+      "signal_compliance": {
+        "red_light_violations": 0,
+        "committed_yellow_crossings": 1,
+        "yellow_crossings": 5,
+        "green_crossings": 113,
+        "stop_line_crossings": 119,
+        "valid_stops": 46,
+        "green_releases": 44,
+        "emergency_exceptions": 0
+      },
+      "stop_line_guard_holds": 0,
+      "pedestrian_conflicts": {
+        "conflicts_detected": 2577,
+        "distinct_encounters": 14,
+        "resolved_encounters": 14,
+        "active_encounters": 0,
+        "justified_yields": 1947,
+        "over_yields": 819,
+        "over_yields_hard": 25,
+        "anticipatory_yields": 4609,
+        "held_yields": 2393,
+        "covered_by_other_hold": 630,
+        "not_yet_reacting": 0,
+        "under_yields": 0,
+        "clear_vehicle_ticks": 277602,
+        "observed_ticks": 7200,
+        "yield_precision": 0.7039,
+        "worst_unyielded_gap_m": null
+      },
+      "collisions_vv": 0,
+      "collisions_vp": 0,
+      "near_misses": 8,
+      "min_separation_m": 0.53,
+      "avg_speed_mps": 5.89,
+      "lane_changes": 112,
+      "rendered_jumps_over_4m": 0,
+      "max_stall_s": 3.2
+    },
+    {
+      "seed": 4242,
+      "signal_compliance": {
+        "red_light_violations": 0,
+        "committed_yellow_crossings": 1,
+        "yellow_crossings": 6,
+        "green_crossings": 113,
+        "stop_line_crossings": 120,
+        "valid_stops": 43,
+        "green_releases": 39,
+        "emergency_exceptions": 0
+      },
+      "stop_line_guard_holds": 0,
+      "pedestrian_conflicts": {
+        "conflicts_detected": 4526,
+        "distinct_encounters": 24,
+        "resolved_encounters": 24,
+        "active_encounters": 0,
+        "justified_yields": 3688,
+        "over_yields": 1905,
+        "over_yields_hard": 250,
+        "anticipatory_yields": 5651,
+        "held_yields": 3440,
+        "covered_by_other_hold": 810,
+        "not_yet_reacting": 5,
+        "under_yields": 23,
+        "clear_vehicle_ticks": 272478,
+        "observed_ticks": 7200,
+        "yield_precision": 0.6594,
+        "worst_unyielded_gap_m": -0.3
+      },
+      "collisions_vv": 0,
+      "collisions_vp": 0,
+      "near_misses": 2,
+      "min_separation_m": 0.67,
+      "avg_speed_mps": 5.86,
+      "lane_changes": 118,
+      "rendered_jumps_over_4m": 0,
+      "max_stall_s": 7.5
+    }
+  ],
+  "emergency_current": {
+    "1234": {
+      "arrived_s": 41.5,
+      "cleared_s": 61.7,
+      "max_ev_stall_s": 6.0,
+      "VV": 0,
+      "VP": 0,
+      "red_violations": 0,
+      "min_sep_m": 0.63
+    },
+    "4242": {
+      "arrived_s": 27.0,
+      "cleared_s": 38.1,
+      "max_ev_stall_s": 0.0,
+      "VV": 0,
+      "VP": 0,
+      "red_violations": 0,
+      "min_sep_m": 0.2
+    },
+    "777": {
+      "arrived_s": 36.5,
+      "cleared_s": 48.4,
+      "max_ev_stall_s": 0.0,
+      "VV": 0,
+      "VP": 0,
+      "red_violations": 0,
+      "min_sep_m": 0.8
+    },
+    "2026": {
+      "arrived_s": 23.3,
+      "cleared_s": 35.6,
+      "max_ev_stall_s": 0.0,
+      "VV": 0,
+      "VP": 0,
+      "red_violations": 0,
+      "min_sep_m": 1.9
+    }
+  },
+  "perf_current": {
+    "ms_per_tick_70v40p": 14.178,
+    "ms_per_tick_120v60p": 37.084,
+    "stress_120v60p_120s": {
+      "vehicle_vehicle_collisions": 0,
+      "vehicle_pedestrian_collisions": 0,
+      "signal_violations": 0,
+      "near_misses": 20,
+      "min_separation_m": 0.3
+    },
+    "stress_max_stall_s": 34.5
+  },
+  "emergency_pre_session": {
+    "1234": {
+      "arrived_s": 36.7,
+      "cleared_s": 50.7,
+      "max_ev_stall_s": 0.1,
+      "VV": 0,
+      "VP": 0,
+      "red_violations": 0,
+      "min_sep_m": 0.71
+    },
+    "4242": {
+      "arrived_s": 28.3,
+      "cleared_s": 38.0,
+      "max_ev_stall_s": 2.1,
+      "VV": 0,
+      "VP": 0,
+      "red_violations": 0,
+      "min_sep_m": 0.71
+    },
+    "777": {
+      "arrived_s": 36.2,
+      "cleared_s": 48.3,
+      "max_ev_stall_s": 0.0,
+      "VV": 0,
+      "VP": 0,
+      "red_violations": 0,
+      "min_sep_m": 2.6
+    },
+    "2026": {
+      "arrived_s": 23.1,
+      "cleared_s": 35.2,
+      "max_ev_stall_s": 0.0,
+      "VV": 0,
+      "VP": 0,
+      "red_violations": 0,
+      "min_sep_m": 1.9
+    }
+  },
+  "perf_pre_session": {
+    "ms_per_tick_70v40p": 13.213,
+    "ms_per_tick_120v60p": 25.899,
+    "stress_120v60p_120s": {
+      "vehicle_vehicle_collisions": 0,
+      "vehicle_pedestrian_collisions": 0,
+      "signal_violations": 0,
+      "near_misses": 8,
+      "min_separation_m": 0.31
+    },
+    "stress_max_stall_s": 11.4
+  }
+}

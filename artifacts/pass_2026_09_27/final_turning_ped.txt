@@ -1,0 +1,11 @@
+case               yield?  expect  minfac  gap m   turned  crossed   resumed  vp  uy 
+-------------------------------------------------------------------------------------
+across_turn        YES     YES     0.000   7.75    True    1/1       11.98    0   0  
+multiple           YES     YES     0.000   7.75    True    3/3       11.98    0   0  
+perpendicular      YES     YES     0.037   3.995   True    1/1       11.98    0   0  
+already_crossing   no      either  1.000   6.991   True    1/1       11.98    0   0  
+late_entry         no      either  1.000   1.877   True    1/1       5.07     0   0  
+parallel_behind    no      no      1.000   147.2   True    1/1       11.98    0   0  
+straight_ahead_far no      no      1.000   266.057 True    1/1       11.98    0   0  
+
+all cases behaved as specified: True

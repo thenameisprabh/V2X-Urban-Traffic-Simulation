@@ -1,0 +1,22 @@
+{
+  "config": {
+    "vehicles": 70,
+    "pedestrians": 40,
+    "seconds": 180,
+    "seed": 1234,
+    "pedestrian_detector": true
+  },
+  "ms_per_tick": 39.52,
+  "sustainable_hz": 25.3,
+  "vehicles_at_end": 70,
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "red_violations": 0,
+  "stop_line_guard_holds": 0,
+  "near_misses": 16,
+  "min_separation_m": 0.21,
+  "longest_continuous_stall_s": 21.9,
+  "longest_stall_vehicle": "vehicle_0050",
+  "vehicles_stalled_over_60s_at_end": [],
+  "pedestrian_under_yields": 0
+}

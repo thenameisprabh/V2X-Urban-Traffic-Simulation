@@ -1,0 +1,84 @@
+{
+  "condition": "fallback",
+  "seed": 1234,
+  "vehicles": 70,
+  "pedestrians": 40,
+  "seconds": 300.0,
+  "ms_per_tick": 33.5,
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_misses": 15,
+  "min_separation_m": 0.2,
+  "red_light_violations": 0,
+  "under_yields": 0,
+  "over_yields": 8515,
+  "over_yields_hard": 60,
+  "over_yields_soft": 8455,
+  "observation_errors": 0,
+  "mean_speed_mps": 4.485,
+  "stopped_vehicle_seconds": 4763.5,
+  "junction_transitions": 203,
+  "longest_stall_s": 31.8,
+  "min_moving_vehicle_to_pedestrian_centre_m": 1.87,
+  "braking": {
+    "ticks_braking": 517920,
+    "hard_ticks_gt3": 10329,
+    "severe_ticks_gt6": 3534,
+    "decel_p50": 0.174,
+    "decel_p95": 1.789,
+    "decel_p99": 4.663,
+    "decel_max": 780.318
+  },
+  "emergency": {
+    "dispatch_to_arrival_s": 18.27,
+    "arrived": true,
+    "outcome": "arrived",
+    "mission_state": "CLEARED",
+    "stops_unnecessary": 0,
+    "stops_necessary": 0,
+    "max_stall_s": 0.0,
+    "arrival_to_clear_s": 14.2
+  },
+  "ai": {
+    "mode": "fallback",
+    "counts": {
+      "context_ms_total": 1270,
+      "cycles": 685,
+      "decisions_fallback": 685,
+      "event_triggered_cycles": 5,
+      "fallback_decisions": 685,
+      "items_accepted": 309,
+      "items_modified": 1,
+      "items_rejected": 0,
+      "items_stale": 0,
+      "route_decisions": 19,
+      "route_max_planned_queue": 0
+    },
+    "latency_ms": {
+      "last": null,
+      "p50": null,
+      "p95": null,
+      "n": 0
+    },
+    "tokens": {},
+    "executor": {
+      "speed_applied": 3,
+      "speed_never_binding": 0,
+      "priority_applied": 0,
+      "route_taken": 0,
+      "route_not_taken": 0
+    },
+    "ledger_events": {
+      "AI_PERCEPTION": 685,
+      "AI_PREDICTION": 685,
+      "AI_DECISION": 685,
+      "SAFETY_VALIDATION": 685,
+      "ACTION_APPLIED": 3,
+      "ACTION_RESULT": 3
+    },
+    "stack_errors": 0,
+    "stack_last_error": null,
+    "perception_sweeps": 3325
+  },
+  "variant": "no_priority"
+}

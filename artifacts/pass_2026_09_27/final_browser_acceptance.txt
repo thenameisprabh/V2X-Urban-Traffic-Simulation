@@ -1,0 +1,40 @@
+
+--- 1-3: load, city, vehicles at default camera ---
+  [PASS] 1. Application loads cleanly — title='V2X Simulation — Mission Control' console_errors=0
+  [PASS] 2. City is immediately visible — 154 distinct tones over 23828 sampled pixels of the map area; 85% of it is drawn content rather than flat background
+  [FAIL] 3. Vehicles visible without extreme zoom — 2 vehicles + 4 pedestrians in the 340 m default frame; a 4.5 m car draws 21 px long
+
+--- 4: traffic moves ---
+  [PASS] 4. Traffic moves — 69 vehicles moved >1 m in 4 s; network average 5.35 m/s
+
+--- 5-7: signals cycle, red stops a vehicle, green releases it ---
+    worst-case cycles: main 91 s, longest 91 s -> observing 106 sim-s
+  [PASS] 5. Traffic light changes — observed 106 sim-s (>= worst-case cycle 91 s + margin); 32/36 signal groups changed state, every one of the 32 groups with an approach did; 31 groups seen through a complete green-to-green cycle
+  [PASS] 6. Red stops traffic — vehicle_0019 at intersection_main (signal_main_EW): t+2.1s approaching on RED [RED, 13.61 m/s, 67.8 m to stop line] -> t+11.1s stopped at RED [RED, 0.28 m/s, 14.8 m to stop line] -> t+13.1s still stopped at RED [RED, 0.1 m/s, 14.5 m to stop line]
+  [PASS] 7. Green releases traffic — vehicle_0019 at intersection_main (signal_main_EW): t+2.1s approaching on RED [RED, 13.61 m/s, 67.8 m to stop line] -> t+11.1s stopped at RED [RED, 0.28 m/s, 14.8 m to stop line] -> t+13.1s still stopped at RED [RED, 0.1 m/s, 14.5 m to stop line] -> t+17.5s group turned GREEN [GREEN, 0.32 m/s, 14.2 m to stop line] -> t+19.6s accelerated and proceeded [GREEN, 3.93 m/s, 10.6 m to stop line]
+
+--- 8-11: pedestrian approaches, waits, crosses; vehicle yields ---
+  [PASS] 8. Pedestrian approaches a crosswalk — 32 of 58 tracked pedestrians reached a crossing
+  [PASS] 9. Pedestrian waits at the kerb — ped_0000 observed WAITING in 1 polls
+  [PASS] 10. Pedestrian visibly crosses the road — ped_0048 completed a crossing, 6.5 m of travel across the street
+  [PASS] 11. Vehicle yields to a pedestrian — vehicle_0004 yielding (reason PVM) at 19.3 m from the nearest pedestrian, now 0.0 m/s
+
+--- 12-20: prompt -> scenario -> ambulance -> EVA -> yield -> recovery ---
+  [PASS] 12. Prompt works (typed and submitted in the UI) — HTTP 200; panel rendered 3 action line(s): ['✓ Set traffic to 70 vehicles (heavy density) and 40 pedestrians']
+  [PASS] 13. Structured ScenarioRequest created — source=fallback provider=none -> {"scenario_type": "emergency_response", "traffic_density": "heavy", "vehicle_count": 70, "pedestrian_count": 40, "emergency_vehicle": true, "emergency_type": "a
+  [PASS] 14. Scenario executes — Set traffic to 70 vehicles (heavy density) and 40 pedestrians; Ambulance EV-01 dispatched to Keskustori Square; EVA broadcast active — nearby vehicles will yield
+  [PASS] 15. Ambulance appears — Ambulance EV-01 = vehicle_0070 on lane_main_ns_2; in /api/state: type=emergency at (202, 436) 15.04 m/s
+  [PASS] 16. EVA is broadcast — v2x_000164 from Ambulance EV-01, peak 18 in range
+  [PASS] 17. Nearby vehicles yield — vehicle_0002 0.72->0.52 m/s; vehicle_0006 6.25->2.19 m/s; vehicle_0007 8.18->7.92 m/s; vehicle_0010 0.0->0.0 m/s
+  [PASS] 18. V2X panel shows sender / receiver / action — 4/4 cards carry sender + receiver + before/after speed: [{"type": "SPAT", "sender": "Signal intersection_north", "sub": "Signal Priority", "responders": ["\u2192 veh 0006 39.0 m SLOW 6.25 \u2192 4.80 m/s"]}, {"type": "PVM", "sender": "Pedestrian ped_0107", "sub": "Pedestrian Presence", "responders": ["\u2192 veh 0047 17.0 m YIELD 7.24 \u2192 2.56 m/s"]}]
+  [PASS] 19. Ambulance reaches its target and the mission completes — Ambulance EV-01 CLEARED/arrived: dispatched t=190.48 s, arrived t=209.98 s, cleared t=219.6 s, closest 3.9 m, longest stretch with no route progress 0.07 s, watchdog trips 0, pre-empted ['intersection_main']
+  [PASS] 20. Traffic recovers — peak 11 vehicles yielding to EVA -> 0 after the mission; network speed 4.31 at dispatch -> 4.72 m/s after
+
+--- 21-22: safety and console ---
+  [PASS] 21. No collisions — vehicle/vehicle=0 vehicle/pedestrian=0 near_misses=21 min_sep=0.44 m
+  [PASS] 22. No JS errors — 0 console errors
+
+================================================================
+BROWSER ACCEPTANCE: 21/22 checks passed
+  FAILED: 3. Vehicles visible without extreme zoom — 2 vehicles + 4 pedestrians in the 340 m default frame; a 4.5 m car draws 21 px long
+written: artifacts/browser_acceptance.json

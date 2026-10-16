@@ -1,0 +1,81 @@
+round 0 before            17.97 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+round 0 before_nodet      15.13 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+round 0 after             24.73 ms/tick {'mean_speed_end': 4.197, 'under_yields': 0}
+round 0 after_nodet       20.99 ms/tick {'mean_speed_end': 4.197, 'under_yields': 0}
+round 0 after_rule_off    15.77 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+round 0 after_shadow      16.86 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+round 1 before            18.82 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+round 1 before_nodet      14.97 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+round 1 after             25.11 ms/tick {'mean_speed_end': 4.197, 'under_yields': 0}
+round 1 after_nodet       19.98 ms/tick {'mean_speed_end': 4.197, 'under_yields': 0}
+round 1 after_rule_off    17.10 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+round 1 after_shadow      22.05 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+round 2 before            12.65 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+round 2 before_nodet      10.00 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+round 2 after             16.38 ms/tick {'mean_speed_end': 4.197, 'under_yields': 0}
+round 2 after_nodet       13.88 ms/tick {'mean_speed_end': 4.197, 'under_yields': 0}
+round 2 after_rule_off    12.88 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+round 2 after_shadow      16.58 ms/tick {'mean_speed_end': 3.453, 'under_yields': 0}
+
+wrapper overhead 0.181 us/call (subtracted)
+component                                  before ms  after ms    delta  calls b  calls a us/call b us/call a
+K1 rule (inclusive)                            0.000     3.761    3.761      0.0     70.0      None     53.73
+K1 > path conflict (inclusive)                 0.000     3.688    3.688      0.0     70.0      None     52.68
+detector observe (inclusive)                   3.100     3.073   -0.027      1.0      1.0   3100.48   3072.59
+detector > closest conflict                    2.365     2.328   -0.037     72.1     72.3     32.81     32.19
+pose resolution (called everywhere)            1.508     1.536    0.028   3236.3   3206.4      0.47      0.48
+crossing gate                                  1.410     1.402   -0.008     70.0     70.0     20.14     20.02
+pedestrian movement                            1.315     1.304   -0.011      1.0      1.0   1315.01   1304.24
+ped: in-lane rule                              1.186     1.195    0.009     70.0     70.0     16.95     17.08
+cross traffic                                  1.152     1.149   -0.003     70.0     70.0     16.46     16.41
+collision metrics                              1.000     1.025    0.025      1.0      1.0    999.58   1025.49
+junction occupancy                             0.977     0.993    0.016      1.0      1.0    977.02    993.21
+V2X: ICA                                       0.817     0.818    0.001      1.0      1.0    816.98    818.49
+intersection gate                              0.664     0.696    0.032     70.0     70.0      9.49      9.94
+K1 > vehicle path projection (D)               0.000     0.646    0.646      0.0     37.2      None     17.36
+K1 > pedestrian route projection (E)           0.000     0.485    0.485      0.0     52.7      None       9.2
+signal factor                                  0.297     0.318    0.021     70.3     70.3      4.22      4.52
+V2X: response ledger                           0.229     0.241    0.012     70.0     70.0      3.27      3.44
+signal compliance (before)                     0.183     0.185    0.002      1.0      1.0    182.98    185.07
+turn commit (inclusive)                        0.147     0.157    0.010     70.0     70.0       2.1      2.25
+turn clearance                                 0.114     0.125    0.011     61.3     63.0      1.86      1.98
+V2X: range query                               0.120     0.116   -0.004     17.2     16.7      6.98      6.94
+turn commit > arc sweep                        0.107     0.116    0.009      0.0      0.0   7146.22   7192.66
+ped: crosswalk rule                            0.105     0.110    0.005     70.0     70.0       1.5      1.57
+following                                      0.072     0.075    0.003     70.0     70.0      1.02      1.07
+turn self clearance                            0.062     0.065    0.003      2.6      2.8     23.49     23.16
+detector > path projector build                0.066     0.065   -0.001     70.0     70.0      0.94      0.93
+ped: turning rule                              0.041     0.045    0.004      2.6      2.8     15.49     16.14
+signal controller                              0.038     0.040    0.002      1.0      1.0     38.49     39.93
+stop-line guard                                0.024     0.025    0.001     70.0     70.0      0.34      0.35
+leader index                                   0.024     0.024    0.000      1.0      1.0     23.54     23.68
+signal compliance (after)                      0.023     0.023    0.000      1.0      1.0     23.44     23.39
+deadlock arbitration                           0.017     0.018    0.001      1.0      1.0     17.11     17.56
+crossing escape                                0.012     0.014    0.002     70.0     70.0      0.17       0.2
+ped: yield recovery                            0.007     0.010    0.003     70.0     70.0       0.1      0.15
+emergency observer                             0.000     0.003    0.003      0.0      1.0      None      3.37
+progress diagnostics                           0.002     0.002    0.000      1.0      1.0      2.07      2.16
+population                                     0.000     0.001    0.001      1.0      1.0      0.47      0.63
+emergency missions                             0.001     0.000   -0.001      1.0      1.0      0.52      0.46
+V2X: EVA yield grading                         0.000     0.000    0.000      0.0      0.0      None      None
+emergency ped factor                           0.000     0.000    0.000      0.0      0.0      None      None
+before instrumented total 14.349 ms/tick; get_state 1.157 ms
+after instrumented total 18.333 ms/tick; get_state 1.113 ms
+
+A/B: {
+ "median_ms": {
+  "before": 17.973,
+  "before_nodet": 14.97,
+  "after": 24.728,
+  "after_nodet": 19.982,
+  "after_rule_off": 15.771,
+  "after_shadow": 16.857
+ },
+ "total_increase_ms": 6.755,
+ "new_code_outside_rule_ms": -2.202,
+ "rule_compute_ms": 1.086,
+ "behaviour_traffic_ms": 7.871,
+ "detector_before_ms": 3.003,
+ "detector_after_ms": 4.746
+}
+meta: {"before": {"mean_speed_end": 3.453, "under_yields": 0}, "before_nodet": {"mean_speed_end": 3.453, "under_yields": 0}, "after": {"mean_speed_end": 4.197, "under_yields": 0}, "after_nodet": {"mean_speed_end": 4.197, "under_yields": 0}, "after_rule_off": {"mean_speed_end": 3.453, "under_yields": 0}, "after_shadow": {"mean_speed_end": 3.453, "under_yields": 0}}

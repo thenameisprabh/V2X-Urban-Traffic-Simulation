@@ -285,14 +285,24 @@ def test_signal_compliance_detector_can_report_a_violation():
     assert detector.violations[-1].intersection_id == intersection_id
 
 
-def test_messages_per_second_increases_with_more_polling():
-    """messages_per_second must actually respond to how often get_state()
-    (the real message-generation choke point) is called -- not be a
-    static/fake number."""
+def test_messages_per_second_is_independent_of_polling():
+    """messages_per_second measures what the SIMULATION transmitted.
+
+    Replaced 2026-09-28. The previous test,
+    test_messages_per_second_increases_with_more_polling, required the
+    rate to RISE when get_state() was called more often -- because
+    get_state() used to be where messages were created, so the reported
+    message rate depended on how often a browser polled. The AI pass moved
+    message generation into the simulation tick (src/v2x_bus.py), as the
+    brief required ("rendering must NOT be what creates them"), which makes
+    that assertion false by design. The old test is kept in
+    attic/pre_ai_2026_09_28/tests/test_metrics.py.orig.
+
+    Same scenario as before; the assertion is now the invariant that
+    replaced it: polling every tick or never gives the same, non-zero rate.
+    """
     engine = make_engine()
     place_vehicle(engine, "veh_a", "lane_main_ns_1", 60.0, 20.0)
-
-    # Advance a little simulation time with only a single get_state() call.
     for _ in range(30):
         engine.update(DT)
     engine.get_state()
@@ -305,7 +315,8 @@ def test_messages_per_second_increases_with_more_polling():
         engine2.get_state()  # polled every tick this time
     rate_heavy = engine2.get_metrics()["v2x"]["messages_per_second"]
 
-    assert rate_heavy > rate_light
+    assert rate_light > 0
+    assert rate_heavy == rate_light
 
 
 def test_pdr_between_zero_and_one_when_messages_exist():

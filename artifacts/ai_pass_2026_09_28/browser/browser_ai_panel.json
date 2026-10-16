@@ -1,0 +1,56 @@
+[
+  {
+    "check": 1,
+    "name": "page loads without console errors",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "check": 2,
+    "name": "mode pill matches /api/ai/status",
+    "pass": true,
+    "detail": "pill=FALLBACK server=fallback"
+  },
+  {
+    "check": 3,
+    "name": "fallback note is honest",
+    "pass": true,
+    "detail": "Deterministic rules \u2014 no AI model is running; no provider credential is configured."
+  },
+  {
+    "check": 4,
+    "name": "sensor rows match /api/perception",
+    "pass": true,
+    "detail": "rows=1 frames=1"
+  },
+  {
+    "check": 5,
+    "name": "LiDAR modes toggle and persist",
+    "pass": true,
+    "detail": "[True, True, True, True]"
+  },
+  {
+    "check": 6,
+    "name": "overlay layer registered",
+    "pass": true,
+    "detail": ""
+  },
+  {
+    "check": 7,
+    "name": "object chain points -> prediction",
+    "pass": true,
+    "detail": "Points | 21 returns (simulated LiDAR) | Detection | VEHICLE \u00b7 2.6 \u00d7 1.9 m, 2.7 m high \u00b7 score 0.88 | Track | trk_rsu_keskustori_123 \u00b7 6.5 m/s \u00b7 age 1.6 s \u00b7 \u00b10.59 m \u00b7 lane_main_ew_2, 44 m to stop line | Prediction"
+  },
+  {
+    "check": 8,
+    "name": "current decision chain renders the ledger",
+    "pass": true,
+    "detail": "AI-00450 \u00b7 ego:vehicle_0070 \u00b7 fallback rules \u00b7 t=180.0 s | Perception | 2 objects (LiDAR+V2X 0, LiDAR 0, V2X 2) | Prediction | vehicle_0067 / vehicle_0070: closest, p=0.23 | Decision | 0 speed \u00b7 0 priority \u00b7 0 route \u2014 FA"
+  },
+  {
+    "check": 9,
+    "name": "ai_advisory markers come from the engine",
+    "pass": true,
+    "detail": "0 vehicles under an advisory now"
+  }
+]

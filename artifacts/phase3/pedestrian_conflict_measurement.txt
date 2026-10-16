@@ -1,0 +1,90 @@
+PEDESTRIAN CONFLICT PROTECTION -- independent measurement
+=========================================================
+Detector: src/safety/pedestrian_conflict.py. Read-only; nothing in the
+simulation consumes its output, so attaching it cannot change what it
+measures.
+
+THE QUESTION. A zero vehicle/pedestrian collision count is consistent with
+yielding correctly AND with stopping for everything in sight. The brief
+asks for the distinction: only vehicles whose predicted path conflicts with
+a pedestrian should yield. A collision count cannot answer that.
+
+RESULTS, three configurations, clear weather, 60 Hz:
+
+                        1234/30v/20p/60s  4242/30v/20p/60s  1234/40v/25p/120s
+  conflicts detected               1,066             1,168              3,052
+  justified yields                   803             1,168              2,422
+  UNDER-YIELDS                         0                 0                  0
+  not yet reacting                    88                 0                  0
+  covered by other hold              175                 0                630
+  over-yields                         20                 0                 80
+    of which a FULL STOP               0                 0                  0
+  vehicle/pedestrian collisions        0                 0                  0
+  minimum separation (m)            0.63              3.09               0.63
+
+THE TWO HEADLINES.
+  under_yields = 0        No vehicle was ever closing on a pedestrian it
+                          could no longer stop short of without the
+                          pedestrian rule slowing it.
+  over_yields_hard = 0    No moving vehicle ever came to a full stop for a
+                          pedestrian who was neither in its predicted path
+                          nor at the crossing ahead of it.
+
+So this platform does not "stop every vehicle whenever any pedestrian
+exists", and that is now a measurement rather than a claim.
+
+THREE CORRECTIONS MADE TO THE DETECTOR, each forced by a traced case. They
+are recorded because each one was initially wrong in a way that would have
+produced a confident, false number.
+
+1. PROJECT THE UNYIELDED TRAJECTORY.
+   A vehicle that yields successfully removes its own conflict: slowed to
+   2 m/s it no longer reaches the crossing inside the horizon, so a
+   detector projecting its CURRENT speed sees nothing to yield to and
+   files every successful yield as waste. Measured: a vehicle 10 m from a
+   crossing with a pedestrian on it, correctly braking, scored 0 conflicts;
+   live traffic scored 49.7% of conflicts yielded to. Projecting the free
+   speed asks the question the yield decision itself asks.
+
+2. A SECOND PROJECTION AT THE ACTUAL SPEED, for failures only.
+   With the free-speed projection alone, a 120 s run reported 630
+   "under-yields" and zero collisions. Nearly all were vehicles stopped at
+   a RED LIGHT short of a crossing someone was using: pedestrian factor
+   1.0, because the pedestrian rule was not what was holding them, and at
+   free speed they would indeed have reached the pedestrian. They were not
+   going anywhere. Those are now `covered_by_other_hold`.
+
+3. A FAILURE REQUIRES THAT STOPPING IS NO LONGER POSSIBLE.
+   The detector's 3.0 s horizon reaches 30 m at 10 m/s; the engine's yield
+   rule engages at 25 m (PED_VEHICLE_SLOW_DISTANCE_M). Everything in that
+   band is a vehicle seen by the detector and not yet reached by the rule.
+   Measured: vehicle_0012, 32.90 m from a crossing pedestrian at 10.0 m/s,
+   pedestrian factor 1.000 -- which the engine then slowed from 25 m and
+   stopped well clear. 31 such "failures" in a run whose minimum observed
+   separation was 3.09 m. An under-yield now requires that the vehicle's
+   own stopping distance exceeds the distance to the conflict, using the
+   engine's own `_stopping_distance_m`, so behaviour and detector share one
+   definition of "too late". Those are now `not_yet_reacting`.
+
+TWO CLASSIFICATIONS THAT KEEP THE OVER-YIELD FIGURE HONEST.
+  ANTICIPATORY. A pedestrian at a kerb is stationary, so a straight
+    projection has them staying there and sees no conflict. Easing off for
+    them is correct. Classified by the crosswalk conflict ZONE (25 m,
+    matching the engine's own slow distance).
+  HELD. A stationary vehicle can never be projected into a conflict,
+    because neither party closes. Traced: tick 2074, vehicle_0009 at
+    0.0 m/s with a SIDEWALK-state pedestrian 3.70 m away standing in its
+    lane corridor; tick 2074, vehicle_0004 at 0.0 m/s, pedestrian 9.45 m,
+    CROSSING. A stopped vehicle staying stopped adds no delay.
+
+ENCOUNTER RESOLUTION. 17 distinct encounters in the 120 s run, 17 resolved.
+Yielding terminates; it does not deadlock.
+
+LIMITATION. The conflict test is a geometric projection over 3.0 s
+(straight-line vehicle, constant-velocity pedestrian), not a behavioural
+prediction. A pedestrian who reverses inside the horizon produces a
+prediction that did not come true. `over_yields` is a measurement to
+interpret, never an error count.
+
+PERFORMANCE. 77 Hz naive -> 188 Hz with a broad-phase range filter, same
+run, byte-identical detection counts.

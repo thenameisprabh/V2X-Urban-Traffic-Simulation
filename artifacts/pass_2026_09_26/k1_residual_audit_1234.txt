@@ -1,0 +1,75 @@
+{"seed": 1234, "stop_s": 536.0, "detector_under_yields": 1, "captured": 1, "vp_collisions": 0}
+{
+ "tick": 32043,
+ "t": 534.05,
+ "vehicle": "vehicle_0011",
+ "lane": "lane_torikatu_1",
+ "pos_t": 0.02644,
+ "speed_mps": 9.365,
+ "committed_this_tick": true,
+ "last_transition_tick": 32043,
+ "applied_pf": 1.0,
+ "ped": "ped_0140",
+ "ped_state": "CROSSING",
+ "ped_crosswalk": "crosswalk_mid_e_ew",
+ "ped_xy": [
+  479.86,
+  338.34
+ ],
+ "vehicle_xy": [
+  472.5,
+  353.0
+ ],
+ "body_gap_m": 13.672,
+ "det_pred_gap_m": 0.016,
+ "det_ttc_s": 0.8999999999999999,
+ "det_free_conflict": null,
+ "det_distance_available_m": 8.429,
+ "det_stop_dist_physical_m": 11.055,
+ "stop_dist_components": {
+  "reaction_m": 3.746,
+  "braking_6mps2_m": 7.309
+ },
+ "arc": {
+  "start_t": 0.02644,
+  "end_t": 0.09065,
+  "span_lane_m": 8.5,
+  "geometric_len_m": 17.433,
+  "pose_speed_ratio": 2.051,
+  "pose_speed_mps": 19.207,
+  "intersection": "intersection_mid_e",
+  "world_path_to_conflict_m": 17.282
+ },
+ "rules_post_commit": {
+  "crosswalk": 0.0,
+  "in_lane": 1.0,
+  "turning": 1.0,
+  "hazard_conflict_m": 6.0,
+  "hazard_ped": "ped_0140",
+  "hazard_factor": 0.4413
+ },
+ "_ped_id": "ped_0140"
+}
+ history (last 20 ticks before):
+    {"tick": 32031, "lane": "lane_hallitus_1", "pos_t": 0.43797, "dist_to_stop_m": 1.74, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+    {"tick": 32032, "lane": "lane_hallitus_1", "pos_t": 0.43825, "dist_to_stop_m": 1.58, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+    {"tick": 32033, "lane": "lane_hallitus_1", "pos_t": 0.43853, "dist_to_stop_m": 1.42, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+    {"tick": 32034, "lane": "lane_hallitus_1", "pos_t": 0.43881, "dist_to_stop_m": 1.27, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+    {"tick": 32035, "lane": "lane_hallitus_1", "pos_t": 0.43909, "dist_to_stop_m": 1.11, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+    {"tick": 32036, "lane": "lane_hallitus_1", "pos_t": 0.43937, "dist_to_stop_m": 0.96, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+    {"tick": 32037, "lane": "lane_hallitus_1", "pos_t": 0.43964, "dist_to_stop_m": 0.8, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+    {"tick": 32038, "lane": "lane_hallitus_1", "pos_t": 0.43992, "dist_to_stop_m": 0.64, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+    {"tick": 32039, "lane": "lane_hallitus_1", "pos_t": 0.4402, "dist_to_stop_m": 0.49, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+    {"tick": 32040, "lane": "lane_hallitus_1", "pos_t": 0.44048, "dist_to_stop_m": 0.33, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+    {"tick": 32041, "lane": "lane_hallitus_1", "pos_t": 0.44076, "dist_to_stop_m": 0.17, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+    {"tick": 32042, "lane": "lane_hallitus_1", "pos_t": 0.44104, "dist_to_stop_m": 0.02, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "predicted_outgoing": "lane_torikatu_1"}
+ after:
+    {"tick": 32043, "speed": 9.365, "applied_pf": 1.0, "hazard": null, "body_gap_m": 13.672}
+    {"tick": 32044, "speed": 0.0, "applied_pf": 0.0, "hazard": {"kind": "PEDESTRIAN_CROSSING", "pedestrian_id": "ped_0140", "pedestrian_state": "CROSSING", "conflict_distance_m": 6.0, "factor": 0.4413}, "body_gap_m": 13.657}
+    {"tick": 32045, "speed": 0.0, "applied_pf": 0.0, "hazard": {"kind": "PEDESTRIAN_CROSSING", "pedestrian_id": "ped_0140", "pedestrian_state": "CROSSING", "conflict_distance_m": 5.0, "factor": 0.3777}, "body_gap_m": 13.642}
+    {"tick": 32046, "speed": 0.0, "applied_pf": 0.0, "hazard": {"kind": "PEDESTRIAN_CROSSING", "pedestrian_id": "ped_0140", "pedestrian_state": "CROSSING", "conflict_distance_m": 5.0, "factor": 0.3777}, "body_gap_m": 13.628}
+    {"tick": 32047, "speed": 0.0, "applied_pf": 0.0, "hazard": {"kind": "PEDESTRIAN_CROSSING", "pedestrian_id": "ped_0140", "pedestrian_state": "CROSSING", "conflict_distance_m": 5.0, "factor": 0.3777}, "body_gap_m": 13.612}
+    {"tick": 32048, "speed": 0.0, "applied_pf": 0.0, "hazard": {"kind": "PEDESTRIAN_CROSSING", "pedestrian_id": "ped_0140", "pedestrian_state": "CROSSING", "conflict_distance_m": 5.0, "factor": 0.3777}, "body_gap_m": 13.597}
+    {"tick": 32049, "speed": 0.0, "applied_pf": 0.0, "hazard": {"kind": "PEDESTRIAN_CROSSING", "pedestrian_id": "ped_0140", "pedestrian_state": "CROSSING", "conflict_distance_m": 5.0, "factor": 0.3777}, "body_gap_m": 13.582}
+    {"tick": 32050, "speed": 0.0, "applied_pf": 0.0, "hazard": {"kind": "PEDESTRIAN_CROSSING", "pedestrian_id": "ped_0140", "pedestrian_state": "CROSSING", "conflict_distance_m": 5.0, "factor": 0.3777}, "body_gap_m": 13.567}
+   min body gap over next 30 ticks: 13.24

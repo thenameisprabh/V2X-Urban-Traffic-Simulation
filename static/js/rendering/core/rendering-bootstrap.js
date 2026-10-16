@@ -319,6 +319,9 @@ function _registerLayers(mgr, network, supplement) {
         // read as ground-level coverage context instead of painting over the
         // signal housings and vehicle bodies that must stay legible on top.
         ['V2VOverlayRenderer',     window.V2VOverlayRenderer,       4],
+        // Simulated-LiDAR perception overlay (sensor ring, detections,
+        // tracks, optional point cloud): under signals and vehicle bodies.
+        ['AIPerceptionRenderer',   window.AIPerceptionRenderer,     4],
         ['TrafficSignalRenderer',  window.TrafficSignalRenderer,    2],
         ['VehicleOverlayRenderer', window.VehicleOverlayRenderer,   5],
     ];

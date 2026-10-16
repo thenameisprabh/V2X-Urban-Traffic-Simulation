@@ -1,0 +1,44 @@
+[
+  {
+    "condition": "baseline",
+    "seed": 1234,
+    "vehicles": 120,
+    "pedestrians": 60,
+    "seconds": 180.0,
+    "ms_per_tick": 60.87,
+    "collisions_vv": 0,
+    "collisions_vp": 0,
+    "near_misses": 21,
+    "min_separation_m": 0.33,
+    "red_light_violations": 0,
+    "under_yields": 0,
+    "over_yields": 7339,
+    "over_yields_hard": 200,
+    "over_yields_soft": 7139,
+    "observation_errors": 0,
+    "mean_speed_mps": 3.086,
+    "stopped_vehicle_seconds": 6771.6,
+    "junction_transitions": 81,
+    "longest_stall_s": 28.5,
+    "min_moving_vehicle_to_pedestrian_centre_m": 1.95,
+    "braking": {
+      "ticks_braking": 655986,
+      "hard_ticks_gt3": 8597,
+      "severe_ticks_gt6": 2777,
+      "decel_p50": 0.08,
+      "decel_p95": 1.273,
+      "decel_p99": 3.529,
+      "decel_max": 645.314
+    },
+    "emergency": {
+      "dispatch_to_arrival_s": 17.72,
+      "arrived": true,
+      "outcome": "arrived",
+      "mission_state": "CLEARED",
+      "stops_unnecessary": 0,
+      "stops_necessary": 0,
+      "max_stall_s": 0.0,
+      "arrival_to_clear_s": 14.17
+    }
+  }
+]

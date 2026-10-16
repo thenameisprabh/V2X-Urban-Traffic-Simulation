@@ -56,6 +56,11 @@ from .map_builder import (build_candidate_map,                 # noqa: F401
                           validate_candidate_map,
                           write_candidate_map)
 from .validation import validate, match_objects                # noqa: F401
+from .import_service import (LidarImportService, ImportRecord,  # noqa: F401
+                             ImportValidationError, validate_file,
+                             validate_cloud, supported_formats,
+                             safe_upload_name, MIN_POINTS,
+                             MAX_FILE_BYTES)
 
 __all__ = [
     "PointCloud", "merge",
@@ -78,4 +83,7 @@ __all__ = [
     "run_pipeline_on_file",
     "build_candidate_map", "validate_candidate_map", "write_candidate_map",
     "validate", "match_objects",
+    "LidarImportService", "ImportRecord", "ImportValidationError",
+    "validate_file", "validate_cloud", "supported_formats",
+    "safe_upload_name", "MIN_POINTS", "MAX_FILE_BYTES",
 ]

@@ -1,0 +1,61 @@
+........................................................................ [ 12%]
+....................................s................................... [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 51%]
+........................................................................ [ 64%]
+........................................................................ [ 77%]
+.......................................F................................ [ 90%]
+.....................................................                    [100%]
+================================== FAILURES ===================================
+________________ test_no_permanent_deadlock_under_load[70-40] _________________
+
+vehicles = 70, pedestrians = 40
+
+    @pytest.mark.soak
+    @pytest.mark.parametrize("vehicles,pedestrians", [(70, 40), (120, 60)])
+    def test_no_permanent_deadlock_under_load(vehicles, pedestrians):
+        report = run_stress(vehicles, pedestrians, 180, 1234)
+    
+>       assert report["vehicles_stalled_over_60s_at_end"] == [], (
+            f"vehicles still stuck after 180 s: "
+            f"{report['vehicles_stalled_over_60s_at_end']}")
+E       AssertionError: vehicles still stuck after 180 s: [['vehicle_0006', 71.1], ['vehicle_0013', 108.0], ['vehicle_0037', 64.5], ['vehicle_0041', 108.0], ['vehicle_0042', 87.6], ['vehicle_0045', 72.6], ['vehicle_0046', 80.0]]
+E       assert [['vehicle_00...', 72.6], ...] == []
+E         
+E         Left contains 7 more items, first extra item: ['vehicle_0006', 71.1]
+E         Use -v to get more diff
+
+tests\test_stress_invariants.py:43: AssertionError
+============================== warnings summary ===============================
+server.py:179
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:179: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+  C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:281
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:281: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_stress_invariants.py::test_no_permanent_deadlock_under_load[70-40]
+1 failed, 555 passed, 1 skipped, 4 warnings in 11655.32s (3:14:15)

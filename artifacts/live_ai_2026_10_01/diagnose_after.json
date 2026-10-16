@@ -1,0 +1,86 @@
+{
+  "cwd": "C:\\Users\\asus\\Desktop\\experimental\\keskustori-v2x",
+  "env_file": {
+    "path": "C:\\Users\\asus\\Desktop\\experimental\\keskustori-v2x\\.env",
+    "exists": true,
+    "bytes": 0,
+    "keys": []
+  },
+  "before_dotenv": {
+    "stage": "process env before .env",
+    "ANTHROPIC_API_KEY": "MISSING",
+    "ANTHROPIC_AUTH_TOKEN": "MISSING",
+    "OPENAI_API_KEY": "MISSING",
+    "ANTHROPIC_IDENTITY_TOKEN": "MISSING",
+    "OPENAI_BASE_URL": null,
+    "ANTHROPIC_BASE_URL": null,
+    "KESKUSTORI_AI_PROVIDER": null,
+    "KESKUSTORI_AI_MODEL": null,
+    "MODEL": null,
+    "KESKUSTORI_AI_EFFORT": null,
+    "KESKUSTORI_AI_TIMEOUT_S": null,
+    "KESKUSTORI_AI_DECISIONS": null,
+    "KESKUSTORI_AI_STACK": null,
+    "KESKUSTORI_AI_FALLBACKS": null
+  },
+  "dotenv_loaded_keys": [],
+  "after_dotenv": {
+    "stage": "after load_dotenv()",
+    "ANTHROPIC_API_KEY": "MISSING",
+    "ANTHROPIC_AUTH_TOKEN": "MISSING",
+    "OPENAI_API_KEY": "MISSING",
+    "ANTHROPIC_IDENTITY_TOKEN": "MISSING",
+    "OPENAI_BASE_URL": null,
+    "ANTHROPIC_BASE_URL": null,
+    "KESKUSTORI_AI_PROVIDER": null,
+    "KESKUSTORI_AI_MODEL": null,
+    "MODEL": null,
+    "KESKUSTORI_AI_EFFORT": null,
+    "KESKUSTORI_AI_TIMEOUT_S": null,
+    "KESKUSTORI_AI_DECISIONS": null,
+    "KESKUSTORI_AI_STACK": null,
+    "KESKUSTORI_AI_FALLBACKS": null
+  },
+  "anthropic_probe": {
+    "provider": "anthropic",
+    "available": false,
+    "model": "claude-opus-5",
+    "effort": "low",
+    "max_tokens": 8192,
+    "sdk_installed": true,
+    "sdk_version": "1.6.0",
+    "credential_present": false,
+    "credential_source": null,
+    "base_url": null,
+    "mode": "fallback",
+    "refusal_fallbacks": true,
+    "unavailable_reason": "no Anthropic credential: ANTHROPIC_API_KEY is not set in keskustori-v2x/.env or the environment (nor ANTHROPIC_AUTH_TOKEN, an `ant auth login` profile, or workload-identity variables)",
+    "calls": {
+      "requests": 0,
+      "successes": 0,
+      "failures": {},
+      "last_error_category": null,
+      "last_error": null
+    }
+  },
+  "get_provider": {
+    "class": "NullProvider",
+    "describe": {
+      "provider": "none",
+      "available": false,
+      "mode": "fallback",
+      "unavailable_reason": "no provider credential found -- no Anthropic credential: ANTHROPIC_API_KEY is not set in keskustori-v2x/.env or the environment (nor ANTHROPIC_AUTH_TOKEN, an `ant auth login` profile, or workload-identity variables); no OPENAI_API_KEY or OPENAI_BASE_URL either"
+    }
+  },
+  "runtime": {
+    "mode": "fallback",
+    "provider": "none",
+    "model": null,
+    "provider_available": false,
+    "provider_state": "not_configured",
+    "provider_error": null,
+    "unavailable_reason": "no provider credential found -- no Anthropic credential: ANTHROPIC_API_KEY is not set in keskustori-v2x/.env or the environment (nor ANTHROPIC_AUTH_TOKEN, an `ant auth login` profile, or workload-identity variables); no OPENAI_API_KEY or OPENAI_BASE_URL either",
+    "connected": null,
+    "llm_policy_constructed": false
+  }
+}

@@ -1,0 +1,33 @@
+{
+ "config": {
+  "vehicles": 70,
+  "pedestrians": 40,
+  "seconds": 300.0,
+  "seed": 1234,
+  "engine": "no_turn"
+ },
+ "detector": {
+  "over_yields": 11775,
+  "over_yields_hard": 930,
+  "under_yields": 0,
+  "justified_yields": 23659,
+  "anticipatory_yields": 28118,
+  "held_yields": 21498
+ },
+ "safety": {
+  "vp_collisions": 0,
+  "vv_collisions": 0
+ },
+ "over_yield_ticks_attributed": {
+  "other_rule/in_lane/soft": 4013,
+  "hazard/no_predicted_turn/soft": 3774,
+  "other_rule/turning/soft": 2937,
+  "other_rule/in_lane/hard": 915,
+  "other_rule/post-processing/soft": 121,
+  "other_rule/post-processing/hard": 10,
+  "other_rule/turning/hard": 5
+ },
+ "episodes": {},
+ "episode_ticks": {},
+ "examples": []
+}

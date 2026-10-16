@@ -24,8 +24,26 @@
 // Constants — no magic numbers
 // ---------------------------------------------------------------------------
 
-/** Minimum allowed zoom scale (pixels per metre). Prevents zooming out to nothing. */
+/** Absolute floor on zoom scale (pixels per metre). A backstop only — the
+ *  effective floor is computed from the world extent, see _minScale(). */
 const PROJECTOR_MIN_SCALE = 0.05;
+
+/**
+ * Smallest fraction of the viewport the world is allowed to shrink to.
+ *
+ * PROJECTOR_MIN_SCALE alone let the camera zoom out to 0.05 px/m. On this map
+ * (1150 x 1220 m) that draws the entire city as a 61 x 57 pixel speck in the
+ * middle of a black screen — captured on the live server while auditing the
+ * presentation (artifacts/pass_2026_09_27/shots/wide.png), and exactly the
+ * "giant empty void presentation" the 2026-09-27 brief asks not to show.
+ *
+ * 0.6 of the fit scale means the world always occupies at least 60 % of the
+ * viewport's tighter dimension: far enough out to see the whole network and
+ * its surroundings at once, never far enough to lose it. Zooming IN is
+ * unaffected, and so is the default view (4.71 px/m, an order of magnitude
+ * above this floor).
+ */
+const PROJECTOR_MIN_WORLD_FILL = 0.6;
 
 /** Maximum allowed zoom scale (pixels per metre). Prevents zooming in past usefulness. */
 const PROJECTOR_MAX_SCALE = 50.0;
@@ -342,7 +360,11 @@ class SimProjector {
         _assertFinite(targetZ,     'targetZ');
         _assertFinite(targetScale, 'targetScale');
 
-        const MIN_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MIN_SCALE) || PROJECTOR_MIN_SCALE;
+        // An animated zoom obeys the same world-fill floor a wheel zoom does,
+        // so no code path can park the camera in the void (see _minScale).
+        const MIN_SC = Math.max(
+            this._minScale(),
+            (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MIN_SCALE) || PROJECTOR_MIN_SCALE);
         const MAX_SC = (window.RENDER_CONSTANTS && window.RENDER_CONSTANTS.MAX_SCALE) || PROJECTOR_MAX_SCALE;
 
         this._followUid = null; // cancel follow
@@ -378,7 +400,7 @@ class SimProjector {
 
         const before   = this.unproject(cx, cz);
         const factor   = 1 - delta * ZOOM_SENSITIVITY;
-        const newScale = Math.max(PROJECTOR_MIN_SCALE, Math.min(PROJECTOR_MAX_SCALE, this._scale * factor));
+        const newScale = Math.max(this._minScale(), Math.min(PROJECTOR_MAX_SCALE, this._scale * factor));
 
         if (newScale === this._scale) return;
 
@@ -388,6 +410,26 @@ class SimProjector {
         this._originZ = before.z - (cz - this._cssHeight * 0.5) / this._scale;
 
         this._clampPan();
+    }
+
+    /**
+     * The smallest zoom scale this camera will go to: whichever is larger of
+     * the absolute backstop and the scale at which the world still fills
+     * PROJECTOR_MIN_WORLD_FILL of the viewport's tighter dimension.
+     *
+     * Derived from the world bounds rather than fixed, so it stays correct for
+     * any map and for any window size, including after a resize.
+     */
+    _minScale() {
+        const minX = this._bounds.min_x ?? this._bounds.minX ?? 0;
+        const maxX = this._bounds.max_x ?? this._bounds.maxX ?? 1000;
+        const minZ = this._bounds.min_z ?? this._bounds.minZ ?? 0;
+        const maxZ = this._bounds.max_z ?? this._bounds.maxZ ?? 1000;
+        const worldW = Math.max(1e-6, maxX - minX);
+        const worldH = Math.max(1e-6, maxZ - minZ);
+        const fit = Math.min(this._cssWidth / worldW, this._cssHeight / worldH);
+        if (!isFinite(fit) || fit <= 0) return PROJECTOR_MIN_SCALE;
+        return Math.max(PROJECTOR_MIN_SCALE, fit * PROJECTOR_MIN_WORLD_FILL);
     }
 
     /**

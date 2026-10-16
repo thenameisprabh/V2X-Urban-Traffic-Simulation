@@ -1,0 +1,120 @@
+{
+ "decision_id": "AI-00018",
+ "scope": "junction:intersection_main",
+ "source": "live",
+ "policy": "llm:openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+ "tick": 457,
+ "sim_time": 7.617,
+ "context_hash": "15c6797df8d210b54d1162a954bba8810b1907004de36ed97f707377c737bee5",
+ "summary": {
+  "status": "REJECTED",
+  "ACCEPTED": 0,
+  "MODIFIED": 0,
+  "REJECTED": 0,
+  "explanation": "No vehicles, pedestrians, or conflicts present in the intersection scope. No controllable vehicles to advise. Signal state is NS GREEN with 25.98s remaining; no emergency vehicles or hazards detected.",
+  "superseded_by": "AI-00019"
+ },
+ "events": [
+  {
+   "type": "AI_PERCEPTION",
+   "sim_time": 0.017,
+   "tick": 1,
+   "objects": 0,
+   "by_fusion": {},
+   "by_class": {},
+   "emergency": [],
+   "signals": [
+    {
+     "intersection_id": "intersection_main",
+     "ns": "GREEN",
+     "ew": "RED"
+    }
+   ],
+   "perception_age_s": 0.0,
+   "v2x_received": {
+    "BSM": 0,
+    "EVA": 0,
+    "PVM": 0,
+    "SPAT": 1,
+    "ICA": 0,
+    "MAP": 1
+   },
+   "trigger": "cadence"
+  },
+  {
+   "type": "AI_PREDICTION",
+   "sim_time": 0.017,
+   "tick": 1,
+   "conflicts": [],
+   "model": "deterministic_kinematic"
+  },
+  {
+   "type": "AI_DECISION",
+   "sim_time": 7.617,
+   "tick": 457,
+   "source": "live",
+   "policy": "llm:openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+   "decision_source": "llm",
+   "provider": "openrouter",
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+   "request_id": "gen-1791295854-swiKMRZv0dlRa4WchYd4",
+   "actions": 0,
+   "priority_requests": 0,
+   "route_preferences": 0,
+   "hazards": 0,
+   "explanation": "No vehicles, pedestrians, or conflicts present in the intersection scope. No controllable vehicles to advise. Signal state is NS GREEN with 25.98s remaining; no emergency vehicles or hazards detected.",
+   "latency_ms": 12732.55
+  },
+  {
+   "type": "SAFETY_VALIDATION",
+   "sim_time": 7.617,
+   "tick": 457,
+   "decision_status": "REJECTED",
+   "reasons": [
+    "stale: 7.60 s after its context (speed limit 1.0 s)"
+   ],
+   "counts": {
+    "ACCEPTED": 0,
+    "MODIFIED": 0,
+    "REJECTED": 0
+   },
+   "items": []
+  }
+ ],
+ "call": {
+  "latency_ms": 12732.55,
+  "model_requested": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "model_served": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "input_tokens": 2434,
+  "output_tokens": 210,
+  "stop_reason": "stop",
+  "request_id": "gen-1791295854-swiKMRZv0dlRa4WchYd4",
+  "response_id": "gen-1791295854-swiKMRZv0dlRa4WchYd4",
+  "upstream_provider": "Nvidia",
+  "response_wrapping": "none",
+  "queue_wait_ms": 0.53
+ },
+ "decision_source": "llm",
+ "provider": "openrouter",
+ "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+ "request_id": "gen-1791295854-swiKMRZv0dlRa4WchYd4",
+ "latency_ms": 12732.55,
+ "timestamp": "2026-10-06T14:11:04.787+00:00",
+ "simulation_tick": 457,
+ "provider_error": null,
+ "fallback_reason": null,
+ "superseded_by": "AI-00019",
+ "validation": {
+  "decision_status": "REJECTED",
+  "reasons": [
+   "stale: 7.60 s after its context (speed limit 1.0 s)"
+  ],
+  "counts": {
+   "ACCEPTED": 0,
+   "MODIFIED": 0,
+   "REJECTED": 0
+  },
+  "items": []
+ },
+ "raw_response": "{\n  \"context_hash\": \"15c6797df8d210b54d1162a954bba8810b1907004de36ed97f707377c737bee5\",\n  \"actions\": [],\n  \"route_preferences\": [],\n  \"priority_requests\": [],\n  \"hazards\": [],\n  \"explanation\": \"No vehicles, pedestrians, or conflicts present in the intersection scope. No controllable vehicles to advise. Signal state is NS GREEN with 25.98s remaining; no emergency vehicles or hazards detected.\"\n}"
+}

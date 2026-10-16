@@ -1,0 +1,10 @@
+  [PASS] 1. Realism demo button is on the page
+  [PASS] 2. Demo subjects are in the live simulation - ['subject_carriageway', 'subject_crossing', 'subject_signal']
+  [PASS] 3. Carriageway car brakes for the pedestrian, and the link is drawn - PEDESTRIAN_IN_CARRIAGEWAY ped ped_carriageway at 6.0 m, factor 0.4133, 1.13 m/s, 356 red pixels
+  [PASS] 4. Crossing car yields to the pedestrian on the zebra - ('PVM', 2.56)
+  [PASS] 5. Signal car is stopped (red light) - ('SPAT', 0.05)
+  [PASS] 6. Ambulance shows EMERGENCY_PRIORITY - (None, 15.22)
+  [FAIL] 7. Ambulance shows a CAUTION or BLOCKED state with its cause - {'ev_EMERGENCY_PRIORITY': (None, 15.22)}
+  [PASS] 8. No JS errors
+
+REALISM DEMO UI: 7/8 checks passed

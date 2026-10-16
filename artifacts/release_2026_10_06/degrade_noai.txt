@@ -1,0 +1,10 @@
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+{"sim_s": 30.0, "ms_per_tick": 112.13, "hz": 8.9, "vehicles": 70, "stopped": 70, "mean_speed": 0.01, "pedestrians": 40}

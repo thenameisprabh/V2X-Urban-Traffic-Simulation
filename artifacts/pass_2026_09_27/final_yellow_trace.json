@@ -1,0 +1,178 @@
+{
+ "config": {
+  "vehicles": 70,
+  "pedestrians": 40,
+  "seconds": 300.0,
+  "seed": 1234
+ },
+ "C_could_stop_and_stopped": 31,
+ "D_could_not_stop_and_continued": 22,
+ "could_stop_but_continued": 2,
+ "could_not_stop_but_stopped": 4,
+ "unresolved_within_window": 58,
+ "examples_could_stop_but_continued": [
+  {
+   "vehicle": "vehicle_0047",
+   "junction": "intersection_mid_n",
+   "group": "NS",
+   "time": 79.6,
+   "distance_m": 6.11,
+   "speed_mps": 4.75,
+   "stopping_distance_m": 5.65,
+   "can_stop": true,
+   "speed_after_mps": 4.32,
+   "resolution": "crossed"
+  },
+  {
+   "vehicle": "vehicle_0038",
+   "junction": "intersection_far_north",
+   "group": "EW",
+   "time": 287.87,
+   "distance_m": 10.28,
+   "speed_mps": 6.32,
+   "stopping_distance_m": 9.19,
+   "can_stop": true,
+   "speed_after_mps": 8.09,
+   "resolution": "crossed"
+  }
+ ],
+ "examples_C": [
+  {
+   "vehicle": "vehicle_0030",
+   "junction": "intersection_lansi_b",
+   "group": "NS",
+   "time": 18.0,
+   "distance_m": 17.11,
+   "speed_mps": 3.74,
+   "stopping_distance_m": 3.83,
+   "can_stop": true,
+   "speed_after_mps": 0.2,
+   "resolution": "stopped short of the line"
+  },
+  {
+   "vehicle": "vehicle_0058",
+   "junction": "intersection_etela_b",
+   "group": "EW",
+   "time": 26.02,
+   "distance_m": 32.23,
+   "speed_mps": 6.27,
+   "stopping_distance_m": 9.05,
+   "can_stop": true,
+   "speed_after_mps": 0.0,
+   "resolution": "stopped short of the line"
+  },
+  {
+   "vehicle": "vehicle_0033",
+   "junction": "intersection_etela_a",
+   "group": "EW",
+   "time": 26.02,
+   "distance_m": 13.09,
+   "speed_mps": 2.32,
+   "stopping_distance_m": 1.82,
+   "can_stop": true,
+   "speed_after_mps": 0.2,
+   "resolution": "stopped short of the line"
+  },
+  {
+   "vehicle": "vehicle_0001",
+   "junction": "intersection_etela_a",
+   "group": "EW",
+   "time": 26.02,
+   "distance_m": 33.91,
+   "speed_mps": 6.22,
+   "stopping_distance_m": 8.94,
+   "can_stop": true,
+   "speed_after_mps": 0.2,
+   "resolution": "stopped short of the line"
+  },
+  {
+   "vehicle": "vehicle_0006",
+   "junction": "intersection_mid_n",
+   "group": "NS",
+   "time": 36.53,
+   "distance_m": 29.32,
+   "speed_mps": 5.74,
+   "stopping_distance_m": 7.78,
+   "can_stop": true,
+   "speed_after_mps": 0.2,
+   "resolution": "stopped short of the line"
+  }
+ ],
+ "examples_D": [
+  {
+   "vehicle": "vehicle_0066",
+   "junction": "intersection_etelakatu_b",
+   "group": "NS",
+   "time": 18.0,
+   "distance_m": 2.25,
+   "speed_mps": 6.25,
+   "stopping_distance_m": 9.02,
+   "can_stop": false,
+   "speed_after_mps": 6.25,
+   "resolution": "crossed"
+  },
+  {
+   "vehicle": "vehicle_0015",
+   "junction": "intersection_ita_b",
+   "group": "NS",
+   "time": 18.0,
+   "distance_m": 6.21,
+   "speed_mps": 8.29,
+   "stopping_distance_m": 14.76,
+   "can_stop": false,
+   "speed_after_mps": 8.29,
+   "resolution": "crossed"
+  },
+  {
+   "vehicle": "vehicle_0041",
+   "junction": "intersection_mid_n",
+   "group": "NS",
+   "time": 36.53,
+   "distance_m": 1.62,
+   "speed_mps": 4.06,
+   "stopping_distance_m": 4.38,
+   "can_stop": false,
+   "speed_after_mps": 4.06,
+   "resolution": "crossed"
+  },
+  {
+   "vehicle": "vehicle_0040",
+   "junction": "intersection_far_north",
+   "group": "EW",
+   "time": 42.53,
+   "distance_m": 4.87,
+   "speed_mps": 8.15,
+   "stopping_distance_m": 14.33,
+   "can_stop": false,
+   "speed_after_mps": 8.15,
+   "resolution": "crossed"
+  },
+  {
+   "vehicle": "vehicle_0064",
+   "junction": "intersection_pohjois_a",
+   "group": "NS",
+   "time": 61.07,
+   "distance_m": 1.85,
+   "speed_mps": 8.15,
+   "stopping_distance_m": 14.33,
+   "can_stop": false,
+   "speed_after_mps": 8.15,
+   "resolution": "crossed"
+  }
+ ],
+ "compliance": {
+  "red_light_violations": 0,
+  "committed_yellow_crossings": 5,
+  "yellow_crossings": 28,
+  "green_crossings": 428,
+  "emergency_exceptions": 0,
+  "stop_line_crossings": 461,
+  "valid_stops": 166,
+  "green_releases": 160,
+  "observed_ticks": 18000,
+  "recent_violations": []
+ },
+ "collisions_vv": 0,
+ "collisions_vp": 0,
+ "ok": true
+}

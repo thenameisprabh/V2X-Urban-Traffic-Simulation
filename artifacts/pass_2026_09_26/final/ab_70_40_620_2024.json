@@ -1,0 +1,36 @@
+{
+ "config": {
+  "vehicles": 70,
+  "pedestrians": 40,
+  "seconds": 620.0,
+  "seed": 2024,
+  "dt": 0.016666666666666666,
+  "baseline": "pre_2026_09_26"
+ },
+ "runs": [
+  {
+   "engine": "after",
+   "ms_per_tick": 36.64,
+   "collisions_vv": 0,
+   "collisions_vp": 0,
+   "red_light_violations": 0,
+   "near_misses": 27,
+   "min_separation_m": 0.2,
+   "under_yields": 0,
+   "worst_unyielded_gap_m": null,
+   "over_yields": 26633,
+   "over_yields_hard": 587,
+   "justified_yields": 48605,
+   "anticipatory_yields": 69409,
+   "held_yields": 51091,
+   "not_yet_reacting": 122,
+   "distinct_encounters": 255,
+   "resolved_encounters": 254,
+   "yield_precision": 0.646,
+   "mean_vehicle_speed_mps": 4.447,
+   "longest_stall_s": 41.9,
+   "longest_stall_vehicle": "vehicle_0045",
+   "progress_violations_total": 0
+  }
+ ]
+}

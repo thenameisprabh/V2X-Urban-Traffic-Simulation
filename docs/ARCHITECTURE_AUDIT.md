@@ -164,3 +164,28 @@ vehicle-path projection, emergency yielding, EVA/ICA/PVM generation, collision d
   pedestrian behaviour.
 * **P11** Seeded experiment framework with condition matrix + CSV/JSON.
 * **P10** Research UI panels for the above (last, per the brief).
+
+---
+
+# Addendum — measured cost of the 2026-09-20 pass
+
+The independent compliance detector adds one `get_upcoming_stop` +
+`get_lane_group` + `get_signal_state` per vehicle per tick. Measured with
+`tools/measure_tickrate.py`, against the figures recorded in
+`artifacts/final/engine_tick_rate_serial.txt`:
+
+| vehicles | before | after | change |
+|---|---|---|---|
+| 25 | 420.3 Hz | 354.5 Hz | −15.7 % |
+| 40 | 227.7 Hz | 209.9 Hz | −7.8 % |
+| 50 | 170.7 Hz | 164.5 Hz | −3.6 % |
+
+The before/after runs were taken on different occasions rather than
+back-to-back on an otherwise idle machine, so treat these as indicative
+rather than exact. The figure that matters is the margin: the server paces
+the engine at 60 Hz, and the heaviest case still runs at 2.74x real time.
+
+Weather, the V2X channel and the sensor layer add no per-tick cost in
+their default configurations — the weather accessors are a multiply by
+1.0, the channel's awareness check is a comparison, and the sensor layer
+runs only when something asks it to.

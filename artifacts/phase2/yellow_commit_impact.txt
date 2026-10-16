@@ -1,0 +1,52 @@
+YELLOW-COMMIT DEFECT: measured impact on live traffic
+=====================================================
+Scenario: seed 1234, 40 vehicles, 25 pedestrians, 120 sim-seconds at 60 Hz,
+clear weather, no emergency. Identical seed and inputs both sides.
+
+DEFECT. The YELLOW commit test was distance-only: any vehicle whose front
+bumper was within YELLOW_COMMIT_DISTANCE_M (10 m) of the stop line on
+YELLOW continued through, regardless of its speed. The rule it implements
+is "stop when safely possible; continue only if stopping would be unsafe",
+and a distance threshold cannot express the second clause.
+
+Traced instance (intersection_main, vehicle approaching from 28 m at
+12.0 m/s): by the time its front bumper reached 9.95 m from the line it had
+slowed to 3.27 m/s and needed 4.70 m to stop. It had 9.95 m. It committed
+anyway, accelerated back to 12.0 m/s and crossed.
+
+FIX. Commit only when the vehicle's own stopping distance (reaction +
+braking + margin) exceeds the gap remaining -- the real dilemma zone.
+
+                              before    after
+  collisions                       0        0
+  vehicle/pedestrian collisions    0        0
+  near misses                      4        3
+  red-light violations             0        0
+  committed-yellow crossings       5        0
+  yellow crossings                 8        3
+  green crossings                115      113
+  stop-line crossings            128      116
+  valid stops                     34       44
+  green releases                  31       42
+  average speed (m/s)           5.89     6.16
+
+READING THIS. All 5 committed-yellow crossings in the baseline were
+vehicles that could have stopped safely; after the fix there are none, and
+the same vehicles appear instead as valid stops (34 -> 44) and green
+releases (31 -> 42). This is the point of the finding: those 5 crossings
+were counted in a PERMITTED category, so the compliance summary showed
+them as legitimate while they were exactly the behaviour compliance is
+meant to prevent.
+
+Average speed rose (5.89 -> 6.16 m/s) rather than falling: vehicles that
+stop cleanly and release on green move through the junction faster than
+vehicles that trickle toward the line and then dash.
+
+BASELINE IMPACT. This run is NOT bit-identical to the pre-change engine,
+and the seeded baselines recorded in docs/SUBSYSTEMS.md predate it. The
+two changes that came before it in this pass -- the swept stop-line guard
+and the stopping-distance-aware approach onset -- WERE bit-identical
+(SHA-256 of 40 vehicle states + 25 pedestrian states + all safety metrics
+after 7,200 ticks: 23ec72f6fb162c49325847d8e6b08dfbb67269f43eacc2f0b34fa2e9a349e938
+on both engines). This third change is not, because it fixes behaviour
+that was really occurring.

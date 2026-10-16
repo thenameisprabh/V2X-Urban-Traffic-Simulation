@@ -1,0 +1,1 @@
+{"config": [70, 40, 3], "before": {"ms_per_tick": [22.97, 23.78, 22.5], "median_ms": 22.97, "median_hz": 43.5}, "after": {"ms_per_tick": [30.19, 29.4, 29.27], "median_ms": 29.4, "median_hz": 34.0}, "after_over_before": 1.28}

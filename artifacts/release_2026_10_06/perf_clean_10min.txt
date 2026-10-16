@@ -1,0 +1,88 @@
+   186s ticks=8354 rate=42.2 state=failed q=2 sent=5
+   376s ticks=16275 rate=36.6 state=budget_exhausted q=0 sent=5
+   573s ticks=20750 rate=19.1 state=budget_exhausted q=0 sent=5
+{
+  "wall_s": 599.6,
+  "ticks": 19396,
+  "sim_s": 323.27,
+  "avg_ticks_per_wall_s": 32.35,
+  "realtime_factor": 0.539,
+  "interval_rates_2s": {
+    "n": 93,
+    "min": 17.05,
+    "p5": 18.98,
+    "median": 32.41,
+    "mean": 32.53,
+    "max": 46.32
+  },
+  "server_tick_rate_hz_samples": {
+    "n": 94,
+    "min": 17.2,
+    "p5": 18.7,
+    "median": 29.6,
+    "mean": 32.51,
+    "max": 46.9
+  },
+  "intervals_llm_in_flight": {
+    "n": 55,
+    "min": 20.08,
+    "p5": 26.05,
+    "median": 41.68,
+    "mean": 38.74,
+    "max": 46.32
+  },
+  "intervals_no_llm_in_flight": {
+    "n": 38,
+    "min": 17.05,
+    "p5": 17.81,
+    "median": 20.87,
+    "mean": 23.55,
+    "max": 38.73
+  },
+  "vehicles_start_end": [
+    70,
+    70
+  ],
+  "pedestrians_start_end": [
+    40,
+    40
+  ],
+  "vehicles_min_max": [
+    70,
+    70
+  ],
+  "pedestrians_min_max": [
+    40,
+    40
+  ],
+  "collisions_vv_new": 0,
+  "collisions_vp_new": 0,
+  "collisions_vv_total": 0,
+  "collisions_vp_total": 0,
+  "red_light_violations_new": 0,
+  "llm": {
+    "provider_state": "budget_exhausted",
+    "mode": "fallback",
+    "sent": 5,
+    "ok": 3,
+    "budget_used": 20,
+    "queue_expired": 15,
+    "w_started": 20,
+    "w_finished": 20,
+    "last_src": "fallback",
+    "sources": {
+      "fallback": 363,
+      "llm": 3
+    },
+    "stale_llm": 3,
+    "rejected_llm": 0,
+    "last_latency_ms": 168980.23
+  },
+  "llm_at_window_start": {
+    "provider_state": "failed",
+    "sent": 2,
+    "ok": 0,
+    "budget_used": 10
+  },
+  "poll_failures": 0
+}

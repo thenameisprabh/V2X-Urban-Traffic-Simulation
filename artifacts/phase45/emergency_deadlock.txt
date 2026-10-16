@@ -1,0 +1,88 @@
+EMERGENCY PRIORITY -- a deadlock found, traced, and fixed
+=========================================================
+Scenario: seed 1234, 40 vehicles, 25 pedestrians, ambulance dispatched at
+t=15 s to the primary junction. 60 Hz, clear weather.
+
+WHAT WAS OBSERVED. The ambulance reached the scene and then stood still.
+
+  t+45 s  AT_SCENE, 17.2 m from its target
+  t+50 s  speed 0.00 m/s   signal GREEN   preemption ACTIVE
+          signal factor 1.000, following 1.000, pedestrian 1.000
+          intersection entry gate 0.000    blocker vehicle_0016
+  ...     unchanged for 47.8 s
+  t+90 s  preemption phase expires, EW served, ambulance moves
+
+Every factor that could explain a stop read 1.000. The junction was giving
+it a green it had asked for and received. It was the ENTRY GATE.
+
+THE GEOMETRY, measured at t+65 s:
+  ambulance   lane_main_ns_1, world (197.5, 183.0), 17.2 m south of
+              intersection_main (200, 200), turning onto lane_main_ew_2
+  blocker     vehicle_0016, lane_main_ew_1, world (182.2, 202.5),
+              stationary, 18.0 m from the centre
+
+The blocker sits in the ADJACENT OPPOSING lane beside the ambulance's
+landing point. This map's opposing lane centrelines are 5.0 m apart, so a
+vehicle there falls inside the 3.0 m landing clearance
+(INTERSECTION_EXIT_CLEARANCE_M) without ever being in the ambulance's path.
+Each vehicle was recorded as the other's blocker: a mutual hold.
+
+WHY NOTHING IN THE ENGINE COULD BREAK IT. The `blocked_exit` branch of
+_intersection_entry_factor deliberately has no backstop -- entering a
+junction whose far side is occupied makes you the next arm of a wait-for
+cycle. And the entry gate is deliberately excluded from deadlock
+arbitration, because arbitrating it would grant a creep into the box the
+gate exists to keep clear. Both exclusions are correct for ordinary
+traffic. Together they made this particular standoff unreachable.
+
+WHERE IT CAME FROM -- and this is the part worth stating plainly. It is
+NOT a pre-existing defect. It was introduced by the yellow-commit fix made
+earlier in this same pass. Attribution measured directly, by restoring the
+original distance-only commit rule and changing nothing else:
+
+  engine                                        cleared   max EV stall  gate releases
+  pre-session baseline                           50.7 s        0.1 s          n/a
+  current engine, ORIGINAL yellow commit         50.7 s        0.1 s            0
+  current engine, speed-aware yellow commit      60.3 s        6.0 s          105
+  (same, before the emergency fixes below)      ~110   s       47.8 s          n/a
+
+Vehicles that used to commit through a yellow now stop, and one of them
+now comes to rest in the ambulance's exit clearance zone where it
+previously cleared through.
+
+THE TWO FIXES, both at the control layer, neither letting anyone cross a
+red:
+
+1. PREEMPTION WITHDRAWAL (EMERGENCY_PREEMPT_YIELD_BACK_S = 4.0 s).
+   An emergency vehicle held at a junction it is preempting, by traffic
+   its own preemption is holding at a red, withdraws the request so normal
+   phasing can serve that movement. Minimum green, yellow and all-red are
+   all untouched. Effect alone: 110 s -> 106.0 s. Useful but small -- the
+   junction still has to cycle round.
+
+2. EMERGENCY GATE BACKSTOP.
+   Emergency vehicles get the INTERSECTION_GATE_MAX_HOLD_S (6.0 s)
+   backstop on the exit-blocked branch that the occupancy branch already
+   grants everyone. Releasing the gate only allows the vehicle to
+   APPROACH: the movement still has to pass _landing_is_clear,
+   _turn_arc_is_clear and the following/clearance factors, each a real
+   footprint test, and the signal still applies in full.
+
+RESULT, four seeds, 40 vehicles, 25 pedestrians, ambulance at t=15 s:
+
+  seed   cleared   max stall   gate releases   VV  VP  red viol  guard  min sep
+  1234     60.3 s      6.0 s            105    0   0         0      0    0.63 m
+  4242     38.0 s      2.1 s              0    0   0         0      0    0.72 m
+   777     48.3 s      0.0 s              0    0   0         0      0    2.60 m
+  2026     35.2 s      0.0 s              0    0   0         0      0    1.90 m
+
+The backstop fires on one seed out of four -- the one that deadlocked. A
+backstop that fired routinely would be masking a broken rule; this one
+rescues the case nothing else could reach and is otherwise inert.
+
+HONEST NET POSITION. The current engine is 9.6 s SLOWER on this mission
+than the pre-session baseline (60.3 s against 50.7 s). That cost is the
+price of the yellow-commit fix, which stopped vehicles from crossing stop
+lines they could safely have stopped at. The emergency fixes recovered
+roughly 50 s of the 60 s that fix had cost, not more. Both numbers belong
+in any report that quotes either.

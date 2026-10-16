@@ -1,2 +1,51 @@
 ....................F................................................... [ 18%]
-.s......................
+.s...................................................................... [ 37%]
+........................................................................ [ 55%]
+........................................................................ [ 74%]
+........................................................................ [ 93%]
+..........................                                               [100%]
+================================== FAILURES ===================================
+___ test_unsimulated_weather_is_reported_as_a_warning_not_silently_accepted ___
+tests\test_ai_scenario.py:257: in test_unsimulated_weather_is_reported_as_a_warning_not_silently_accepted
+    assert any("NOT" in w and "simulated" in w for w in result["warnings"]), (
+E   AssertionError: accepting a weather setting the engine does not model, without saying so, would be a fabricated feature
+E   assert False
+E    +  where False = any(<generator object test_unsimulated_weather_is_reported_as_a_warning_not_silently_accepted.<locals>.<genexpr> at 0x000002547FA513C0>)
+---------------------------- Captured stdout setup ----------------------------
+   \u2705 Loaded 16 roads\n   \u2705 Loaded 32 lanes\n   \u2705 Loaded 18 intersections\n   \u2705 Loaded 23 spawn points\n\U0001f6a6 IntersectionManager initialized with 18 intersections\n\U0001f3ae SimulationEngine initialized\n   \U0001f4cd Road Network: 16 roads, 32 lanes\n   \U0001f6a6 Intersections: 18\n   \U0001f4cd Spawn Points: 23
+---------------------------- Captured stdout call -----------------------------
+\U0001f691 [EMERGENCY] Ambulance EV-01 dispatched to intersection_main via lane_main_ew_1 @ t=0.108
+============================== warnings summary ===============================
+server.py:148
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:148: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+  C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:249
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:249: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ai_scenario.py::test_unsimulated_weather_is_reported_as_a_warning_not_silently_accepted
+1 failed, 384 passed, 1 skipped, 4 warnings in 2465.09s (0:41:05)
+EXIT=1

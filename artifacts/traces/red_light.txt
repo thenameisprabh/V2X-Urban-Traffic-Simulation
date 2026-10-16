@@ -1,0 +1,59 @@
+RED-LIGHT TRACE  (intersection intersection_main, approach group NS)
+vehicle starts 60 m out at 12.0 m/s; signal held RED for 25 s, then GREEN
+------------------------------------------------------------------------
+t=  0.00s  RED    speed  12.000 m/s   gap 59.8
+t=  1.00s  RED    speed  12.000 m/s   gap 47.8
+t=  2.00s  RED    speed  12.000 m/s   gap 35.8
+t=  3.00s  RED    speed   8.880 m/s   gap 24.95
+t=  4.00s  RED    speed   5.731 m/s   gap 17.79
+t=  5.00s  RED    speed   3.698 m/s   gap 13.16
+t=  6.00s  RED    speed   2.387 m/s   gap 10.18
+t=  7.00s  RED    speed   1.540 m/s   gap 8.25
+t=  8.00s  RED    speed   0.994 m/s   gap 7.01
+t=  9.00s  RED    speed   0.642 m/s   gap 6.21
+t= 10.00s  RED    speed   0.414 m/s   gap 5.69
+t= 11.00s  RED    speed   0.267 m/s   gap 5.36
+t= 12.00s  RED    speed   0.172 m/s   gap 5.14
+t= 13.00s  RED    speed   0.111 m/s   gap 5.0
+t= 14.00s  RED    speed   0.072 m/s   gap 4.91
+t= 15.00s  RED    speed   0.046 m/s   gap 4.86
+t= 16.00s  RED    speed   0.030 m/s   gap 4.82
+t= 17.00s  RED    speed   0.019 m/s   gap 4.79
+t= 18.00s  RED    speed   0.012 m/s   gap 4.78
+t= 19.00s  RED    speed   0.000 m/s   gap 4.78
+t= 20.00s  RED    speed   0.000 m/s   gap 4.78
+t= 21.00s  RED    speed   0.000 m/s   gap 4.78
+t= 22.00s  RED    speed   0.000 m/s   gap 4.78
+t= 23.00s  RED    speed   0.000 m/s   gap 4.78
+t= 24.00s  RED    speed   0.000 m/s   gap 4.78
+t= 25.00s  GREEN  speed   0.043 m/s   gap 4.78
+t= 25.25s  GREEN  speed   0.693 m/s   gap 4.68
+t= 25.50s  GREEN  speed   1.343 m/s   gap 4.42
+t= 25.75s  GREEN  speed   1.993 m/s   gap 4.0
+t= 26.00s  GREEN  speed   2.643 m/s   gap 3.41
+t= 26.25s  GREEN  speed   3.293 m/s   gap 2.66
+t= 26.50s  GREEN  speed   3.943 m/s   gap 1.75
+t= 26.75s  GREEN  speed   4.593 m/s   gap 0.68
+t= 27.00s  GREEN  speed   5.243 m/s   gap -0.55
+t= 27.25s  GREEN  speed   5.893 m/s   gap -1.95
+t= 27.50s  GREEN  speed   6.543 m/s   gap -3.51
+t= 27.75s  GREEN  speed   7.193 m/s   gap -5.23
+t= 28.00s  GREEN  speed   7.843 m/s   gap -7.12
+t= 29.00s  GREEN  speed  10.443 m/s   gap -16.28
+t= 30.00s  GREEN  speed  12.000 m/s   gap -27.83
+t= 31.00s  GREEN  speed  12.000 m/s   gap -39.83
+t= 32.00s  GREEN  speed  12.000 m/s   gap -51.83
+t= 33.00s  GREEN  speed  12.000 m/s   gap -63.83
+t= 34.00s  GREEN  speed  12.000 m/s   gap -75.83
+t= 35.00s  GREEN  speed  12.000 m/s   gap -87.83
+t= 36.00s  GREEN  speed  12.000 m/s   gap -99.83
+t= 37.00s  GREEN  speed  12.000 m/s   gap -111.83
+t= 38.00s  GREEN  speed  12.000 m/s   gap -123.83
+t= 39.00s  GREEN  speed  12.000 m/s   gap -135.83
+------------------------------------------------------------------------
+t= 14.83s  STOPPED 4.86 m short of the line on RED
+t= 25.00s  signal forced GREEN (input)
+remained stopped on RED for 10 consecutive 1-s samples; max speed while held 0.046 m/s
+proceeded on GREEN: yes, first at t=25.50s
+independent detector: red-light violations = 0, stop-line guard holds = 0
+SPaT ledger: signal:intersection_main -> subject STOP 12.00 -> 0.00 m/s

@@ -1,0 +1,121 @@
+[
+ {
+  "wall_s": 4.4,
+  "sim_time": null,
+  "mode": "fallback",
+  "provider_state": "budget_exhausted",
+  "calls": {
+   "requests": 1,
+   "successes": 0,
+   "failures": {},
+   "last_error_category": null,
+   "last_error": null
+  },
+  "budget": {
+   "max_requests": 1,
+   "used": 1,
+   "remaining": 0
+  },
+  "queue_depth": 1,
+  "worker": {
+   "started": true,
+   "jobs_started": 1
+  },
+  "last_decision_source": "fallback",
+  "last_latency_ms": null,
+  "rejected_model_decisions": 0,
+  "decision_sources": {
+   "fallback": 14
+  }
+ },
+ {
+  "wall_s": 13.8,
+  "sim_time": null,
+  "mode": "fallback",
+  "provider_state": "budget_exhausted",
+  "calls": {
+   "requests": 1,
+   "successes": 1,
+   "failures": {},
+   "last_error_category": null,
+   "last_error": null
+  },
+  "budget": {
+   "max_requests": 1,
+   "used": 1,
+   "remaining": 0
+  },
+  "queue_depth": 0,
+  "worker": {
+   "started": true,
+   "jobs_started": 1,
+   "jobs_finished": 1
+  },
+  "last_decision_source": "fallback",
+  "last_latency_ms": 12732.55,
+  "rejected_model_decisions": 1,
+  "decision_sources": {
+   "fallback": 25
+  }
+ },
+ {
+  "wall_s": 23.2,
+  "sim_time": null,
+  "mode": "fallback",
+  "provider_state": "budget_exhausted",
+  "calls": {
+   "requests": 1,
+   "successes": 1,
+   "failures": {},
+   "last_error_category": null,
+   "last_error": null
+  },
+  "budget": {
+   "max_requests": 1,
+   "used": 1,
+   "remaining": 0
+  },
+  "queue_depth": 0,
+  "worker": {
+   "started": true,
+   "jobs_started": 1,
+   "jobs_finished": 1
+  },
+  "last_decision_source": "fallback",
+  "last_latency_ms": 12732.55,
+  "rejected_model_decisions": 1,
+  "decision_sources": {
+   "fallback": 38
+  }
+ },
+ {
+  "wall_s": 32.7,
+  "sim_time": null,
+  "mode": "fallback",
+  "provider_state": "budget_exhausted",
+  "calls": {
+   "requests": 1,
+   "successes": 1,
+   "failures": {},
+   "last_error_category": null,
+   "last_error": null
+  },
+  "budget": {
+   "max_requests": 1,
+   "used": 1,
+   "remaining": 0
+  },
+  "queue_depth": 0,
+  "worker": {
+   "started": true,
+   "jobs_started": 1,
+   "jobs_finished": 1
+  },
+  "last_decision_source": "fallback",
+  "last_latency_ms": 12732.55,
+  "rejected_model_decisions": 1,
+  "decision_sources": {
+   "fallback": 49
+  }
+ }
+]

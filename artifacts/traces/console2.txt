@@ -1,0 +1,157 @@
+RED-LIGHT TRACE  (intersection intersection_main, approach group NS)
+vehicle starts 60 m out at 12.0 m/s; signal held RED for 25 s, then GREEN
+------------------------------------------------------------------------
+t=  0.00s  RED    speed  12.000 m/s   gap 59.8
+t=  1.00s  RED    speed  12.000 m/s   gap 47.8
+t=  2.00s  RED    speed  12.000 m/s   gap 35.8
+t=  3.00s  RED    speed   8.880 m/s   gap 24.95
+t=  4.00s  RED    speed   5.731 m/s   gap 17.79
+t=  5.00s  RED    speed   3.698 m/s   gap 13.16
+t=  6.00s  RED    speed   2.387 m/s   gap 10.18
+t=  7.00s  RED    speed   1.540 m/s   gap 8.25
+t=  8.00s  RED    speed   0.994 m/s   gap 7.01
+t=  9.00s  RED    speed   0.642 m/s   gap 6.21
+t= 10.00s  RED    speed   0.414 m/s   gap 5.69
+t= 11.00s  RED    speed   0.267 m/s   gap 5.36
+t= 12.00s  RED    speed   0.172 m/s   gap 5.14
+t= 13.00s  RED    speed   0.111 m/s   gap 5.0
+t= 14.00s  RED    speed   0.072 m/s   gap 4.91
+t= 15.00s  RED    speed   0.046 m/s   gap 4.86
+t= 16.00s  RED    speed   0.030 m/s   gap 4.82
+t= 17.00s  RED    speed   0.019 m/s   gap 4.79
+t= 18.00s  RED    speed   0.012 m/s   gap 4.78
+t= 19.00s  RED    speed   0.000 m/s   gap 4.78
+t= 20.00s  RED    speed   0.000 m/s   gap 4.78
+t= 21.00s  RED    speed   0.000 m/s   gap 4.78
+t= 22.00s  RED    speed   0.000 m/s   gap 4.78
+t= 23.00s  RED    speed   0.000 m/s   gap 4.78
+t= 24.00s  RED    speed   0.000 m/s   gap 4.78
+t= 25.00s  GREEN  speed   0.043 m/s   gap 4.78
+t= 25.25s  GREEN  speed   0.693 m/s   gap 4.68
+t= 25.50s  GREEN  speed   1.343 m/s   gap 4.42
+t= 25.75s  GREEN  speed   1.993 m/s   gap 4.0
+t= 26.00s  GREEN  speed   2.643 m/s   gap 3.41
+t= 26.25s  GREEN  speed   3.293 m/s   gap 2.66
+t= 26.50s  GREEN  speed   3.943 m/s   gap 1.75
+t= 26.75s  GREEN  speed   4.593 m/s   gap 0.68
+t= 27.00s  GREEN  speed   5.243 m/s   gap -0.55
+t= 27.25s  GREEN  speed   5.893 m/s   gap -1.95
+t= 27.50s  GREEN  speed   6.543 m/s   gap -3.51
+t= 27.75s  GREEN  speed   7.193 m/s   gap -5.23
+t= 28.00s  GREEN  speed   7.843 m/s   gap -7.12
+t= 29.00s  GREEN  speed  10.443 m/s   gap -16.28
+t= 30.00s  GREEN  speed  12.000 m/s   gap -27.83
+t= 31.00s  GREEN  speed  12.000 m/s   gap -39.83
+t= 32.00s  GREEN  speed  12.000 m/s   gap -51.83
+t= 33.00s  GREEN  speed  12.000 m/s   gap -63.83
+t= 34.00s  GREEN  speed  12.000 m/s   gap -75.83
+t= 35.00s  GREEN  speed  12.000 m/s   gap -87.83
+t= 36.00s  GREEN  speed  12.000 m/s   gap -99.83
+t= 37.00s  GREEN  speed  12.000 m/s   gap -111.83
+t= 38.00s  GREEN  speed  12.000 m/s   gap -123.83
+t= 39.00s  GREEN  speed  12.000 m/s   gap -135.83
+------------------------------------------------------------------------
+t= 14.83s  STOPPED 4.86 m short of the line on RED
+t= 25.00s  signal forced GREEN (input)
+remained stopped on RED for 10 consecutive 1-s samples; max speed while held 0.046 m/s
+proceeded on GREEN: yes, first at t=25.50s
+independent detector: red-light violations = 0, stop-line guard holds = 0
+SPaT ledger: signal:intersection_main -> subject STOP 12.00 -> 0.00 m/s
+
+PEDESTRIAN TRACE  (midblock crossing crosswalk_midblock_00 on lane_main_ns_1)
+vehicle 45 m out at 10 m/s; pedestrian pinned mid-crossing for 15 s, then released
+------------------------------------------------------------------------
+t=  0.00s  ped CROSSING  progress 0.5   vehicle 10.000 m/s  gap 44.83  ped factor 1.0
+t=  1.00s  ped CROSSING  progress 0.5   vehicle 10.000 m/s  gap 34.83  ped factor 1.0
+t=  2.00s  ped CROSSING  progress 0.5   vehicle  8.878 m/s  gap 24.97  ped factor 0.888
+t=  3.00s  ped CROSSING  progress 0.5   vehicle  5.233 m/s  gap 18.11  ped factor 0.523
+t=  4.00s  ped CROSSING  progress 0.5   vehicle  3.085 m/s  gap 14.06  ped factor 0.308
+t=  5.00s  ped CROSSING  progress 0.5   vehicle  1.818 m/s  gap 11.67  ped factor 0.182
+t=  6.00s  ped CROSSING  progress 0.5   vehicle  1.072 m/s  gap 10.27  ped factor 0.107
+t=  7.00s  ped CROSSING  progress 0.5   vehicle  0.632 m/s  gap 9.44  ped factor 0.063
+t=  8.00s  ped CROSSING  progress 0.5   vehicle  0.372 m/s  gap 8.95  ped factor 0.037
+t=  9.00s  ped CROSSING  progress 0.5   vehicle  0.219 m/s  gap 8.66  ped factor 0.022
+t= 10.00s  ped CROSSING  progress 0.5   vehicle  0.129 m/s  gap 8.49  ped factor 0.013
+t= 11.00s  ped CROSSING  progress 0.5   vehicle  0.076 m/s  gap 8.39  ped factor 0.008
+t= 12.00s  ped CROSSING  progress 0.5   vehicle  0.045 m/s  gap 8.33  ped factor 0.005
+t= 13.00s  ped CROSSING  progress 0.5   vehicle  0.026 m/s  gap 8.3  ped factor 0.003
+t= 14.00s  ped CROSSING  progress 0.5   vehicle  0.016 m/s  gap 8.28  ped factor 0.002
+t= 15.00s  ped CROSSING  progress 0.5   vehicle  0.009 m/s  gap 8.27  ped factor 0.001
+t= 16.00s  ped CROSSING  progress 0.65  vehicle  0.005 m/s  gap 8.26  ped factor 0.001
+t= 17.00s  ped CROSSING  progress 0.79  vehicle  0.003 m/s  gap 8.26  ped factor 0.0
+t= 18.00s  ped CROSSING  progress 0.94  vehicle  0.002 m/s  gap 8.25  ped factor 0.0
+t= 19.00s  ped SIDEWALK  progress None  vehicle  1.475 m/s  gap 7.82  ped factor 1.0
+t= 20.00s  ped SIDEWALK  progress None  vehicle  4.075 m/s  gap 5.03  ped factor 1.0
+t= 21.00s  ped SIDEWALK  progress None  vehicle  6.675 m/s  gap -0.37  ped factor 1.0
+t= 22.00s  ped SIDEWALK  progress None  vehicle  9.275 m/s  gap -8.37  ped factor 1.0
+t= 23.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -18.27  ped factor 1.0
+t= 24.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -28.27  ped factor 1.0
+t= 25.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -38.27  ped factor 1.0
+t= 26.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -48.27  ped factor 1.0
+t= 27.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -58.27  ped factor 1.0
+t= 28.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -68.27  ped factor 1.0
+t= 29.00s  ped SIDEWALK  progress None  vehicle 10.000 m/s  gap -78.27  ped factor 1.0
+------------------------------------------------------------------------
+t= 15.00s  pedestrian released to finish crossing (input)
+detector: conflicts 764, justified 764, under-yields 0, encounters resolved 1/1
+vehicle/pedestrian collisions: 0
+PVM ledger: ped_test -> subject YIELD 10.00 -> 0.00 m/s
+
+EMERGENCY TRACE  (seed 1234, 40 vehicles, 25 pedestrians, Ambulance EV-01 dispatched to intersection_main)
+------------------------------------------------------------------------
+t+  0.02s  RESPONDING  dist  252.9 m  speed  7.58 m/s  yielding 0  ETA est 33.4
+t+  2.02s  RESPONDING  dist  234.5 m  speed 10.26 m/s  yielding 0  ETA est 22.8
+t+  4.02s  RESPONDING  dist  212.9 m  speed 11.18 m/s  yielding 0  ETA est 19.0
+t+  6.02s  RESPONDING  dist  190.2 m  speed 11.50 m/s  yielding 1  ETA est 16.5
+t+  8.02s  RESPONDING  dist  167.1 m  speed 11.52 m/s  yielding 3  ETA est 14.5
+t+ 10.02s  RESPONDING  dist  144.3 m  speed 11.31 m/s  yielding 4  ETA est 12.8
+t+ 12.02s  RESPONDING  dist  121.7 m  speed 11.27 m/s  yielding 4  ETA est 10.8
+t+ 14.02s  RESPONDING  dist   99.9 m  speed 10.30 m/s  yielding 4  ETA est 9.7
+t+ 16.02s  RESPONDING  dist   81.4 m  speed  8.07 m/s  yielding 4  ETA est 10.1
+t+ 18.02s  RESPONDING  dist   67.8 m  speed  5.57 m/s  yielding 4  ETA est 12.2
+t+ 20.02s  RESPONDING  dist   58.9 m  speed  3.49 m/s  yielding 4  ETA est 16.9
+t+ 22.02s  RESPONDING  dist   53.5 m  speed  2.03 m/s  yielding 4  ETA est 26.3
+t+ 24.02s  RESPONDING  dist   50.4 m  speed  1.12 m/s  yielding 4  ETA est 44.9
+t+ 26.02s  RESPONDING  dist   48.8 m  speed  0.59 m/s  yielding 4  ETA est 82.4
+t+ 28.02s  RESPONDING  dist   47.9 m  speed  0.30 m/s  yielding 4  ETA est None
+t+ 30.02s  RESPONDING  dist   47.5 m  speed  0.15 m/s  yielding 5  ETA est None
+t+ 32.02s  RESPONDING  dist   47.3 m  speed  0.08 m/s  yielding 5  ETA est None
+t+ 34.02s  RESPONDING  dist   46.9 m  speed  0.50 m/s  yielding 5  ETA est None
+t+ 36.02s  RESPONDING  dist   44.6 m  speed  1.69 m/s  yielding 6  ETA est 26.3
+t+ 38.02s  RESPONDING  dist   40.9 m  speed  2.19 m/s  yielding 7  ETA est 18.7
+t+ 40.02s  RESPONDING  dist   34.3 m  speed  4.78 m/s  yielding 7  ETA est 7.2
+t+ 42.02s  AT_SCENE    dist   20.7 m  speed  8.93 m/s  yielding 8  ETA est None
+t+ 44.02s  AT_SCENE    dist   17.9 m  speed  0.00 m/s  yielding 8  ETA est None
+t+ 46.02s  AT_SCENE    dist   17.9 m  speed  0.00 m/s  yielding 8  ETA est None
+t+ 48.02s  AT_SCENE    dist   17.9 m  speed  0.00 m/s  yielding 8  ETA est None
+t+ 50.02s  AT_SCENE    dist   14.2 m  speed  4.42 m/s  yielding 8  ETA est None
+t+ 52.02s  AT_SCENE    dist   13.5 m  speed  4.06 m/s  yielding 8  ETA est None
+t+ 54.02s  AT_SCENE    dist   26.7 m  speed  9.26 m/s  yielding 6  ETA est None
+t+ 56.02s  AT_SCENE    dist   50.4 m  speed 13.90 m/s  yielding 6  ETA est None
+t+ 58.02s  AT_SCENE    dist   78.1 m  speed 13.90 m/s  yielding 6  ETA est None
+t+ 60.02s  AT_SCENE    dist  105.9 m  speed 13.90 m/s  yielding 5  ETA est None
+------------------------------------------------------------------------
+t+  0.02s  mission RESPONDING
+t+ 17.18s  preemption intersection_main: TRANSITION
+t+ 31.12s  preemption intersection_main: ACTIVE
+t+ 41.50s  mission AT_SCENE
+t+ 46.35s  preemption intersection_main: RECOVERY
+t+ 61.75s  mission CLEARED, vehicle removed
+EVA ledger: 1 episode(s), 14 vehicle responses, 14 with a measured slowdown
+  e.g. vehicle_0005 at 51.6 m: 4.27 -> 0.00 m/s
+preemption episodes 1, withdrawals 4, emergency gate releases 115
+safety: VV 0  VP 0  red violations 0  emergency exceptions 0
+
+LIDAR IMPORT TRACE  (SYNTHETIC full-city scan written to a real .pcd file)
+------------------------------------------------------------------------
+1 file imported      trace_full_scan.pcd  6.0 MiB
+2 cloud processed    150,403 points -> 117,517 after preprocessing; stages: load, voxel_downsample, remove_statistical_outliers, ground_segmentation, clustering, detection, kerb_split, surface_grid, carriageway_grid, road_graph, corridors, markings
+  bounding box       [-159.955, -159.916, -0.082] .. [829.803, 899.898, 0.196]
+3 environment        ground 117,517 pts, 1 road regions, carriageway 28945.0 m2, 0 objects, 121 markings
+4 road graph         139 nodes, 160 edges, connected=True
+5 candidate map      160 road segments, 322 lanes, 26 intersections, structurally valid=True
+6 preview            160 roads drawable, is_candidate_only=True
+7 apply              refused [not_usable_for_simulation]: A map with no traffic signals, sidewalks or spawn points cannot drive this simulation. Those sections are not present in a point cloud; a candidate supplies geometry, and the rest has to come from a human or another source.
+  authoritative map untouched: True
+  pipeline 5.0084 s, total 5.373 s
+

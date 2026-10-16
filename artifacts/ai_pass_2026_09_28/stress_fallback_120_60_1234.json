@@ -1,0 +1,85 @@
+[
+  {
+    "condition": "fallback",
+    "seed": 1234,
+    "vehicles": 120,
+    "pedestrians": 60,
+    "seconds": 180.0,
+    "ms_per_tick": 65.85,
+    "collisions_vv": 0,
+    "collisions_vp": 0,
+    "near_misses": 20,
+    "min_separation_m": 0.21,
+    "red_light_violations": 0,
+    "under_yields": 0,
+    "over_yields": 9505,
+    "over_yields_hard": 505,
+    "over_yields_soft": 9000,
+    "observation_errors": 0,
+    "mean_speed_mps": 3.148,
+    "stopped_vehicle_seconds": 6617.0,
+    "junction_transitions": 83,
+    "longest_stall_s": 28.5,
+    "min_moving_vehicle_to_pedestrian_centre_m": 1.95,
+    "braking": {
+      "ticks_braking": 649273,
+      "hard_ticks_gt3": 9114,
+      "severe_ticks_gt6": 2773,
+      "decel_p50": 0.08,
+      "decel_p95": 1.293,
+      "decel_p99": 3.657,
+      "decel_max": 836.683
+    },
+    "emergency": {
+      "dispatch_to_arrival_s": 16.43,
+      "arrived": true,
+      "outcome": "arrived",
+      "mission_state": "CLEARED",
+      "stops_unnecessary": 0,
+      "stops_necessary": 1,
+      "max_stall_s": 4.05,
+      "arrival_to_clear_s": 17.13
+    },
+    "ai": {
+      "mode": "fallback",
+      "counts": {
+        "context_ms_total": 1354,
+        "cycles": 451,
+        "decisions_fallback": 451,
+        "event_triggered_cycles": 3,
+        "fallback_decisions": 451,
+        "items_accepted": 412,
+        "items_modified": 0,
+        "items_rejected": 0,
+        "items_stale": 0,
+        "route_decisions": 23,
+        "route_max_planned_queue": 0
+      },
+      "latency_ms": {
+        "last": null,
+        "p50": null,
+        "p95": null,
+        "n": 0
+      },
+      "tokens": {},
+      "executor": {
+        "speed_applied": 3,
+        "speed_never_binding": 0,
+        "priority_applied": 15,
+        "route_taken": 0,
+        "route_not_taken": 0
+      },
+      "ledger_events": {
+        "AI_PERCEPTION": 451,
+        "AI_PREDICTION": 451,
+        "AI_DECISION": 451,
+        "SAFETY_VALIDATION": 451,
+        "ACTION_APPLIED": 18,
+        "ACTION_RESULT": 25
+      },
+      "stack_errors": 0,
+      "stack_last_error": null,
+      "perception_sweeps": 2136
+    }
+  }
+]

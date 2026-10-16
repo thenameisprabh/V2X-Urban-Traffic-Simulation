@@ -1,0 +1,90 @@
+{
+ "config": {
+  "vehicles": 70,
+  "pedestrians": 40,
+  "seconds": 120.0,
+  "seed": 1234
+ },
+ "C_could_stop_and_stopped": 0,
+ "D_could_not_stop_and_continued": 10,
+ "could_stop_but_continued": 1,
+ "could_not_stop_but_stopped": 0,
+ "examples_C": [],
+ "examples_D": [
+  {
+   "vehicle": "vehicle_0066",
+   "junction": "intersection_etelakatu_b",
+   "group": "NS",
+   "time": 18.0,
+   "distance_m": 2.25,
+   "speed_mps": 6.25,
+   "stopping_distance_m": 9.02,
+   "can_stop": false,
+   "speed_after_mps": 6.25,
+   "crossed": true
+  },
+  {
+   "vehicle": "vehicle_0015",
+   "junction": "intersection_ita_b",
+   "group": "NS",
+   "time": 18.0,
+   "distance_m": 6.21,
+   "speed_mps": 8.29,
+   "stopping_distance_m": 14.76,
+   "can_stop": false,
+   "speed_after_mps": 8.29,
+   "crossed": true
+  },
+  {
+   "vehicle": "vehicle_0002",
+   "junction": "intersection_mid_e",
+   "group": "EW",
+   "time": 36.53,
+   "distance_m": 0.67,
+   "speed_mps": 4.33,
+   "stopping_distance_m": 4.86,
+   "can_stop": false,
+   "speed_after_mps": 2.99,
+   "crossed": true
+  },
+  {
+   "vehicle": "vehicle_0041",
+   "junction": "intersection_mid_n",
+   "group": "NS",
+   "time": 36.53,
+   "distance_m": 1.62,
+   "speed_mps": 4.06,
+   "stopping_distance_m": 4.38,
+   "can_stop": false,
+   "speed_after_mps": 4.98,
+   "crossed": true
+  },
+  {
+   "vehicle": "vehicle_0040",
+   "junction": "intersection_far_north",
+   "group": "EW",
+   "time": 42.53,
+   "distance_m": 4.87,
+   "speed_mps": 8.15,
+   "stopping_distance_m": 14.33,
+   "can_stop": false,
+   "speed_after_mps": 6.88,
+   "crossed": true
+  }
+ ],
+ "compliance": {
+  "red_light_violations": 0,
+  "committed_yellow_crossings": 1,
+  "yellow_crossings": 13,
+  "green_crossings": 169,
+  "emergency_exceptions": 0,
+  "stop_line_crossings": 183,
+  "valid_stops": 75,
+  "green_releases": 68,
+  "observed_ticks": 7200,
+  "recent_violations": []
+ },
+ "collisions_vv": 0,
+ "collisions_vp": 0,
+ "ok": false
+}

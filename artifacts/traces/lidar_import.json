@@ -1,0 +1,79 @@
+{
+  "stats": {
+    "file": {
+      "name": "trace_full_scan.pcd",
+      "extension": ".pcd",
+      "size_bytes": 6259245
+    },
+    "point_count": 150403,
+    "points_after_preprocessing": 117517,
+    "bounding_box": {
+      "min": [
+        -159.955,
+        -159.916,
+        -0.082
+      ],
+      "max": [
+        829.803,
+        899.898,
+        0.196
+      ],
+      "size_m": [
+        989.758,
+        1059.814,
+        0.278
+      ]
+    },
+    "has_intensity": true,
+    "ground_points": 117517,
+    "non_ground_points": 0,
+    "ground_fraction": 1.0,
+    "road_regions": 1,
+    "carriageway_area_m2": 28945.0,
+    "footway_area_m2": 24401.0,
+    "surface_cells": 47714,
+    "cell_area_m2": 1.0,
+    "markings": 121,
+    "objects": 0,
+    "objects_by_class": {},
+    "dynamic_objects": 0,
+    "static_objects": 0,
+    "graph_nodes": 139,
+    "graph_edges": 160,
+    "graph_connected": true,
+    "road_segments": 160,
+    "lanes": 322,
+    "intersections": 26,
+    "candidate_built": true,
+    "structurally_valid": true,
+    "usable_for_simulation": false,
+    "usable_reason": "A map with no traffic signals, sidewalks or spawn points cannot drive this simulation. Those sections are not present in a point cloud; a candidate supplies geometry, and the rest has to come from a human or another source.",
+    "pipeline_elapsed_s": 5.0084,
+    "total_elapsed_s": 5.373
+  },
+  "apply": {
+    "status": "refused",
+    "applied": false,
+    "code": "not_usable_for_simulation",
+    "message": "A map with no traffic signals, sidewalks or spawn points cannot drive this simulation. Those sections are not present in a point cloud; a candidate supplies geometry, and the rest has to come from a human or another source.",
+    "import_id": "63be71305cef",
+    "validation": {
+      "valid": true,
+      "problems": [],
+      "warnings": [],
+      "roads": 160,
+      "lanes": 322,
+      "intersections": 26,
+      "components": 1,
+      "connected": true,
+      "empty_sections": [
+        "traffic_signals",
+        "sidewalks",
+        "spawn_points"
+      ],
+      "usable_for_simulation": false,
+      "usable_reason": "A map with no traffic signals, sidewalks or spawn points cannot drive this simulation. Those sections are not present in a point cloud; a candidate supplies geometry, and the rest has to come from a human or another source."
+    },
+    "authoritative_map_untouched": true
+  }
+}

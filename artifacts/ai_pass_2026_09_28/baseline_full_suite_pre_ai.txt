@@ -1,0 +1,15 @@
+Full suite on the 2026-09-27 engine, BEFORE any AI-pass engine change.
+
+Command:   python -m pytest -q --ignore=tests/browser_demo.py
+Started:   2026-09-28 11:36:25 (PID 17296, launched by an earlier session)
+Collected: before any file of the 2026-09-28 AI pass existed, so it
+           contains none of the new tests.
+Machine:   loaded (ran concurrently with tools/k1_ab_compare.py 120/60 and
+           the Phase 2 perception evaluations) -- the duration is not a
+           performance figure.
+
+Result (last line of the pytest output):
+633 passed, 1 skipped, 4 warnings in 9182.25s (2:33:02)
+
+Warnings: FastAPI on_event deprecation (server.py:179, :281) -- pre-existing.
+Full progress record: artifacts/pass_2026_09_27/final_pytest.txt

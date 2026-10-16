@@ -1,0 +1,110 @@
+C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:179: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:288: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+INFO:     Started server process [34856]
+INFO:     Waiting for application startup.
+2026-09-28 18:20:54 INFO [keskustori] Booting application context
+2026-09-28 18:20:54 INFO [keskustori] Application context booted
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+✅ Static files mounted at /static (no-cache mode)
+
+🚀 Starting KESKUSTORI V2X server...
+
+
+======================================================================
+🚀 KESKUSTORI V2X - TRAFFIC SIMULATION ENGINE v2.0
+======================================================================
+
+📍 [STARTUP] Loading road network...
+   ✅ Found: data/maps/keskustori.json
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+   ✅ Loaded: 16 roads
+
+🎯 [STARTUP] Initializing application context...
+
+🎮 [STARTUP] Initializing simulation engine...
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+📊 [STARTUP] Initializing utilities...
+🧠 [STARTUP] AI scenario interpreter: {'provider': 'none', 'available': False, 'mode': 'fallback', 'fallback': 'deterministic keyword parser', 'fallback_active': True, 'supported_providers': ['anthropic', 'openai', 'none'], 'configuration': {'env_file': '.env (read at start-up, never overrides the shell)', 'anthropic': 'ANTHROPIC_API_KEY=... , or ANTHROPIC_AUTH_TOKEN, or a signed-in `ant auth login` profile -- any of the credential sources the Anthropic SDK resolves. Optionally KESKUSTORI_AI_MODEL and KESKUSTORI_AI_EFFORT', 'openai': 'OPENAI_API_KEY=... , optionally OPENAI_BASE_URL for any OpenAI-compatible server, and KESKUSTORI_AI_MODEL', 'force': 'KESKUSTORI_AI_PROVIDER=anthropic|openai|none'}}
+🧠 [STARTUP] AI decision layer: fallback
+
+✅ [STARTUP] Server initialization complete
+======================================================================
+🌐 API available at http://localhost:8000/api
+🎨 Dashboard available at http://localhost:8000
+======================================================================
+
+⏱️  [STARTUP] 1 ms timer resolution: granted
+🚗 [STARTUP] Auto-spawned 70 vehicles, 40 pedestrians
+▶️  [STARTUP] Simulation loop started automatically
+🔄 [LOOP] Starting simulation loop...
+   ⏱️  Tick: 60 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 120 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 180 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 240 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 300 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 360 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 420 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 480 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 540 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 600 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 660 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 720 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 780 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 840 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 900 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 960 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1020 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1080 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1140 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1200 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1260 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1320 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1380 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1440 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1500 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1560 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1620 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1680 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1740 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1800 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1860 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1920 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1980 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2040 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2100 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2160 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2220 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2280 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2340 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2400 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2460 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2520 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2580 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2640 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2700 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2760 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2820 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2880 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2940 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 3000 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58603 - "GET /api/metrics HTTP/1.1" 200 OK

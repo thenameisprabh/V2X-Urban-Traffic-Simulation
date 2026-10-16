@@ -1,0 +1,948 @@
+C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:186: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:302: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("shutdown")
+✅ Static files mounted at /static (no-cache mode)
+
+🚀 Starting KESKUSTORI V2X server...
+
+INFO:     Started server process [17072]
+INFO:     Waiting for application startup.
+
+======================================================================
+🚀 KESKUSTORI V2X - TRAFFIC SIMULATION ENGINE v2.0
+======================================================================
+
+📍 [STARTUP] Loading road network...
+   ✅ Found: data/maps/keskustori.json
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+   ✅ Loaded: 16 roads
+
+🎯 [STARTUP] Initializing application context...
+2026-10-06 21:05:24 INFO [keskustori] Booting application context
+2026-10-06 21:05:24 INFO [keskustori] Application context booted
+
+🎮 [STARTUP] Initializing simulation engine...
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+📊 [STARTUP] Initializing utilities...
+🧠 [STARTUP] AI scenario interpreter: {'provider': 'openrouter', 'available': True, 'model': 'nvidia/nemotron-3-ultra-550b-a55b:free', 'sdk_installed': True, 'credential_present': True, 'mode': 'live', 'structured_output': False, 'unavailable_reason': None, 'calls': {'requests': 0, 'successes': 0, 'failures': {}, 'last_error_category': None, 'last_error': None}, 'base_url': 'https://openrouter.ai/api/v1', 'credential_source': 'OPENROUTER_API_KEY', 'reasoning_effort': 'low', 'fallback': 'deterministic keyword parser', 'fallback_active': False, 'supported_providers': ['anthropic', 'openai', 'none'], 'configuration': {'env_file': '.env (read at start-up, never overrides the shell)', 'anthropic': 'ANTHROPIC_API_KEY=... , or ANTHROPIC_AUTH_TOKEN, or a signed-in `ant auth login` profile -- any of the credential sources the Anthropic SDK resolves. Optionally KESKUSTORI_AI_MODEL and KESKUSTORI_AI_EFFORT', 'openai': 'OPENAI_API_KEY=... , optionally OPENAI_BASE_URL for any OpenAI-compatible server, and KESKUSTORI_AI_MODEL', 'force': 'KESKUSTORI_AI_PROVIDER=anthropic|openai|none'}}
+🧠 [STARTUP] AI config: {'env_file': 'C:\\Users\\asus\\Desktop\\experimental\\keskustori-v2x\\.env', 'env_file_keys_loaded': ['OPENROUTER_API_KEY', 'OPENAI_BASE_URL', 'KESKUSTORI_AI_PROVIDER', 'KESKUSTORI_AI_MODEL', 'KESKUSTORI_AI_DECISIONS', 'KESKUSTORI_AI_MAX_REQUESTS'], 'ANTHROPIC_API_KEY': 'MISSING', 'ANTHROPIC_AUTH_TOKEN': 'MISSING', 'OPENAI_API_KEY': 'MISSING', 'OPENROUTER_API_KEY': 'PRESENT', 'OPENAI_BASE_URL': 'https://openrouter.ai/api/v1', 'OPENROUTER_BASE_URL': None, 'KESKUSTORI_AI_MAX_REQUESTS': 20, 'KESKUSTORI_AI_CADENCE_HZ': 2.0, 'KESKUSTORI_AI_PROVIDER': 'openrouter', 'KESKUSTORI_AI_MODEL': 'nvidia/nemotron-3-ultra-550b-a55b:free', 'KESKUSTORI_AI_EFFORT': None, 'KESKUSTORI_AI_TIMEOUT_S': 5.0, 'KESKUSTORI_AI_DECISIONS': 'ON'}
+🧠 [STARTUP] AI decision layer: mode=live provider=openrouter model=nvidia/nemotron-3-ultra-550b-a55b:free state=pending runtime=async
+
+✅ [STARTUP] Server initialization complete
+======================================================================
+🌐 API available at http://localhost:8000/api
+🎨 Dashboard available at http://localhost:8000
+======================================================================
+
+⏱️  [STARTUP] 1 ms timer resolution: granted
+🚗 [STARTUP] Auto-spawned 70 vehicles, 40 pedestrians
+▶️  [STARTUP] Simulation loop started automatically
+🔄 [LOOP] Starting simulation loop...
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:62686 - "GET /api/health HTTP/1.1" 200 OK
+   ⏱️  Tick: 60 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 120 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61075 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /static/css/rendering.css HTTP/1.1" 200 OK
+   ⏱️  Tick: 180 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61075 - "GET /static/js/rendering/utils/geometry.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /static/js/rendering/utils/colour.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57922 - "GET /static/js/rendering/core/render-constants.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /static/js/rendering/core/sim-projector.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /static/js/rendering/adapters/road-network-adapter.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /static/js/rendering/adapters/osm-supplement-provider.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /static/js/rendering/layers/terrain-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /static/js/rendering/layers/water-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57922 - "GET /static/js/rendering/layers/vegetation-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /static/js/rendering/layers/urban-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /static/js/rendering/layers/sidewalk-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /static/js/rendering/layers/road-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /static/js/rendering/layers/crosswalk-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /static/js/rendering/layers/building-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57922 - "GET /static/js/rendering/layers/traffic-signal-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /static/js/rendering/layers/vehicle-overlay-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /static/js/rendering/ui/view-mode-controller.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /static/js/rendering/ui/map-interaction.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /static/js/rendering/core/map-layer-manager.js HTTP/1.1" 200 OK
+   ⏱️  Tick: 240 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57922 - "GET /static/js/rendering/core/v2v-message-store.js?v=8.1b HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /static/js/rendering/layers/v2v-overlay-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /static/js/ai-panel.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /static/js/rendering/layers/ai-perception-renderer.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /static/js/rendering/core/rendering-bootstrap.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /static/js/api-client.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /api/lidar/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57922 - "GET /api/lidar/formats HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/road-network HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57922 - "GET /api/lidar/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/road-network HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57922 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57922 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /static/data/static/water.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /static/data/static/buildings.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /static/data/static/vegetation.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /static/data/static/urban.json HTTP/1.1" 200 OK
+   ⏱️  Tick: 300 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:65482 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 360 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64456 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61550 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53698 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/emergency HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/perception HTTP/1.1" 200 OK
+   ⏱️  Tick: 420 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:65482 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/lidar/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:65482 - "GET /api/perception HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/ai/decisions?limit=12 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61075 - "GET /api/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64456 - "GET /api/v2x/events?limit=8&balance=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57279 - "GET /api/emergency HTTP/1.1" 200 OK
+   ⏱️  Tick: 480 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 540 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 600 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 660 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 720 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 780 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 840 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 900 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 960 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1020 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1080 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1140 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1200 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1260 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1320 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1380 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1440 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1500 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1560 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1620 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1680 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1740 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1800 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61585 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 1860 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61587 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 1920 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 1980 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61589 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 2040 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61592 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 2100 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2160 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54688 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 2220 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54690 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 2280 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2340 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54694 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 2400 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54696 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 2460 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 2520 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53474 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 2580 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54727 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 2640 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57473 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 2700 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57475 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 2760 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57477 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 2820 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57480 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 2880 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57482 - "GET /api/ai/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57484 - "GET /api/state HTTP/1.1" 200 OK
+   ⏱️  Tick: 2940 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 3000 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57486 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 3060 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57489 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 3120 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 3180 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57491 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 3240 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57493 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 3300 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 3360 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:63641 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 3420 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:63643 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 3480 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 3540 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:63645 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 3600 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:63647 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 3660 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 3720 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54917 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 3780 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:50165 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 3840 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 3900 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49204 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 3960 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61419 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 4020 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 4080 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61421 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 4140 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61320 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 4200 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 4260 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 4320 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61328 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 4380 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61330 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 4440 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 4500 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 4560 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61332 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 4620 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:61335 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 4680 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 4740 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 4800 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49679 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 4860 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 4920 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49681 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 4980 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 5040 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 5100 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49684 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 5160 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49686 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 5220 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 5280 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 5340 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49688 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 5400 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 5460 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49692 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 5520 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 5580 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 5640 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49694 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 5700 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49696 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 5760 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 5820 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 5880 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49699 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 5940 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49702 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49704 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 6000 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49705 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 6060 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 6120 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49707 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 6180 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 6240 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49709 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 6300 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 6360 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 6420 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49712 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 6480 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49714 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 6540 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 6600 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 6660 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49717 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 6720 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 6780 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59033 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 6840 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 6900 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 6960 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59035 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 7020 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 7080 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59037 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 7140 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 7200 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 7260 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64254 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 7320 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64256 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 7380 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 7440 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 7500 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64258 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 7560 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 7620 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64263 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 7680 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 7740 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 7800 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64265 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 7860 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64267 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 7920 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 7980 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 8040 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64273 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 8100 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 8160 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64275 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 8220 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 8280 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 8340 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64277 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 8400 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64280 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 8460 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 8520 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 8580 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64282 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 8640 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 8700 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64284 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 8760 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 8820 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54581 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 8880 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 8940 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54583 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 9000 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 9060 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 9120 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54585 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 9180 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54588 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 9240 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 9300 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 9360 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54590 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 9420 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 9480 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54592 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 9540 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 9600 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 9660 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54595 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 9720 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54597 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 9780 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 9840 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 9900 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53402 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 9960 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 10020 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53405 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 10080 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 10140 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 10200 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53408 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 10260 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53410 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 10320 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 10380 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 10440 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53412 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 10500 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 10560 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53416 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 10620 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 10680 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 10740 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53418 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 10800 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53421 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 10860 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 10920 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 10980 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 11040 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49678 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 11100 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49680 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 11160 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 11220 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 11280 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49683 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 11340 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 11400 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49686 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 11460 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 11520 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 11580 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49688 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 11640 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49690 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 11700 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 11760 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 11820 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59042 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 11880 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 11940 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59044 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 12000 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 12060 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 12120 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59046 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 12180 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59048 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 12240 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 12300 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 12360 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59051 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 12420 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 12480 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59053 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 12540 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 12600 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 12660 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59055 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 12720 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 12780 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59058 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 12840 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 12900 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 12960 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59060 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 13020 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 13080 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59062 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 13140 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 13200 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 13260 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59068 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 13320 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59070 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 13380 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 13440 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 13500 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 13560 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59072 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 13620 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59075 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 13680 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 13740 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 13800 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59077 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 13860 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 13920 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59080 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 13980 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 14040 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 14100 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59083 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 14160 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59085 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 14220 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 14280 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 14340 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59087 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 14400 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52164 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 14460 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 14520 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 14580 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52167 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 14640 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52169 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 14700 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 14760 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 14820 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52175 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 14880 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 14940 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52177 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 15000 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 15060 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 15120 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59852 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 15180 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59854 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 15240 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 15300 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 15360 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59857 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 15420 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59859 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 15480 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 15540 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 15600 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59861 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 15660 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59865 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 15720 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 15780 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 15840 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59867 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 15900 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59869 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 15960 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 16020 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59872 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 16080 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59874 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 16140 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 16200 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 16260 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59876 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 16320 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59879 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 16380 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 16440 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59881 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 16500 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 16560 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59883 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 16620 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 16680 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53097 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 16740 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53099 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 16800 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 16860 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53101 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 16920 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53103 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 16980 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 17040 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53106 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 17100 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53108 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 17160 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 17220 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53111 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 17280 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53114 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 17340 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 17400 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53116 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 17460 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53119 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 17520 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 17580 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53124 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 17640 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53126 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 17700 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53129 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 17760 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53131 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 17820 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 17880 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53133 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 17940 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53136 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 18000 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58677 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 18060 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58679 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 18120 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 18180 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58682 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49218 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 18240 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 18300 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49220 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 18360 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49222 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 18420 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 18480 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58256 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58261 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 18540 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 18600 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58263 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 18660 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58266 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 18720 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58268 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 18780 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58270 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 18840 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 18900 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58274 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 18960 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58276 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 19020 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58278 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 19080 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58281 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 19140 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58283 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 19200 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58285 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 19260 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 19320 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64980 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64982 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 19380 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 19440 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64984 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 19500 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64987 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 19560 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64989 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 19620 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64991 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 19680 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64994 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 19740 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59852 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 19800 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59857 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 19860 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59861 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 19920 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 19980 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59863 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59865 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 20040 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 20100 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52190 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52192 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 20160 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 20220 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52196 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 20280 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52200 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 20340 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52202 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 20400 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52204 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 20460 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52208 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 20520 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52210 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 20580 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52212 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 20640 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52215 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 20700 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52218 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 20760 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52220 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 20820 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52226 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 20880 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54797 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 20940 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54799 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 21000 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54802 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 21060 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54804 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 21120 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54806 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 21180 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54810 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 21240 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54813 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 21300 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 21360 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 21420 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 21480 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 21540 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 21600 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 21660 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 21720 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 21780 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 21840 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 21900 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 21960 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 22020 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 22080 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 22140 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 22200 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 22260 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 22320 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54832 - "GET /api/ai/decisions?limit=500 HTTP/1.1" 200 OK
+   ⏱️  Tick: 22380 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 22440 | Vehicles: 70 | Emergency: 0
+   ⏱️  Tick: 22500 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54836 - "GET /api/ai/decision/AI-00001 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54838 - "GET /api/ai/decision/AI-00002 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54841 - "GET /api/ai/decision/AI-00003 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 22560 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54845 - "GET /api/ai/decision/AI-00004 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54855 - "GET /api/ai/decision/AI-00005 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54858 - "GET /api/ai/decision/AI-00006 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51473 - "GET /api/ai/decision/AI-00007 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51477 - "GET /api/ai/decision/AI-00008 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51480 - "GET /api/ai/decision/AI-00009 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 22620 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:51483 - "GET /api/ai/decision/AI-00010 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51487 - "GET /api/ai/decision/AI-00011 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56502 - "GET /api/ai/decision/AI-00012 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57731 - "GET /api/ai/decision/AI-00013 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57734 - "GET /api/ai/decision/AI-00014 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55470 - "GET /api/ai/decision/AI-00015 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 22680 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:58349 - "GET /api/ai/decision/AI-00016 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58352 - "GET /api/ai/decision/AI-00017 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57227 - "GET /api/ai/decision/AI-00018 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63522 - "GET /api/ai/decision/AI-00019 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57788 - "GET /api/ai/decision/AI-00020 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:63270 - "GET /api/ai/decision/AI-00021 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 22740 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:57421 - "GET /api/ai/decision/AI-00022 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59033 - "GET /api/ai/decision/AI-00023 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49678 - "GET /api/ai/decision/AI-00024 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49681 - "GET /api/ai/decision/AI-00025 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49683 - "GET /api/ai/decision/AI-00026 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49689 - "GET /api/ai/decision/AI-00027 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 22800 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49691 - "GET /api/ai/decision/AI-00028 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52378 - "GET /api/ai/decision/AI-00029 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56031 - "GET /api/ai/decision/AI-00030 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56033 - "GET /api/ai/decision/AI-00031 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54100 - "GET /api/ai/decision/AI-00032 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53667 - "GET /api/ai/decision/AI-00033 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 22860 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52452 - "GET /api/ai/decision/AI-00034 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52455 - "GET /api/ai/decision/AI-00035 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52458 - "GET /api/ai/decision/AI-00036 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50062 - "GET /api/ai/decision/AI-00037 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52156 - "GET /api/ai/decision/AI-00038 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52158 - "GET /api/ai/decision/AI-00039 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 22920 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:64442 - "GET /api/ai/decision/AI-00040 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64444 - "GET /api/ai/decision/AI-00041 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64446 - "GET /api/ai/decision/AI-00042 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64450 - "GET /api/ai/decision/AI-00043 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64453 - "GET /api/ai/decision/AI-00044 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64455 - "GET /api/ai/decision/AI-00045 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 22980 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:65186 - "GET /api/ai/decision/AI-00046 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65188 - "GET /api/ai/decision/AI-00047 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52670 - "GET /api/ai/decision/AI-00048 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52672 - "GET /api/ai/decision/AI-00049 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49287 - "GET /api/ai/decision/AI-00050 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49289 - "GET /api/ai/decision/AI-00051 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23040 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49292 - "GET /api/ai/decision/AI-00052 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49295 - "GET /api/ai/decision/AI-00053 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49297 - "GET /api/ai/decision/AI-00054 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62313 - "GET /api/ai/decision/AI-00055 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62317 - "GET /api/ai/decision/AI-00056 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62319 - "GET /api/ai/decision/AI-00057 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23100 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:62324 - "GET /api/ai/decision/AI-00058 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62327 - "GET /api/ai/decision/AI-00059 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62329 - "GET /api/ai/decision/AI-00060 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59694 - "GET /api/ai/decision/AI-00061 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54983 - "GET /api/ai/decision/AI-00062 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54985 - "GET /api/ai/decision/AI-00063 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23160 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54988 - "GET /api/ai/decision/AI-00064 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54990 - "GET /api/ai/decision/AI-00065 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54993 - "GET /api/ai/decision/AI-00066 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54995 - "GET /api/ai/decision/AI-00067 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61880 - "GET /api/ai/decision/AI-00068 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55374 - "GET /api/ai/decision/AI-00069 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55376 - "GET /api/ai/decision/AI-00070 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23220 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:55379 - "GET /api/ai/decision/AI-00071 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55381 - "GET /api/ai/decision/AI-00072 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55383 - "GET /api/ai/decision/AI-00073 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55387 - "GET /api/ai/decision/AI-00074 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55389 - "GET /api/ai/decision/AI-00075 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:55391 - "GET /api/ai/decision/AI-00076 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23280 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:62262 - "GET /api/ai/decision/AI-00077 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62264 - "GET /api/ai/decision/AI-00078 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62267 - "GET /api/ai/decision/AI-00079 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62269 - "GET /api/ai/decision/AI-00080 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62272 - "GET /api/ai/decision/AI-00081 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62275 - "GET /api/ai/decision/AI-00082 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62278 - "GET /api/ai/decision/AI-00083 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23340 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:62281 - "GET /api/ai/decision/AI-00084 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62283 - "GET /api/ai/decision/AI-00085 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59852 - "GET /api/ai/decision/AI-00086 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58885 - "GET /api/ai/decision/AI-00087 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62806 - "GET /api/ai/decision/AI-00088 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62812 - "GET /api/ai/decision/AI-00089 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62816 - "GET /api/ai/decision/AI-00090 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23400 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:62819 - "GET /api/ai/decision/AI-00091 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62823 - "GET /api/ai/decision/AI-00092 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61020 - "GET /api/ai/decision/AI-00093 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51848 - "GET /api/ai/decision/AI-00094 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51851 - "GET /api/ai/decision/AI-00095 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51869 - "GET /api/ai/decision/AI-00096 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23460 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:60890 - "GET /api/ai/decision/AI-00097 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60901 - "GET /api/ai/decision/AI-00098 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61930 - "GET /api/ai/decision/AI-00099 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52114 - "GET /api/ai/decision/AI-00100 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52128 - "GET /api/ai/decision/AI-00101 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52140 - "GET /api/ai/decision/AI-00102 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52148 - "GET /api/ai/decision/AI-00103 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23520 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:52155 - "GET /api/ai/decision/AI-00104 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:52158 - "GET /api/ai/decision/AI-00105 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61281 - "GET /api/ai/decision/AI-00106 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61426 - "GET /api/ai/decision/AI-00107 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51315 - "GET /api/ai/decision/AI-00108 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51318 - "GET /api/ai/decision/AI-00109 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51981 - "GET /api/ai/decision/AI-00110 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23580 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:51984 - "GET /api/ai/decision/AI-00111 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51986 - "GET /api/ai/decision/AI-00112 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:51988 - "GET /api/ai/decision/AI-00113 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:64721 - "GET /api/ai/decision/AI-00114 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49818 - "GET /api/ai/decision/AI-00115 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:49820 - "GET /api/ai/decision/AI-00116 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23640 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:49823 - "GET /api/ai/decision/AI-00117 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60672 - "GET /api/ai/decision/AI-00118 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60677 - "GET /api/ai/decision/AI-00119 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54068 - "GET /api/ai/decision/AI-00120 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54070 - "GET /api/ai/decision/AI-00121 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61029 - "GET /api/ai/decision/AI-00122 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58507 - "GET /api/ai/decision/AI-00123 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23700 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:63267 - "GET /api/ai/decision/AI-00124 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:61922 - "GET /api/ai/decision/AI-00125 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59606 - "GET /api/ai/decision/AI-00126 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56716 - "GET /api/ai/decision/AI-00127 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56718 - "GET /api/ai/decision/AI-00128 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56721 - "GET /api/ai/decision/AI-00129 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23760 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:65144 - "GET /api/ai/decision/AI-00130 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65243 - "GET /api/ai/decision/AI-00131 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65246 - "GET /api/ai/decision/AI-00132 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65248 - "GET /api/ai/decision/AI-00133 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:65250 - "GET /api/ai/decision/AI-00134 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62608 - "GET /api/ai/decision/AI-00135 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62610 - "GET /api/ai/decision/AI-00136 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23820 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:62612 - "GET /api/ai/decision/AI-00137 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:62615 - "GET /api/ai/decision/AI-00138 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57924 - "GET /api/ai/decision/AI-00139 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57098 - "GET /api/ai/decision/AI-00140 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:57100 - "GET /api/ai/decision/AI-00141 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54629 - "GET /api/ai/decision/AI-00142 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:54631 - "GET /api/ai/decision/AI-00143 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23880 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:54634 - "GET /api/ai/decision/AI-00144 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60922 - "GET /api/ai/decision/AI-00145 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:60924 - "GET /api/ai/decision/AI-00146 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53621 - "GET /api/ai/decision/AI-00147 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53623 - "GET /api/ai/decision/AI-00148 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53627 - "GET /api/ai/decision/AI-00149 HTTP/1.1" 404 Not Found
+   ⏱️  Tick: 23940 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53632 - "GET /api/ai/decision/AI-00150 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58168 - "GET /api/ai/decision/AI-00151 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58171 - "GET /api/ai/decision/AI-00152 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58173 - "GET /api/ai/decision/AI-00153 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:58175 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58177 - "GET /api/ai/decision/AI-00154 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59854 - "GET /api/ai/decision/AI-00155 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59858 - "GET /api/ai/decision/AI-00156 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59859 - "GET /api/metrics HTTP/1.1" 200 OK
+   ⏱️  Tick: 24000 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:59862 - "GET /api/ai/decision/AI-00157 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59866 - "GET /api/ai/decision/AI-00158 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:56662 - "GET /api/ai/decision/AI-00159 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49677 - "GET /api/ai/decision/AI-00160 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49679 - "GET /api/ai/decision/AI-00161 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56622 - "GET /api/ai/decision/AI-00162 HTTP/1.1" 200 OK
+   ⏱️  Tick: 24060 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:56624 - "GET /api/ai/decision/AI-00163 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56628 - "GET /api/ai/decision/AI-00164 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54452 - "GET /api/ai/decision/AI-00165 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62568 - "GET /api/ai/decision/AI-00166 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62572 - "GET /api/ai/decision/AI-00167 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62574 - "GET /api/ai/decision/AI-00168 HTTP/1.1" 200 OK
+   ⏱️  Tick: 24120 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:62578 - "GET /api/ai/decision/AI-00169 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59337 - "GET /api/ai/decision/AI-00170 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55645 - "GET /api/ai/decision/AI-00171 HTTP/1.1" 200 OK
+   ⏱️  Tick: 24180 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:53981 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56199 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50244 - "GET /api/metrics HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56983 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 24240 | Vehicles: 70 | Emergency: 0
+INFO:     127.0.0.1:50846 - "GET /api/ai/status HTTP/1.1" 200 OK
+   ⏱️  Tick: 24300 | Vehicles: 70 | Emergency: 0

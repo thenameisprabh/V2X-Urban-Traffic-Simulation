@@ -1,0 +1,352 @@
+{
+  "rows": [
+    {
+      "t": 0.0,
+      "signal": "RED",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": 59.8,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 1.0,
+      "signal": "RED",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": 47.8,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 2.0,
+      "signal": "RED",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": 35.8,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 3.0,
+      "signal": "RED",
+      "speed_mps": 8.88,
+      "gap_to_stop_line_m": 24.95,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 4.0,
+      "signal": "RED",
+      "speed_mps": 5.731,
+      "gap_to_stop_line_m": 17.79,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 5.0,
+      "signal": "RED",
+      "speed_mps": 3.698,
+      "gap_to_stop_line_m": 13.16,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 6.0,
+      "signal": "RED",
+      "speed_mps": 2.387,
+      "gap_to_stop_line_m": 10.18,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 7.0,
+      "signal": "RED",
+      "speed_mps": 1.54,
+      "gap_to_stop_line_m": 8.25,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 8.0,
+      "signal": "RED",
+      "speed_mps": 0.994,
+      "gap_to_stop_line_m": 7.01,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 9.0,
+      "signal": "RED",
+      "speed_mps": 0.642,
+      "gap_to_stop_line_m": 6.21,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 10.0,
+      "signal": "RED",
+      "speed_mps": 0.414,
+      "gap_to_stop_line_m": 5.69,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 11.0,
+      "signal": "RED",
+      "speed_mps": 0.267,
+      "gap_to_stop_line_m": 5.36,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 12.0,
+      "signal": "RED",
+      "speed_mps": 0.172,
+      "gap_to_stop_line_m": 5.14,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 13.0,
+      "signal": "RED",
+      "speed_mps": 0.111,
+      "gap_to_stop_line_m": 5.0,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 14.0,
+      "signal": "RED",
+      "speed_mps": 0.072,
+      "gap_to_stop_line_m": 4.91,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 15.0,
+      "signal": "RED",
+      "speed_mps": 0.046,
+      "gap_to_stop_line_m": 4.86,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 16.0,
+      "signal": "RED",
+      "speed_mps": 0.03,
+      "gap_to_stop_line_m": 4.82,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 17.0,
+      "signal": "RED",
+      "speed_mps": 0.019,
+      "gap_to_stop_line_m": 4.79,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 18.0,
+      "signal": "RED",
+      "speed_mps": 0.012,
+      "gap_to_stop_line_m": 4.78,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 19.0,
+      "signal": "RED",
+      "speed_mps": 0.0,
+      "gap_to_stop_line_m": 4.78,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 20.0,
+      "signal": "RED",
+      "speed_mps": 0.0,
+      "gap_to_stop_line_m": 4.78,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 21.0,
+      "signal": "RED",
+      "speed_mps": 0.0,
+      "gap_to_stop_line_m": 4.78,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 22.0,
+      "signal": "RED",
+      "speed_mps": 0.0,
+      "gap_to_stop_line_m": 4.78,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 23.0,
+      "signal": "RED",
+      "speed_mps": 0.0,
+      "gap_to_stop_line_m": 4.78,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 24.0,
+      "signal": "RED",
+      "speed_mps": 0.0,
+      "gap_to_stop_line_m": 4.78,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 25.0,
+      "signal": "GREEN",
+      "speed_mps": 0.043,
+      "gap_to_stop_line_m": 4.78,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 25.25,
+      "signal": "GREEN",
+      "speed_mps": 0.693,
+      "gap_to_stop_line_m": 4.68,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 25.5,
+      "signal": "GREEN",
+      "speed_mps": 1.343,
+      "gap_to_stop_line_m": 4.42,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 25.75,
+      "signal": "GREEN",
+      "speed_mps": 1.993,
+      "gap_to_stop_line_m": 4.0,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 26.0,
+      "signal": "GREEN",
+      "speed_mps": 2.643,
+      "gap_to_stop_line_m": 3.41,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 26.25,
+      "signal": "GREEN",
+      "speed_mps": 3.293,
+      "gap_to_stop_line_m": 2.66,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 26.5,
+      "signal": "GREEN",
+      "speed_mps": 3.943,
+      "gap_to_stop_line_m": 1.75,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 26.75,
+      "signal": "GREEN",
+      "speed_mps": 4.593,
+      "gap_to_stop_line_m": 0.68,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 27.0,
+      "signal": "GREEN",
+      "speed_mps": 5.243,
+      "gap_to_stop_line_m": -0.55,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 27.25,
+      "signal": "GREEN",
+      "speed_mps": 5.893,
+      "gap_to_stop_line_m": -1.95,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 27.5,
+      "signal": "GREEN",
+      "speed_mps": 6.543,
+      "gap_to_stop_line_m": -3.51,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 27.75,
+      "signal": "GREEN",
+      "speed_mps": 7.193,
+      "gap_to_stop_line_m": -5.23,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 28.0,
+      "signal": "GREEN",
+      "speed_mps": 7.843,
+      "gap_to_stop_line_m": -7.12,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 29.0,
+      "signal": "GREEN",
+      "speed_mps": 10.443,
+      "gap_to_stop_line_m": -16.28,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 30.0,
+      "signal": "GREEN",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": -27.83,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 31.0,
+      "signal": "GREEN",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": -39.83,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 32.0,
+      "signal": "GREEN",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": -51.83,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 33.0,
+      "signal": "GREEN",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": -63.83,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 34.0,
+      "signal": "GREEN",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": -75.83,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 35.0,
+      "signal": "GREEN",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": -87.83,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 36.0,
+      "signal": "GREEN",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": -99.83,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 37.0,
+      "signal": "GREEN",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": -111.83,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 38.0,
+      "signal": "GREEN",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": -123.83,
+      "lane": "lane_main_ns_1"
+    },
+    {
+      "t": 39.0,
+      "signal": "GREEN",
+      "speed_mps": 12.0,
+      "gap_to_stop_line_m": -135.83,
+      "lane": "lane_main_ns_1"
+    }
+  ],
+  "events": [
+    "t= 14.83s  STOPPED 4.86 m short of the line on RED",
+    "t= 25.00s  signal forced GREEN (input)"
+  ],
+  "violations": 0
+}

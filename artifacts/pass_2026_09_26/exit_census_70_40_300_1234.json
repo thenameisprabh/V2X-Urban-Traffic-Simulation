@@ -1,0 +1,29 @@
+{
+ "config": [
+  70,
+  40,
+  300.0,
+  1234
+ ],
+ "vehicle_ticks": {
+  "ordinary/in_corridor": 590
+ },
+ "episodes": {
+  "ordinary/in_corridor": 4
+ },
+ "longest_s": {
+  "ordinary/in_corridor": 7.58
+ },
+ "top_pairs": {
+  "ordinary/in_corridor": [
+   [
+    "lane_hallitus_2->lane_pohjoiskuja_1 blocked by car on lane_pohjoiskuja_1 (lateral 0.0 m)",
+    3
+   ],
+   [
+    "lane_aleks_2->lane_puisto_1 blocked by car on lane_puisto_1 (lateral 0.0 m)",
+    1
+   ]
+  ]
+ }
+}

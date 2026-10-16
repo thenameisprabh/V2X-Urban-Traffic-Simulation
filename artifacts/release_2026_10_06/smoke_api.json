@@ -1,0 +1,100 @@
+{
+ "checks": [
+  {
+   "check": "pause freezes the simulation",
+   "pass": true,
+   "detail": "tick 5833 -> 5833 over 3.0 s wall"
+  },
+  {
+   "check": "resume advances the simulation",
+   "pass": true,
+   "detail": "tick 5927 -> 6097 over 3.0 s wall"
+  },
+  {
+   "check": "speed control changes sim rate",
+   "pass": false,
+   "detail": "sim-s per wall-s: 1x 0.514, 2x 0.834 (ratio 1.62), back to 1x 0.660"
+  },
+  {
+   "check": "no teleport (implied speed <= 40 m/s + 3 m per sample)",
+   "pass": true,
+   "detail": "25 samples; max implied 18.9 m/s ('vehicle_0031', 25.18, 1.333, 'lane_torikatu_2'); jumps []"
+  },
+  {
+   "check": "no obvious overlap (vehicle centres never < 1.0 m)",
+   "pass": true,
+   "detail": "min centre distance 4.99 m ('vehicle_0038', 'vehicle_0041'); pairs < 1.0 m: 0"
+  },
+  {
+   "check": "traffic moves in more than one direction",
+   "pass": true,
+   "detail": "13 lane groups with moving vehicles; heading classes seen: [-1.0, 1.0, 9.0, 11.0]"
+  }
+ ],
+ "roads_heading_classes": {
+  "lane_pohjoiskuja": [
+   -1.0,
+   1.0,
+   11.0
+  ],
+  "lane_puisto": [
+   1.0,
+   9.0,
+   11.0
+  ],
+  "lane_main_ew": [
+   -1.0,
+   1.0,
+   11.0
+  ],
+  "lane_main_ns": [
+   -1.0,
+   9.0,
+   11.0
+  ],
+  "lane_hallitus": [
+   -1.0,
+   1.0,
+   9.0,
+   11.0
+  ],
+  "lane_satama": [
+   -1.0,
+   9.0,
+   11.0
+  ],
+  "lane_puutarha": [
+   -1.0,
+   9.0,
+   11.0
+  ],
+  "lane_kauppa": [
+   -1.0,
+   1.0,
+   9.0,
+   11.0
+  ],
+  "lane_itakatu": [
+   -1.0,
+   1.0
+  ],
+  "lane_yliop": [
+   -1.0,
+   1.0
+  ],
+  "lane_aleks": [
+   -1.0,
+   1.0,
+   9.0,
+   11.0
+  ],
+  "lane_torikatu": [
+   -1.0,
+   1.0,
+   9.0
+  ],
+  "lane_etelakatu": [
+   -1.0
+  ]
+ }
+}

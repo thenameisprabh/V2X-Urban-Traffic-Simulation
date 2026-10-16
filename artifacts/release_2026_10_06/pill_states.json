@@ -1,0 +1,120 @@
+{
+ "checks": [
+  {
+   "state": "not_configured",
+   "pass": true,
+   "pill": "FALLBACK",
+   "old_pill": "FALLBACK"
+  },
+  {
+   "state": "pending_no_decision",
+   "pass": true,
+   "pill": "FALLBACK",
+   "old_pill": "LIVE LLM · CONNECTING"
+  },
+  {
+   "state": "pending_after_fallback",
+   "pass": true,
+   "pill": "FALLBACK",
+   "old_pill": "LIVE LLM · CONNECTING"
+  },
+  {
+   "state": "connected_answer_stale",
+   "pass": true,
+   "pill": "FALLBACK",
+   "old_pill": "FALLBACK"
+  },
+  {
+   "state": "connected_llm_decided",
+   "pass": true,
+   "pill": "LIVE LLM",
+   "old_pill": "LIVE LLM"
+  },
+  {
+   "state": "failed",
+   "pass": true,
+   "pill": "FALLBACK",
+   "old_pill": "FALLBACK"
+  },
+  {
+   "state": "budget_exhausted",
+   "pass": true,
+   "pill": "FALLBACK",
+   "old_pill": "FALLBACK"
+  }
+ ],
+ "shown_new": {
+  "not_configured": {
+   "pill": "FALLBACK",
+   "note": "Deterministic rules — no AI model is running. No provider credential is configured.",
+   "connection": "no provider configured"
+  },
+  "pending_no_decision": {
+   "pill": "FALLBACK",
+   "note": "Model openrouter / nvidia/nemotron-3-ultra-550b-a55b:free configured — first answer pending. The deterministic controller and fallback rules are in control.",
+   "connection": "configured — awaiting first model answer"
+  },
+  "pending_after_fallback": {
+   "pill": "FALLBACK",
+   "note": "Model openrouter / nvidia/nemotron-3-ultra-550b-a55b:free configured — first answer pending. The deterministic controller and fallback rules are in control.",
+   "connection": "configured — awaiting first model answer"
+  },
+  "connected_answer_stale": {
+   "pill": "FALLBACK",
+   "note": "Model openrouter / nvidia/nemotron-3-ultra-550b-a55b:free is reachable, but the last decision came from the fallback rules (1 model answers rejected by validation).",
+   "connection": "connected — last model call succeeded"
+  },
+  "connected_llm_decided": {
+   "pill": "LIVE LLM",
+   "note": "Hosted model — decisions are coming from the model.",
+   "connection": "connected — last model call succeeded"
+  },
+  "failed": {
+   "pill": "FALLBACK",
+   "note": "Provider openrouter / nvidia/nemotron-3-ultra-550b-a55b:free FAILED (server_error). Fallback rules are active; the model is retried every cycle.",
+   "connection": "FAILED — server_error"
+  },
+  "budget_exhausted": {
+   "pill": "FALLBACK",
+   "note": "Model request budget used up (5 of 20, KESKUSTORI_AI_MAX_REQUESTS). Fallback rules are active.",
+   "connection": "request budget used up — fallback only"
+  }
+ },
+ "shown_old": {
+  "not_configured": {
+   "pill": "FALLBACK",
+   "note": "Deterministic rules — no AI model is running. No provider credential is configured.",
+   "connection": "no provider configured"
+  },
+  "pending_no_decision": {
+   "pill": "LIVE LLM · CONNECTING",
+   "note": "Hosted model",
+   "connection": "configured — awaiting first model answer"
+  },
+  "pending_after_fallback": {
+   "pill": "LIVE LLM · CONNECTING",
+   "note": "Hosted model",
+   "connection": "configured — awaiting first model answer"
+  },
+  "connected_answer_stale": {
+   "pill": "FALLBACK",
+   "note": "Model openrouter / nvidia/nemotron-3-ultra-550b-a55b:free is reachable, but the last decision came from the fallback rules (1 model answers rejected by validation).",
+   "connection": "connected — last model call succeeded"
+  },
+  "connected_llm_decided": {
+   "pill": "LIVE LLM",
+   "note": "Hosted model — decisions are coming from the model.",
+   "connection": "connected — last model call succeeded"
+  },
+  "failed": {
+   "pill": "FALLBACK",
+   "note": "Provider openrouter / nvidia/nemotron-3-ultra-550b-a55b:free FAILED (server_error). Fallback rules are active; the model is retried every cycle.",
+   "connection": "FAILED — server_error"
+  },
+  "budget_exhausted": {
+   "pill": "FALLBACK",
+   "note": "Model request budget used up (5 of 20, KESKUSTORI_AI_MAX_REQUESTS). Fallback rules are active.",
+   "connection": "request budget used up — fallback only"
+  }
+ }
+}
