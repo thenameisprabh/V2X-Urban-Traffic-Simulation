@@ -59,6 +59,15 @@ const MIN_PEDESTRIAN_BODY_PX = 6.6;
 // almost the entire lane and read as an oversized toy rather than a real
 // car sized against its lane markings.
 const VEHICLE_SIZE_MULTIPLIER = 1.2;
+/** (length, width) in metres of each road vehicle type exactly as the engine
+ *  simulates and collision-checks it (src/simulation_engine.py
+ *  VEHICLE_DIMENSIONS_M). Drawn 1:1, so what looks like a gap IS the gap. */
+const PHYSICAL_DIMENSIONS_M = {
+    car:       [4.5, 1.9],
+    truck:     [8.0, 2.4],
+    bus:       [12.0, 2.6],
+    emergency: [6.0, 2.2],
+};
 const OUTLINE_ALPHA          = 0.85;
 const OUTLINE_WIDTH_FRACTION = 0.13;
 const OUTLINE_MIN_PX         = 0.7;
@@ -67,6 +76,19 @@ const LABEL_OFFSET_PX        = -16;
 
 const POS_LERP_T             = 0.22;
 const ROT_LERP_T             = 0.25;
+// Time-based display smoothing (see _interpolate): time constants, the
+// longest a snapshot is dead-reckoned forward, and the distance beyond which
+// the display jumps to the new position instead of sliding to it.
+const POS_SMOOTH_TAU_S       = 0.07;
+const ROT_SMOOTH_TAU_S       = 0.08;
+const DEAD_RECKON_MAX_S      = 0.15;
+const SNAP_DISTANCE_M        = 8.0;
+// Sim-time interpolation: ticks per simulated second (server DELTA_TIME),
+// how far behind the newest snapshot the playback clock runs, and how fast
+// the playback clock is eased back onto that target.
+const SIM_TICK_HZ            = 60;
+const INTERP_DELAY_S         = 0.12;
+const CLOCK_EASE_TAU_S       = 0.6;
 
 const ACCEL_SQUASH_MAX       = 0.12;
 const SQUASH_SMOOTH_T        = 0.18;
@@ -84,8 +106,8 @@ const HEADLIGHT_R_FRAC       = 0.26;
 const TAILLIGHT_H_FRAC       = 0.55;
 const TAILLIGHT_W_FRAC       = 0.14;
 
-const EMERG_GLOW_ALPHA       = 0.38;
-const EMERG_GLOW_R_MUL       = 1.45;
+const EMERG_GLOW_ALPHA       = 0.30;
+const EMERG_GLOW_R_MUL       = 1.2;
 
 // Contact shadow. A top-down vehicle drawn flat on flat asphalt has no cue
 // that it is an object ON the road rather than a marking painted INTO it,
@@ -106,6 +128,9 @@ class VehicleOverlayRenderer {
     constructor() {
         this._snapshots      = new Map();
         this._display        = new Map();
+        this._buffers        = new Map();   // uid -> [{s, x, z, rot, v}] by sim time
+        this._simClock       = null;
+        this._renderSim      = null;
         this._uidOrder       = [];
         this._vehicleStyle   = null;
         this._colourVariants = null;
@@ -299,11 +324,32 @@ class VehicleOverlayRenderer {
     // External API — called by bootstrap hook at ~10 Hz
     // -----------------------------------------------------------------------
 
-    updateVehicles(vehicles) {
+    updateVehicles(vehicles, tick) {
         if (!Array.isArray(vehicles)) { this._snapshots.clear(); return; }
 
         const now     = performance.now();
         const liveSet = new Set();
+        // Simulation clock (2026-10-16): the server can deliver simulation
+        // time in bursts (measured under load: 133 ms of sim time between two
+        // polls 21 ms apart), so snapshots are buffered with their SIM time
+        // and drawn by interpolating between the two that bracket a playback
+        // clock running a little behind the newest one. See _interpolate.
+        const simT = (typeof tick === 'number' && isFinite(tick)) ? tick / SIM_TICK_HZ : null;
+        if (simT !== null) {
+            const c = this._simClock;
+            if (!c || simT < c.sim - 1.0) {
+                this._simClock = { sim: simT, wall: now, rate: 1.0 };
+                this._renderSim = simT - INTERP_DELAY_S;
+                this._buffers.clear();
+            } else if (simT > c.sim) {
+                const dWall = (now - c.wall) / 1000;
+                if (dWall > 0.02) {
+                    const inst = (simT - c.sim) / dWall;
+                    c.rate = Math.min(3, Math.max(0.02, c.rate * 0.8 + inst * 0.2));
+                }
+                c.sim = simT; c.wall = now;
+            }
+        }
 
         for (const v of vehicles) {
             // ── FIELD NAMES: backend sends .pos and .rotation ──────────────
@@ -337,7 +383,15 @@ class VehicleOverlayRenderer {
                     emergencyCause: v.emergency_cause ?? null,
                     // An AI speed advisory that was the BINDING constraint on
                     // the last tick (engine _ai_bound) -- not merely issued.
-                    aiBinding: !!(v.ai_advisory && v.ai_advisory.binding)
+                    aiBinding: !!(v.ai_advisory && v.ai_advisory.binding),
+                    // Turn signal (engine Vehicle.indicator) and its age in
+                    // sim seconds when this snapshot arrived: the blink phase
+                    // is reconstructed from it, so the lamp blinks in step
+                    // with the simulation rather than with the poll rate.
+                    speedMps: (typeof v.speed_mps === 'number' && isFinite(v.speed_mps)) ? v.speed_mps : 0,
+                    indicator: v.indicator ?? null,
+                    indicatorAge: (typeof v.indicator_age_s === 'number') ? v.indicator_age_s : 0,
+                    emergencyYield: v.emergency_yield ?? null
                 });
                 this._display.set(uid, {
                     x: pos[0], z: pos[1], rot: newRot,
@@ -361,8 +415,29 @@ class VehicleOverlayRenderer {
                     emergencyCause: v.emergency_cause ?? null,
                     // An AI speed advisory that was the BINDING constraint on
                     // the last tick (engine _ai_bound) -- not merely issued.
-                    aiBinding: !!(v.ai_advisory && v.ai_advisory.binding)
+                    aiBinding: !!(v.ai_advisory && v.ai_advisory.binding),
+                    // Turn signal (engine Vehicle.indicator) and its age in
+                    // sim seconds when this snapshot arrived: the blink phase
+                    // is reconstructed from it, so the lamp blinks in step
+                    // with the simulation rather than with the poll rate.
+                    speedMps: (typeof v.speed_mps === 'number' && isFinite(v.speed_mps)) ? v.speed_mps : 0,
+                    indicator: v.indicator ?? null,
+                    indicatorAge: (typeof v.indicator_age_s === 'number') ? v.indicator_age_s : 0,
+                    emergencyYield: v.emergency_yield ?? null
                 });
+            }
+        }
+
+        if (simT !== null) {
+            for (const v of vehicles) {
+                const uid = String(v.uid ?? v.id ?? '?');
+                const snap = this._snapshots.get(uid);
+                if (!snap) continue;
+                const buf = this._buffers.get(uid) || [];
+                if (buf.length && simT <= buf[buf.length - 1].s) continue;
+                buf.push({ s: simT, x: snap.x, z: snap.z, rot: snap.rot, v: snap.speedMps || 0 });
+                if (buf.length > 10) buf.shift();
+                this._buffers.set(uid, buf);
             }
         }
 
@@ -370,6 +445,7 @@ class VehicleOverlayRenderer {
             if (!liveSet.has(uid)) {
                 this._snapshots.delete(uid);
                 this._display.delete(uid);
+                this._buffers.delete(uid);
             }
         }
 
@@ -381,6 +457,33 @@ class VehicleOverlayRenderer {
     // -----------------------------------------------------------------------
 
     _interpolate(timestamp) {
+        // Frame-rate independent (2026-10-16). The old fixed per-FRAME lerp
+        // (POS_LERP_T / ROT_LERP_T) chased each 10 Hz snapshot in steps whose
+        // size depended on the browser's frame rate: measured at ~14 fps with
+        // jittery polls, a car driving at 12 m/s was DRAWN moving at up to
+        // 31.5 m/s for a frame. Now: the target is the latest snapshot dead-
+        // reckoned along its own heading at its own speed for at most
+        // DEAD_RECKON_MAX_S (the engine's pose between polls), and the
+        // display closes on it with a time constant, so the same motion is
+        // drawn at any frame rate. A large gap (scene reset, a genuinely new
+        // position) snaps instead of sliding across the map.
+        const now = performance.now();
+        const dtS = this._lastFrame ? Math.min(0.25, Math.max(0, (now - this._lastFrame) / 1000)) : 0.016;
+        this._lastFrame = now;
+        const aPos = 1 - Math.exp(-dtS / POS_SMOOTH_TAU_S);
+        const aRot = 1 - Math.exp(-dtS / ROT_SMOOTH_TAU_S);
+        // Playback clock: advances at the measured sim/wall rate and is eased
+        // towards (newest sim time - INTERP_DELAY_S); never runs backwards.
+        let renderSim = null;
+        const c = this._simClock;
+        if (c) {
+            const target = c.sim + ((now - c.wall) / 1000) * c.rate - INTERP_DELAY_S;
+            if (this._renderSim === null) this._renderSim = target;
+            const adv = this._renderSim + dtS * c.rate;
+            const eased = adv + (target - adv) * (1 - Math.exp(-dtS / CLOCK_EASE_TAU_S));
+            this._renderSim = Math.max(this._renderSim, Math.min(eased, c.sim + DEAD_RECKON_MAX_S));
+            renderSim = this._renderSim;
+        }
         for (const [uid, snap] of this._snapshots) {
             let disp = this._display.get(uid);
             if (!disp) {
@@ -388,9 +491,30 @@ class VehicleOverlayRenderer {
                 this._display.set(uid, disp);
             }
 
-            disp.x   = _lerp(disp.x, snap.x, POS_LERP_T);
-            disp.z   = _lerp(disp.z, snap.z, POS_LERP_T);
-            disp.rot = _lerpAngle(disp.rot, snap.rot, ROT_LERP_T);
+            const buf = renderSim !== null ? this._buffers.get(uid) : null;
+            if (buf && buf.length) {
+                const p = _sampleBuffer(buf, renderSim);
+                const prevRot = disp.rot;
+                disp.x = p.x; disp.z = p.z; disp.rot = p.rot;
+                disp.angVel = _lerp(disp.angVel ?? 0, dtS > 0 ? _angleDelta(p.rot, prevRot) / (dtS * 1000) : 0, 0.15);
+                const speedDelta0   = snap.speed - disp.prevSpeed;
+                const targetSquash0 = _clamp(speedDelta0 * 8, -ACCEL_SQUASH_MAX, ACCEL_SQUASH_MAX);
+                disp.squash    = _lerp(disp.squash ?? 0, targetSquash0, SQUASH_SMOOTH_T);
+                disp.prevSpeed = _lerp(disp.prevSpeed, snap.speed, 0.20);
+                continue;
+            }
+
+            const age = Math.min(DEAD_RECKON_MAX_S, Math.max(0, (now - snap.ts) / 1000));
+            const v   = (typeof snap.speedMps === 'number' && isFinite(snap.speedMps)) ? snap.speedMps : 0;
+            const tx  = snap.x + Math.cos(snap.rot) * v * age;
+            const tz  = snap.z + Math.sin(snap.rot) * v * age;
+            if (Math.hypot(tx - disp.x, tz - disp.z) > SNAP_DISTANCE_M) {
+                disp.x = tx; disp.z = tz; disp.rot = snap.rot;
+            } else {
+                disp.x   = _lerp(disp.x, tx, aPos);
+                disp.z   = _lerp(disp.z, tz, aPos);
+                disp.rot = _lerpAngle(disp.rot, snap.rot, aRot);
+            }
             disp.angVel = _lerp(disp.angVel ?? 0, snap.angVel ?? 0, 0.15);
 
             const speedDelta   = snap.speed - disp.prevSpeed;
@@ -427,8 +551,15 @@ class VehicleOverlayRenderer {
               ? _variantColour(uid, this._colourVariants)
               : (style.colour ?? '#4a90d9');
 
-        const lengthM = (style.lengthM ?? 4.5) * VEHICLE_SIZE_MULTIPLIER;
-        const widthM  = (style.widthM  ?? 2.0) * VEHICLE_SIZE_MULTIPLIER;
+        // Road vehicles are drawn at their SIMULATED footprint (engine
+        // VEHICLE_DIMENSIONS_M), not the style table's larger sizes x 1.2:
+        // a car was drawn 6.6 x 2.88 m against a 4.5 x 1.9 m body, an
+        // ambulance 7.8 x 3.36 m against 6.0 x 2.2 m -- which ate almost the
+        // whole 1.1 m clearance of an emergency corridor and made correct
+        // passes look like contact (2026-10-16 browser check).
+        const phys    = PHYSICAL_DIMENSIONS_M[snap.type];
+        const lengthM = phys ? phys[0] : (style.lengthM ?? 4.5) * VEHICLE_SIZE_MULTIPLIER;
+        const widthM  = phys ? phys[1] : (style.widthM  ?? 2.0) * VEHICLE_SIZE_MULTIPLIER;
 
         const isPed = (style.wheelbaseRatio === 0.0);
 
@@ -488,6 +619,14 @@ class VehicleOverlayRenderer {
 
         if (snap.is_emergency && halfLenPx > 5) {
             _drawEmergencyLightBar(ctx, halfLenPx, halfWidPx, timestamp);
+        }
+
+        // Turn signals (amber), after the body and lights so they sit on top.
+        if (!isPed && snap.indicator) {
+            const age = (snap.indicatorAge ?? 0) + Math.max(0, (performance.now() - snap.ts) / 1000);
+            if (_indicatorLampOn(age)) {
+                _drawIndicatorLamps(ctx, halfLenPx, halfWidPx, snap.indicator);
+            }
         }
 
         // Live V2X response marker — see _drawYieldMarker.
@@ -802,8 +941,58 @@ function _drawTailLights(ctx, halfLenPx, halfWidPx) {
     ctx.fillRect(x - w,  yOff - h * 0.5, w * 1.5, h);
 }
 
+// ---------------------------------------------------------------------------
+// Turn signals
+// ---------------------------------------------------------------------------
+
+/** Flash rate (UN R48: 90 +/- 30 per minute) and duty cycle. Kept equal to
+ *  the engine's INDICATOR_BLINK_HZ. The lamp is ON for the first half of each
+ *  cycle, starting the instant the indicator is switched on. */
+const INDICATOR_BLINK_HZ   = 1.5;
+const INDICATOR_DUTY       = 0.5;
+const INDICATOR_AMBER      = 'rgba(255,170,20,0.98)';
+const INDICATOR_AMBER_SOFT = 'rgba(255,170,20,0.32)';
+
+function _indicatorLampOn(ageS) {
+    return ((ageS * INDICATOR_BLINK_HZ) % 1) < INDICATOR_DUTY;
+}
+
 /**
- * Roof light bar: two alternating red/blue LED blocks across the cab roof.
+ * Amber lamps at the front and rear corners of the signalled side: front-left
+ * + rear-left for LEFT, the right pair for RIGHT, all four for HAZARD. ctx is
+ * already rotated to the heading (+x forward), and in the canvas frame
+ * (y down) the vehicle's RIGHT side is local +y. Small, with only a tight
+ * soft edge -- no halo -- but floored in pixels so a lamp is still visible at
+ * the default camera (a 4.5 m car is ~21 px long there).
+ */
+function _drawIndicatorLamps(ctx, halfLenPx, halfWidPx, indicator) {
+    const sides = indicator === 'HAZARD' ? [-1, 1]
+                : indicator === 'LEFT'   ? [-1]
+                : indicator === 'RIGHT'  ? [1] : [];
+    if (!sides.length) return;
+    const r  = Math.max(1.5, Math.min(halfWidPx * 0.30, 3.2));
+    const xF = halfLenPx - r * 0.9;
+    const xR = -halfLenPx + r * 0.9;
+    for (const side of sides) {
+        const y = side * (halfWidPx - r * 0.75);
+        for (const x of [xF, xR]) {
+            ctx.beginPath();
+            ctx.arc(x, y, r * 1.65, 0, Math.PI * 2);
+            ctx.fillStyle = INDICATOR_AMBER_SOFT;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = INDICATOR_AMBER;
+            ctx.fill();
+        }
+    }
+}
+
+/**
+ * Roof light bar: two alternating BLUE LED blocks across the cab roof (blue
+ * is the emergency colour in Finland), flashing left/right. Deliberately a
+ * different colour AND cadence from the amber turn signals so the two can
+ * never be confused.
  *
  * The previous version also painted a forward-projecting light cone
  * BEAM_LENGTH_FRAC (3.5x) the vehicle's own half-length ahead of it. On a
@@ -820,10 +1009,18 @@ function _drawEmergencyLightBar(ctx, halfLenPx, halfWidPx, timestamp) {
     const barW    = halfLenPx * LIGHT_BAR_W_FRAC;
     const barTopY = -(halfWidPx * 0.70);
 
-    ctx.fillStyle = phaseA ? 'rgba(255,30,30,0.95)' : 'rgba(40,70,255,0.95)';
+    const blueOn  = 'rgba(40,110,255,1.0)';
+    const blueOff = 'rgba(20,35,90,0.85)';
+    ctx.fillStyle = phaseA ? blueOn : blueOff;
     ctx.fillRect(-barW, barTopY, barW, barH);
-    ctx.fillStyle = phaseA ? 'rgba(40,70,255,0.95)' : 'rgba(255,30,30,0.95)';
+    ctx.fillStyle = phaseA ? blueOff : blueOn;
     ctx.fillRect(0, barTopY, barW, barH);
+    // A small blue flash on the lit block so the beacon reads at the
+    // default camera; kept tight (no halo over neighbouring lanes).
+    ctx.beginPath();
+    ctx.arc(phaseA ? -barW / 2 : barW / 2, barTopY + barH / 2, barH * 1.15, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(70,140,255,0.35)';
+    ctx.fill();
 
     ctx.strokeStyle = 'rgba(255,255,255,0.30)';
     ctx.lineWidth   = 0.6;
@@ -954,6 +1151,27 @@ function _parseHex(hex) {
 // ---------------------------------------------------------------------------
 
 function _lerp(a, b, t)    { return a + (b - a) * t; }
+
+/** Pose at sim time `s` from a sim-time-ordered snapshot buffer: linear
+ *  between the two bracketing snapshots (shortest-arc for the heading), the
+ *  oldest one before the buffer, and dead-reckoned along heading and speed
+ *  for at most DEAD_RECKON_MAX_S past the newest. A gap over SNAP_DISTANCE_M
+ *  between two snapshots (a reset / new scene) is not interpolated across. */
+function _sampleBuffer(buf, s) {
+    if (s <= buf[0].s) return buf[0];
+    for (let i = 0; i < buf.length - 1; i++) {
+        const a = buf[i], b = buf[i + 1];
+        if (s <= b.s) {
+            if (Math.hypot(b.x - a.x, b.z - a.z) > SNAP_DISTANCE_M) return b;
+            const t = (s - a.s) / Math.max(1e-6, b.s - a.s);
+            return { x: _lerp(a.x, b.x, t), z: _lerp(a.z, b.z, t), rot: _lerpAngle(a.rot, b.rot, t) };
+        }
+    }
+    const last = buf[buf.length - 1];
+    const age = Math.min(DEAD_RECKON_MAX_S, s - last.s);
+    return { x: last.x + Math.cos(last.rot) * last.v * age,
+             z: last.z + Math.sin(last.rot) * last.v * age, rot: last.rot };
+}
 function _angleDelta(a, b) { let d = a-b; while(d>Math.PI)d-=Math.PI*2; while(d<-Math.PI)d+=Math.PI*2; return d; }
 function _lerpAngle(a,b,t) { return a + _angleDelta(b, a) * t; }
 function _clamp(v,lo,hi)   { return v < lo ? lo : v > hi ? hi : v; }

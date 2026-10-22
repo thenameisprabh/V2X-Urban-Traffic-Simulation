@@ -1,0 +1,169 @@
+{
+ "engine": "current",
+ "seed": 7,
+ "vehicles": 70,
+ "pedestrians": 40,
+ "seconds": 620.0,
+ "wall_s": 1494.0,
+ "tick_rate_hz": 24.9,
+ "average_speed_mps": 3.64,
+ "stopped_fraction": 0.314,
+ "max_vehicle_stall_s": 110.38,
+ "max_vehicle_stall_id": "vehicle_0052",
+ "vehicles_stalled_over_60s_at_end": 4,
+ "arcs_completed": 598,
+ "independent_overlap_pairs": 0,
+ "independent_overlap_ticks": 0,
+ "teleports_gt_2m": 8,
+ "teleport_samples": [
+  {
+   "t": 82.53,
+   "vehicle": "vehicle_0004",
+   "jump_m": 16.9,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_aleks_2",
+   "lane_now": "lane_aleks_2"
+  },
+  {
+   "t": 173.63,
+   "vehicle": "vehicle_0040",
+   "jump_m": 16.62,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_hallitus_1",
+   "lane_now": "lane_hallitus_1"
+  },
+  {
+   "t": 183.35,
+   "vehicle": "vehicle_0044",
+   "jump_m": 12.05,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_pohjoiskuja_1",
+   "lane_now": "lane_pohjoiskuja_1"
+  },
+  {
+   "t": 231.63,
+   "vehicle": "vehicle_0002",
+   "jump_m": 10.12,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_hallitus_2",
+   "lane_now": "lane_hallitus_2"
+  },
+  {
+   "t": 345.55,
+   "vehicle": "vehicle_0064",
+   "jump_m": 3.64,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_hallitus_1",
+   "lane_now": "lane_hallitus_1"
+  },
+  {
+   "t": 385.4,
+   "vehicle": "vehicle_0014",
+   "jump_m": 15.37,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_puisto_2",
+   "lane_now": "lane_puisto_2"
+  },
+  {
+   "t": 451.97,
+   "vehicle": "vehicle_0021",
+   "jump_m": 11.04,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_puisto_1",
+   "lane_now": "lane_puisto_1"
+  },
+  {
+   "t": 471.58,
+   "vehicle": "vehicle_0057",
+   "jump_m": 10.42,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_main_ew_1",
+   "lane_now": "lane_main_ew_1"
+  }
+ ],
+ "heading_snaps_gt_10deg": 0,
+ "snap_samples": [],
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 51,
+ "red_light_violations": 0,
+ "ped_under_yields": 0,
+ "ped_detector_errors": 0,
+ "turn_arc_stall_releases": 8,
+ "turn_arc_stall_rollbacks": 2,
+ "refused_turn_hold_expiries": 4,
+ "emergency_vehicles": {
+  "vehicle_0070": {
+   "dispatched": 120.02,
+   "stopped_s": 0.42,
+   "longest_stop_s": 0.42,
+   "gone": 154.72
+  },
+  "vehicle_0071": {
+   "dispatched": 360.0,
+   "stopped_s": 0.0,
+   "longest_stop_s": 0.0,
+   "gone": 390.7
+  }
+ },
+ "missions": [
+  {
+   "vehicle_id": "vehicle_0070",
+   "state": "CLEARED",
+   "dispatched_time": 120.02,
+   "arrived_time": 138.43,
+   "cleared_time": 154.72,
+   "eta_s": null,
+   "distance_m": null
+  },
+  {
+   "vehicle_id": "vehicle_0071",
+   "state": "CLEARED",
+   "dispatched_time": 360.0,
+   "arrived_time": 378.63,
+   "cleared_time": 390.7,
+   "eta_s": null,
+   "distance_m": null
+  }
+ ],
+ "emergency_observer": {
+  "stops_necessary": 1,
+  "stops_unnecessary": 0,
+  "max_stall_s": 0.25,
+  "model": "a stop is necessary only if a pedestrian (detector path projection, standing or walking on, 8.0 m), a non-green signal (30.0 m), a vehicle on the path (10.0 m, 1.5 m gap), an occupied junction or a stationary vehicle in its exit lane is present at the tick it stops; the engine's own cause is recorded, never used"
+ },
+ "vehicles_ever_in_yield": 6,
+ "vehicles_ever_pulled_aside_gt_0_3m": 4,
+ "realism": {
+  "lateral_maneuvers_started": {
+   "pull_aside": 8,
+   "corridor": 3,
+   "corridor_return": 3,
+   "return": 8
+  },
+  "lateral_maneuvers_completed": {
+   "pull_aside": 8,
+   "corridor": 3,
+   "return": 6,
+   "corridor_return": 2
+  },
+  "lateral_maneuver_refusals": {},
+  "emergency_yield_episodes": 8,
+  "emergency_yield_cleared": 8,
+  "emergency_yield_expired": 0,
+  "turn_arc_stall_rollbacks": 2,
+  "turn_entry_yields": 414,
+  "refused_turn_arc_holds": 0,
+  "vehicles_pulled_aside_now": 0,
+  "vehicles_in_emergency_yield_now": 0
+ },
+ "preemption_log_len": 5
+}

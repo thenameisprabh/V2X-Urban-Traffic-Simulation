@@ -1,0 +1,8 @@
+t 166.0 vehicle_0070 lane_main_ew_2 s 745.2 speed 0.0
+intersection_entry 1.0
+crossing_entry 0.0 band ('crosswalk_midblock_01', 0.7777777777777778, 24.849039696567203, 3.0, 990.0)
+turn_entry_yield 1.0
+crossing hold 4.816666666666655
+blocker lane_main_ew_2 s 776.3 lat 0.65 speed 0.0 passable False
+
+[exited with code 0]

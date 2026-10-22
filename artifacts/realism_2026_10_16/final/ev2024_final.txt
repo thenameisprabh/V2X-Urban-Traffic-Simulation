@@ -1,0 +1,46 @@
+dispatched vehicle_0070 lane_main_ns_2
+ 155.00 lane_main_ew_2 s= 657.2 v=10.24 PRIORITY/None lat=+0.00->+0.00 arc=-  f={} blk={}
+          0008:main_ns_2:36.8m: 1.2:+0.00:- 0022:main_ew_2:33.2m: 0.8:+0.00:- 0025:main_ew_1:16.7m: 4.1:+0.17:PULL_A 0037:main_ew_1:33.1m: 4.1:+0.17:PULL_A
+ 156.00 lane_main_ew_2 s= 668.8 v=12.84 PRIORITY/None lat=+0.00->+0.00 arc=-  f={} blk={}
+          0025:main_ew_1: 5.6m: 4.1:+0.58:PULL_A 0037:main_ew_1:17.9m: 4.1:+0.58:PULL_A
+ 157.00 lane_main_ew_2 s= 682.9 v=14.97 PRIORITY/None lat=+0.00->+0.00 arc=-  f={} blk={}
+          0025:main_ew_1:18.9m: 4.1:+0.65:PULL_A 0037:main_ew_1: 5.8m: 4.1:+0.65:PULLED
+ 158.00 lane_main_ew_2 s= 697.8 v=14.97 PRIORITY/None lat=+0.00->+0.00 arc=-  f={} blk={}
+          0025:main_ew_1:37.5m: 4.1:+0.65:- 0037:main_ew_1:21.0m: 4.1:+0.65:-
+ 159.00 lane_main_ew_2 s= 712.8 v=14.97 PRIORITY/None lat=+0.00->+0.00 arc=-  f={} blk={}
+          0037:main_ew_1:39.6m: 4.1:+0.65:-
+ 160.00 lane_main_ew_2 s= 727.8 v=14.97 PRIORITY/None lat=+0.00->+0.00 arc=-  f={} blk={}
+          
+ 161.00 lane_main_ew_2 s= 742.7 v=14.12 CAUTION/vehicle lat=-0.12->-2.60 arc=-  f={'vehicle': 0.94} blk={}
+          0016:main_ew_2:33.6m: 0.0:+0.65:PULLED
+ 162.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 163.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 164.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 165.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 166.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 167.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 168.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 169.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 170.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 171.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 172.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 173.00 lane_main_ew_2 s= 745.2 v= 0.00 BLOCKED/gate lat=-0.31->-2.60 arc=-  f={'vehicle': 0.84, 'gate': 0.0} blk={'vehicle_0016': 0.0}
+          0016:main_ew_2:31.2m: 0.0:+0.65:PULLED
+ 174.00 lane_main_ew_2 s= 746.1 v= 2.17 CAUTION/vehicle lat=-0.40->-2.60 arc=-  f={'vehicle': 0.8} blk={}
+          0016:main_ew_2:30.3m: 0.0:+0.65:PULLED
+ 175.00 lane_main_ew_2 s= 749.6 v= 4.77 CAUTION/vehicle lat=-0.87->-2.60 arc=-  f={'vehicle': 0.66} blk={}
+          0016:main_ew_2:26.8m: 0.0:+0.65:PULLED
+ 176.00 lane_main_ew_2 s= 755.6 v= 6.35 CAUTION/vehicle lat=-1.82->-2.60 arc=-  f={'vehicle': 0.42} blk={}
+          0016:main_ew_2:20.9m: 0.0:+0.65:PULLED
+ 177.00 EV gone

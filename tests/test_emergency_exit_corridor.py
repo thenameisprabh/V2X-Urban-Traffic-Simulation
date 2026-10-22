@@ -194,7 +194,15 @@ def _k1_scene(crosswalk_id, before_stop_m=15.0, speed=9.37):
 
 
 def test_turning_vehicle_sees_a_pedestrian_on_the_crossing_it_turns_into():
-    e, v, p, pos, h = _k1_scene("crosswalk_mid_e_ew")
+    # 8 m before the stop line (was 15 m). Since 2026-10-16 a committed turn
+    # arc is driven at the vehicle's own speed along its LENGTH; before, the
+    # pose swept the corner at ~2.3x speed, so the predicted path reached
+    # this crossing inside the 4 s horizon already 15 m out. Along the true
+    # arc the projected conflict starts 10 m out (measured: factor 1.0 at 15
+    # and 12 m, 0.968 at 10 m, 0.94 at 8 m). What this test guards is
+    # unchanged: the TURN projection sees the pedestrian, the straight one
+    # (next test) does not.
+    e, v, p, pos, h = _k1_scene("crosswalk_mid_e_ew", before_stop_m=8.0)
     f = e._pedestrian_hazard_factor(v, pos, h)
     assert f < 1.0
     assert e._ped_hazards[v.id]["pedestrian_id"] == p.id

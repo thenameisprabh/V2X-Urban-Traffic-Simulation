@@ -1,0 +1,149 @@
+{
+ "engine": "current",
+ "seed": 7,
+ "vehicles": 70,
+ "pedestrians": 40,
+ "seconds": 620.0,
+ "wall_s": 1602.8,
+ "tick_rate_hz": 23.2,
+ "average_speed_mps": 3.832,
+ "stopped_fraction": 0.288,
+ "max_vehicle_stall_s": 36.58,
+ "max_vehicle_stall_id": "vehicle_0057",
+ "vehicles_stalled_over_60s_at_end": 0,
+ "arcs_completed": 600,
+ "independent_overlap_pairs": 0,
+ "independent_overlap_ticks": 0,
+ "teleports_gt_2m": 6,
+ "teleport_samples": [
+  {
+   "t": 86.08,
+   "vehicle": "vehicle_0064",
+   "jump_m": 16.32,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_torikatu_2",
+   "lane_now": "lane_torikatu_2"
+  },
+  {
+   "t": 202.7,
+   "vehicle": "vehicle_0049",
+   "jump_m": 6.59,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_main_ew_1",
+   "lane_now": "lane_main_ew_1"
+  },
+  {
+   "t": 225.47,
+   "vehicle": "vehicle_0068",
+   "jump_m": 11.0,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_pohjoiskuja_1",
+   "lane_now": "lane_pohjoiskuja_1"
+  },
+  {
+   "t": 301.67,
+   "vehicle": "vehicle_0005",
+   "jump_m": 2.21,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_puisto_2",
+   "lane_now": "lane_puisto_2"
+  },
+  {
+   "t": 460.58,
+   "vehicle": "vehicle_0018",
+   "jump_m": 5.99,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_main_ew_1",
+   "lane_now": "lane_main_ew_1"
+  },
+  {
+   "t": 510.2,
+   "vehicle": "vehicle_0025",
+   "jump_m": 13.77,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_yliop_2",
+   "lane_now": "lane_yliop_2"
+  }
+ ],
+ "heading_snaps_gt_10deg": 0,
+ "snap_samples": [],
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 54,
+ "red_light_violations": 0,
+ "ped_under_yields": 0,
+ "ped_detector_errors": 0,
+ "turn_arc_stall_releases": 2,
+ "turn_arc_stall_rollbacks": 6,
+ "refused_turn_hold_expiries": 1,
+ "emergency_vehicles": {
+  "vehicle_0070": {
+   "dispatched": 120.02,
+   "stopped_s": 0.43,
+   "longest_stop_s": 0.43,
+   "gone": 154.72
+  },
+  "vehicle_0071": {
+   "dispatched": 360.0,
+   "stopped_s": 0.0,
+   "longest_stop_s": 0.0,
+   "gone": 387.07
+  }
+ },
+ "missions": [
+  {
+   "vehicle_id": "vehicle_0070",
+   "state": "CLEARED",
+   "dispatched_time": 120.02,
+   "arrived_time": 138.43,
+   "cleared_time": 154.72,
+   "eta_s": null,
+   "distance_m": null
+  },
+  {
+   "vehicle_id": "vehicle_0071",
+   "state": "CLEARED",
+   "dispatched_time": 360.0,
+   "arrived_time": 376.65,
+   "cleared_time": 387.07,
+   "eta_s": null,
+   "distance_m": null
+  }
+ ],
+ "emergency_observer": {
+  "stops_necessary": 1,
+  "stops_unnecessary": 0,
+  "max_stall_s": 0.27,
+  "model": "a stop is necessary only if a pedestrian (detector path projection, standing or walking on, 8.0 m), a non-green signal (30.0 m), a vehicle on the path (10.0 m, 1.5 m gap), an occupied junction or a stationary vehicle in its exit lane is present at the tick it stops; the engine's own cause is recorded, never used"
+ },
+ "vehicles_ever_in_yield": 10,
+ "vehicles_ever_pulled_aside_gt_0_3m": 7,
+ "realism": {
+  "lateral_maneuvers_started": {
+   "pull_aside": 11,
+   "corridor": 5,
+   "return": 11,
+   "corridor_return": 2
+  },
+  "lateral_maneuvers_completed": {
+   "pull_aside": 11,
+   "corridor": 3,
+   "return": 10,
+   "corridor_return": 2
+  },
+  "lateral_maneuver_refusals": {},
+  "emergency_yield_episodes": 11,
+  "emergency_yield_cleared": 11,
+  "emergency_yield_expired": 0,
+  "turn_arc_stall_rollbacks": 6,
+  "vehicles_pulled_aside_now": 0,
+  "vehicles_in_emergency_yield_now": 0
+ },
+ "preemption_log_len": 3
+}

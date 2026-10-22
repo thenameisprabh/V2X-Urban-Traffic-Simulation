@@ -59,6 +59,10 @@ caution, and the figure is useful as a trend across conditions rather than
 as a verdict on any single tick.
 """
 
+try:
+    from .. import vehicle_kinematics as vk
+except Exception:  # an older engine tree without the module
+    vk = None
 import math
 
 from collections import deque
@@ -184,6 +188,9 @@ PREDICTED_TURN_REACH_M = 40.0
 # seed 99 against a pedestrian standing on the FOOTWAY at a junction corner
 # that the vehicle in fact passed 3.45 m clear of.
 PREDICTED_TURN_ARC_DISTANCE_M = 12.0
+# Distance over which a laterally offset vehicle's projected path moves from
+# its current offset to its target (mirrors the engine's LATERAL_BLEND_M).
+LATERAL_BLEND_M = 10.0
 PREDICTED_TURN_MIN_POST_ADVANCE_M = 3.5
 # How far past the junction the projection follows the outgoing lane at all.
 PREDICTED_TURN_FOLLOW_M = PREDICTED_TURN_ARC_DISTANCE_M
@@ -941,12 +948,17 @@ class PedestrianConflictDetector:
         except Exception:
             return None
         handle = PREDICTED_TURN_ARC_DISTANCE_M * 0.5
+        h_in = h_out = handle
+        if vk is not None and hasattr(vk, "turn_handles"):
+            # 2026-10-16: the engine sizes turn handles from the corner
+            # (circular fit); the map geometry rule, mirrored here.
+            h_in, h_out = vk.turn_handles(start_world, in_dir, end_world, out_dir, handle)
         return max(0.0, dist_m), {
             "join": ((start_world[0], start_world[1]),
-                     (start_world[0] + in_dir[0] * handle,
-                      start_world[1] + in_dir[1] * handle),
-                     (end_world[0] - out_dir[0] * handle,
-                      end_world[1] - out_dir[1] * handle),
+                     (start_world[0] + in_dir[0] * h_in,
+                      start_world[1] + in_dir[1] * h_in),
+                     (end_world[0] - out_dir[0] * h_out,
+                      end_world[1] - out_dir[1] * h_out),
                      (end_world[0], end_world[1])),
             "start_t": start_t,
             "lane": out_lane, "road": out_road, "out_len": out_len,
@@ -972,6 +984,23 @@ class PedestrianConflictDetector:
         """
         start_t, end_t = turn_geom["start_t"], turn_geom["end_t"]
         out_len = turn_geom["out_len"]
+        if vk is not None:
+            # 2026-10-16: the engine now drives a committed arc at the
+            # vehicle's own speed ALONG THE CURVE (vehicle_kinematics
+            # .arc_rate_scale), so distance past the stop line is distance
+            # along the cubic, then along the outgoing lane.
+            lut = turn_geom.get("lut")
+            if lut is None:
+                lut = turn_geom["lut"] = vk.bezier_lut(*turn_geom["join"])
+            if beyond_stop_m < lut[-1]:
+                t = vk.bezier_t_at_length(lut, beyond_stop_m)
+                x, z, heading = vk.bezier_point(*turn_geom["join"], t)
+                return x, z, (heading if heading is not None
+                              else turn_geom["out_heading"])
+            frac = end_t + (beyond_stop_m - lut[-1]) / out_len
+            point = engine._lane_world_pos(turn_geom["lane"], turn_geom["road"],
+                                           min(1.0, frac))
+            return point[0], point[1], turn_geom["out_heading"]
         frac = start_t + beyond_stop_m / out_len
         if frac < end_t:
             span = end_t - start_t
@@ -1030,7 +1059,19 @@ class PedestrianConflictDetector:
         # changeover happens at the same place the transition will.
         turn_from_t = (vehicle.position + turn[0] / length) if turn else None
 
+        lat_now = getattr(vehicle, "lateral_offset", 0.0) or 0.0
+        man = getattr(vehicle, "lateral_maneuver", None)
+        if man is not None:
+            lat_to = man["to"]
+        elif getattr(vehicle, "type", None) == "emergency":
+            lat_to = getattr(vehicle, "corridor_target", 0.0) or 0.0
+        else:
+            lat_to = lat_now
+
         def point(fraction):
+            if arc is not None and fraction < arc["end_t"] and vk is not None and "lut" in arc:
+                x, z, h = vk.arc_point_at_fraction(arc, fraction)
+                return x, z, h
             if arc is not None and fraction < arc["end_t"]:
                 span = arc["end_t"] - arc["start_t"]
                 t = 0.0 if span <= 0 else (fraction - arc["start_t"]) / span
@@ -1047,6 +1088,15 @@ class PedestrianConflictDetector:
             ahead = engine._lane_world_pos(lane, road, min(1.0, fraction + 0.005))
             back = engine._lane_world_pos(lane, road, max(0.0, fraction - 0.005))
             dx, dz = ahead[0] - back[0], ahead[1] - back[1]
+            if lat_now or lat_to:
+                # 2026-10-16: a vehicle off its lane centreline (pulled
+                # aside, or an emergency vehicle in its corridor) drives
+                # along a laterally offset line, moving from its current
+                # offset to its target over LATERAL_BLEND_M of travel.
+                trav = max(0.0, (fraction - vehicle.position) * length)
+                off = lat_now + (lat_to - lat_now) * min(1.0, trav / LATERAL_BLEND_M)
+                n = math.hypot(dx, dz) or 1.0
+                here = (here[0] - dz / n * off, here[1] + dx / n * off)
             return here[0], here[1], (math.atan2(dz, dx) if (dx or dz) else None)
 
         def project(speed_mps):
@@ -1059,7 +1109,11 @@ class PedestrianConflictDetector:
                         PedestrianConflictDetector._predicted_turn_point(
                             engine, turn[1], travelled_m - turn[0]))
                 else:
-                    fraction = min(1.0, vehicle.position + rate * step * step_dt)
+                    if vk is not None:
+                        fraction = min(1.0, vk.fraction_after_travel(
+                            vehicle.position, arc, length, travelled_m))
+                    else:
+                        fraction = min(1.0, vehicle.position + rate * step * step_dt)
                     if turn_from_t is not None:
                         fraction = min(fraction, turn_from_t)
                     x, z, heading = point(fraction)

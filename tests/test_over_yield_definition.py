@@ -286,8 +286,13 @@ def test_the_predicted_turn_lands_on_the_outgoing_lane():
     assert 0.0 <= distance_m <= 12.0        # 10 m of lane minus half a bumper
 
     # A point well past the stop line must be close to the outgoing lane's own
-    # centreline, and clearly off the incoming one.
-    x, z, _heading = D._predicted_turn_point(engine, geom, 14.0)
+    # centreline, and clearly off the incoming one. Since 2026-10-16 the
+    # turn is driven along the arc's LENGTH (it used to be compressed into
+    # 8.5 m of lane), so "well past" means past the end of the arc: 3 m
+    # beyond its length rather than a fixed 14 m, which is now mid-curve.
+    from src import vehicle_kinematics as vk
+    arc_len = vk.bezier_lut(*geom["join"])[-1]
+    x, z, _heading = D._predicted_turn_point(engine, geom, arc_len + 3.0)
     out_lane = geom["lane"]
     out_road = geom["road"]
     nearest_out = min(

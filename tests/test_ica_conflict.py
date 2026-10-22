@@ -122,6 +122,11 @@ def test_case3_genuine_conflict_generates_ica():
 
 def test_case4_receiver_speed_decreases_sender_unaffected():
     engine = make_engine()
+    # Isolate ICA from the cornering rule added 2026-10-16: whether these ids
+    # turn at intersection_main is a hash of the id, and a vehicle about to
+    # turn now slows for the corner by itself -- which is not ICA's doing and
+    # is not what this test measures.
+    engine._turn_speed_factor = lambda vehicle, road_length: 1.0
     place_vehicle(engine, "veh_a", "lane_main_ns_1", 60.0, 20.0)
     place_vehicle(engine, "veh_b", "lane_main_ew_1", 60.0, 20.0)
 
@@ -201,6 +206,11 @@ def test_case6_both_stopped_at_red_no_false_ica():
 
 def test_case7_emergency_vehicle_never_yields_to_ica():
     engine = make_engine()
+    # Isolate ICA from the cornering rule added 2026-10-16: whether these ids
+    # turn at intersection_main is a hash of the id, and a vehicle about to
+    # turn now slows for the corner by itself -- which is not ICA's doing and
+    # is not what this test measures.
+    engine._turn_speed_factor = lambda vehicle, road_length: 1.0
     place_vehicle(engine, "veh_emergency", "lane_main_ns_1", 60.0, 20.0,
                   vehicle_type="emergency")
     place_vehicle(engine, "veh_car", "lane_main_ew_1", 60.0, 20.0)

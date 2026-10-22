@@ -1,0 +1,142 @@
+{
+  "results": [
+    {
+      "check": "1. Application loads cleanly",
+      "pass": true,
+      "detail": "title='V2X Simulation \u2014 Mission Control' console_errors=0"
+    },
+    {
+      "check": "2. City is immediately visible",
+      "pass": true,
+      "detail": "169 distinct tones over 23828 sampled pixels of the map area; 85% of it is drawn content rather than flat background"
+    },
+    {
+      "check": "3. Vehicles visible without extreme zoom",
+      "pass": false,
+      "detail": "2 vehicles + 8 pedestrians in the 340 m default frame; a 4.5 m car draws 21 px long"
+    },
+    {
+      "check": "4. Traffic moves",
+      "pass": true,
+      "detail": "68 vehicles moved >1 m in 4 s; network average 5.12 m/s"
+    },
+    {
+      "check": "5. Traffic light changes",
+      "pass": true,
+      "detail": "observed 108 sim-s (>= worst-case cycle 91 s + margin); 32/36 signal groups changed state, every one of the 32 groups with an approach did; 31 groups seen through a complete green-to-green cycle"
+    },
+    {
+      "check": "6. Red stops traffic",
+      "pass": true,
+      "detail": "vehicle_0017 at intersection_mid_e (signal_mid_e_NS): t+7.6s approaching on RED [RED, 2.47 m/s, 11.9 m to stop line] -> t+15.4s stopped at RED [RED, 0.16 m/s, 5.2 m to stop line] -> t+19.1s still stopped at RED [RED, 0.04 m/s, 4.9 m to stop line]"
+    },
+    {
+      "check": "7. Green releases traffic",
+      "pass": true,
+      "detail": "vehicle_0017 at intersection_mid_e (signal_mid_e_NS): t+7.6s approaching on RED [RED, 2.47 m/s, 11.9 m to stop line] -> t+15.4s stopped at RED [RED, 0.16 m/s, 5.2 m to stop line] -> t+19.1s still stopped at RED [RED, 0.04 m/s, 4.9 m to stop line] -> t+27.3s group turned GREEN [GREEN, 0.13 m/s, 4.8 m to stop line] -> t+29.1s accelerated and proceeded [GREEN, 3.6 m/s, 0.3 m to stop line]"
+    },
+    {
+      "check": "8. Pedestrian approaches a crosswalk",
+      "pass": true,
+      "detail": "27 of 59 tracked pedestrians reached a crossing"
+    },
+    {
+      "check": "9. Pedestrian waits at the kerb",
+      "pass": true,
+      "detail": "ped_0008 observed WAITING in 1 polls"
+    },
+    {
+      "check": "10. Pedestrian visibly crosses the road",
+      "pass": true,
+      "detail": "ped_0044 completed a crossing, 11.39 m of travel across the street"
+    },
+    {
+      "check": "11. Vehicle yields to a pedestrian",
+      "pass": true,
+      "detail": "vehicle_0033 yielding (reason PVM) at 9.1 m from the nearest pedestrian, now 0.0 m/s"
+    },
+    {
+      "check": "12. Prompt works (typed and submitted in the UI)",
+      "pass": true,
+      "detail": "HTTP 200; panel rendered 3 action line(s): ['\u2713 Set traffic to 70 vehicles (heavy density) and 40 pedestrians']"
+    },
+    {
+      "check": "13. Structured ScenarioRequest created",
+      "pass": true,
+      "detail": "source=fallback provider=none -> {\"scenario_type\": \"emergency_response\", \"traffic_density\": \"heavy\", \"vehicle_count\": 70, \"pedestrian_count\": 40, \"emergency_vehicle\": true, \"emergency_type\": \"a"
+    },
+    {
+      "check": "14. Scenario executes",
+      "pass": true,
+      "detail": "Set traffic to 70 vehicles (heavy density) and 40 pedestrians; Ambulance EV-01 dispatched to Keskustori Square; EVA broadcast active \u2014 nearby vehicles will yield"
+    },
+    {
+      "check": "15. Ambulance appears",
+      "pass": true,
+      "detail": "Ambulance EV-01 = vehicle_0070 on lane_main_ns_2; in /api/state: type=emergency at (202, 441) 15.52 m/s"
+    },
+    {
+      "check": "16. EVA is broadcast",
+      "pass": true,
+      "detail": "v2x_000150 from Ambulance EV-01, peak 18 in range"
+    },
+    {
+      "check": "17. Nearby vehicles yield",
+      "pass": true,
+      "detail": "vehicle_0002 6.48->0.0 m/s; vehicle_0015 6.68->0.0 m/s; vehicle_0019 8.03->0.0 m/s; vehicle_0025 7.19->0.0 m/s"
+    },
+    {
+      "check": "18. V2X panel shows sender / receiver / action",
+      "pass": true,
+      "detail": "4/4 cards carry sender + receiver + before/after speed: [{\"type\": \"PVM\", \"sender\": \"Pedestrian ped_0101\", \"sub\": \"Pedestrian Presence\", \"responders\": [\"\\u2192 veh 0029 9.2 m YIELD 7.15 \\u2192 0.41 m/s\", \"\\u2192 veh 0047 13.1 m YIELD holding at 0.00 m/s\"]}, {\"type\": \"PVM\", \"sender\": \"Pedestrian ped_0066\", \"sub\": \"Pedestrian Presence\", \"responders\": [\"\\u2192 veh 0034 24.8 m YIELD 1.90 \\u2192 0.24 m/s\", \"\\u2192 veh 0066 7.5 m YIELD 3.31 \\u2192 0.00 m/s\"]}]"
+    },
+    {
+      "check": "19. Ambulance reaches its target and the mission completes",
+      "pass": true,
+      "detail": "Ambulance EV-01 CLEARED/arrived: dispatched t=184.65 s, arrived t=216.22 s, cleared t=230.02 s, closest 2.7 m, longest stretch with no route progress 12.58 s, watchdog trips 0, pre-empted ['intersection_main']"
+    },
+    {
+      "check": "20. Traffic recovers",
+      "pass": true,
+      "detail": "peak 15 vehicles yielding to EVA -> 0 after the mission; network speed 3.47 at dispatch -> 3.63 m/s after"
+    },
+    {
+      "check": "21. No collisions",
+      "pass": true,
+      "detail": "vehicle/vehicle=0 vehicle/pedestrian=0 near_misses=42 min_sep=0.16 m"
+    },
+    {
+      "check": "22. No JS errors",
+      "pass": true,
+      "detail": "0 console errors"
+    }
+  ],
+  "console_errors": [],
+  "tick_rate_hz": 23.0,
+  "safety": {
+    "ica_conflicts": 1279,
+    "ica_active": 0,
+    "signal_violations": 0,
+    "signal_compliance": {
+      "red_light_violations": 0,
+      "committed_yellow_crossings": 14,
+      "yellow_crossings": 35,
+      "green_crossings": 335,
+      "emergency_exceptions": 0,
+      "stop_line_crossings": 384,
+      "valid_stops": 210,
+      "green_releases": 206,
+      "observed_ticks": 21259,
+      "recent_violations": []
+    },
+    "stop_line_guard": {
+      "holds": 0,
+      "recent": []
+    },
+    "collisions": 0,
+    "vehicle_vehicle_collisions": 0,
+    "vehicle_pedestrian_collisions": 0,
+    "near_misses": 42,
+    "min_separation_m": 0.16
+  }
+}

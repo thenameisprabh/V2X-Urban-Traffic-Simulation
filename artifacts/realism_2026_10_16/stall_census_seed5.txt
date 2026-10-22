@@ -1,0 +1,22 @@
+ 120.02 dispatched vehicle_0070 on lane_main_ns_1
+--- t=150.0  stalled>=40.0s: 0
+--- t=190.0  stalled>=40.0s: 0
+--- t=230.0  stalled>=40.0s: 0
+--- t=270.0  stalled>=40.0s: 0
+--- t=310.0  stalled>=40.0s: 2
+  vehicle_0037 car lane_main_ew_1 s= 357.2 pos=[197.2, 202.5] stall= 68.2 arc=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0015': 0.46}
+  vehicle_0015 car lane_main_ns_1 s= 367.8 pos=[202.2, 201.6] stall= 64.2 arc=LEFT lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0002': 0.51, 'vehicle_0037': 0.46, 'vehicle_0039': 0.95}
+--- t=350.0  stalled>=40.0s: 4
+  vehicle_0037 car lane_main_ew_1 s= 357.2 pos=[197.2, 202.5] stall=108.2 arc=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0015': 0.46}
+  vehicle_0015 car lane_main_ns_1 s= 367.8 pos=[202.2, 201.6] stall=104.2 arc=LEFT lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0002': 0.51, 'vehicle_0037': 0.46, 'vehicle_0039': 0.95}
+  vehicle_0002 car lane_main_ns_2 s= 693.6 pos=[202.5, 206.4] stall= 74.9 arc=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0015': 0.51}
+  vehicle_0008 car lane_main_ns_1 s= 358.7 pos=[197.5, 198.7] stall= 65.5 arc=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0015': 4.59, 'vehicle_0037': 0.62}
+ 360.00 dispatched vehicle_0071 on lane_main_ew_1
+--- t=390.0  stalled>=40.0s: 7
+  vehicle_0037 car lane_main_ew_1 s= 357.2 pos=[197.2, 202.5] stall=148.3 arc=- lat=+0.00 man=None yield=HOLD/AHEAD_SAME_LANE ind=None pf=1.0 ff=0.0 blk={'vehicle_0015': 0.46}
+  vehicle_0015 car lane_main_ns_1 s= 367.8 pos=[202.2, 201.6] stall=144.3 arc=LEFT lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0002': 0.51, 'vehicle_0037': 0.46, 'vehicle_0039': 0.95, 'vehicle_0041': 1.34}
+  vehicle_0002 car lane_main_ns_2 s= 693.6 pos=[202.5, 206.4] stall=115.0 arc=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0015': 0.51}
+  vehicle_0008 car lane_main_ns_1 s= 358.7 pos=[197.5, 198.7] stall=105.5 arc=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0015': 4.59, 'vehicle_0037': 0.62}
+  vehicle_0039 car lane_main_ew_2 s= 628.7 pos=[201.3, 197.5] stall= 78.5 arc=- lat=+0.00 man=None yield=HOLD/ONCOMING ind=None pf=1.0 ff=0.0 blk={'vehicle_0008': 0.63}
+  vehicle_0012 car lane_main_ew_1 s= 352.2 pos=[192.2, 202.5] stall= 74.8 arc=- lat=+0.00 man=None yield=HOLD/AHEAD_SAME_LANE ind=None pf=1.0 ff=0.0 blk={'vehicle_0037': 0.43}
+  vehicle_0042 car lane_main_ns_2 s= 688.7 pos=[202.5, 211.3] stall= 48.4 arc=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0002': 0.4}

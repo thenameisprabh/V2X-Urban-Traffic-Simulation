@@ -1,0 +1,345 @@
+{
+ "seed": 7,
+ "seconds": 620.0,
+ "engine_near_misses": 37,
+ "categories": {
+  "vehicle_pedestrian": 17,
+  "same_lane": 17,
+  "emergency_vehicle": 1,
+  "both_stationary": 1,
+  "yield_or_lateral": 1
+ },
+ "samples": {
+  "vehicle_pedestrian": [
+   {
+    "t": 40.27,
+    "pair": [
+     "vehicle_0059",
+     "ped_0001"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_kauppa_1"
+    ],
+    "speeds": [
+     0.0
+    ],
+    "arcs": [
+     true
+    ]
+   },
+   {
+    "t": 112.5,
+    "pair": [
+     "vehicle_0050",
+     "ped_0014"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_yliop_2"
+    ],
+    "speeds": [
+     0.5
+    ],
+    "arcs": [
+     false
+    ]
+   },
+   {
+    "t": 148.72,
+    "pair": [
+     "vehicle_0020",
+     "ped_0042"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_pohjoiskuja_1"
+    ],
+    "speeds": [
+     0.0
+    ],
+    "arcs": [
+     true
+    ]
+   },
+   {
+    "t": 151.88,
+    "pair": [
+     "vehicle_0060",
+     "ped_0020"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_1"
+    ],
+    "speeds": [
+     0.79
+    ],
+    "arcs": [
+     false
+    ]
+   },
+   {
+    "t": 182.77,
+    "pair": [
+     "vehicle_0004",
+     "ped_0044"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_2"
+    ],
+    "speeds": [
+     0.0
+    ],
+    "arcs": [
+     false
+    ]
+   },
+   {
+    "t": 213.78,
+    "pair": [
+     "vehicle_0030",
+     "ped_0041"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_main_ns_2"
+    ],
+    "speeds": [
+     6.94
+    ],
+    "arcs": [
+     false
+    ]
+   }
+  ],
+  "same_lane": [
+   {
+    "t": 55.62,
+    "pair": [
+     "vehicle_0018",
+     "vehicle_0031"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_main_ns_1",
+     "lane_main_ns_1"
+    ],
+    "speeds": [
+     0.0,
+     0.48
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 68.4,
+    "pair": [
+     "vehicle_0039",
+     "vehicle_0051"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_yliop_2",
+     "lane_yliop_2"
+    ],
+    "speeds": [
+     0.37,
+     0.0
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 87.03,
+    "pair": [
+     "vehicle_0010",
+     "vehicle_0029"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_kauppa_2",
+     "lane_kauppa_2"
+    ],
+    "speeds": [
+     0.33,
+     0.0
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 150.17,
+    "pair": [
+     "vehicle_0022",
+     "vehicle_0040"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_1",
+     "lane_aleks_1"
+    ],
+    "speeds": [
+     0.0,
+     0.5
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 171.28,
+    "pair": [
+     "vehicle_0027",
+     "vehicle_0044"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_hallitus_2",
+     "lane_hallitus_2"
+    ],
+    "speeds": [
+     0.35,
+     0.0
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 223.07,
+    "pair": [
+     "vehicle_0016",
+     "vehicle_0042"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_yliop_2",
+     "lane_yliop_2"
+    ],
+    "speeds": [
+     0.0,
+     0.37
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   }
+  ],
+  "emergency_vehicle": [
+   {
+    "t": 138.97,
+    "pair": [
+     "vehicle_0001",
+     "vehicle_0070"
+    ],
+    "types": [
+     "car",
+     "emergency"
+    ],
+    "lanes": [
+     "lane_main_ns_1",
+     "lane_main_ns_1"
+    ],
+    "speeds": [
+     0.0,
+     6.67
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   }
+  ],
+  "both_stationary": [
+   {
+    "t": 142.17,
+    "pair": [
+     "vehicle_0004",
+     "vehicle_0061"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_2",
+     "lane_aleks_2"
+    ],
+    "speeds": [
+     0.0,
+     0.29
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   }
+  ],
+  "yield_or_lateral": [
+   {
+    "t": 143.53,
+    "pair": [
+     "vehicle_0001",
+     "vehicle_0028"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_main_ns_1",
+     "lane_main_ns_1"
+    ],
+    "speeds": [
+     0.0,
+     0.51
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   }
+  ]
+ }
+}

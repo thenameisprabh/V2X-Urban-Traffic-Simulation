@@ -163,7 +163,10 @@
 
                 // ── existing vehicle wire ────────────────────────────────────────
                 if (typeof window.updateVehicles === 'function') {
-                    window.updateVehicles(vehicles);
+                    // The simulation tick travels with the vehicles so the
+                    // renderer can interpolate by SIMULATION time
+                    // (vehicle-overlay-renderer.js _interpolate).
+                    window.updateVehicles(vehicles, data.tick);
                 }
 
                 // ── Traffic-light wire ───────────────────────────────────────────

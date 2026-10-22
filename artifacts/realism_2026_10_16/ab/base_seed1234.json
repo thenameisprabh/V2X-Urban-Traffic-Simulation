@@ -1,0 +1,196 @@
+{
+ "engine": "pre_realism_2026_10_16",
+ "seed": 1234,
+ "vehicles": 70,
+ "pedestrians": 40,
+ "seconds": 620.0,
+ "wall_s": 1424.7,
+ "tick_rate_hz": 26.1,
+ "average_speed_mps": 4.467,
+ "stopped_fraction": 0.231,
+ "max_vehicle_stall_s": 42.03,
+ "max_vehicle_stall_id": "vehicle_0023",
+ "vehicles_stalled_over_60s_at_end": 0,
+ "arcs_completed": 857,
+ "independent_overlap_pairs": 0,
+ "independent_overlap_ticks": 0,
+ "teleports_gt_2m": 9,
+ "teleport_samples": [
+  {
+   "t": 38.05,
+   "vehicle": "vehicle_0019",
+   "jump_m": 3.01,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_yliop_2",
+   "lane_now": "lane_yliop_2"
+  },
+  {
+   "t": 121.62,
+   "vehicle": "vehicle_0034",
+   "jump_m": 16.9,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_aleks_2",
+   "lane_now": "lane_aleks_2"
+  },
+  {
+   "t": 143.0,
+   "vehicle": "vehicle_0022",
+   "jump_m": 10.55,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_etelakatu_1",
+   "lane_now": "lane_etelakatu_1"
+  },
+  {
+   "t": 183.95,
+   "vehicle": "vehicle_0009",
+   "jump_m": 6.25,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_aleks_1",
+   "lane_now": "lane_aleks_1"
+  },
+  {
+   "t": 206.77,
+   "vehicle": "vehicle_0022",
+   "jump_m": 11.27,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_puutarha_2",
+   "lane_now": "lane_puutarha_2"
+  },
+  {
+   "t": 328.62,
+   "vehicle": "vehicle_0034",
+   "jump_m": 10.55,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_aleks_1",
+   "lane_now": "lane_aleks_1"
+  },
+  {
+   "t": 365.1,
+   "vehicle": "vehicle_0068",
+   "jump_m": 11.29,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_torikatu_1",
+   "lane_now": "lane_torikatu_1"
+  },
+  {
+   "t": 515.3,
+   "vehicle": "vehicle_0020",
+   "jump_m": 2.59,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_hallitus_2",
+   "lane_now": "lane_hallitus_2"
+  }
+ ],
+ "heading_snaps_gt_10deg": 1445,
+ "snap_samples": [
+  {
+   "t": 13.63,
+   "vehicle": "vehicle_0042",
+   "deg": 11.5,
+   "arc": true
+  },
+  {
+   "t": 13.65,
+   "vehicle": "vehicle_0042",
+   "deg": 12.6,
+   "arc": true
+  },
+  {
+   "t": 13.67,
+   "vehicle": "vehicle_0042",
+   "deg": 12.5,
+   "arc": true
+  },
+  {
+   "t": 13.68,
+   "vehicle": "vehicle_0042",
+   "deg": 11.4,
+   "arc": true
+  },
+  {
+   "t": 13.97,
+   "vehicle": "vehicle_0040",
+   "deg": 11.5,
+   "arc": true
+  },
+  {
+   "t": 13.98,
+   "vehicle": "vehicle_0040",
+   "deg": 14.2,
+   "arc": true
+  },
+  {
+   "t": 14.0,
+   "vehicle": "vehicle_0040",
+   "deg": 15.9,
+   "arc": true
+  },
+  {
+   "t": 14.02,
+   "vehicle": "vehicle_0040",
+   "deg": 15.3,
+   "arc": true
+  }
+ ],
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 32,
+ "red_light_violations": 0,
+ "ped_under_yields": 0,
+ "ped_detector_errors": 0,
+ "turn_arc_stall_releases": 9,
+ "turn_arc_stall_rollbacks": null,
+ "refused_turn_hold_expiries": 1,
+ "emergency_vehicles": {
+  "vehicle_0070": {
+   "dispatched": 120.02,
+   "stopped_s": 6.58,
+   "longest_stop_s": 6.23,
+   "gone": 162.35
+  },
+  "vehicle_0071": {
+   "dispatched": 360.0,
+   "stopped_s": 12.57,
+   "longest_stop_s": 7.05,
+   "gone": 415.18
+  }
+ },
+ "missions": [
+  {
+   "vehicle_id": "vehicle_0070",
+   "state": "CLEARED",
+   "dispatched_time": 120.02,
+   "arrived_time": 149.27,
+   "cleared_time": 162.35,
+   "eta_s": null,
+   "distance_m": null
+  },
+  {
+   "vehicle_id": "vehicle_0071",
+   "state": "CLEARED",
+   "dispatched_time": 360.0,
+   "arrived_time": 396.07,
+   "cleared_time": 415.18,
+   "eta_s": null,
+   "distance_m": null
+  }
+ ],
+ "emergency_observer": {
+  "stops_necessary": 4,
+  "stops_unnecessary": 0,
+  "max_stall_s": 5.35,
+  "model": "a stop is necessary only if a pedestrian (detector path projection, standing or walking on, 8.0 m), a non-green signal (30.0 m), a vehicle on the path (10.0 m, 1.5 m gap), an occupied junction or a stationary vehicle in its exit lane is present at the tick it stops; the engine's own cause is recorded, never used"
+ },
+ "vehicles_ever_in_yield": 0,
+ "vehicles_ever_pulled_aside_gt_0_3m": 0,
+ "realism": null,
+ "preemption_log_len": 2
+}

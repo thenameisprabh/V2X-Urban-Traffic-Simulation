@@ -315,7 +315,20 @@ def test_full_stack_acts_and_the_ledger_proves_it():
     assert st["ai"]["counts"].get("runtime_errors", 0) == 0
     led = e.ai_stack.runtime.ledger
     applied = [ev for ev in led.recent_events if ev["type"] == "ACTION_APPLIED"]
-    assert applied, "no AI action ever bound in 40 s with an ambulance"
+    results = [ev for ev in led.recent_events if ev["type"] == "ACTION_RESULT"]
+    # Changed 2026-10-16. This used to assert that some AI action BOUND in
+    # these 40 s; every one that did on the old engine was R3-ego (the
+    # ambulance asking for its own green). With the deterministic emergency
+    # corridor and ETA preemption the ambulance now gets that green and that
+    # road without the AI (measured: 0 applied, 80 items accepted, none
+    # binding), which is the brief's requirement -- emergency behaviour must
+    # not depend on the AI layer. What is still asserted end to end: the
+    # stack decided every cycle, the validator accepted items, and the
+    # ledger closed every issued item with a measured outcome. That an
+    # advisory / priority request CAN bind is proved by the unit tests above.
+    assert st["ai"]["counts"].get("cycles", 0) > 0
+    assert st["ai"]["counts"].get("items_accepted", 0) > 0
+    assert results, "the ledger recorded no outcome for any issued AI item"
     for ev in applied:
         if ev["kind"] == "speed":
             assert ev["commanded_with_ai_mps"] < ev["commanded_without_ai_mps"]

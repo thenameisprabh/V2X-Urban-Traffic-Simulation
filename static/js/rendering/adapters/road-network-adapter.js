@@ -127,6 +127,23 @@ function _toPoint(raw, context) {
  * @param {string} context - Human-readable label for warning messages
  * @returns {Array<{ x: number, z: number }>}
  */
+/**
+ * Shortest distance (m) from point p to a polyline of {x, z} points.
+ */
+function _pointToPolylineDistance(p, pts) {
+    let best = Infinity;
+    for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dx = b.x - a.x, dz = b.z - a.z;
+        const L2 = dx * dx + dz * dz;
+        let t = L2 > 0 ? ((p.x - a.x) * dx + (p.z - a.z) * dz) / L2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        const qx = a.x + t * dx, qz = a.z + t * dz;
+        best = Math.min(best, Math.hypot(p.x - qx, p.z - qz));
+    }
+    return best;
+}
+
 function _toPoints(rawArray, context) {
     if (!Array.isArray(rawArray)) {
         console.warn(`[RoadNetworkAdapter] Expected array of points in ${context}, got:`, typeof rawArray);
@@ -350,7 +367,25 @@ function _adaptRoad(rawRoad, seenIds) {
         .filter(l => l !== null);
 
     const laneCount   = lanes.length;
-    const totalWidthM = lanes.reduce((sum, l) => sum + l.widthM, 0) || DEFAULT_LANE_WIDTH_M * 2;
+    // Carriageway width as the SIMULATION has it: twice the furthest lane
+    // edge from the road centreline (lane centreline offset + half its
+    // width). On this map every lane centreline sits 2.5 m off the road
+    // centreline with a 3.5 m width, so vehicles drive on an 8.5 m
+    // carriageway -- the plain sum of lane widths (7.0 m) drew the kerb
+    // 0.75 m inside where the engine's lanes end, which put every car
+    // visually against the kerb and left no visible room for a car pulling
+    // over for an ambulance (2026-10-16). Falls back to the sum of widths
+    // when lane centrelines are not offset (or not provided).
+    const sumWidthM   = lanes.reduce((sum, l) => sum + l.widthM, 0) || DEFAULT_LANE_WIDTH_M * 2;
+    let edgeM = 0;
+    if (geometry.length >= 2) {
+        for (const l of lanes) {
+            if (!l.centreline || l.centreline.length < 1 || l.centreline === geometry) continue;
+            const off = _pointToPolylineDistance(l.centreline[0], geometry);
+            if (isFinite(off)) edgeM = Math.max(edgeM, off + l.widthM / 2);
+        }
+    }
+    const totalWidthM = (edgeM * 2 > sumWidthM + 0.05) ? edgeM * 2 : sumWidthM;
 
     // One-way: all lanes travel in the same direction
     const directions = [...new Set(lanes.map(l => l.direction))];

@@ -1,0 +1,175 @@
+{
+ "engine": "current",
+ "turns": {
+  "seed": 7,
+  "seconds": 180.0,
+  "turns_total": 6,
+  "turns_ge_60deg": 5,
+  "max_heading_step_deg_any_turn": 1.97,
+  "max_heading_step_deg_all_vehicles": 21.21,
+  "max_heading_step_all_vehicles": {
+   "vehicle": "vehicle_0064",
+   "deg": 21.21,
+   "tick": 5165,
+   "on_arc": false,
+   "lane_changed": false
+  },
+  "duration_s": {
+   "min": 3.27,
+   "median": 3.28,
+   "max": 5.05,
+   "n": 5
+  },
+  "approach_speed_mps": {
+   "min": 0.4,
+   "median": 3.97,
+   "max": 6.89,
+   "n": 5
+  },
+  "entry_speed_mps": {
+   "min": 0.48,
+   "median": 2.49,
+   "max": 4.56,
+   "n": 5
+  },
+  "min_turn_speed_mps": {
+   "min": 0.35,
+   "median": 1.2,
+   "max": 3.33,
+   "n": 5
+  },
+  "mean_turn_pose_speed_mps": {
+   "min": 1.61,
+   "median": 2.49,
+   "max": 4.49,
+   "n": 5
+  },
+  "exit_speed_3s_mps": {
+   "min": 8.13,
+   "median": 10.25,
+   "max": 10.26,
+   "n": 5
+  },
+  "pose_to_commanded_speed_ratio": {
+   "min": 1.0,
+   "median": 1.0,
+   "max": 1.0
+  },
+  "indicator_lead_s": {
+   "min": 0.8,
+   "median": 3.57,
+   "max": 9.18,
+   "n": 5
+  },
+  "turns_with_indicator_before": 5,
+  "turns_indicator_off_1s_after": 5,
+  "independent_overlaps": 0,
+  "engine_collisions": 0,
+  "red_light_violations": 0,
+  "ped_under_yields": 0,
+  "max_pose_jump_ratio": 816.08,
+  "max_pose_jump": {
+   "vehicle": "vehicle_0064",
+   "step_m": 16.322,
+   "commanded_step_m": 0.0,
+   "tick": 5165
+  },
+  "samples": [
+   {
+    "vid": "vehicle_0018",
+    "type": "car",
+    "turn": "UTURN",
+    "duration_s": 3.28,
+    "heading_change_deg": 179.9,
+    "max_heading_step_deg": 1.97,
+    "approach_speed_mps": 2.5,
+    "entry_speed_mps": 2.52,
+    "min_turn_speed_mps": 0.84,
+    "mean_turn_pose_speed_mps": 2.49,
+    "mean_turn_commanded_mps": 2.5,
+    "exit_speed_3s_mps": 10.26,
+    "indicator_lead_s": 0.8,
+    "indicator_during": [
+     "LEFT"
+    ],
+    "indicator_after_1s": "None"
+   },
+   {
+    "vid": "vehicle_0009",
+    "type": "car",
+    "turn": "UTURN",
+    "duration_s": 3.27,
+    "heading_change_deg": 179.5,
+    "max_heading_step_deg": 1.96,
+    "approach_speed_mps": 5.01,
+    "entry_speed_mps": 2.49,
+    "min_turn_speed_mps": 2.31,
+    "mean_turn_pose_speed_mps": 2.5,
+    "mean_turn_commanded_mps": 2.5,
+    "exit_speed_3s_mps": 10.25,
+    "indicator_lead_s": 2.52,
+    "indicator_during": [
+     "LEFT"
+    ],
+    "indicator_after_1s": "None"
+   },
+   {
+    "vid": "vehicle_0001",
+    "type": "car",
+    "turn": "UTURN",
+    "duration_s": 3.28,
+    "heading_change_deg": 179.9,
+    "max_heading_step_deg": 1.97,
+    "approach_speed_mps": 6.89,
+    "entry_speed_mps": 2.46,
+    "min_turn_speed_mps": 1.2,
+    "mean_turn_pose_speed_mps": 2.49,
+    "mean_turn_commanded_mps": 2.5,
+    "exit_speed_3s_mps": 10.26,
+    "indicator_lead_s": 3.57,
+    "indicator_during": [
+     "LEFT"
+    ],
+    "indicator_after_1s": "None"
+   },
+   {
+    "vid": "vehicle_0039",
+    "type": "car",
+    "turn": "UTURN",
+    "duration_s": 5.05,
+    "heading_change_deg": 179.5,
+    "max_heading_step_deg": 1.73,
+    "approach_speed_mps": 3.97,
+    "entry_speed_mps": 0.48,
+    "min_turn_speed_mps": 0.35,
+    "mean_turn_pose_speed_mps": 1.61,
+    "mean_turn_commanded_mps": 1.61,
+    "exit_speed_3s_mps": 8.13,
+    "indicator_lead_s": 7.15,
+    "indicator_during": [
+     "LEFT"
+    ],
+    "indicator_after_1s": "None"
+   },
+   {
+    "vid": "vehicle_0069",
+    "type": "car",
+    "turn": "RIGHT",
+    "duration_s": 3.78,
+    "heading_change_deg": 82.5,
+    "max_heading_step_deg": 0.42,
+    "approach_speed_mps": 0.4,
+    "entry_speed_mps": 4.56,
+    "min_turn_speed_mps": 3.33,
+    "mean_turn_pose_speed_mps": 4.49,
+    "mean_turn_commanded_mps": 4.49,
+    "exit_speed_3s_mps": 8.47,
+    "indicator_lead_s": 9.18,
+    "indicator_during": [
+     "RIGHT"
+    ],
+    "indicator_after_1s": "None"
+   }
+  ]
+ }
+}

@@ -1,0 +1,316 @@
+{
+ "seed": 1234,
+ "seconds": 620.0,
+ "engine_near_misses": 29,
+ "categories": {
+  "vehicle_pedestrian": 11,
+  "same_lane": 16,
+  "turn_arc": 2
+ },
+ "samples": {
+  "vehicle_pedestrian": [
+   {
+    "t": 30.1,
+    "pair": [
+     "vehicle_0051",
+     "ped_0005"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_hallitus_1"
+    ],
+    "speeds": [
+     1.11
+    ],
+    "arcs": [
+     false
+    ]
+   },
+   {
+    "t": 38.05,
+    "pair": [
+     "vehicle_0019",
+     "ped_0014"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_yliop_2"
+    ],
+    "speeds": [
+     0.0
+    ],
+    "arcs": [
+     false
+    ]
+   },
+   {
+    "t": 70.95,
+    "pair": [
+     "vehicle_0029",
+     "ped_0004"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_satama_2"
+    ],
+    "speeds": [
+     0.83
+    ],
+    "arcs": [
+     false
+    ]
+   },
+   {
+    "t": 175.77,
+    "pair": [
+     "vehicle_0009",
+     "ped_0055"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_1"
+    ],
+    "speeds": [
+     0.3
+    ],
+    "arcs": [
+     true
+    ]
+   },
+   {
+    "t": 211.52,
+    "pair": [
+     "vehicle_0018",
+     "ped_0018"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_1"
+    ],
+    "speeds": [
+     0.0
+    ],
+    "arcs": [
+     false
+    ]
+   },
+   {
+    "t": 282.07,
+    "pair": [
+     "vehicle_0004",
+     "ped_0068"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_hallitus_1"
+    ],
+    "speeds": [
+     0.0
+    ],
+    "arcs": [
+     false
+    ]
+   }
+  ],
+  "same_lane": [
+   {
+    "t": 61.97,
+    "pair": [
+     "vehicle_0020",
+     "vehicle_0028"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_main_ns_1",
+     "lane_main_ns_1"
+    ],
+    "speeds": [
+     0.54,
+     0.0
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 109.6,
+    "pair": [
+     "vehicle_0049",
+     "vehicle_0051"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_itakatu_1",
+     "lane_itakatu_1"
+    ],
+    "speeds": [
+     0.0,
+     0.41
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 122.3,
+    "pair": [
+     "vehicle_0036",
+     "vehicle_0050"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_yliop_2",
+     "lane_yliop_2"
+    ],
+    "speeds": [
+     0.34,
+     0.0
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 150.95,
+    "pair": [
+     "vehicle_0009",
+     "vehicle_0023"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_puisto_2",
+     "lane_puisto_2"
+    ],
+    "speeds": [
+     0.0,
+     0.37
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 172.27,
+    "pair": [
+     "vehicle_0006",
+     "vehicle_0013"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_hallitus_1",
+     "lane_hallitus_1"
+    ],
+    "speeds": [
+     0.04,
+     0.35
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 196.65,
+    "pair": [
+     "vehicle_0037",
+     "vehicle_0046"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_1",
+     "lane_aleks_1"
+    ],
+    "speeds": [
+     0.36,
+     0.0
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   }
+  ],
+  "turn_arc": [
+   {
+    "t": 163.78,
+    "pair": [
+     "vehicle_0009",
+     "vehicle_0023"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_1",
+     "lane_puisto_2"
+    ],
+    "speeds": [
+     0.0,
+     0.37
+    ],
+    "arcs": [
+     true,
+     false
+    ]
+   },
+   {
+    "t": 168.53,
+    "pair": [
+     "vehicle_0009",
+     "vehicle_0023"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_1",
+     "lane_puisto_2"
+    ],
+    "speeds": [
+     0.0,
+     0.37
+    ],
+    "arcs": [
+     true,
+     false
+    ]
+   }
+  ]
+ }
+}

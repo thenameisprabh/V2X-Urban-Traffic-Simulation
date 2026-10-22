@@ -1,0 +1,37 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+________________ test_full_stack_acts_and_the_ledger_proves_it ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DA06F99F30>
+
+    def test_full_stack_acts_and_the_ledger_proves_it(monkeypatch):
+        # Since 2026-10-16 the deterministic engine requests emergency
+        # preemption from the ambulance's ETA (EMERGENCY_PREEMPT_LEAD_S), so its
+        # approach is already green by the time the fallback policy's R3 would
+        # ask -- and R3 correctly asks for nothing it already has. This test is
+        # about the AI stack acting THROUGH the engine and the ledger proving
+        # it, so the ETA rule is switched off here to keep that precondition;
+        # tests/test_driving_realism.py covers the ETA rule itself.
+        import src.simulation_engine as _se
+        monkeypatch.setattr(_se, "EMERGENCY_PREEMPT_LEAD_S", 0.0)
+        e = engine(seed=7, vehicles=70, pedestrians=40)
+        e.ai_stack = AIStack(e, seed=7, provider=None)
+        with contextlib.redirect_stdout(io.StringIO()):
+            for i in range(2400):                       # 40 s
+                if i == 120:
+                    e.spawn_emergency_response("intersection_main")
+                e.update(1 / 60)
+        st = e.ai_stack.status()
+        assert e.ai_stack_errors == 0
+        assert st["ai"]["mode"] == "fallback"
+        assert st["ai"]["counts"].get("runtime_errors", 0) == 0
+        led = e.ai_stack.runtime.ledger
+        applied = [ev for ev in led.recent_events if ev["type"] == "ACTION_APPLIED"]
+>       assert applied, "no AI action ever bound in 40 s with an ambulance"
+E       AssertionError: no AI action ever bound in 40 s with an ambulance
+E       assert []
+
+tests\test_ai_engine_integration.py:327: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_ai_engine_integration.py::test_full_stack_acts_and_the_ledger_proves_it
+1 failed in 121.30s (0:02:01)

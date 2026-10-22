@@ -1,0 +1,5 @@
+dispatch {'status': 'ok', 'vehicle_id': 'vehicle_0070', 'label': 'Ambulance EV-01', 'kind': 'ambulance', 'target_id': 'intersection_main', 'target_name': 'Keskustori Square', 'target_pos': [200, 200], 'lane_id': 'lane_main_ew_1', 'spawn_position': 0.1081}
+pre_realism_2026_10_16 {'SAFETY_VALIDATION': 95, 'AI_PERCEPTION': 94, 'AI_PREDICTION': 94, 'AI_DECISION': 94, 'ACTION_RESULT': 17, 'ACTION_APPLIED': 6}
+  decision {'actions': 0, 'priority_requests': 1, 'route_preferences': 0, 'explanation': 'FALLBACK (deterministic rules, not an AI model). Rules fired: R3-ego.'}
+  executor {}
+  counts {'context_ms_total': 262, 'cycles': 140, 'decisions_fallback': 140, 'event_triggered_cycles': 5, 'fallback_decisions': 140, 'items_accepted': 82, 'items_modified': 0, 'items_rejected': 0, 'items_stale': 0, 'route_decisions': 8, 'route_max_planned_queue': 0, 'source_fallback': 140}

@@ -801,6 +801,21 @@ async def get_state():
                     # be allowlisted here or no client can ever see it.
                     if vehicle.get("ai_advisory"):
                         vehicle_data["ai_advisory"] = vehicle["ai_advisory"]
+                    # Driving realism (2026-10-16): turn signals, lateral
+                    # offset / manoeuvre, emergency-yield strategy, turn
+                    # direction on an arc. Allowlisted here or no client
+                    # could ever draw them.
+                    if "indicator" in vehicle:
+                        vehicle_data["indicator"] = vehicle.get("indicator")
+                        vehicle_data["indicator_age_s"] = vehicle.get("indicator_age_s")
+                    if vehicle.get("lateral_offset"):
+                        vehicle_data["lateral_offset"] = vehicle["lateral_offset"]
+                    if vehicle.get("maneuver"):
+                        vehicle_data["maneuver"] = vehicle["maneuver"]
+                    if vehicle.get("emergency_yield"):
+                        vehicle_data["emergency_yield"] = vehicle["emergency_yield"]
+                    if vehicle.get("turn"):
+                        vehicle_data["turn"] = vehicle["turn"]
                     state["vehicles"].append(vehicle_data)
                 except Exception as e:
                     print(f"⚠️  Warning: Could not serialize vehicle: {e}")
@@ -2378,6 +2393,38 @@ async def load_realism_demo(request: Request):
     except Exception as error:
         return JSONResponse({"status": "error", "message": str(error)},
                             status_code=500)
+    if not is_running:
+        is_running = True
+        simulation_task = asyncio.create_task(simulation_loop())
+    return JSONResponse({"status": "ok", "subjects": subjects})
+
+
+@app.post("/api/demo/corridor")
+async def load_corridor_demo(request: Request):
+    """
+    Reset the live engine to a deterministic driving-realism scene
+    (src/experiments/corridor.py): "queue" (ambulance behind a red-light
+    queue), "moving" (ambulance behind moving traffic), "turn_left",
+    "turn_right". The same scenes tests/test_driving_realism.py measures.
+
+    Body: {"scene": "queue"}
+    """
+    global simulation_engine, is_running, simulation_task
+
+    if simulation_engine is None:
+        return JSONResponse({"status": "error",
+                             "message": "Simulation engine not initialized"},
+                            status_code=500)
+    try:
+        data = await request.json()
+    except Exception:
+        data = {}
+    from src.experiments import corridor
+    try:
+        subjects = corridor.build(simulation_engine, scene=str(data.get("scene", "queue")))
+    except Exception as error:
+        return JSONResponse({"status": "error", "message": str(error)},
+                            status_code=400)
     if not is_running:
         is_running = True
         simulation_task = asyncio.create_task(simulation_loop())

@@ -1,0 +1,136 @@
+{
+ "engine": "pre_realism_2026_10_16",
+ "seed": 7,
+ "vehicles": 70,
+ "pedestrians": 40,
+ "seconds": 150.0,
+ "wall_s": 229.3,
+ "tick_rate_hz": 39.3,
+ "average_speed_mps": 4.354,
+ "stopped_fraction": 0.223,
+ "max_vehicle_stall_s": 27.65,
+ "max_vehicle_stall_id": "vehicle_0004",
+ "vehicles_stalled_over_60s_at_end": 0,
+ "arcs_completed": 183,
+ "independent_overlap_pairs": 0,
+ "independent_overlap_ticks": 0,
+ "teleports_gt_2m": 3,
+ "teleport_samples": [
+  {
+   "t": 20.2,
+   "vehicle": "vehicle_0069",
+   "jump_m": 16.62,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_aleks_2",
+   "lane_now": "lane_aleks_2"
+  },
+  {
+   "t": 75.03,
+   "vehicle": "vehicle_0018",
+   "jump_m": 16.62,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_main_ew_1",
+   "lane_now": "lane_main_ew_1"
+  },
+  {
+   "t": 81.95,
+   "vehicle": "vehicle_0004",
+   "jump_m": 16.9,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_aleks_2",
+   "lane_now": "lane_aleks_2"
+  }
+ ],
+ "heading_snaps_gt_10deg": 321,
+ "snap_samples": [
+  {
+   "t": 15.53,
+   "vehicle": "vehicle_0041",
+   "deg": 12.0,
+   "arc": true
+  },
+  {
+   "t": 15.55,
+   "vehicle": "vehicle_0041",
+   "deg": 14.7,
+   "arc": true
+  },
+  {
+   "t": 15.57,
+   "vehicle": "vehicle_0041",
+   "deg": 16.2,
+   "arc": true
+  },
+  {
+   "t": 15.58,
+   "vehicle": "vehicle_0041",
+   "deg": 15.3,
+   "arc": true
+  },
+  {
+   "t": 15.6,
+   "vehicle": "vehicle_0041",
+   "deg": 12.7,
+   "arc": true
+  },
+  {
+   "t": 15.98,
+   "vehicle": "vehicle_0066",
+   "deg": 11.2,
+   "arc": true
+  },
+  {
+   "t": 16.0,
+   "vehicle": "vehicle_0066",
+   "deg": 13.9,
+   "arc": true
+  },
+  {
+   "t": 16.02,
+   "vehicle": "vehicle_0066",
+   "deg": 15.6,
+   "arc": true
+  }
+ ],
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 3,
+ "red_light_violations": 0,
+ "ped_under_yields": 0,
+ "ped_detector_errors": 0,
+ "turn_arc_stall_releases": 3,
+ "turn_arc_stall_rollbacks": null,
+ "refused_turn_hold_expiries": 0,
+ "emergency_vehicles": {
+  "vehicle_0070": {
+   "dispatched": 60.02,
+   "stopped_s": 0.35,
+   "longest_stop_s": 0.35,
+   "gone": 100.33
+  }
+ },
+ "missions": [
+  {
+   "vehicle_id": "vehicle_0070",
+   "state": "CLEARED",
+   "dispatched_time": 60.02,
+   "arrived_time": 86.18,
+   "cleared_time": 100.33,
+   "eta_s": null,
+   "distance_m": null
+  }
+ ],
+ "emergency_observer": {
+  "stops_necessary": 1,
+  "stops_unnecessary": 0,
+  "max_stall_s": 0.18,
+  "model": "a stop is necessary only if a pedestrian (detector path projection, standing or walking on, 8.0 m), a non-green signal (30.0 m), a vehicle on the path (10.0 m, 1.5 m gap), an occupied junction or a stationary vehicle in its exit lane is present at the tick it stops; the engine's own cause is recorded, never used"
+ },
+ "vehicles_ever_in_yield": 0,
+ "vehicles_ever_pulled_aside_gt_0_3m": 0,
+ "realism": null,
+ "preemption_log_len": 1
+}

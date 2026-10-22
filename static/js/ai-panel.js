@@ -36,7 +36,7 @@
   const MODE_STYLE = {
     live:     ['LIVE LLM', 'var(--accent-green,#34d399)', 'Hosted model'],
     local:    ['LOCAL', 'var(--accent-cyan,#22d3ee)', 'Model server on this machine'],
-    fallback: ['FALLBACK', 'var(--accent-amber,#f59e0b)', 'Deterministic rules — no AI model is running'],
+    fallback: ['FALLBACK', 'var(--accent-amber,#f59e0b)', 'Deterministic rules decide — no AI model is running'],
     replay:   ['REPLAY', 'var(--accent-cyan,#22d3ee)', 'Recorded model responses'],
     test:     ['TEST', 'var(--accent-amber,#f59e0b)', 'Test stand-in, not a model'],
     off:      ['OFF', 'var(--text-muted,#94a3b8)', 'Decision layer disabled'],
@@ -55,7 +55,9 @@
         <div class="section-content">
           <div class="research-note" id="ai-mode-note"></div>
           <div class="research-rows">
-            <div class="research-row"><span class="rr-label">Provider / model</span><span class="rr-value muted" id="ai-provider">—</span></div>
+            <div class="research-row"><span class="rr-label">Real-time controller</span><span class="rr-value" id="ai-rt-controller">DETERMINISTIC · always in control</span></div>
+            <div class="research-row"><span class="rr-label">LLM advisory</span><span class="rr-value muted" id="ai-provider">—</span></div>
+            <div class="research-row"><span class="rr-label">LLM status</span><span class="rr-value muted" id="ai-llm-status">—</span></div>
             <div class="research-row"><span class="rr-label">Connection</span><span class="rr-value muted" id="ai-connection">—</span></div>
             <div class="research-row"><span class="rr-label">Model calls</span><span class="rr-value muted" id="ai-calls">—</span></div>
             <div class="research-row"><span class="rr-label">Latency last · p50 / p95</span><span class="rr-value muted" id="ai-latency">—</span></div>
@@ -126,6 +128,25 @@
     }
   }
 
+  function llmStatusText(d, c) {
+    const staleModel = (c.stale_llm || 0) + (c.stale_test || 0);
+    const stale = staleModel ? ` · ${staleModel} answer${staleModel === 1 ? '' : 's'} too late (rejected)` : '';
+    switch (d.provider_state) {
+      case 'connected':
+        return (d.last_decision_source === 'llm' ? 'available — answer in use' : 'available — last answer not used') + stale;
+      case 'budget_exhausted': {
+        const b = d.llm_budget || {};
+        return `budget exhausted (${b.used}/${b.max_requests})` + stale;
+      }
+      case 'rate_limited': return 'rate-limited (HTTP 429), cooling down' + stale;
+      case 'pending': return 'waiting for first answer' + stale;
+      case 'failed': return `failed (${d.provider_error || 'error'})` + stale;
+      case 'configured_unavailable': return 'configured, unavailable' + stale;
+      case 'not_configured': return 'not configured';
+      default: return (d.provider_state || 'unknown') + stale;
+    }
+  }
+
   function renderStatus(d) {
     store.status = d;
     const mode = d.mode || 'fallback';
@@ -162,9 +183,18 @@
     } else if (state === 'rate_limited') {
       text = `Provider ${d.provider} rate-limited the requests (HTTP 429). Fallback rules are active until the cool-down ends.`;
     }
+    // FALLBACK names who decided the LAST advisory cycle, not whether the
+    // simulation's safety behaviour is running: emergency yielding, the
+    // corridor, pull-aside manoeuvres and signal preemption are
+    // deterministic engine rules and never wait for the model.
+    if (label === MODE_STYLE.fallback[0]) {
+      text += ' FALLBACK = the deterministic real-time controller is deciding;' +
+        ' emergency yielding, corridor and preemption do not depend on the LLM.';
+    }
     set('ai-mode-note', text);
     const dl = d.decision_layer || {};
     const c = (dl.ai || {}).counts || {};
+    set('ai-llm-status', llmStatusText(d, c));
     const ex = dl.executor || {};
     set('ai-provider', (d.provider && d.provider !== 'none')
       ? `${PROVIDER_NAME[d.provider] || d.provider} / ${d.model || '?'}` : 'none — not configured');

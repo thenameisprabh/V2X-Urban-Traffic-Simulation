@@ -1,0 +1,26 @@
+....F                                                                    [100%]
+================================== FAILURES ===================================
+________________ test_full_stack_acts_and_the_ledger_proves_it ________________
+
+    def test_full_stack_acts_and_the_ledger_proves_it():
+        e = engine(seed=7, vehicles=70, pedestrians=40)
+        e.ai_stack = AIStack(e, seed=7, provider=None)
+        with contextlib.redirect_stdout(io.StringIO()):
+            for i in range(2400):                       # 40 s
+                if i == 120:
+                    e.spawn_emergency_response("intersection_main")
+                e.update(1 / 60)
+        st = e.ai_stack.status()
+        assert e.ai_stack_errors == 0
+        assert st["ai"]["mode"] == "fallback"
+        assert st["ai"]["counts"].get("runtime_errors", 0) == 0
+        led = e.ai_stack.runtime.ledger
+        applied = [ev for ev in led.recent_events if ev["type"] == "ACTION_APPLIED"]
+>       assert applied, "no AI action ever bound in 40 s with an ambulance"
+E       AssertionError: no AI action ever bound in 40 s with an ambulance
+E       assert []
+
+tests\test_ai_engine_integration.py:318: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_ai_engine_integration.py::test_full_stack_acts_and_the_ledger_proves_it
+1 failed, 4 passed in 2911.83s (0:48:31)

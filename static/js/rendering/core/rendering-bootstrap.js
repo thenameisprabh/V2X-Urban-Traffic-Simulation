@@ -209,8 +209,8 @@ async function _boot() {
     // is guaranteed to be ready before any poll result can arrive.
     const vehicleLayer = layerManager.getLayer('VehicleOverlayRenderer');
     if (vehicleLayer && typeof vehicleLayer.updateVehicles === 'function') {
-        window.updateVehicles = (vehicles) => {
-            vehicleLayer.updateVehicles(vehicles);
+        window.updateVehicles = (vehicles, tick) => {
+            vehicleLayer.updateVehicles(vehicles, tick);
             layerManager.markDirty();
         };
         console.info('[Bootstrap] Step 9a ✓ — window.updateVehicles wired to VehicleOverlayRenderer');

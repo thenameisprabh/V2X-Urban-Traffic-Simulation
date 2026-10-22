@@ -600,8 +600,14 @@ def test_emergency_5_6_red_light_is_obeyed_and_preemption_serves_the_green():
 
 def test_emergency_7_blocked_by_a_stopped_vehicle_waits_behind_it():
     scene = Scene(vehicle_type="emergency", speed_mps=14.0)
+    # A BUS (2.6 m wide, 0 m/s, cannot move aside). Since 2026-10-16 an
+    # emergency vehicle overtakes a stopped CAR through the corridor when the
+    # body gap would be >= PASS_LATERAL_CLEARANCE_M (see the next test); a bus
+    # in the lane leaves no such gap, so this is still "blocked: waits
+    # behind it", which is what this test guards.
     blocker = Vehicle("blocker", scene.lane_id,
-                      position=scene.t0 + 60.0 / scene.length, speed=0.0)
+                      position=scene.t0 + 60.0 / scene.length, speed=0.0,
+                      vehicle_type="bus")
     blocker.base_speed = 0.0
     scene.engine.vehicles.append(blocker)
     # The following ramp approaches its stop gap asymptotically (measured
@@ -616,6 +622,32 @@ def test_emergency_7_blocked_by_a_stopped_vehicle_waits_behind_it():
     blocker.base_speed = 10.0 / scene.length
     scene.run(6.0)
     assert scene.engine._vehicle_speed_mps(ev) > 3.0
+
+
+def test_emergency_7b_overtakes_a_stopped_car_through_the_corridor_with_clearance():
+    """2026-10-16: with the opposing side clear, an emergency vehicle moves
+    towards the centre line and passes a stopped car instead of waiting
+    behind it -- never closer than PASS_LATERAL_CLEARANCE_M body to body,
+    never overlapping, and back on its lane centre afterwards."""
+    from src.simulation_engine import PASS_LATERAL_CLEARANCE_M
+    scene = Scene(vehicle_type="emergency", speed_mps=14.0)
+    blocker = Vehicle("blocker", scene.lane_id,
+                      position=scene.t0 + 60.0 / scene.length, speed=0.0)
+    blocker.base_speed = 0.0
+    scene.engine.vehicles.append(blocker)
+    e, ev = scene.engine, scene.vehicle
+    min_gap, passed = 99.0, False
+    for _ in range(int(16.0 / DT)):
+        with contextlib.redirect_stdout(io.StringIO()):
+            e.update(DT)
+        pa, ha = e._resolve_vehicle_pose(ev)
+        pb, hb = e._resolve_vehicle_pose(blocker)
+        min_gap = min(min_gap, e._rect_rect_gap(pa, ha, 6.0, 2.2, pb, hb, 4.5, 1.9))
+        passed = passed or ev.position > blocker.position
+    assert passed
+    assert min_gap >= PASS_LATERAL_CLEARANCE_M - 1e-6
+    assert e.get_metrics()["safety"]["vehicle_vehicle_collisions"] == 0
+    assert abs(ev.lateral_offset) < 0.05
 
 
 # ── emergency 8: never enters an occupied junction ──────────────────────

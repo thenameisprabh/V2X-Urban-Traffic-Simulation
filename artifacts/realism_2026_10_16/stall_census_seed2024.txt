@@ -1,0 +1,16 @@
+ 120.02 dispatched vehicle_0070 on lane_main_ns_2
+--- t=200.0  stalled>=25.0s: 2
+  vehicle_0008 car lane_main_ns_2 s= 682.2 pos=[202.5, 217.8] stall= 33.9 arc=- lat=+0.00 man=None yield=None/None ind=None pf=0.0 ff=1.0 blk={}
+  vehicle_0042 car lane_main_ns_2 s= 677.1 pos=[202.5, 222.9] stall= 32.8 arc=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.24 ff=0.0 blk={'vehicle_0008': 0.63}
+--- t=240.0  stalled>=25.0s: 2
+  vehicle_0046 car lane_main_ns_2 s= 139.4 pos=[202.5, 760.6] stall= 39.4 arc=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0034': 0.36}
+  vehicle_0034 car lane_yliop_1 s=   7.0 pos=[200.0, 756.3] stall= 34.6 arc=LEFT lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0046': 0.36}
+--- t=280.0  stalled>=25.0s: 8
+  vehicle_0046 car lane_main_ns_2 s= 139.4 pos=[202.5, 760.6] stall= 79.4 arc=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0034': 0.36, 'vehicle_0001': 0.35}
+  vehicle_0034 car lane_yliop_1 s=   7.0 pos=[200.0, 756.3] stall= 74.6 arc=LEFT lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0001': 0.55, 'vehicle_0004': 0.4, 'vehicle_0046': 0.36}
+  vehicle_0009 car lane_main_ns_2 s= 134.4 pos=[202.5, 765.6] stall= 52.4 arc=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0046': 0.43, 'vehicle_0034': 4.77}
+  vehicle_0004 car lane_main_ns_1 s= 911.9 pos=[197.5, 751.9] stall= 42.1 arc=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0034': 0.4}
+  vehicle_0053 car lane_torikatu_2 s= 107.1 pos=[494.3, 332.8] stall= 37.1 arc=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0036': 2.97}
+  vehicle_0001 car lane_yliop_2 s= 166.6 pos=[204.8, 756.8] stall= 30.9 arc=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0034': 0.55}
+  vehicle_0038 car lane_kauppa_2 s= 162.0 pos=[198.8, 762.3] stall= 29.6 arc=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0009': 0.66, 'vehicle_0046': 0.39}
+  vehicle_0041 car lane_puisto_2 s= 153.6 pos=[334.8, 497.3] stall= 26.3 arc=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=1.0 blk={}

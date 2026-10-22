@@ -1,0 +1,4 @@
+dispatch {'status': 'ok', 'vehicle_id': 'vehicle_0070', 'label': 'Ambulance EV-01', 'kind': 'ambulance', 'target_id': 'intersection_main', 'target_name': 'Keskustori Square', 'target_pos': [200, 200], 'lane_id': 'lane_main_ew_1', 'spawn_position': 0.1081}
+current {'AI_PERCEPTION': 99, 'AI_PREDICTION': 99, 'AI_DECISION': 99, 'SAFETY_VALIDATION': 99, 'ACTION_RESULT': 4}
+  executor {}
+  counts {'context_ms_total': 295, 'cycles': 159, 'decisions_fallback': 159, 'event_triggered_cycles': 6, 'fallback_decisions': 159, 'items_accepted': 80, 'items_modified': 0, 'items_rejected': 0, 'items_stale': 0, 'route_decisions': 7, 'route_max_planned_queue': 0, 'source_fallback': 159}

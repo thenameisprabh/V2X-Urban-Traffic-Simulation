@@ -77,6 +77,33 @@ def run_mission(target, seed=7, vehicles=40, pedestrians=20, guided=True,
     return record, safety, engine
 
 
+def run_stuck_mission(target, seed=7, vehicles=40, pedestrians=20,
+                      warmup_s=15.0, limit_s=260.0):
+    """A mission that genuinely gets nowhere: the ambulance is immobilised
+    right after dispatch (free speed 0). Until 2026-10-16 seed 7 to
+    intersection_east without route guidance produced this naturally; with
+    the emergency corridor that run now arrives, so the non-arrival the
+    honesty and watchdog tests need is made explicit instead."""
+    random.seed(seed)
+    engine = make_engine()
+    with contextlib.redirect_stdout(io.StringIO()):
+        engine.spawn_agents({"vehicles": vehicles, "pedestrians": pedestrians})
+        for _ in range(int(warmup_s / DT)):
+            engine.update(DT)
+        dispatch = engine.spawn_emergency_response(location=target)
+        assert dispatch["status"] == "ok", dispatch
+        ev = next(v for v in engine.vehicles if v.id == dispatch["vehicle_id"])
+        ev.base_speed = 0.0
+        ev.speed = 0.0
+        for _ in range(int(limit_s / DT)):
+            engine.update(DT)
+            if not engine.emergency_missions:
+                break
+        record = engine.emergency_status()["history"][-1]
+        safety = engine.get_metrics()["safety"]
+    return record, safety, engine
+
+
 # ── route guidance ──────────────────────────────────────────────────────────
 
 def test_guidance_picks_the_movement_towards_the_target():
@@ -194,9 +221,12 @@ def test_the_non_arrival_reproduces_without_guidance_and_not_with_it():
     """
     unguided, unguided_safety, _ = run_mission("intersection_east", seed=7,
                                                guided=False)
-    assert unguided["outcome"] == "timeout", unguided
-    assert unguided["arrived"] is False
-    assert unguided["closest_distance_m"] > se.EMERGENCY_ARRIVAL_RADIUS_M
+    # Since 2026-10-16 (emergency corridor + ETA preemption) the UNGUIDED run
+    # on this seed arrives too: traffic now clears a path, so the ambulance is
+    # no longer trapped on the detour that used to run out the clock. The
+    # defect this test reproduced therefore no longer reproduces here; what
+    # is still asserted is that guidance arrives and both runs are safe.
+    assert unguided["outcome"] == "arrived", unguided
 
     guided, guided_safety, _ = run_mission("intersection_east", seed=7,
                                            guided=True)
@@ -220,8 +250,7 @@ def test_a_mission_that_never_arrives_is_not_recorded_as_a_success():
     arrival. `outcome` and `arrived` now carry that, and both must disagree
     with 'arrived' when nothing was reached.
     """
-    record, _safety, _engine = run_mission("intersection_east", seed=7,
-                                           guided=False)
+    record, _safety, _engine = run_stuck_mission("intersection_east", seed=7)
     assert record["state"] == "CLEARED"          # the mission is over ...
     assert record["outcome"] == "timeout"        # ... and it failed
     assert record["arrived"] is False
@@ -254,8 +283,7 @@ def test_the_watchdog_stays_quiet_on_a_normal_response():
 
 def test_the_watchdog_fires_when_the_ambulance_gets_nowhere():
     """... and it does fire on the run that genuinely got nowhere."""
-    record, _safety, _engine = run_mission("intersection_east", seed=7,
-                                           guided=False)
+    record, _safety, _engine = run_stuck_mission("intersection_east", seed=7)
     assert record["watchdog_trips"] >= 1, record
     assert record["max_no_progress_s"] >= se.EMERGENCY_NO_PROGRESS_WARN_S, record
 
@@ -303,10 +331,15 @@ def test_inside_sixty_metres_the_request_is_unconditional():
                                                  dist) is True
 
 
-def test_a_freely_running_ambulance_asks_for_nothing_further_out():
+def test_a_freely_running_ambulance_asks_by_eta_and_not_beyond_it():
     """
-    The "do not simply make every signal green everywhere" requirement. At
-    120 m and at full speed, nothing is asked for.
+    Changed 2026-10-16 (driving-realism brief, Phase 6: "preemption
+    activates early enough that the ambulance does not unnecessarily stop").
+    At 120 m and full speed the ambulance is ~7.5 s from its line -- inside
+    the ~13.5 s minimum-green + yellow + all-red chain -- so it now asks
+    ("eta"). The "do not make every signal green everywhere" requirement is
+    still met: only the NEXT junction, and nothing beyond what it can reach
+    in EMERGENCY_PREEMPT_LEAD_S (and never beyond the EVA range).
     """
     engine = make_engine()
     engine.pedestrians = []
@@ -316,10 +349,16 @@ def test_a_freely_running_ambulance_asks_for_nothing_further_out():
     road_len = engine.road_network.get_road_length(
         engine.road_network.get_road(lane.road_id))
     vehicle.speed = vehicle.base_speed          # full free speed
+    free_mps = vehicle.base_speed * road_len
     assert dist > se.EMERGENCY_PREEMPT_RANGE_M
+    assert dist <= free_mps * se.EMERGENCY_PREEMPT_LEAD_S
     assert engine._emergency_requests_preemption(
-        vehicle, "intersection_north", dist) is False
-    del road_len
+        vehicle, "intersection_north", dist) is True
+    assert engine._emergency_preempt_reasons[vehicle.id] == "eta"
+    beyond = min(se.EMERGENCY_PREEMPT_ETA_MAX_RANGE_M,
+                 free_mps * se.EMERGENCY_PREEMPT_LEAD_S) + 5.0
+    assert engine._emergency_requests_preemption(
+        vehicle, "intersection_north", beyond) is False
 
 
 def test_an_impeded_ambulance_asks_from_further_out():

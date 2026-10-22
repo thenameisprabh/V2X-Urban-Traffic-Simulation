@@ -1,0 +1,45 @@
+............................F
+================================== FAILURES ===================================
+____ test_turning_vehicle_sees_a_pedestrian_on_the_crossing_it_turns_into _____
+
+    def test_turning_vehicle_sees_a_pedestrian_on_the_crossing_it_turns_into():
+        e, v, p, pos, h = _k1_scene("crosswalk_mid_e_ew")
+        f = e._pedestrian_hazard_factor(v, pos, h)
+>       assert f < 1.0
+E       assert 1.0 < 1.0
+
+tests\test_emergency_exit_corridor.py:199: AssertionError
+============================== warnings summary ===============================
+server.py:186
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:186: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+..\..\..\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601
+  C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\site-packages\fastapi\applications.py:4601: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:302
+  C:\Users\asus\Desktop\experimental\keskustori-v2x\server.py:302: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_emergency_exit_corridor.py::test_turning_vehicle_sees_a_pedestrian_on_the_crossing_it_turns_into
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 28 passed, 4 warnings in 621.62s (0:10:21)
