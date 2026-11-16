@@ -38,6 +38,8 @@ that one conversion explicitly: sim_x = lidar_x, sim_z = lidar_y, with
 lidar_z (height) retained separately as `elevation`.
 """
 
+from typing import Any
+
 import math
 
 import numpy as np
@@ -393,7 +395,8 @@ def extract_corridors(surface_mask, cell_size, origin, min_area_m2=200.0,
             mask, structure=np.ones((3, 3), dtype=bool),
             iterations=close_iterations)
 
-    labels, count = ndimage.label(mask, structure=np.ones((3, 3), dtype=bool))
+    label_fn: Any = ndimage.label
+    labels, count = label_fn(mask, structure=np.ones((3, 3), dtype=bool))
     cell_area = cell_size ** 2
     corridors = []
     discarded = 0

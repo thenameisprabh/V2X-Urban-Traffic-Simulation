@@ -1,0 +1,3 @@
+scene              seed  pass r2e_mean r2e_max wait_max   clear s10 dl cf vv vp    res   norm flips
+same_approach        42  2/2      18.4    20.6      3.5    22.8   0  0  0  0  0   16.8      -     0
+wrote artifacts/multi_ev_2026_11_10/before/same_approach_42.json

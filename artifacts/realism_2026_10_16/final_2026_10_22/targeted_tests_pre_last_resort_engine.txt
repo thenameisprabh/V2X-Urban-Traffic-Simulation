@@ -1,0 +1,45 @@
+﻿........................................................................ [ 29%]
+.................................................F...................... [ 59%]
+........................................................................ [ 89%]
+..........................                                               [100%]
+================================== FAILURES ===================================
+________________ test_no_permanent_stall_at_any_density[25-25] ________________
+
+vehicles = 25, pedestrians = 25
+
+    @pytest.mark.soak
+    @pytest.mark.parametrize("vehicles,pedestrians", [
+        (10, 0), (25, 0), (25, 25), (40, 25), (50, 25),
+    ])
+    def test_no_permanent_stall_at_any_density(vehicles, pedestrians):
+        """
+        The headline property, at every density the scenario presets use.
+    
+        Real congestion is allowed — a jam is a legitimate traffic state and a
+        vehicle in one may wait a long time. A vehicle that is STILL waiting
+        after every blocker has had time to clear is not congestion.
+        """
+        engine = build(vehicles, pedestrians)
+        worst = run(engine, 180)
+        offenders = {vid: round(s, 1) for vid, s in worst.items()
+                     if s > MAX_TOLERABLE_STALL_S}
+>       assert not offenders, (
+            f"{len(offenders)} vehicle(s) stalled beyond {MAX_TOLERABLE_STALL_S}s "
+            f"at {vehicles}v/{pedestrians}p: {offenders}")
+E       AssertionError: 1 vehicle(s) stalled beyond 75.0s at 25v/25p: {'vehicle_0007': 113.9}
+E       assert not {'vehicle_0007': 113.9}
+
+tests\test_intersection_progression.py:240: AssertionError
+---------------------------- Captured stdout call -----------------------------
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+=========================== short test summary info ===========================
+FAILED tests/test_intersection_progression.py::test_no_permanent_stall_at_any_density[25-25]
+1 failed, 241 passed in 3769.70s (1:02:49)

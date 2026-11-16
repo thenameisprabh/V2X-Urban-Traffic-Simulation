@@ -10,6 +10,10 @@ live server and the browser acceptance tool (tools/browser_corridor.py).
               closing from behind (they pull aside on the move).
   turn_left   One car approaching intersection_main on the green NS
   turn_right  approach that will turn left / right there.
+  zebra       A car stopped at the kerb just beyond crosswalk_midblock_01 on
+              lane_main_ew_2, an ambulance coming up behind it (the seed-2024
+              interlock): it is held short of the zebra, shifts into its
+              corridor while stopped, then crosses and passes the car.
 
 Same geometry as tests/test_driving_realism.py and tools/realism_metrics.py,
 so what the browser shows is what those measure. The signal controller is
@@ -19,7 +23,9 @@ as src/experiments/realism.py does.
 EW = "lane_main_ew_1"
 NS = "lane_main_ns_1"
 JUNCTION = "intersection_main"
-SCENES = ("queue", "moving", "turn_left", "turn_right")
+SCENES = ("queue", "moving", "turn_left", "turn_right", "zebra")
+ZEBRA_LANE = "lane_main_ew_2"
+ZEBRA_CW = "crosswalk_midblock_01"
 
 
 def _lane_len(rn, lane_id):
@@ -67,7 +73,7 @@ def build(engine, scene="queue"):
     engine.intersection_manager = IntersectionManager(engine.road_network.intersections)
     engine.signal_compliance.intersection_manager = engine.intersection_manager
     rn = engine.road_network
-    subjects = {"scene": scene}
+    subjects: dict[str, Any] = {"scene": scene}
     if scene in ("queue", "moving"):
         L = _lane_len(rn, EW)
         stop_m = dict(rn.lane_stops[EW])[JUNCTION] * L
@@ -85,6 +91,21 @@ def build(engine, scene="queue"):
             _place(engine, Vehicle, f"cross_{i}", NS, m, 11.0)
         subjects.update({"vehicles": ids, "emergency": amb.id, "lane_id": EW,
                          "stop_m": stop_m, "intersection_id": JUNCTION})
+    elif scene == "zebra":
+        L = _lane_len(rn, ZEBRA_LANE)
+        cw_m = dict(rn.lane_crosswalks[ZEBRA_LANE])[ZEBRA_CW] * L
+        parked = _place(engine, Vehicle, "parked_beyond_zebra", ZEBRA_LANE, cw_m + 6.3, 0.0,
+                        free_mps=0.0)
+        parked.lateral_offset = engine._kerb_pull_offset(parked, rn.get_lane(ZEBRA_LANE))
+        amb = _place(engine, Vehicle, "ambulance_demo", ZEBRA_LANE, cw_m - 80.0, 13.9, "emergency")
+        lane, road = rn.get_lane(ZEBRA_LANE), rn.get_road(rn.get_lane(ZEBRA_LANE).road_id)
+        cw_pos = engine._lane_world_pos(lane, road, cw_m / L)
+        ahead = engine._lane_world_pos(lane, road, (cw_m + 1.0) / L)
+        norm = max(1e-9, ((ahead[0] - cw_pos[0]) ** 2 + (ahead[1] - cw_pos[1]) ** 2) ** 0.5)
+        subjects.update({"vehicles": [parked.id], "emergency": amb.id, "lane_id": ZEBRA_LANE,
+                         "crosswalk_id": ZEBRA_CW, "crosswalk_m": cw_m,
+                         "crosswalk_pos": [cw_pos[0], cw_pos[1]],
+                         "lane_dir": [(ahead[0] - cw_pos[0]) / norm, (ahead[1] - cw_pos[1]) / norm]})
     else:
         want = "LEFT" if scene == "turn_left" else "RIGHT"
         L = _lane_len(rn, NS)
@@ -96,3 +117,4 @@ def build(engine, scene="queue"):
         subjects.update({"vehicle": v.id, "turn": want, "lane_id": NS,
                          "stop_m": stop_m, "intersection_id": JUNCTION})
     return subjects
+from typing import Any

@@ -1,0 +1,78 @@
+﻿...F.................................................................... [ 52%]
+................................................................         [100%]
+================================== FAILURES ===================================
+_______ test_configured_provider_is_really_called_and_decisions_are_llm _______
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x00000224CFF69E10>
+
+    def test_configured_provider_is_really_called_and_decisions_are_llm(clean_env):
+        """Fails if a provider is configured and available but the runtime
+        never sends it a request (the 440-decisions-all-fallback symptom)."""
+        stub = StubMessagesAPI(answer=fallback_answer)
+        try:
+            p = AnthropicProvider(api_key=SECRET, base_url=stub.url)
+            e, ps, bus = stack()
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            recs = run(e, ps, bus, rt, 90)
+        finally:
+            stub.close()
+        st = rt.status()
+        assert st["counts"]["cycles"] > 0
+        assert p.requests == len(stub.requests) == st["counts"]["llm_requests"] \
+            == st["counts"]["cycles"], "configured provider was not called every cycle"
+        assert st["provider_calls"]["successes"] == p.requests
+        assert st["mode"] == "live" and st["provider_state"] == "connected"
+        assert st["connected"] is True and st["fallback_active"] is False
+        assert st["last_decision_source"] == "llm"
+        assert st["decision_sources"] == {"llm": len(recs)}
+        assert st["latency_ms"]["n"] == p.requests and st["latency_ms"]["p50"] > 0
+        assert st["tokens"]["input_tokens"] > 0
+        for i, r in enumerate(recs, start=1):
+            assert r.decision_source == "llm" and r.source == "live"
+            assert r.provider == "anthropic" and r.model == "claude-opus-5"
+            assert r.request_id == f"req_stub_{i}"
+            assert r.latency_ms > 0 and r.timestamp
+            types = [ev["type"] for ev in r.events]
+            assert "SAFETY_VALIDATION" in types            # validator ran
+            dec = next(ev for ev in r.events if ev["type"] == "AI_DECISION")
+            assert dec["decision_source"] == "llm"
+        # the request carried the existing structured-output contract
+        req = stub.requests[0]
+        assert req["path"].startswith("/v1/messages")
+>       assert req["has_api_key"] and "server-side-fallback-2026-07-01" in req["beta"]
+E       assert (False)
+
+tests\test_ai_live_readiness.py:233: AssertionError
+============================== warnings summary ===============================
+server.py:186
+  F:\Projects\keskustori-v2x\server.py:186: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv\Lib\site-packages\fastapi\applications.py:4723
+.venv\Lib\site-packages\fastapi\applications.py:4723
+  F:\Projects\keskustori-v2x\.venv\Lib\site-packages\fastapi\applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:302
+  F:\Projects\keskustori-v2x\server.py:302: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ai_live_readiness.py::test_configured_provider_is_really_called_and_decisions_are_llm
+1 failed, 135 passed, 4 warnings in 73.09s (0:01:13)

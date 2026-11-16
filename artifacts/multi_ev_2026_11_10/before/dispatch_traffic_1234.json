@@ -1,0 +1,125 @@
+[
+ {
+  "scene": "dispatch_traffic",
+  "seed": 1234,
+  "sim_end": 77.167,
+  "evs": 4,
+  "passed": 4,
+  "request_to_entry_mean_s": 29.246,
+  "request_to_entry_max_s": 53.45,
+  "wait_total_s": 44.617,
+  "wait_max_s": 17.983,
+  "clear_s": 61.733,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 1,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 1,
+  "collisions_vp": 0,
+  "near_miss": 7,
+  "min_separation_m": 0.0,
+  "resume_s": 2.867,
+  "normal_resume_s": 2.8,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 3,
+  "preemption_episodes": 5,
+  "phases": [
+   [
+    10.02,
+    "GREEN:NS"
+   ],
+   [
+    14.27,
+    "YELLOW:NS"
+   ],
+   [
+    18.28,
+    "RED:ALLRED"
+   ],
+   [
+    20.8,
+    "GREEN:EW"
+   ],
+   [
+    31.05,
+    "YELLOW:EW"
+   ],
+   [
+    35.07,
+    "RED:ALLRED"
+   ],
+   [
+    37.58,
+    "GREEN:NS"
+   ],
+   [
+    44.6,
+    "YELLOW:NS"
+   ],
+   [
+    48.62,
+    "RED:ALLRED"
+   ],
+   [
+    51.13,
+    "GREEN:EW"
+   ],
+   [
+    77.15,
+    "YELLOW:EW"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "vehicle_0040",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 17.017,
+    "entered": 70.467,
+    "exited": 74.3,
+    "request_to_entry_s": 53.45,
+    "wait_s": 31.583,
+    "max_wait_s": 17.983,
+    "stops": 4
+   },
+   {
+    "vehicle": "vehicle_0041",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ew_2",
+    "first_request": 12.617,
+    "entered": 31.083,
+    "exited": 33.167,
+    "request_to_entry_s": 18.467,
+    "wait_s": 3.483,
+    "max_wait_s": 3.483,
+    "stops": 1
+   },
+   {
+    "vehicle": "vehicle_0042",
+    "lane": "lane_main_ns_2",
+    "out": "lane_main_ew_1",
+    "first_request": 12.567,
+    "entered": 40.333,
+    "exited": 42.25,
+    "request_to_entry_s": 27.767,
+    "wait_s": 8.133,
+    "max_wait_s": 8.133,
+    "stops": 1
+   },
+   {
+    "vehicle": "vehicle_0043",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 13.767,
+    "entered": 31.067,
+    "exited": 33.217,
+    "request_to_entry_s": 17.3,
+    "wait_s": 1.417,
+    "max_wait_s": 1.417,
+    "stops": 1
+   }
+  ]
+ }
+]

@@ -1,0 +1,133 @@
+[
+ {
+  "scene": "mixed_queues",
+  "seed": 42,
+  "sim_end": 180.0,
+  "evs": 4,
+  "passed": 1,
+  "request_to_entry_mean_s": 40.95,
+  "request_to_entry_max_s": 40.95,
+  "wait_total_s": 527.0,
+  "wait_max_s": 165.383,
+  "clear_s": null,
+  "deadlocks_outside": 1,
+  "all_evs_stopped_10s": 2,
+  "deadlock_groups_with_ev": 9,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 1,
+  "collisions_vp": 0,
+  "near_miss": 17,
+  "min_separation_m": 0.0,
+  "resume_s": null,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 0,
+  "preemption_episodes": 0,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    52.02,
+    "YELLOW:NS"
+   ],
+   [
+    56.03,
+    "RED:ALLRED"
+   ],
+   [
+    58.55,
+    "GREEN:EW"
+   ],
+   [
+    65.57,
+    "YELLOW:EW"
+   ],
+   [
+    69.58,
+    "RED:ALLRED"
+   ],
+   [
+    72.1,
+    "GREEN:NS"
+   ],
+   [
+    124.12,
+    "YELLOW:NS"
+   ],
+   [
+    128.13,
+    "RED:ALLRED"
+   ],
+   [
+    130.65,
+    "GREEN:EW"
+   ],
+   [
+    137.67,
+    "YELLOW:EW"
+   ],
+   [
+    141.68,
+    "RED:ALLRED"
+   ],
+   [
+    144.2,
+    "GREEN:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_2",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": null,
+    "exited": null,
+    "request_to_entry_s": null,
+    "wait_s": 169.7,
+    "max_wait_s": 165.383,
+    "stops": 2
+   },
+   {
+    "vehicle": "evb_2",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 40.967,
+    "exited": 43.6,
+    "request_to_entry_s": 40.95,
+    "wait_s": 27.6,
+    "max_wait_s": 12.167,
+    "stops": 4
+   },
+   {
+    "vehicle": "evc_2",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ns_2",
+    "first_request": 0.017,
+    "entered": null,
+    "exited": null,
+    "request_to_entry_s": null,
+    "wait_s": 165.95,
+    "max_wait_s": 160.617,
+    "stops": 3
+   },
+   {
+    "vehicle": "evd_2",
+    "lane": "lane_main_ns_2",
+    "out": "lane_main_ns_2",
+    "first_request": 0.017,
+    "entered": null,
+    "exited": null,
+    "request_to_entry_s": null,
+    "wait_s": 163.75,
+    "max_wait_s": 152.75,
+    "stops": 4
+   }
+  ]
+ }
+]

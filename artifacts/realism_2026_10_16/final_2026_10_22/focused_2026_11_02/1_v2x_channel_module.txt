@@ -1,0 +1,34 @@
+.................
+control: eligible vehicles = 10, yielded vehicles = 10, yield share = 0.998 (eligible vehicle-ticks 9702, PDR 1.000)
+70 % packet loss: eligible vehicles = 12, yielded vehicles = 12, yield share = 0.603 (eligible vehicle-ticks 17437, PDR 0.302)
+absolute reduction 0.395, AUC 1.000
+........
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED tests/test_v2x_channel.py::test_default_channel_is_ideal
+PASSED tests/test_v2x_channel.py::test_engine_starts_with_an_ideal_channel
+PASSED tests/test_v2x_channel.py::test_ideal_channel_delivers_everything_in_range
+PASSED tests/test_v2x_channel.py::test_ideal_channel_awareness_equals_the_nominal_range
+PASSED tests/test_v2x_channel.py::test_default_channel_run_is_bit_identical_to_an_explicitly_ideal_one
+PASSED tests/test_v2x_channel.py::test_out_of_range_is_not_delivered_and_is_counted
+PASSED tests/test_v2x_channel.py::test_packet_loss_drops_a_measurable_fraction
+PASSED tests/test_v2x_channel.py::test_distance_dependent_loss_hurts_the_far_receiver_more
+PASSED tests/test_v2x_channel.py::test_stale_messages_are_refused
+PASSED tests/test_v2x_channel.py::test_latency_is_reported_with_jitter
+PASSED tests/test_v2x_channel.py::test_disabled_message_type_is_not_delivered
+PASSED tests/test_v2x_channel.py::test_channel_counters_are_a_measurement_not_a_restatement
+PASSED tests/test_v2x_channel.py::test_disabling_v2x_falls_back_to_perception_range_not_to_nothing
+PASSED tests/test_v2x_channel.py::test_weather_shortens_perception_far_more_than_radio
+PASSED tests/test_v2x_channel.py::test_engine_awareness_range_follows_the_channel_and_the_weather
+PASSED tests/test_v2x_channel.py::test_setting_weather_keeps_the_channel_pointing_at_the_same_model
+PASSED tests/test_v2x_channel.py::test_disabling_v2x_measurably_reduces_emergency_yielding
+PASSED tests/test_v2x_channel.py::test_packet_loss_is_causal_not_merely_counted
+PASSED tests/test_v2x_channel.py::test_measured_pdr_matches_the_configured_loss_rate
+PASSED tests/test_v2x_channel.py::test_message_hold_stops_loss_being_re_rolled_every_tick
+PASSED tests/test_v2x_channel.py::test_channel_is_reported_in_metrics
+PASSED tests/test_v2x_channel.py::test_clear_resets_the_channel_to_ideal
+PASSED tests/test_v2x_channel.py::test_configure_v2x_accepts_a_plain_dict
+PASSED tests/test_v2x_channel.py::test_no_vehicle_pedestrian_collisions_under_a_degraded_channel[disabled-disabled]
+PASSED tests/test_v2x_channel.py::test_no_vehicle_pedestrian_collisions_under_a_degraded_channel[lossy-<lambda>]
+25 passed in 304.64s (0:05:04)
+exit=0

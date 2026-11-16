@@ -15,6 +15,8 @@ from ordinary urban object sizes, with deliberate overlap handled by
 testing the most specific class first.
 """
 
+from typing import Any, cast
+
 import math
 
 import numpy as np
@@ -194,11 +196,13 @@ def detect_objects(cloud, labels, ground_height=None, min_height=0.15):
         points = cloud.xyz[index]
         z_min = float(points[:, 2].min())
         z_max = float(points[:, 2].max())
-        if callable(ground_height):
-            base = float(ground_height(float(points[:, 0].mean()),
-                                       float(points[:, 1].mean())))
+        ground_height_fn: Any = ground_height
+        if callable(ground_height_fn):
+            base = cast(float, ground_height_fn(
+                float(cast(Any, points[:, 0].mean())),
+                float(cast(Any, points[:, 1].mean()))))
         elif ground_height is not None:
-            base = float(ground_height)
+            base = float(cast(Any, ground_height))
         else:
             base = z_min
         height = z_max - base

@@ -34,6 +34,8 @@ from collections import Counter, deque
 
 import numpy as np
 
+from .v2x_channel import ChannelConfig, V2XChannel
+
 from src.v2x_channel import V2XChannel
 from src.simulation_engine import (BSM_RANGE_M, EVA_RANGE_M,
                                    ICA_CONFLICT_RANGE_M, ICA_RANGE_M,
@@ -124,11 +126,12 @@ class V2XMessageBus:
         self.seed = int(seed)
         self.fixed_receivers = dict(fixed_receivers or {})
         self.subscribed_vehicles = set()
-        self.channel = None
-        self._channel_config = None
-        self._engine_channel = None
+        self.channel: V2XChannel | None = None
+        self._channel_config: ChannelConfig | None = None
+        self._engine_channel: V2XChannel | None = None
         self.last_intent_error = None
-        self._next_due = {t: None for t in MESSAGE_TYPES}
+        self._next_due: dict[str, float | None] = {
+            t: None for t in MESSAGE_TYPES}
         self.on_air = {t: [] for t in MESSAGE_TYPES}
         self.inboxes = {rid: deque(maxlen=INBOX_LEN)
                         for rid in self.fixed_receivers}
@@ -412,6 +415,8 @@ class V2XMessageBus:
     # ── delivery ────────────────────────────────────────────────────────
     def _deliver(self, msg, world, now):
         ch = self.channel
+        if ch is None:
+            raise RuntimeError("V2X channel is not initialized")
         nominal = msg.range_m
         reach = ch.radio_range_m(nominal)
         target = msg.payload.pop("_target", None)

@@ -40,6 +40,7 @@ import time
 from collections import Counter, deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from typing import Any, cast
 
 from src.safety.ai_validator import AIDecisionValidator
 
@@ -54,6 +55,25 @@ from .provider import AIProviderError, AIProviderTimeout, NullProvider
 
 def _utc_now_iso():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+
+def _safe_provider_detail(provider):
+    """Non-secret facts about the configured provider for /api/ai/status:
+    allowlisted keys from describe() plus the last call's metadata. A
+    credential is reported only as present / absent."""
+    describe = getattr(provider, "describe", None)
+    info: dict[str, Any] = (cast(dict[str, Any], describe())
+                            if callable(describe) else {})
+    out = {k: info.get(k) for k in ("credential_present", "credential_source",
+                                     "native_openai", "service_tier",
+                                     "reasoning_effort", "base_url")
+           if k in info}
+    call: dict[str, Any] = getattr(provider, "last_call", None) or {}
+    out["last_call"] = {k: call.get(k) for k in (
+        "model_requested", "model_served", "request_id", "service_tier",
+        "latency_ms", "input_tokens", "output_tokens", "stop_reason",
+        "error_category", "status_code") if k in call} or None
+    return out
+
 
 DEFAULT_JUNCTIONS = (("intersection_main", "rsu_keskustori", "rsu_keskustori"),)
 # UC1 congestion routing: junctions whose approaching vehicles get one
@@ -141,42 +161,52 @@ class AIRuntime:
         self.predictor = Predictor(road_network)
         self.builder = ContextBuilder(road_network, self.predictor)
         self.fallback = FallbackPolicy()
-        self.provider = provider
-        self.llm = (LLMPolicy(provider, timeout_s=timeout_s)
+        self.provider: Any = provider
+        self.llm: Any = (LLMPolicy(provider, timeout_s=timeout_s)
                     if provider is not None and provider.is_available() else None)
         self.validator = AIDecisionValidator()
         self.ledger = AILedger()
         self.executor = executor or DryRunExecutor()
-        self.replay = replay
+        self.replay: Any = replay
         if mode == "replay" and (replay is None or replay.mode != "replay"):
             raise ValueError("replay mode needs a ReplayLog opened for replay")
         self.metrics = Counter()
         self.latencies_ms = deque(maxlen=500)
         self.tokens = Counter()
-        self._next_due = None
+        self._next_due: float | None = None
         self._last_cycle = {}
         self._seen_eva = {}
         self._seen_ica = {}
         self._inflight = {}
-        self._pool = None
+        self._pool: ThreadPoolExecutor | None = None
         self._seq = 0
-        self.last_request_sim = None
-        self.last_decision_sim = None
-        self.last_error = None
-        self.last_live_ok_wall = None
-        self.first_sim_time = None
-        self.last_sim_time = None
-        self.last_request_at = None          # wall clock of the last model request
-        self.last_decision_source = None
-        self.last_latency_ms = None
-        self.last_provider_error = None      # safe category of the last LLM failure
+        self.last_request_sim: float | None = None
+        self.last_decision_sim: float | None = None
+        self.last_error: str | None = None
+        self.last_live_ok_wall: float | None = None
+        self.first_sim_time: float | None = None
+        self.last_sim_time: float | None = None
+        self.last_request_at: str | None = None
+        self.last_decision_source: str | None = None
+        # What the cycle that answered last actually did -- the UI's only
+        # grounds for "LIVE LLM":
+        #   executed   a non-fallback decision passed schema, safety and
+        #              freshness validation and >= 1 item went to the executor
+        #   no_action  as executed, but it proposed nothing to execute
+        #   stale      the model answer was rejected for arriving too late
+        #   rejected   the model answer was malformed or refused as unsafe
+        #   fallback   the deterministic fallback answered the cycle
+        # (stale / rejected are set AFTER the fallback that replaced them.)
+        self.last_cycle_outcome: str | None = None
+        self.last_latency_ms: float | None = None
+        self.last_provider_error: str | None = None
         self._worker_lock = threading.Lock()
         self.worker = Counter()              # jobs_started / jobs_finished / queue_expired
         self.max_llm_requests = (None if max_llm_requests is None
                                  else max(0, int(max_llm_requests)))
         self.llm_gate = llm_gate
         self._cooldown_until = 0.0           # wall clock; 429 back-off
-        self.last_llm_block = None           # why the last cycle did not ask the model
+        self.last_llm_block: str | None = None
 
     # ── status ──────────────────────────────────────────────────────────
     @property
@@ -257,13 +287,15 @@ class AIRuntime:
         def pct(p):
             return round(lat[min(len(lat) - 1, int(p * len(lat)))], 1) if lat else None
         span = ((self.last_sim_time - self.first_sim_time)
-                if self.first_sim_time is not None else 0.0)
+                if self.last_sim_time is not None and
+                self.first_sim_time is not None else 0.0)
         state = self.provider_state
         # True only after a real successful model call with no failure
         # since; False when a configured provider cannot run or just failed.
         connected = {"connected": True, "failed": False, "rate_limited": False,
                      "configured_unavailable": False}.get(state)
-        if state == "connected" and time.time() - self.last_live_ok_wall >= 30.0:
+        if (state == "connected" and self.last_live_ok_wall is not None
+                and time.time() - self.last_live_ok_wall >= 30.0):
             connected = None                  # nothing heard for 30 s: unknown
         p = self.provider
         configured = p is not None and not isinstance(p, NullProvider)
@@ -277,7 +309,7 @@ class AIRuntime:
             "provider": (p.name if p else None),
             "provider_state": state,
             "provider_configured": configured,
-            "model": (p.model_name() if configured else None),
+            "model": (p.model_name() if configured and p is not None else None),
             "provider_available": bool(self.llm),
             "unavailable_reason": (self.unavailable_reason()
                                    if state in ("not_configured",
@@ -287,7 +319,7 @@ class AIRuntime:
             "provider_error": (self.last_provider_error
                                if state in ("failed", "rate_limited") else None),
             "last_provider_error": self.last_provider_error,
-            "provider_calls": (p.request_stats() if configured
+            "provider_calls": (p.request_stats() if configured and p is not None
                                and hasattr(p, "request_stats") else None),
             "fallback_policy": self.fallback.name,
             "cadence_hz": self.cadence_hz,
@@ -296,6 +328,12 @@ class AIRuntime:
             "last_request_sim_time": self.last_request_sim,
             "last_decision_sim_time": self.last_decision_sim,
             "last_decision_source": self.last_decision_source,
+            "last_cycle_outcome": self.last_cycle_outcome,
+            # the one condition for "LIVE LLM": a real model's decision
+            # answered the last cycle and something of it was executed
+            "llm_executing": (self.last_decision_source == "llm"
+                              and self.last_cycle_outcome == "executed"),
+            "provider_detail": _safe_provider_detail(p) if configured else None,
             "last_latency_ms": self.last_latency_ms,
             "last_error": self.last_error,
             "llm_budget": {"max_requests": self.max_llm_requests,
@@ -633,6 +671,7 @@ class AIRuntime:
                                        f"malformed {source} output: {str(exc)[:160]}",
                                        "malformed_output")
             self._count_source(rec)
+            self.last_cycle_outcome = "fallback"
             return rec
         self.metrics[f"decisions_{source.split(':')[0]}"] += 1
         self.last_decision_sim = round(now, 3)
@@ -680,6 +719,9 @@ class AIRuntime:
                                        r for i in report.items for r in i.reasons[:1]])[:200],
                                    "safety_rejected")
         self._count_source(rec)
+        accepted = report.accepted()
+        self.last_cycle_outcome = ("fallback" if source == "fallback"
+                                   else "executed" if accepted else "no_action")
         if self.replay is not None and self.replay.mode == "record":
             self.replay.record({
                 "scope": scope["id"], "context_hash": ctx["context_hash"],
@@ -687,7 +729,7 @@ class AIRuntime:
                 "source": source, "policy": policy, "call": call,
                 "response_text": rec.raw_response, "context": ctx,
                 "validation": {"status": report.decision_status, **counts}})
-        self.executor.apply(rec, report.accepted(), engine, self)
+        self.executor.apply(rec, accepted, engine, self)
         return rec
 
     def _count_source(self, rec):
@@ -703,6 +745,9 @@ class AIRuntime:
         fb = self._fallback(scope, ctx, engine, why, trigger, provider_error=category)
         rec.superseded_by = fb.decision_id
         rec.summary["superseded_by"] = fb.decision_id
+        stale = any(r.startswith("stale")
+                    for r in (rec.validation or {}).get("reasons", []))
+        self.last_cycle_outcome = "stale" if stale else "rejected"
         return fb
 
     def reset_clock(self):

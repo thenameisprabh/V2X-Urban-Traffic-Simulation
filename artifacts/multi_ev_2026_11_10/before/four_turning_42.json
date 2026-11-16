@@ -1,0 +1,115 @@
+[
+ {
+  "scene": "four_turning",
+  "seed": 42,
+  "sim_end": 70.75,
+  "evs": 4,
+  "passed": 4,
+  "request_to_entry_mean_s": 17.684,
+  "request_to_entry_max_s": 23.667,
+  "wait_total_s": 23.7,
+  "wait_max_s": 11.0,
+  "clear_s": 25.717,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 1,
+  "conflict_pairs": {
+   "eva_1+evc_0": 1
+  },
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": 2.779,
+  "resume_s": 21.383,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 1,
+  "preemption_episodes": 2,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    14.55,
+    "YELLOW:NS"
+   ],
+   [
+    18.57,
+    "RED:ALLRED"
+   ],
+   [
+    21.08,
+    "GREEN:EW"
+   ],
+   [
+    47.1,
+    "YELLOW:EW"
+   ],
+   [
+    51.12,
+    "RED:ALLRED"
+   ],
+   [
+    53.63,
+    "GREEN:NS"
+   ],
+   [
+    67.05,
+    "YELLOW:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_1",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ns_2",
+    "first_request": 0.017,
+    "entered": 23.683,
+    "exited": 25.733,
+    "request_to_entry_s": 23.667,
+    "wait_s": 10.717,
+    "max_wait_s": 10.717,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb_2",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 8.7,
+    "exited": 11.517,
+    "request_to_entry_s": 8.683,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "evc_0",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ew_2",
+    "first_request": 0.017,
+    "entered": 23.683,
+    "exited": 25.717,
+    "request_to_entry_s": 23.667,
+    "wait_s": 11.0,
+    "max_wait_s": 11.0,
+    "stops": 1
+   },
+   {
+    "vehicle": "evd_0",
+    "lane": "lane_main_ns_2",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 14.733,
+    "exited": 16.65,
+    "request_to_entry_s": 14.717,
+    "wait_s": 1.983,
+    "max_wait_s": 1.983,
+    "stops": 1
+   }
+  ]
+ }
+]

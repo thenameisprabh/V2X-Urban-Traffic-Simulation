@@ -93,6 +93,10 @@ def test_no_vehicle_jumps_across_a_turn_or_u_turn(seed):
     # per release at most, and a release only happens to a vehicle that has
     # been stuck mid-turn for 8 s.
     assert repositions <= engine.turn_arc_stall_releases
+    # Since 2026-10-22 a release moves the body at most
+    # TURN_ARC_RELEASE_MAX_JUMP_M, except the counted last resort after
+    # TURN_ARC_LAST_RESORT_RELEASE_S, so only those may exceed TELEPORT_M.
+    assert repositions <= engine.turn_arc_last_resort_releases
 
 
 def test_validating_a_turn_arc_does_not_delete_it():
@@ -133,7 +137,17 @@ def test_arc_release_never_lands_on_a_pedestrian():
 
     This asserts the invariant directly rather than re-running that seed:
     whenever a release fires, the pose the vehicle lands in is clear.
+
+    2026-10-22: a stalled arc is no longer dropped while the vehicle is
+    held by a pedestrian (it waits on its arc), and is dropped at all only
+    when the body moves at most TURN_ARC_RELEASE_MAX_JUMP_M
+    (_arc_stall_recover). The case above is now a pedestrian wait, so this
+    run may see no release; it must still REACH the stalled-arc handling,
+    and any vehicle that loses its arc must not land on a pedestrian, nor
+    move more than TURN_ARC_RELEASE_MAX_JUMP_M unless it was the counted
+    last resort (TURN_ARC_LAST_RESORT_RELEASE_S).
     """
+    from src.simulation_engine import TURN_ARC_RELEASE_MAX_JUMP_M
     random.seed(1234)
     with contextlib.redirect_stdout(io.StringIO()):
         network = RoadNetwork()
@@ -144,11 +158,18 @@ def test_arc_release_never_lands_on_a_pedestrian():
         releases = 0
         for _ in range(int(60 * 180)):
             before = engine.turn_arc_stall_releases
+            last_resort_before = engine.turn_arc_last_resort_releases
             arcs = {v.id: v.turn_arc is not None for v in engine.vehicles}
+            poses = {v.id: engine._resolve_vehicle_pose(v)[0] for v in engine.vehicles}
             engine.update(DT)
             if engine.turn_arc_stall_releases == before:
                 continue
             releases += engine.turn_arc_stall_releases - before
+            for v in engine.vehicles:
+                if (arcs.get(v.id) and v.turn_arc is None and v.id in poses
+                        and engine.turn_arc_last_resort_releases == last_resort_before):
+                    moved = math.dist(engine._resolve_vehicle_pose(v)[0], poses[v.id])
+                    assert moved <= TURN_ARC_RELEASE_MAX_JUMP_M + 0.3, (v.id, moved)
             # Every vehicle that lost its arc this tick must be clear of
             # every pedestrian where it now stands.
             for v in engine.vehicles:
@@ -169,5 +190,7 @@ def test_arc_release_never_lands_on_a_pedestrian():
                         f"{v.id} released its turn arc onto {ped.id} "
                         f"(footprint gap {gap:.3f} m)")
 
-    assert releases > 0, "setup: no release fired, so nothing was tested"
+    handled = (releases + engine.turn_arc_stall_pedestrian_wait_ticks
+               + engine.turn_arc_stall_recoveries + engine.turn_arc_stall_rollbacks)
+    assert handled > 0, "setup: no stalled arc reached, so nothing was tested"
     assert engine.collision_count_vehicle_pedestrian == 0

@@ -1,0 +1,115 @@
+start Fri 11/06/2026  9:48:21.63 
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+..............s......................................................... [ 41%]
+........................................................................ [ 50%]
+........................................................................ [ 58%]
+........................................................................ [ 66%]
+........................................................................ [ 75%]
+........................................................................ [ 83%]
+.........................FF............................................. [ 92%]
+....................................................................     [100%]
+================================== FAILURES ===================================
+________________ test_safety_invariants_hold_under_load[70-40] ________________
+
+vehicles = 70, pedestrians = 40
+
+    @pytest.mark.soak
+    @pytest.mark.parametrize("vehicles,pedestrians", [(70, 40), (120, 60)])
+    def test_safety_invariants_hold_under_load(vehicles, pedestrians):
+        report = run_stress(vehicles, pedestrians, 180, 1234)
+    
+        assert report["collisions_vv"] == 0
+        assert report["collisions_vp"] == 0
+        assert report["red_violations"] == 0
+        assert report["stop_line_guard_holds"] == 0
+        # Nobody was touched: footprints never overlapped.
+        assert report["min_separation_m"] > 0.0
+    
+        # `pedestrian_under_yields` is REPORTED here, not asserted to be zero,
+        # and the reason is a real limitation rather than a flaky number.
+        #
+        # Measured at 70 vehicles / 40 pedestrians / 180 s, seed 1234: 14
+        # under-yields, every traced one the same shape -- a vehicle mid-turn
+        # arc and a SIDEWALK-state pedestrian standing in the carriageway,
+        # away from any crossing (this map has sidewalk polylines that run
+        # through roads; see tools/diag_sidewalk_in_road.py). The engine's
+        # pedestrian rules cover crossings and a heading-aligned lane
+        # corridor, and a pedestrian loitering in the road beside a turning
+        # vehicle falls outside both. Traced instance: vehicle_0002 mid-arc at
+        # 6.02 m/s, projected gap -0.27 m to ped_0061 -- real minimum body gap
+        # over the following 3 s was 5.74 m, no contact.
+        #
+        # At the densities the unit tests cover (30/20 and 40/25) this figure
+        # is 0, and that IS asserted in tests/test_pedestrian_conflict.py.
+>       assert report["pedestrian_under_yields"] < 50, (
+            f"{report['pedestrian_under_yields']} under-yields is far beyond "
+            f"the 14 measured when this limitation was characterised")
+E       AssertionError: 4194 under-yields is far beyond the 14 measured when this limitation was characterised
+E       assert 4194 < 50
+
+tests\test_stress_invariants.py:79: AssertionError
+_______________ test_safety_invariants_hold_under_load[120-60] ________________
+
+vehicles = 120, pedestrians = 60
+
+    @pytest.mark.soak
+    @pytest.mark.parametrize("vehicles,pedestrians", [(70, 40), (120, 60)])
+    def test_safety_invariants_hold_under_load(vehicles, pedestrians):
+        report = run_stress(vehicles, pedestrians, 180, 1234)
+    
+        assert report["collisions_vv"] == 0
+        assert report["collisions_vp"] == 0
+        assert report["red_violations"] == 0
+        assert report["stop_line_guard_holds"] == 0
+        # Nobody was touched: footprints never overlapped.
+        assert report["min_separation_m"] > 0.0
+    
+        # `pedestrian_under_yields` is REPORTED here, not asserted to be zero,
+        # and the reason is a real limitation rather than a flaky number.
+        #
+        # Measured at 70 vehicles / 40 pedestrians / 180 s, seed 1234: 14
+        # under-yields, every traced one the same shape -- a vehicle mid-turn
+        # arc and a SIDEWALK-state pedestrian standing in the carriageway,
+        # away from any crossing (this map has sidewalk polylines that run
+        # through roads; see tools/diag_sidewalk_in_road.py). The engine's
+        # pedestrian rules cover crossings and a heading-aligned lane
+        # corridor, and a pedestrian loitering in the road beside a turning
+        # vehicle falls outside both. Traced instance: vehicle_0002 mid-arc at
+        # 6.02 m/s, projected gap -0.27 m to ped_0061 -- real minimum body gap
+        # over the following 3 s was 5.74 m, no contact.
+        #
+        # At the densities the unit tests cover (30/20 and 40/25) this figure
+        # is 0, and that IS asserted in tests/test_pedestrian_conflict.py.
+>       assert report["pedestrian_under_yields"] < 50, (
+            f"{report['pedestrian_under_yields']} under-yields is far beyond "
+            f"the 14 measured when this limitation was characterised")
+E       AssertionError: 4706 under-yields is far beyond the 14 measured when this limitation was characterised
+E       assert 4706 < 50
+
+tests\test_stress_invariants.py:79: AssertionError
+============================ slowest 15 durations =============================
+2511.16s call     tests/test_stress_invariants.py::test_safety_invariants_hold_under_load[120-60]
+793.88s call     tests/test_stress_invariants.py::test_no_permanent_deadlock_under_load[120-60]
+377.86s call     tests/test_stress_invariants.py::test_no_permanent_deadlock_under_load[70-40]
+240.42s call     tests/test_emergency_priority_routing.py::test_a_mission_that_never_arrives_is_not_recorded_as_a_success
+239.70s call     tests/test_emergency_priority_routing.py::test_the_watchdog_fires_when_the_ambulance_gets_nowhere
+210.75s call     tests/test_intersection_progression.py::test_no_permanent_stall_at_any_density[50-25]
+201.48s call     tests/test_crossing_clearance.py::test_no_permanent_pedestrian_stall_at_rush_hour_density[2]
+191.44s call     tests/test_intersection_progression.py::test_no_permanent_stall_at_any_density[40-25]
+190.39s call     tests/test_geometry_and_lifecycle.py::test_vehicle_waiting_to_turn_round_keeps_its_body_inside_its_street
+187.91s call     tests/test_crossing_clearance.py::test_no_permanent_pedestrian_stall_at_rush_hour_density[1]
+183.41s call     tests/test_crossing_clearance.py::test_no_permanent_pedestrian_stall_at_rush_hour_density[1234]
+171.36s call     tests/test_stress_invariants.py::test_safety_invariants_hold_under_load[70-40]
+169.20s call     tests/test_crossing_clearance.py::test_no_permanent_pedestrian_stall_at_rush_hour_density[3]
+167.91s call     tests/test_intersection_progression.py::test_progression_did_not_buy_flow_with_collisions[40-25]
+135.68s call     tests/test_crossing_clearance.py::test_no_vehicle_rests_on_a_crossing_indefinitely[1234]
+=========================== short test summary info ===========================
+FAILED tests/test_stress_invariants.py::test_safety_invariants_hold_under_load[70-40]
+FAILED tests/test_stress_invariants.py::test_safety_invariants_hold_under_load[120-60]
+SKIPPED [1] tests\test_geometry_and_lifecycle.py:107: no vehicle reached a dead end in this window
+2 failed, 857 passed, 1 skipped in 11342.57s (3:09:02)
+exit=1 
+end Fri 11/06/2026 12:57:28.75 

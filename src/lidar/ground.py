@@ -21,6 +21,7 @@ Both return (ground_cloud, non_ground_cloud, report). The report carries
 the numbers that let a reader judge the split — inlier fraction, residuals,
 plane normal — rather than just asserting it worked.
 """
+from typing import Any
 
 import numpy as np
 
@@ -89,7 +90,7 @@ def segment_ground_grid(cloud, cell_size=1.0, height_tolerance=0.25,
 
     ground = cloud.select(mask, source_suffix="ground")
     non_ground = cloud.select(~mask, source_suffix="nonground")
-    report = {
+    report: dict[str, Any] = {
         "method":            "grid",
         "cell_size_m":       cell_size,
         "height_tolerance_m": height_tolerance,
@@ -159,7 +160,7 @@ def fit_plane_ransac(points, distance_threshold=0.15, iterations=200,
     distance = np.abs(points @ normal + d)
     inliers = distance <= distance_threshold
 
-    report = {
+    report: dict[str, Any] = {
         "method":               "ransac",
         "iterations":           iterations,
         "distance_threshold_m": distance_threshold,
@@ -190,7 +191,7 @@ def segment_ground_ransac(cloud, distance_threshold=0.15, iterations=200,
         "non_ground":      len(non_ground),
         "ground_fraction": round(len(ground) / len(cloud), 4),
         "seed":            seed,
-    })
+    })  # type: ignore[arg-type]
     return ground, non_ground, report
 
 

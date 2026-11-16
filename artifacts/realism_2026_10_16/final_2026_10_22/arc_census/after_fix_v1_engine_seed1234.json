@@ -1,0 +1,11 @@
+{
+ "engine": "current",
+ "seed": 1234,
+ "seconds": 620.0,
+ "turn_arc_stall_releases": 0,
+ "turn_arc_stall_rollbacks": 4,
+ "release_blocked_ticks": 15119,
+ "jumps_gt_2m": 0,
+ "jumps": [],
+ "releases": []
+}

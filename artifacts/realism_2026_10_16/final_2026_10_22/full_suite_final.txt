@@ -1,0 +1,59 @@
+﻿........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+..s..................................................................... [ 42%]
+........................................................................ [ 50%]
+........................................................................ [ 59%]
+........................................................................ [ 67%]
+........................................................................ [ 76%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+........................F...............................                 [100%]
+================================== FAILURES ===================================
+________________ test_packet_loss_is_causal_not_merely_counted ________________
+
+    def test_packet_loss_is_causal_not_merely_counted():
+        """A configured loss rate must change BEHAVIOUR, not just the PDR
+        figure. Measured at seed 4242: 8308 vehicle-ticks of yielding on an
+        ideal channel, 4905 at 70 % loss."""
+        _v, ideal_ticks = _eva_yielding(ChannelConfig())
+        _v, lossy_ticks = _eva_yielding(ChannelConfig(packet_loss=0.7, seed=1))
+>       assert lossy_ticks < ideal_ticks * 0.85, (ideal_ticks, lossy_ticks)
+E       AssertionError: (9703, 10568)
+E       assert 10568 < (9703 * 0.85)
+
+tests\test_v2x_channel.py:258: AssertionError
+============================== warnings summary ===============================
+server.py:186
+  F:\Projects\keskustori-v2x\server.py:186: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv\Lib\site-packages\fastapi\applications.py:4723
+.venv\Lib\site-packages\fastapi\applications.py:4723
+  F:\Projects\keskustori-v2x\.venv\Lib\site-packages\fastapi\applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:302
+  F:\Projects\keskustori-v2x\server.py:302: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_v2x_channel.py::test_packet_loss_is_causal_not_merely_counted
+1 failed, 846 passed, 1 skipped, 4 warnings in 17423.08s (4:50:23)

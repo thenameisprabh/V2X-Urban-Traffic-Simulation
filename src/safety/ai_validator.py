@@ -43,6 +43,8 @@ What this module decides on live state:
               the preemption request range the engine already uses.
 """
 
+from typing import Any
+
 import math
 from collections import deque
 
@@ -104,7 +106,7 @@ class ValidatedItem:
         self.reasons = []
         self.checks = {}
         self.proposal = proposal
-        self.applied = None
+        self.applied: dict | None = None
 
     def check(self, name, ok, reason=None):
         self.checks[name] = bool(ok)
@@ -407,6 +409,8 @@ class AIDecisionValidator:
                           f"{r.intersection_id} is not this vehicle's next "
                           f"junction ({upcoming[0] if upcoming else None})"):
             return
+        if upcoming is None:
+            return
         dist = upcoming[2]
         if not item.check("route_window",
                           ROUTE_MIN_DISTANCE_M <= dist <= ROUTE_MAX_DISTANCE_M,
@@ -425,7 +429,8 @@ class AIDecisionValidator:
                           "engine exposes no legal-movement set"):
             return
         ix = engine.road_network.get_intersection(r.intersection_id)
-        movements = legal_fn(ix, v.lane_id) if ix is not None else []
+        movements: Any = (legal_fn(ix, v.lane_id)
+                          if callable(legal_fn) and ix is not None else [])
         lanes = [lane for name, lane in movements if name == r.movement]
         if not item.check("movement_legal", bool(lanes),
                           f"'{r.movement}' is not legal here now; legal: "
@@ -462,6 +467,8 @@ class AIDecisionValidator:
                           upcoming is not None and upcoming[0] == p.intersection_id,
                           f"{p.intersection_id} is not the vehicle's next "
                           "signalled junction"):
+            return
+        if upcoming is None:
             return
         if not item.check("within_request_range",
                           upcoming[2] <= EMERGENCY_PREEMPT_ROUTE_RANGE_M,

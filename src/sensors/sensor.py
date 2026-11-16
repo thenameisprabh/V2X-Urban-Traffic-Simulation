@@ -144,7 +144,7 @@ class SensorReading:
         # world (GPS, IMU). None for object-detecting sensors, so a
         # consumer can tell "this sensor does not measure ego" from
         # "this sensor measured ego as zero".
-        self.ego = None
+        self.ego: dict | None = None
 
     @property
     def detection_rate(self):

@@ -1069,6 +1069,28 @@
     .lidar-refusal { font-size: 11px; color: #fde68a; margin-top: 6px; overflow-wrap: anywhere; }
     #ld-apply { width: 100%; margin-top: 6px; font-size: 11px; }
 
+    /* LiDAR traffic-flow report (src/traffic_flow.py) */
+    .tf-panel { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.1); }
+    .tf-subtitle { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+                   color: var(--text-dim, #8a94a6); margin: 8px 0 4px; }
+    .tf-table { width: 100%; border-collapse: collapse; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+    .tf-table th { font-weight: 500; color: var(--text-dim, #8a94a6); text-align: right; padding: 2px 3px; }
+    .tf-table th:first-child, .tf-table td:first-child { text-align: left; }
+    .tf-table td { text-align: right; padding: 2px 3px; color: var(--text, #e5e7eb); border-top: 1px solid rgba(255,255,255,0.05); }
+    .tf-table tr.off td { color: var(--text-dim, #8a94a6); }
+    .tf-series { width: 100%; height: 48px; display: block; margin-top: 4px; }
+    .tf-inputs { display: flex; gap: 6px; margin: 6px 0; }
+    .tf-inputs label { flex: 1; font-size: 10px; color: var(--text-dim, #8a94a6); }
+    .tf-inputs select { width: 100%; box-sizing: border-box; margin-top: 2px; padding: 4px; font-size: 11px;
+                        background: rgba(0,0,0,0.3); color: var(--text, #e5e7eb);
+                        border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; }
+    .tf-check { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text, #e5e7eb); margin: 6px 0 2px; }
+    .tf-inputs input { width: 100%; box-sizing: border-box; margin-top: 2px; padding: 4px; font-size: 11px;
+                       background: rgba(0,0,0,0.3); color: var(--text, #e5e7eb);
+                       border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; }
+    .tf-notes { font-size: 10px; line-height: 1.4; color: var(--text-dim, #8a94a6); margin: 4px 0 0; padding-left: 14px; }
+    .tf-notes li { margin-bottom: 2px; }
+
     .research-note {
       margin-top: 6px;
       font-size: 10px;
@@ -2090,6 +2112,9 @@
               A <b>LiDAR scan</b> is a 3-D point cloud of a street, recorded by a
               laser scanner. Upload one here and the server reconstructs its road
               surface and road network as a <b>candidate map</b> you can inspect.
+              A <b>traffic-flow report</b> (a CSV with one row per detected object:
+              zone, entry/exit time, object type, speed&hellip;) is recognised
+              automatically and used to calibrate the simulated traffic instead.
             </p>
             <ol class="lidar-steps" id="ld-steps">
               <li data-step="upload" class="active">Upload</li>
@@ -2104,7 +2129,7 @@
             </div>
             <input type="file" id="ld-file" class="lidar-file">
             <label class="lidar-drop" id="ld-drop" for="ld-file">
-              <b>1 &middot; Choose a point-cloud file</b>
+              <b>1 &middot; Choose a point cloud or traffic-flow CSV</b>
               <span id="ld-drop-formats">click here, or drop a file</span>
             </label>
             <div class="lidar-buttons">
@@ -2120,6 +2145,42 @@
               <div class="research-row"><span class="rr-label">Objects</span><span class="rr-value muted" id="ldi-objects">—</span></div>
               <div class="research-row"><span class="rr-label">Road segments / junctions</span><span class="rr-value muted" id="ldi-network">—</span></div>
               <div class="research-row"><span class="rr-label">Candidate map</span><span class="rr-value muted" id="ldi-candidate">—</span></div>
+            </div>
+            <div class="tf-panel" id="tf-panel" hidden>
+              <div class="lidar-import-title" id="tf-title">Traffic-flow report</div>
+              <div class="research-rows">
+                <div class="research-row"><span class="rr-label">File</span><span class="rr-value muted" id="tf-file">—</span></div>
+                <div class="research-row"><span class="rr-label" id="tf-detections-label">Detections</span><span class="rr-value muted" id="tf-detections">—</span></div>
+                <div class="research-row"><span class="rr-label">Recording</span><span class="rr-value muted" id="tf-window">—</span></div>
+                <div class="research-row"><span class="rr-label">Zones</span><span class="rr-value muted" id="tf-zones">—</span></div>
+              </div>
+              <div class="tf-subtitle" id="tf-table-title">Measured by class</div>
+              <table class="tf-table" id="tf-classes"></table>
+              <canvas class="tf-series" id="tf-series" width="496" height="96" hidden></canvas>
+              <div class="research-note" id="tf-series-note"></div>
+              <div class="tf-subtitle">Calibration for the simulation</div>
+              <div class="tf-inputs" id="tb-controls" hidden>
+                <label>Day<select id="tb-day"><option value="weekday">Weekday</option><option value="weekend">Weekend</option></select></label>
+                <label>Hour<select id="tb-hour"></select></label>
+              </div>
+              <div class="research-rows">
+                <div class="research-row"><span class="rr-label" id="tf-mix-label">Vehicle mix</span><span class="rr-value" id="tf-mix">—</span></div>
+                <div class="research-row" id="tb-hour-row" hidden><span class="rr-label">That hour</span><span class="rr-value muted" id="tb-hour-figures">—</span></div>
+              </div>
+              <label class="tf-check" id="tb-turns-label" hidden><input type="checkbox" id="tb-turns" checked> Apply measured turning ratios</label>
+              <div class="tf-inputs">
+                <label>Vehicles<input type="number" min="0" step="1" id="tf-vehicles" placeholder="unchanged"></label>
+                <label id="tf-ped-label">Pedestrians<input type="number" min="0" step="1" id="tf-pedestrians" placeholder="unchanged"></label>
+              </div>
+              <ul class="tf-notes" id="tf-notes"></ul>
+              <div class="lidar-buttons">
+                <button class="v2x-btn" id="tf-apply">Apply calibration</button>
+                <button class="v2x-btn v2x-btn-secondary" id="tf-compare">Compare with sim</button>
+              </div>
+              <button class="v2x-btn v2x-btn-secondary" id="tf-clear" style="width:100%;font-size:11px">Clear calibration</button>
+              <div class="lidar-status" id="tf-status"></div>
+              <table class="tf-table" id="tf-compare-table" hidden></table>
+              <div class="research-note" id="tf-compare-note"></div>
             </div>
             <canvas id="ld-preview" class="lidar-preview" width="248" height="160" hidden></canvas>
             <div class="research-note" id="ld-preview-note"></div>
@@ -3160,6 +3221,7 @@
       processBtn.disabled = true;
       applyBtn.hidden = true;
       canvas.hidden = true;
+      if (tf.panel) tf.panel.hidden = true;
       previewNote.textContent = '';
       if (refusalEl) { refusalEl.hidden = true; refusalEl.textContent = ''; }
       setSteps({ upload: 'done', process: 'active' });
@@ -3171,6 +3233,18 @@
           headers: { 'Content-Type': 'application/octet-stream' },
         });
         const data = await res.json();
+        if (data.kind === 'traffic_flow' || data.kind === 'traffic_bins') {
+          rows.hidden = true;
+          if (!res.ok || data.status !== 'ok') {
+            status('Traffic report rejected [' + (data.code || res.status) + ']: ' +
+                   (data.message || 'error'), 'alert');
+            setSteps({ upload: 'refused' });
+            setCandidate('Not loaded', 'muted');
+            return;
+          }
+          if (data.kind === 'traffic_bins') showTrafficBins(data); else showTrafficFlow(data);
+          return;
+        }
         if (!res.ok || data.status !== 'ok') {
           status('Rejected [' + (data.code || res.status) + ']: ' + (data.message || 'error'), 'alert');
           rows.hidden = true;
@@ -3256,6 +3330,338 @@
         (v.usable_for_simulation ? '' : (v.usable_reason || ''));
       applyBtn.hidden = false;
     }
+
+    // ── Traffic-flow reports ───────────────────────────────────────────
+    // Everything shown comes from the server's analysis; values that came
+    // out of the user's file (zone names, class labels) are only ever set
+    // through textContent.
+    const tf = {
+      panel: document.getElementById('tf-panel'),
+      classes: document.getElementById('tf-classes'),
+      series: document.getElementById('tf-series'),
+      seriesNote: document.getElementById('tf-series-note'),
+      mix: document.getElementById('tf-mix'),
+      vehicles: document.getElementById('tf-vehicles'),
+      pedestrians: document.getElementById('tf-pedestrians'),
+      notes: document.getElementById('tf-notes'),
+      apply: document.getElementById('tf-apply'),
+      compare: document.getElementById('tf-compare'),
+      clear: document.getElementById('tf-clear'),
+      status: document.getElementById('tf-status'),
+      compareTable: document.getElementById('tf-compare-table'),
+      compareNote: document.getElementById('tf-compare-note'),
+      title: document.getElementById('tf-title'),
+      tableTitle: document.getElementById('tf-table-title'),
+      mixLabel: document.getElementById('tf-mix-label'),
+      pedLabel: document.getElementById('tf-ped-label'),
+      binsControls: document.getElementById('tb-controls'),
+      day: document.getElementById('tb-day'),
+      hour: document.getElementById('tb-hour'),
+      hourRow: document.getElementById('tb-hour-row'),
+      turnsLabel: document.getElementById('tb-turns-label'),
+      turns: document.getElementById('tb-turns'),
+      importId: null,
+      kind: null,
+      bins: null,
+    };
+    for (let h = 0; h < 24; h++) {
+      const o = document.createElement('option');
+      o.value = h; o.textContent = (h < 10 ? '0' : '') + h + ':00';
+      tf.hour.appendChild(o);
+    }
+    function setBinsMode(on) {
+      tf.binsControls.hidden = !on;
+      tf.hourRow.hidden = !on;
+      tf.turnsLabel.hidden = !on;
+      tf.pedLabel.hidden = on;
+      tf.title.textContent = on ? 'Traffic count report' : 'Traffic-flow report';
+      tf.tableTitle.textContent = on ? 'Measured by zone' : 'Measured by class';
+      tf.mixLabel.textContent = on ? 'Turning ratios' : 'Vehicle mix';
+      document.getElementById('tf-detections-label').textContent = on ? 'Vehicles counted' : 'Detections';
+    }
+    const CLASS_NAMES = { car: 'Cars', truck: 'Trucks', bus: 'Buses', pedestrian: 'Pedestrians',
+                          bicycle: 'Bicycles', motorcycle: 'Motorcycles', tram: 'Trams',
+                          emergency: 'Emergency', unknown: 'Unrecognised' };
+    function pct(x) { return (x === null || x === undefined) ? '—' : (x * 100).toFixed(1) + '%'; }
+    function num(x, d) { return (x === null || x === undefined) ? '—' : Number(x).toFixed(d || 0); }
+    function tfStatus(text, tone) {
+      tf.status.textContent = text;
+      tf.status.className = 'lidar-status' + (tone ? ' ' + tone : '');
+    }
+    function tableRows(table, head, body) {
+      table.replaceChildren();
+      const tr = document.createElement('tr');
+      head.forEach(h => { const th = document.createElement('th'); th.textContent = h; tr.appendChild(th); });
+      table.appendChild(tr);
+      body.forEach(r => {
+        const row = document.createElement('tr');
+        if (r.off) row.className = 'off';
+        if (r.title) row.title = r.title;
+        r.cells.forEach(c => { const td = document.createElement('td'); td.textContent = c; row.appendChild(td); });
+        table.appendChild(row);
+      });
+    }
+    function duration(s) {
+      if (s === null || s === undefined) return '—';
+      if (s < 120) return s.toFixed(0) + ' s';
+      if (s < 7200) return (s / 60).toFixed(0) + ' min';
+      return (s / 3600).toFixed(1) + ' h';
+    }
+
+    function drawSeries(series) {
+      const c = tf.series;
+      if (!series || !series.bins || series.bins.length < 2) { c.hidden = true; tf.seriesNote.textContent = ''; return; }
+      const ctx = c.getContext('2d');
+      const w = c.width, h = c.height, n = series.bins.length;
+      const max = Math.max(1, ...series.bins.map(b => b.vehicles + b.pedestrians));
+      const bw = w / n;
+      ctx.clearRect(0, 0, w, h);
+      series.bins.forEach((b, i) => {
+        const hv = (b.vehicles / max) * (h - 4), hp = (b.pedestrians / max) * (h - 4);
+        ctx.fillStyle = '#22d3ee';
+        ctx.fillRect(i * bw + 1, h - hv, Math.max(1, bw - 2), hv);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(i * bw + 1, h - hv - hp, Math.max(1, bw - 2), hp);
+      });
+      c.hidden = false;
+      const binLabel = series.bin_s >= 3600 ? (series.bin_s / 3600) + ' h' : (series.bin_s / 60) + ' min';
+      tf.seriesNote.textContent = 'Detections per ' + binLabel + ' (cyan vehicles, amber pedestrians). Peak ' +
+        num(series.peak.vehicles_per_hour) + ' veh/h at ' + series.peak.label + '.';
+    }
+
+    // Aggregated count reports (src/traffic_bins.py): hour-of-day demand,
+    // turning ratios, event counters.
+    function drawProfile(summary, dayType, hour) {
+      const c = tf.series, ctx = c.getContext('2d'), w = c.width, h = c.height;
+      const wd = summary.demand_profile.weekday, we = summary.demand_profile.weekend;
+      const max = Math.max(1, ...wd.concat(we).filter(v => v !== null));
+      const bw = w / 24;
+      ctx.clearRect(0, 0, w, h);
+      const main = dayType === 'weekend' ? we : wd, other = dayType === 'weekend' ? wd : we;
+      main.forEach((v, i) => {
+        if (v === null) return;
+        const bh = (v / max) * (h - 6);
+        ctx.fillStyle = i === hour ? '#4ade80' : '#22d3ee';
+        ctx.fillRect(i * bw + 2, h - bh, bw - 4, bh);
+      });
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.beginPath();
+      let started = false;
+      other.forEach((v, i) => {
+        if (v === null) return;
+        const x = i * bw + bw / 2, y = h - (v / max) * (h - 6);
+        if (started) ctx.lineTo(x, y); else { ctx.moveTo(x, y); started = true; }
+      });
+      ctx.stroke();
+      c.hidden = false;
+      const peak = summary.peaks[dayType];
+      tf.seriesNote.textContent = 'Average vehicles/hour by hour of day over all counted lanes — bars ' +
+        dayType + 's (green = selected hour), line ' + (dayType === 'weekend' ? 'weekdays' : 'weekends') + '.' +
+        (peak ? ' Peak ' + num(peak.vehicles_per_hour) + ' veh/h at ' + peak.hour + ':00.' : '');
+    }
+
+    function selectHour() {
+      if (!tf.bins) return;
+      const dayType = tf.day.value, hour = Number(tf.hour.value);
+      const row = tf.bins.calibration.by_hour[dayType][hour];
+      tf.vehicles.value = (row.vehicles === null || row.vehicles === undefined) ? '' : row.vehicles;
+      setRow('tb-hour-figures', num(row.vehicles_per_hour) + ' veh/h · ' + num(row.speed_kmh, 1) +
+             ' km/h · ' + num(row.density_veh_per_lane_km, 2) + ' veh/km/lane', 'muted');
+      tf.vehicles.title = 'k = q/v = ' + num(row.flow_per_lane_h, 1) + ' veh/h/lane ÷ ' +
+        num(row.speed_kmh, 1) + ' km/h, × ' + num(tf.bins.calibration.network_lane_km, 2) + ' lane-km';
+      drawProfile(tf.bins.summary, dayType, hour);
+    }
+    tf.day.addEventListener('change', selectHour);
+    tf.hour.addEventListener('change', selectHour);
+
+    function showTrafficBins(data) {
+      tf.importId = data.import_id; tf.kind = 'traffic_bins'; tf.bins = data;
+      setBinsMode(true);
+      const s = data.summary, cal = data.calibration || {};
+      setRow('tf-file', data.filename, 'muted');
+      setRow('tf-detections', fmt(s.total_volume), 'muted');
+      const win = s.window;
+      setRow('tf-window', num(win.days, 1) + ' days in ' + (win.bin_s / 60) + '-min bins from ' + win.start_label, 'muted');
+      const zoneNames = Object.keys(s.zones);
+      setRow('tf-zones', zoneNames.length + ' (' + s.count_zones.length + ' counting, ' +
+             s.empty_zones.length + ' empty)', 'muted');
+
+      const days = Math.max(1e-9, win.days);
+      const shown = zoneNames.filter(n => s.zones[n].kinds[0] !== 'empty')
+        .sort((a, b) => (s.zones[b].volume || 0) - (s.zones[a].volume || 0));
+      tableRows(tf.classes, ['Zone', 'Type', 'Veh/day', 'Dir'], shown.map(n => {
+        const z = s.zones[n];
+        return {
+          off: !z.kinds.includes('count'),
+          title: Object.keys(z.events || {}).map(k => k + ': ' + z.events[k]).join(', '),
+          cells: [n, z.kinds.join('+'), z.volume ? num(z.volume / days) : (z.mean_speed_kmh ? num(z.mean_speed_kmh, 1) + ' km/h' : '—'),
+                  (z.directions[0] || '').replace('bound', '')],
+        };
+      }));
+
+      const t = cal.turn_weights;
+      tf.mix.textContent = t ? 'Straight ' + pct(t.straight) + ' · Left ' + pct(t.left) + ' · Right ' + pct(t.right)
+                             : 'none (no turning counts)';
+      tf.turns.checked = !!t; tf.turns.disabled = !t;
+      tf.pedestrians.value = '';
+      const d = cal.default || { day_type: 'weekday', hour: 8 };
+      tf.day.value = d.day_type; tf.hour.value = d.hour;
+      selectHour();
+
+      tf.notes.replaceChildren();
+      const evs = Object.keys(s.events || {}).sort((a, b) => s.events[b].total - s.events[a].total);
+      const notes = (data.parse.notes || []).concat(cal.notes || []);
+      if (evs.length) notes.push('Events per day: ' + evs.map(k => k + ' ' + num(s.events[k].per_day)).join(', ') + '.');
+      notes.forEach(text => { const li = document.createElement('li'); li.textContent = text; tf.notes.appendChild(li); });
+      tf.compareTable.hidden = true;
+      tf.compareNote.textContent = '';
+      tfStatus('Report analysed · import ' + data.import_id + '. Pick an hour, then Apply.', 'ok');
+      tf.panel.hidden = false;
+      setCandidate('Traffic report — map unchanged', 'ok');
+      setSteps({ upload: 'done', process: 'done', preview: 'done', validate: 'done', apply: 'active' });
+      status('Recognised a LiDAR traffic count report: ' + num(win.days, 1) + ' days, ' +
+             fmt(s.total_volume) + ' vehicles counted.', 'ok');
+    }
+
+    function showTrafficFlow(data) {
+      tf.importId = data.import_id; tf.kind = 'traffic_flow'; tf.bins = null;
+      setBinsMode(false);
+      const s = data.summary, p = data.parse, cal = data.calibration || {};
+      setRow('tf-file', data.filename, 'muted');
+      const skipped = Object.values(p.rows_skipped || {}).reduce((a, b) => a + b, 0);
+      setRow('tf-detections', fmt(s.detections) + (skipped ? ' (' + skipped + ' rows skipped)' : ''),
+             skipped ? 'warn' : 'muted');
+      const win = s.window;
+      setRow('tf-window', win ? duration(win.duration_s) + ' from ' + win.start_label : 'no timestamps',
+             win && win.reliable_for_rates ? 'muted' : 'warn');
+      const zoneNames = Object.keys(s.zones);
+      setRow('tf-zones', zoneNames.length + ': ' + zoneNames.slice(0, 3).join(', ') +
+             (zoneNames.length > 3 ? '…' : ''), 'muted');
+
+      const order = ['car', 'truck', 'bus', 'pedestrian', 'bicycle', 'motorcycle', 'tram', 'emergency', 'unknown'];
+      const cats = Object.keys(s.categories).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+      tableRows(tf.classes, ['Class', 'Count', 'Share', '/h', 'p50 km/h'], cats.map(k => {
+        const c = s.categories[k];
+        return {
+          off: !c.simulated,
+          title: (c.raw_labels || []).join(', ') + (c.not_simulated_reason ? ' — not simulated: ' + c.not_simulated_reason : ''),
+          cells: [CLASS_NAMES[k] || k, fmt(c.count), pct(c.share), num(c.flow_per_hour), num(c.speed_kmh.p50, 1)],
+        };
+      }));
+      drawSeries(s.time_series);
+
+      const mix = cal.vehicle_mix;
+      tf.mix.textContent = mix ? Object.keys(mix).map(k => (CLASS_NAMES[k] || k) + ' ' + pct(mix[k])).join(' · ')
+                               : 'none (no cars/trucks/buses)';
+      tf.vehicles.value = (cal.vehicles === null || cal.vehicles === undefined) ? '' : cal.vehicles;
+      tf.pedestrians.value = (cal.pedestrians === null || cal.pedestrians === undefined) ? '' : cal.pedestrians;
+      tf.vehicles.title = cal.vehicles_method || 'Not derivable from this report';
+      tf.pedestrians.title = cal.pedestrians_method || 'Not derivable from this report';
+
+      tf.notes.replaceChildren();
+      (p.notes || []).concat(cal.notes || []).forEach(t => {
+        const li = document.createElement('li'); li.textContent = t; tf.notes.appendChild(li);
+      });
+      tf.compareTable.hidden = true;
+      tf.compareNote.textContent = '';
+      tfStatus('Report analysed · import ' + data.import_id + '. Nothing changes until you press Apply.', 'ok');
+      tf.panel.hidden = false;
+      setCandidate('Traffic report — map unchanged', 'ok');
+      setSteps({ upload: 'done', process: 'done', preview: 'done', validate: 'done', apply: 'active' });
+      status('Recognised a LiDAR traffic-flow report: ' + fmt(s.detections) + ' detections.', 'ok');
+    }
+
+    function intOrNull(input) {
+      const v = input.value.trim();
+      return v === '' ? undefined : Math.max(0, Math.round(Number(v)));
+    }
+
+    tf.apply.addEventListener('click', async () => {
+      if (!tf.importId) return;
+      const bins = tf.kind === 'traffic_bins';
+      const question = bins
+        ? 'Set the simulated traffic to the measured ' + tf.day.value + ' ' + tf.hour.value + ':00 level' +
+          (tf.turns.checked ? ' and use the measured turning ratios' : '') + '?'
+        : 'Rebuild the simulated traffic with the measured vehicle mix' +
+          ' and the population shown? Vehicles on emergency missions are kept.';
+      if (!window.confirm(question)) return;
+      const body = { confirm: true };
+      const v = intOrNull(tf.vehicles), p = intOrNull(tf.pedestrians);
+      if (v !== undefined) body.vehicles = v;
+      if (bins) {
+        body.day_type = tf.day.value;
+        body.hour = Number(tf.hour.value);
+        body.apply_turns = tf.turns.checked;
+      } else if (p !== undefined) {
+        body.pedestrians = p;
+      }
+      tf.apply.disabled = true;
+      try {
+        const res = await fetch('/api/traffic-flow/imports/' + tf.importId + '/apply', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        });
+        const d = await res.json();
+        if (!d.applied) { tfStatus('Not applied [' + d.code + ']: ' + d.message, 'alert'); return; }
+        const pop = d.population || {};
+        if (bins) {
+          tfStatus('Applied ' + d.day_type + ' ' + d.hour + ':00 · ' +
+                   (d.population ? fmt(pop.active_vehicles) + ' vehicles' : 'population unchanged') +
+                   (d.turn_weights ? ' · measured turning ratios on' : ' · turning unchanged') +
+                   (pop.clamped ? ' (clamped to capacity ' + pop.capacity + ')' : '') + '.', 'ok');
+        } else {
+          tfStatus('Applied · ' + fmt(pop.active_vehicles) + ' vehicles, ' + fmt(pop.active_pedestrians) +
+                   ' pedestrians' + (pop.clamped ? ' (clamped to capacity ' + pop.capacity + ')' : '') + '.', 'ok');
+        }
+        setSteps({ upload: 'done', process: 'done', preview: 'done', validate: 'done', apply: 'done' });
+      } catch (err) {
+        tfStatus('Apply failed: ' + err, 'alert');
+      } finally {
+        tf.apply.disabled = false;
+      }
+    });
+
+    tf.compare.addEventListener('click', async () => {
+      if (!tf.importId) return;
+      try {
+        const res = await fetch('/api/traffic-flow/imports/' + tf.importId + '/compare');
+        const d = await res.json();
+        if (d.status !== 'ok') { tfStatus('Compare failed: ' + d.message, 'alert'); return; }
+        if (d.kind === 'traffic_bins') {
+          tableRows(tf.compareTable, ['Movement', 'Real', 'Sim 4-way', 'Sim all'], d.turns.map(r => ({
+            cells: [r.movement[0].toUpperCase() + r.movement.slice(1), pct(r.measured_share),
+                    pct(r.simulated_share_four_way), pct(r.simulated_share)],
+          })));
+          tf.compareTable.hidden = false;
+          const hr = d.hour;
+          tf.compareNote.textContent = 'Sim crossings: ' + fmt(d.turns_observed_four_way) + ' at 4-way approaches, ' +
+            fmt(d.turns_observed_in_sim) + ' in all' +
+            (d.turn_weights_active ? ' (measured ratios active)' : ' (uniform turn choice)') +
+            (d.straight_offered_share !== null ? '; straight was offered at ' + pct(d.straight_offered_share) +
+             ' of crossings' : '') + '. ' +
+            (hr ? 'Measured at ' + hr.hour + ':00: ' + num(hr.speed_kmh, 1) + ' km/h, target ' + num(hr.vehicles) +
+                  ' vehicles. ' : '') +
+            'Sim now: ' + fmt(d.simulated_vehicles) + ' vehicles, mean ' + num(d.simulated_mean_speed_kmh, 1) +
+            ' km/h. ' + d.note;
+          return;
+        }
+        tableRows(tf.compareTable, ['Class', 'Real', 'Sim', 'Real p50', 'Sim p50'], d.vehicle_mix.map(r => ({
+          cells: [CLASS_NAMES[r.category] || r.category, pct(r.measured_share), pct(r.simulated_share),
+                  num(r.measured_speed_kmh.p50, 1), num(r.simulated_speed_kmh.p50, 1)],
+        })));
+        tf.compareTable.hidden = false;
+        tf.compareNote.textContent = 'Mix distance ' + (d.mix_distance === null ? '—' : num(d.mix_distance * 100, 1) + '%') +
+          ' (0% = identical). Sim: ' + d.simulated_vehicles + ' vehicles, ' + d.simulated_pedestrians +
+          ' pedestrians. ' + d.speed_note;
+      } catch (err) {
+        tfStatus('Compare failed: ' + err, 'alert');
+      }
+    });
+
+    tf.clear.addEventListener('click', async () => {
+      const res = await fetch('/api/traffic-flow/calibration/clear', { method: 'POST' });
+      const d = await res.json();
+      tfStatus(d.status === 'ok' ? 'Calibration cleared — new vehicles spawn as cars and turns are uniform again.'
+                                 : 'Clear failed: ' + d.message, d.status === 'ok' ? 'ok' : 'alert');
+    });
 
     applyBtn.addEventListener('click', async () => {
       if (!currentImport) return;

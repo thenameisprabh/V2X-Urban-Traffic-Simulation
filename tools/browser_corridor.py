@@ -3,7 +3,7 @@
 Browser acceptance for the 2026-10-16 driving-realism pass, in a real
 Chromium against the live server.
 
-    python tools/browser_corridor.py [base_url] [shot_dir]
+    python tools/browser_corridor.py [base_url] [shot_dir] [live_seconds]
 
 Scenes are loaded with POST /api/demo/corridor (src/experiments/corridor.py):
 
@@ -13,6 +13,10 @@ Scenes are loaded with POST /api/demo/corridor (src/experiments/corridor.py):
   S4 turn_right  the same for a right turn
   S5 (in S1/S2)  the lane-clearing manoeuvre: indicator, smooth lateral path,
                  safe gap, cancellation
+  S6 zebra       ambulance held short of a zebra by a car pulled over beyond
+                 it: corridor shift while stopped, zebra kept clear, passes
+  S7             live traffic (/api/scenario/heavy): no client-visible pose
+                 jump > 2 m or heading snap > 10 deg between updates
 
 Every check is decided from what the CLIENT receives (/api/state) and what
 the page DRAWS: the renderer's own interpolated display pose per animation
@@ -22,6 +26,7 @@ and the blue beacon. A scene is not "passed" because it was loaded.
 """
 import json
 import math
+import os
 import sys
 import time
 import urllib.request
@@ -258,7 +263,10 @@ def run_emergency(page, scene):
             p = shot(page, f"{tag}_{scene}_2_corridor", cx, amb["pos"][1], 230, scale=7.0)
             shots["corridor"] = str(p)
             for k in range(3):   # the beacon alternates: catch a lit half
-                pb = shot(page, f"{tag}_{scene}_2b_beacon_{k}", amb["pos"][0], amb["pos"][1], 60, scale=12.0)
+                # Re-read the pose per shot: at speed the ambulance leaves a
+                # crop aimed at where it was one poll earlier.
+                cur_amb = vehicles().get(amb_id) or amb
+                pb = shot(page, f"{tag}_{scene}_2b_beacon_{k}", cur_amb["pos"][0], cur_amb["pos"][1], 60, scale=12.0)
                 blue = max(blue, colour_pixels(pb, "blue"))
                 page.wait_for_timeout(120)
         if amb and "passing" not in shots:
@@ -330,6 +338,120 @@ def run_emergency(page, scene):
                        "max_drawn_speed_mps": max_drawn_speed, "received_samples": len(srec)}
 
 
+def run_zebra(page):
+    """S6: ambulance held short of crosswalk_midblock_01 by a car pulled over
+    beyond it (the seed-2024 interlock) -- shifts into its corridor while
+    stopped, never stops on the zebra, passes the car without clipping."""
+    subj = api("/api/demo/corridor", {"scene": "zebra"})["subjects"]
+    amb_id, car_id = subj["emergency"], subj["vehicles"][0]
+    page.wait_for_timeout(300)
+    start_recording(page, [amb_id, car_id])
+    t0 = sim_tick()
+    shots = {}
+    while sim_tick() - t0 < 30 * 60:
+        vs = vehicles()
+        amb, car = vs.get(amb_id), vs.get(car_id)
+        if amb is None or amb["lane_id"] != subj["lane_id"]:
+            break
+        lat = amb.get("lateral_offset") or 0.0
+        if amb["speed_mps"] < 0.5 and lat < -0.5 and "prep" not in shots:
+            shots["prep"] = str(shot(page, "S6_zebra_1_stationary_prep", amb["pos"][0], amb["pos"][1],
+                                     160, scale=9.0))
+        if car and abs(amb["pos"][0] - car["pos"][0]) < 3.0 and "passing" not in shots:
+            shots["passing"] = str(shot(page, "S6_zebra_2_passing", amb["pos"][0], amb["pos"][1],
+                                        130, scale=12.0))
+        page.wait_for_timeout(100)
+    rec, srec = stop_recording(page)
+    max_rate, max_drawn_speed, nframes = frame_heading_stats(rec)
+    a_rows = [r for r in srec if r[1] == amb_id and r[10] == subj["lane_id"]]
+    c_last = next((r for r in reversed(srec) if r[1] == car_id), None)
+    held = [r for r in a_rows if r[5] < 0.5]
+    prep = [r for r in held if r[8] < -0.05]
+    lat_moved = (max(r[8] for r in prep) - min(r[8] for r in prep)) if prep else 0.0
+    ind_left = bool(prep) and all(r[6] == "LEFT" for r in prep)
+    # Signed distance along the lane from the zebra centre to the ambulance
+    # centre (positive = past it); its body is on the band within 5 m
+    # (half band depth 2 m + half ambulance length 3 m).
+    (cx, cz), (dx, dz) = subj["crosswalk_pos"], subj["lane_dir"]
+
+    def along(r):
+        return (r[2] - cx) * dx + (r[3] - cz) * dz
+    on_zebra_stopped = [r for r in held if abs(along(r)) < 5.0]
+    stop, longest = 0.0, 0.0
+    for a_, b_ in zip(a_rows, a_rows[1:]):
+        stop = stop + (b_[0] - a_[0]) / 1000.0 if b_[5] < 0.5 else 0.0
+        longest = max(longest, stop)
+    pass_gap = None
+    if c_last is not None:
+        alongside = [r for r in a_rows if abs(r[2] - c_last[2]) < 3.0]
+        if alongside:
+            pass_gap = round(min(abs(r[3] - c_last[3]) for r in alongside) - 1.1 - 0.95, 2)
+    crossed = bool(a_rows) and along(a_rows[-1]) > 10.0
+    check("S6a zebra: ambulance shifts into its corridor while stopped",
+          lat_moved >= 1.0, f"{lat_moved:.2f} m lateral while < 0.5 m/s, {len(prep)} samples")
+    check("S6b zebra: LEFT indicator during the stationary shift", ind_left,
+          f"indicators seen {sorted({str(r[6]) for r in prep})}")
+    check("S6c zebra: never stopped on the zebra", not on_zebra_stopped and crossed,
+          f"{len(on_zebra_stopped)} stopped samples on the band; crossed={crossed}")
+    check("S6d zebra: held briefly, not to the 12 s backstop", 0.0 < longest < 6.0,
+          f"longest client-observed stop {longest:.1f} s (wall)")
+    check("S6e zebra: passes the pulled-over car without clipping", pass_gap is not None and pass_gap >= 0.5,
+          f"{pass_gap} m body-to-body (from poses)")
+    check("S6f zebra: drawn continuously", max_rate is not None and max_rate < 150.0 and nframes > 60,
+          f"max {max_rate:.1f} deg/s, max drawn speed {max_drawn_speed:.1f} m/s, {nframes} frames")
+    evidence["zebra"] = {"shots": shots, "lateral_moved_while_stopped_m": lat_moved,
+                         "longest_stop_s_wall": longest, "pass_gap_m": pass_gap,
+                         "stopped_on_zebra_samples": len(on_zebra_stopped), "frames": nframes,
+                         "max_drawn_yaw_rate_deg_s": max_rate, "received_samples": len(srec)}
+
+
+def run_live_teleports(page, seconds=150):
+    """S7: live traffic (70 vehicles / 40 pedestrians) -- every vehicle's
+    client-received pose, tick to tick: no jump > 2 m except a vehicle
+    leaving / entering the map."""
+    api("/api/scenario/heavy", {})      # the 70-vehicle scene the app opens on
+    page.wait_for_timeout(500)
+    page.evaluate("""() => {
+        window.__allrec = [];
+        if (!window.__origUpdate) window.__origUpdate = window.updateVehicles;
+        window.updateVehicles = (vs) => {
+            const t = performance.now();
+            const row = {};
+            for (const v of (vs || [])) if (v.type !== 'pedestrian') row[String(v.uid)] = [v.pos[0], v.pos[1], v.rotation, !!v.turn, v.speed_mps || 0];
+            window.__allrec.push([t, row]);
+            return window.__origUpdate(vs);
+        };
+    }""")
+    page.wait_for_timeout(seconds * 1000)
+    rec = page.evaluate("""() => { window.updateVehicles = window.__origUpdate; return window.__allrec; }""")
+    # Updates arrive less often than sim ticks, so a moving vehicle covers
+    # speed x interval between two of them: a jump is > 2 m BEYOND that
+    # (the stall-release teleports moved stopped vehicles 5.9-17.3 m).
+    jumps, snaps = [], []
+    for (ta, a), (tb, b) in zip(rec, rec[1:]):
+        dt = max(0.0, (tb - ta) / 1000.0)
+        for uid, pb in b.items():
+            pa = a.get(uid)
+            if pa is None:
+                continue
+            d = math.hypot(pb[0] - pa[0], pb[1] - pa[1])
+            allowed = 2.0 + 1.5 * max(pa[4], pb[4]) * dt
+            if d > allowed:
+                jumps.append({"uid": uid, "m": round(d, 2), "allowed_m": round(allowed, 2),
+                              "arc_before": pa[3], "arc_now": pb[3]})
+            # Heading: a snap is > 10 deg beyond what the turn rate of a
+            # driven arc (well under 60 deg/s) covers in the interval.
+            hd = abs((math.degrees(pb[2] - pa[2]) + 180) % 360 - 180)
+            if hd > 10.0 + 60.0 * dt and d <= allowed:
+                snaps.append({"uid": uid, "deg": round(hd, 1), "dt_s": round(dt, 3)})
+    updates = len(rec)
+    check("S7a live traffic: no pose jump > 2 m between client updates", not jumps,
+          f"{len(jumps)} jumps over {updates} updates" + (f": {jumps[:3]}" if jumps else ""))
+    check("S7b live traffic: no heading snap > 10 deg between client updates", not snaps,
+          f"{len(snaps)} snaps over {updates} updates" + (f": {snaps[:3]}" if snaps else ""))
+    evidence["live_traffic"] = {"updates": updates, "jumps": jumps[:20], "snaps": snaps[:20]}
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(viewport={"width": 1600, "height": 1000})
@@ -344,15 +466,56 @@ with sync_playwright() as pw:
     for scene in ("moving", "queue"):
         print(f"-- {scene}", flush=True)
         run_emergency(page, scene)
+    print("-- zebra", flush=True)
+    run_zebra(page)
+    print("-- live traffic", flush=True)
+    run_live_teleports(page, seconds=int(sys.argv[3]) if len(sys.argv) > 3 else 150)
     # AI panel terminology (no model is configured on this server: KESKUSTORI_DOTENV=off)
-    txt = page.evaluate("""() => ['ai-mode-pill','ai-mode-note','ai-rt-controller','ai-provider','ai-llm-status']
+    page.wait_for_timeout(2500)                   # one more status poll
+    txt = page.evaluate("""() => ['ai-mode-pill','ai-mode-note','ai-rt-controller','ai-provider',
+        'ai-model','ai-advisory','ai-llm-status']
         .map(id => [id, (document.getElementById(id)||{}).textContent || null])""")
     panel = dict(txt)
+    status = page.evaluate("() => fetch('/api/ai/status').then(r => r.json())")
     evidence["ai_panel"] = panel
+    evidence["ai_status"] = {k: status.get(k) for k in (
+        "provider", "model", "provider_state", "mode", "llm_executing",
+        "last_cycle_outcome", "provider_detail", "provider_calls", "unavailable_reason")}
     check("P1 AI panel names the deterministic real-time controller",
           "DETERMINISTIC" in (panel.get("ai-rt-controller") or ""), panel.get("ai-rt-controller"))
     check("P2 AI panel has an LLM status row", bool(panel.get("ai-llm-status")), panel.get("ai-llm-status"))
     check("P3 no browser console errors", not errors, "; ".join(errors[:3]))
+    # P4: the Provider / Model rows say what the server resolved, and a
+    # native OpenAI configuration is named "OpenAI" with its model.
+    native = (status.get("provider_detail") or {}).get("native_openai")
+    want_provider = "OpenAI" if (status.get("provider") == "openai" and native) else None
+    prov_ok = ((panel.get("ai-provider") or "").split(" · ")[0] == want_provider
+               if want_provider else bool(panel.get("ai-provider")))
+    check("P4 Provider and Model rows match the configured provider",
+          prov_ok and (panel.get("ai-model") or "") == (status.get("model") or "—"),
+          f"{panel.get('ai-provider')} / {panel.get('ai-model')} "
+          f"(server: {status.get('provider')} / {status.get('model')}, native={native})")
+    # P5: LIVE LLM only for an executed model decision.
+    pill = panel.get("ai-mode-pill") or ""
+    check("P5 LIVE LLM shown only when a model decision was executed",
+          ("LIVE LLM" not in pill) or status.get("llm_executing") is True,
+          f"pill={pill!r} llm_executing={status.get('llm_executing')} "
+          f"outcome={status.get('last_cycle_outcome')}")
+    check("P6 LLM advisory row states the provider's readiness",
+          bool(panel.get("ai-advisory")) and panel.get("ai-advisory") != "—",
+          panel.get("ai-advisory"))
+    # P7: a sentinel credential given to the server never reaches the page.
+    sentinel = os.environ.get("BROWSER_SECRET_SENTINEL")
+    if sentinel:
+        texts = page.evaluate("""async () => {
+            const urls = ['/', '/api/ai/status', '/api/state', '/api/ai/decisions?limit=50',
+                ...[...document.scripts].map(s => s.src).filter(Boolean)];
+            const out = [document.documentElement.outerHTML];
+            for (const u of urls) { try { out.push(await (await fetch(u)).text()); } catch (e) {} }
+            return out; }""")
+        leaked = sum(sentinel in t for t in texts)
+        check("P7 credential appears nowhere in page, scripts or API responses",
+              leaked == 0, f"{len(texts)} documents scanned, {leaked} contain it")
     browser.close()
 
 passed = sum(r["pass"] for r in results)

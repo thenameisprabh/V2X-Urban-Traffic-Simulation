@@ -1,0 +1,179 @@
+﻿ 120.02 dispatched vehicle_0070 on lane_main_ns_2
+--- t=185.0  stalled>=6.0s: 11
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall= 55.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.58 blk={'ped_0044': 0.29}
+  vehicle_0039 car lane_kauppa_2 s= 145.0 pos=[182.1, 759.2] stall= 47.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=1.0 blk={}
+  vehicle_0038 car lane_kauppa_2 s= 140.1 pos=[177.3, 758.3] stall= 30.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.23 ff=0.0 blk={'vehicle_0039': 0.39}
+  vehicle_0019 car lane_aleks_1 s= 421.7 pos=[451.8, 482.5] stall= 25.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=0.01 blk={}
+  vehicle_0015 car lane_aleks_1 s= 416.7 pos=[446.7, 482.5] stall= 22.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.26 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0008 car lane_main_ns_2 s= 682.2 pos=[202.5, 217.8] stall= 19.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+  vehicle_0042 car lane_main_ns_2 s= 677.1 pos=[202.5, 222.9] stall= 17.9 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0008': 0.63}
+  vehicle_0067 car lane_pohjoiskuja_1 s= 110.4 pos=[367.4, 640.8] stall= 14.6 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+  vehicle_0048 car lane_aleks_1 s= 405.8 pos=[435.8, 482.5] stall=  7.9 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.84 ff=0.06 blk={'vehicle_0045': 0.38}
+  vehicle_0050 car lane_kauppa_1 s=   3.5 pos=[212.5, 755.6] stall=  7.4 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.56 blk={}
+  vehicle_0061 car lane_puisto_2 s= 153.6 pos=[334.8, 497.3] stall=  6.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=1.0 blk={}
+--- t=190.0  stalled>=6.0s: 10
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall= 60.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.58 blk={'ped_0044': 0.29}
+  vehicle_0038 car lane_kauppa_2 s= 140.1 pos=[177.3, 758.3] stall= 35.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0039': 3.03}
+  vehicle_0019 car lane_aleks_1 s= 421.7 pos=[451.8, 482.5] stall= 30.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=0.01 blk={}
+  vehicle_0015 car lane_aleks_1 s= 416.7 pos=[446.7, 482.5] stall= 27.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.26 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0008 car lane_main_ns_2 s= 682.2 pos=[202.5, 217.8] stall= 24.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=0.0 ff=1.0 blk={}
+  vehicle_0042 car lane_main_ns_2 s= 677.1 pos=[202.5, 222.9] stall= 22.9 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.24 ff=0.0 blk={'vehicle_0008': 0.63}
+  vehicle_0067 car lane_pohjoiskuja_1 s= 110.4 pos=[367.4, 640.8] stall= 19.6 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+  vehicle_0061 car lane_puisto_2 s= 153.6 pos=[334.8, 497.3] stall= 11.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=1.0 blk={}
+  vehicle_0063 car lane_pohjoiskuja_1 s= 105.5 pos=[371.9, 638.8] stall= 10.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0067': 0.42}
+  vehicle_0000 car lane_kauppa_2 s= 134.6 pos=[171.8, 757.3] stall=  8.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0038': 1.06}
+--- t=195.0  stalled>=6.0s: 9
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall= 65.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.58 blk={'ped_0044': 0.29}
+  vehicle_0015 car lane_aleks_1 s= 416.7 pos=[446.7, 482.5] stall= 32.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.26 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0008 car lane_main_ns_2 s= 682.2 pos=[202.5, 217.8] stall= 29.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=0.0 ff=1.0 blk={}
+  vehicle_0042 car lane_main_ns_2 s= 677.1 pos=[202.5, 222.9] stall= 27.9 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.24 ff=0.0 blk={'vehicle_0008': 0.63}
+  vehicle_0067 car lane_pohjoiskuja_1 s= 110.4 pos=[367.4, 640.8] stall= 24.6 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+  vehicle_0063 car lane_pohjoiskuja_1 s= 105.5 pos=[371.9, 638.8] stall= 15.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0067': 0.42}
+  vehicle_0000 car lane_kauppa_2 s= 136.1 pos=[173.3, 757.5] stall= 13.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.44 ff=0.0 blk={'vehicle_0038': 1.25}
+  vehicle_0044 car lane_main_ns_2 s= 671.9 pos=[202.5, 228.1] stall= 10.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=0.52 ff=0.0 blk={'vehicle_0042': 0.65}
+  vehicle_0001 car lane_yliop_2 s= 154.1 pos=[217.2, 754.9] stall=  6.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+--- t=200.0  stalled>=6.0s: 8
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall= 70.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.56 blk={'ped_0044': 0.29, 'ped_0048': 0.72}
+  vehicle_0015 car lane_aleks_1 s= 416.7 pos=[446.7, 482.5] stall= 37.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.26 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0042 car lane_main_ns_2 s= 677.1 pos=[202.5, 222.9] stall= 32.9 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.86 ff=0.0 blk={'vehicle_0008': 1.19}
+  vehicle_0000 car lane_kauppa_2 s= 137.7 pos=[174.9, 757.8] stall= 18.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.36 ff=0.0 blk={'vehicle_0038': 1.81}
+  vehicle_0044 car lane_main_ns_2 s= 671.9 pos=[202.5, 228.1] stall= 15.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=0.91 ff=0.0 blk={'vehicle_0042': 0.65}
+  vehicle_0001 car lane_yliop_2 s= 154.1 pos=[217.2, 754.9] stall= 11.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+  vehicle_0019 car lane_aleks_1 s= 421.8 pos=[451.8, 482.5] stall=  8.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=0.01 blk={}
+  vehicle_0061 car lane_puisto_2 s= 153.6 pos=[334.8, 497.3] stall=  7.7 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=1.0 blk={}
+--- t=205.0  stalled>=6.0s: 7
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall= 75.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.14 blk={'ped_0044': 0.29, 'ped_0048': 0.72}
+  vehicle_0015 car lane_aleks_1 s= 416.7 pos=[446.7, 482.5] stall= 42.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.26 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0000 car lane_kauppa_2 s= 137.7 pos=[174.9, 757.8] stall= 23.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.36 ff=0.0 blk={'vehicle_0038': 2.26}
+  vehicle_0001 car lane_yliop_2 s= 154.1 pos=[217.2, 754.9] stall= 16.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+  vehicle_0019 car lane_aleks_1 s= 421.8 pos=[451.8, 482.5] stall= 13.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=0.01 blk={}
+  vehicle_0052 car lane_puisto_2 s= 148.9 pos=[335.4, 502.0] stall= 11.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0061': 1.58}
+  vehicle_0040 car lane_hallitus_2 s= 443.1 pos=[467.5, 483.1] stall=  9.4 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0045': -1.49}
+--- t=210.0  stalled>=6.0s: 4
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall= 80.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.1 blk={'ped_0044': 0.29}
+  vehicle_0015 car lane_aleks_1 s= 416.7 pos=[446.7, 482.5] stall= 47.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.26 ff=0.0 blk={'vehicle_0019': 0.6}
+  vehicle_0000 car lane_kauppa_2 s= 137.7 pos=[174.9, 757.8] stall= 28.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0038': 2.67}
+  vehicle_0001 car lane_yliop_2 s= 154.1 pos=[217.2, 754.9] stall= 21.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+--- t=215.0  stalled>=6.0s: 6
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall= 85.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.56 blk={'ped_0044': 0.29}
+  vehicle_0015 car lane_aleks_1 s= 416.8 pos=[446.8, 482.5] stall= 52.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.26 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0000 car lane_kauppa_2 s= 137.9 pos=[175.1, 757.9] stall= 33.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.35 ff=0.0 blk={'vehicle_0038': 2.5}
+  vehicle_0001 car lane_yliop_2 s= 154.1 pos=[217.2, 754.9] stall= 26.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+  vehicle_0048 car lane_aleks_1 s= 407.2 pos=[437.2, 482.5] stall= 10.9 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.77 ff=0.0 blk={'vehicle_0045': 0.38}
+  vehicle_0019 car lane_aleks_1 s= 421.8 pos=[451.8, 482.5] stall=  7.6 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=0.01 blk={'vehicle_0045': 0.38}
+--- t=220.0  stalled>=6.0s: 7
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall= 90.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.56 blk={'ped_0044': 0.29, 'ped_0048': 0.72, 'ped_0074': 0.71}
+  vehicle_0015 car lane_aleks_1 s= 416.8 pos=[446.8, 482.5] stall= 57.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.26 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0000 car lane_kauppa_2 s= 140.0 pos=[177.1, 758.3] stall= 38.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.24 ff=0.0 blk={'vehicle_0038': 0.4}
+  vehicle_0001 car lane_yliop_2 s= 154.1 pos=[217.2, 754.9] stall= 31.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+  vehicle_0019 car lane_aleks_1 s= 421.8 pos=[451.8, 482.5] stall= 12.7 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=0.01 blk={}
+  vehicle_0027 car lane_aleks_1 s= 402.3 pos=[432.3, 482.5] stall= 11.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0048': 0.41}
+  vehicle_0038 car lane_kauppa_2 s= 144.9 pos=[181.9, 759.2] stall=  9.4 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=0.26 blk={}
+--- t=225.0  stalled>=6.0s: 6
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall= 95.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.56 blk={'ped_0044': 0.29, 'ped_0048': 0.72, 'ped_0050': 0.72, 'ped_0074': 0.71}
+  vehicle_0015 car lane_aleks_1 s= 416.8 pos=[446.8, 482.5] stall= 62.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.26 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0000 car lane_kauppa_2 s= 140.1 pos=[177.2, 758.3] stall= 43.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0038': 0.4}
+  vehicle_0019 car lane_aleks_1 s= 421.8 pos=[451.8, 482.5] stall= 17.7 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=0.01 blk={}
+  vehicle_0027 car lane_aleks_1 s= 402.4 pos=[432.4, 482.5] stall= 16.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0048': 0.4}
+  vehicle_0052 car lane_puisto_2 s= 153.6 pos=[334.8, 497.3] stall=  8.7 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=1.0 blk={}
+--- t=230.0  stalled>=6.0s: 7
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall=100.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.4 blk={'ped_0044': 0.29, 'ped_0074': 0.71}
+  vehicle_0015 car lane_aleks_1 s= 416.8 pos=[446.8, 482.5] stall= 67.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.26 ff=0.0 blk={'vehicle_0019': 0.61}
+  vehicle_0000 car lane_kauppa_2 s= 140.1 pos=[177.2, 758.3] stall= 48.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0038': 0.4}
+  vehicle_0027 car lane_aleks_1 s= 402.6 pos=[432.6, 482.5] stall= 21.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0048': 1.12}
+  vehicle_0052 car lane_puisto_2 s= 153.6 pos=[334.8, 497.3] stall= 13.7 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=1.0 blk={}
+  vehicle_0009 car lane_main_ns_2 s= 122.2 pos=[202.5, 777.8] stall=  7.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.47 blk={}
+  vehicle_0006 car lane_pohjoiskuja_1 s= 110.4 pos=[367.4, 640.8] stall=  6.6 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+--- t=235.0  stalled>=6.0s: 12
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall=105.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.14 blk={'ped_0044': 0.29, 'ped_0074': 0.71}
+  vehicle_0015 car lane_aleks_1 s= 416.8 pos=[446.8, 482.5] stall= 72.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.26 ff=0.0 blk={'vehicle_0019': 0.67}
+  vehicle_0027 car lane_aleks_1 s= 405.9 pos=[435.9, 482.5] stall= 26.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.84 ff=0.0 blk={'vehicle_0048': 1.39}
+  vehicle_0052 car lane_puisto_2 s= 153.6 pos=[334.8, 497.3] stall= 18.7 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=1.0 blk={}
+  vehicle_0009 car lane_main_ns_2 s= 122.2 pos=[202.5, 777.8] stall= 12.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.47 blk={}
+  vehicle_0006 car lane_pohjoiskuja_1 s= 110.4 pos=[367.4, 640.8] stall= 11.6 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+  vehicle_0041 car lane_puisto_2 s= 148.7 pos=[335.4, 502.2] stall= 10.5 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0052': 0.46}
+  vehicle_0014 car lane_hallitus_2 s= 444.5 pos=[467.5, 484.5] stall= 10.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0045': -2.9}
+  vehicle_0048 car lane_aleks_1 s= 411.7 pos=[441.7, 482.5] stall= 10.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.53 ff=0.0 blk={'vehicle_0015': 0.56}
+  vehicle_0001 car lane_main_ns_2 s= 143.5 pos=[212.5, 755.6] stall=  7.6 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.5 blk={}
+  vehicle_0013 car lane_main_ns_2 s= 116.2 pos=[202.5, 783.8] stall=  7.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0009': 1.49}
+  vehicle_0036 car lane_torikatu_2 s= 114.6 pos=[487.0, 334.2] stall=  6.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=1.0 blk={}
+--- t=240.0  stalled>=6.0s: 10
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall=110.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.44 blk={'ped_0044': 0.29, 'ped_0074': 0.71}
+  vehicle_0015 car lane_aleks_1 s= 416.9 pos=[446.9, 482.5] stall= 77.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.25 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0027 car lane_aleks_1 s= 406.4 pos=[436.4, 482.5] stall= 31.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.81 ff=0.0 blk={'vehicle_0048': 0.97, 'vehicle_0045': 0.38}
+  vehicle_0009 car lane_main_ns_2 s= 122.2 pos=[202.5, 777.8] stall= 17.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.68 blk={}
+  vehicle_0006 car lane_pohjoiskuja_1 s= 110.4 pos=[367.4, 640.8] stall= 16.6 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.26 blk={}
+  vehicle_0041 car lane_puisto_2 s= 148.7 pos=[335.4, 502.2] stall= 15.5 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0052': 0.47}
+  vehicle_0048 car lane_aleks_1 s= 411.9 pos=[441.9, 482.5] stall= 15.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.52 ff=0.0 blk={'vehicle_0015': 0.53, 'vehicle_0045': 0.38}
+  vehicle_0013 car lane_main_ns_2 s= 117.3 pos=[202.5, 782.7] stall= 12.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0009': 0.46}
+  vehicle_0053 car lane_torikatu_2 s= 109.5 pos=[492.0, 333.2] stall=  9.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0036': 0.66}
+  vehicle_0032 car lane_etelakatu_2 s= 242.2 pos=[487.8, 37.5] stall=  7.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=1.0 blk={}
+--- t=245.0  stalled>=6.0s: 9
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall=115.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.54 blk={'ped_0044': 0.29, 'ped_0048': 0.72, 'ped_0050': 0.72, 'ped_0074': 0.71}
+  vehicle_0015 car lane_aleks_1 s= 416.9 pos=[446.9, 482.5] stall= 82.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.25 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0027 car lane_aleks_1 s= 406.4 pos=[436.4, 482.5] stall= 36.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.81 ff=0.0 blk={'vehicle_0048': 0.97, 'vehicle_0045': 0.38}
+  vehicle_0009 car lane_main_ns_2 s= 122.2 pos=[202.5, 777.8] stall= 22.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+  vehicle_0048 car lane_aleks_1 s= 411.9 pos=[441.9, 482.5] stall= 20.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.52 ff=0.0 blk={'vehicle_0015': 0.53, 'vehicle_0045': 0.38}
+  vehicle_0013 car lane_main_ns_2 s= 117.3 pos=[202.5, 782.7] stall= 17.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0009': 0.46}
+  vehicle_0032 car lane_etelakatu_2 s= 242.2 pos=[487.8, 37.5] stall= 12.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=1.0 blk={}
+  vehicle_0019 car lane_aleks_1 s= 422.0 pos=[452.0, 482.5] stall= 11.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.1 ff=0.0 blk={'vehicle_0045': 0.38}
+  vehicle_0020 car lane_pohjoiskuja_1 s=  98.9 pos=[378.0, 636.3] stall=  9.4 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0043': 3.97}
+--- t=250.0  stalled>=6.0s: 7
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall=120.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.51 blk={'ped_0044': 0.29, 'ped_0050': 0.62, 'ped_0074': 0.71}
+  vehicle_0015 car lane_aleks_1 s= 417.2 pos=[447.2, 482.5] stall= 87.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.24 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0027 car lane_aleks_1 s= 407.0 pos=[437.0, 482.5] stall= 41.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.78 ff=0.0 blk={'vehicle_0048': 0.74}
+  vehicle_0048 car lane_aleks_1 s= 412.2 pos=[442.2, 482.5] stall= 25.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.5 ff=0.0 blk={'vehicle_0015': 0.43}
+  vehicle_0019 car lane_aleks_1 s= 422.2 pos=[452.2, 482.5] stall= 16.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.1 ff=0.0 blk={'vehicle_0045': 4.82}
+  vehicle_0020 car lane_pohjoiskuja_1 s= 105.0 pos=[372.4, 638.7] stall= 14.4 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0043': 0.88}
+  vehicle_0000 car lane_kauppa_2 s= 145.0 pos=[182.1, 759.2] stall=  8.6 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+--- t=255.0  stalled>=6.0s: 6
+  vehicle_0045 car lane_hallitus_2 s= 446.1 pos=[461.7, 483.5] stall=125.2 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.51 blk={'ped_0044': 0.29, 'ped_0074': 0.71}
+  vehicle_0015 car lane_aleks_1 s= 417.2 pos=[447.2, 482.5] stall= 92.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.24 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0027 car lane_aleks_1 s= 407.4 pos=[437.4, 482.5] stall= 46.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.76 ff=0.0 blk={'vehicle_0048': 0.4}
+  vehicle_0048 car lane_aleks_1 s= 412.3 pos=[442.3, 482.5] stall= 30.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.5 ff=0.0 blk={'vehicle_0015': 0.39}
+  vehicle_0019 car lane_aleks_1 s= 422.2 pos=[452.2, 482.5] stall= 21.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.1 ff=0.0 blk={'vehicle_0045': 4.82}
+  vehicle_0000 car lane_kauppa_2 s= 145.0 pos=[182.1, 759.2] stall= 13.6 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.3 blk={}
+--- t=260.0  stalled>=6.0s: 5
+  vehicle_0015 car lane_aleks_1 s= 417.2 pos=[447.2, 482.5] stall= 97.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.24 ff=0.0 blk={'vehicle_0019': 0.53, 'vehicle_0045': 0.4}
+  vehicle_0027 car lane_aleks_1 s= 407.4 pos=[437.4, 482.5] stall= 51.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.76 ff=0.0 blk={'vehicle_0048': 0.4, 'vehicle_0045': 0.4}
+  vehicle_0048 car lane_aleks_1 s= 412.3 pos=[442.3, 482.5] stall= 35.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.5 ff=0.0 blk={'vehicle_0015': 0.39, 'vehicle_0045': 0.4}
+  vehicle_0000 car lane_kauppa_2 s= 145.0 pos=[182.1, 759.2] stall= 18.6 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+  vehicle_0023 car lane_hallitus_2 s= 282.1 pos=[467.5, 322.1] stall=  6.2 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=0.0 ff=1.0 blk={}
+--- t=265.0  stalled>=6.0s: 8
+  vehicle_0015 car lane_aleks_1 s= 417.2 pos=[447.2, 482.5] stall=102.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.24 ff=0.0 blk={'vehicle_0019': 0.53, 'vehicle_0045': 0.4}
+  vehicle_0027 car lane_aleks_1 s= 407.4 pos=[437.4, 482.5] stall= 56.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.76 ff=0.0 blk={'vehicle_0048': 0.4, 'vehicle_0045': 0.4}
+  vehicle_0048 car lane_aleks_1 s= 412.3 pos=[442.3, 482.5] stall= 40.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.5 ff=0.0 blk={'vehicle_0015': 0.39, 'vehicle_0045': 0.4}
+  vehicle_0000 car lane_kauppa_2 s= 145.0 pos=[182.1, 759.2] stall= 23.5 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+  vehicle_0023 car lane_hallitus_2 s= 282.1 pos=[467.5, 322.1] stall= 11.2 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=0.0 ff=1.0 blk={}
+  vehicle_0028 car lane_kauppa_2 s= 139.8 pos=[176.9, 758.2] stall=  9.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0000': 0.74}
+  vehicle_0045 car lane_hallitus_2 s= 446.5 pos=[462.4, 483.8] stall=  8.5 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.55 blk={'ped_0034': 0.7, 'ped_0048': 0.71, 'ped_0050': 0.71, 'ped_0057': 0.7, 'ped_0074': 0.38, 'ped_0081': 0.71}
+  vehicle_0019 car lane_aleks_1 s= 422.2 pos=[452.2, 482.5] stall=  8.5 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.1 ff=0.02 blk={'vehicle_0045': 0.4}
+--- t=270.0  stalled>=6.0s: 8
+  vehicle_0015 car lane_aleks_1 s= 417.2 pos=[447.2, 482.5] stall=107.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.24 ff=0.0 blk={'vehicle_0019': 0.54}
+  vehicle_0027 car lane_aleks_1 s= 407.4 pos=[437.4, 482.5] stall= 61.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.76 ff=0.0 blk={'vehicle_0048': 0.4}
+  vehicle_0048 car lane_aleks_1 s= 412.3 pos=[442.3, 482.5] stall= 45.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.5 ff=0.0 blk={'vehicle_0015': 0.39}
+  vehicle_0000 car lane_kauppa_2 s= 145.0 pos=[182.1, 759.2] stall= 28.5 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+  vehicle_0028 car lane_kauppa_2 s= 140.1 pos=[177.2, 758.3] stall= 14.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0000': 0.4}
+  vehicle_0045 car lane_hallitus_2 s= 446.5 pos=[462.4, 483.8] stall= 13.5 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.55 blk={'ped_0048': 0.71, 'ped_0050': 0.71, 'ped_0070': 0.71, 'ped_0074': 0.38, 'ped_0081': 0.71}
+  vehicle_0035 car lane_aleks_1 s= 400.9 pos=[430.9, 482.5] stall=  6.6 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0027': 2.01}
+  vehicle_0020 car lane_pohjoiskuja_1 s= 110.4 pos=[367.4, 640.8] stall=  6.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+--- t=275.0  stalled>=6.0s: 9
+  vehicle_0015 car lane_aleks_1 s= 417.2 pos=[447.2, 482.5] stall=112.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.24 ff=0.0 blk={'vehicle_0019': 0.53}
+  vehicle_0027 car lane_aleks_1 s= 407.4 pos=[437.4, 482.5] stall= 66.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.75 ff=0.0 blk={'vehicle_0048': 0.4}
+  vehicle_0048 car lane_aleks_1 s= 412.3 pos=[442.3, 482.5] stall= 50.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.5 ff=0.0 blk={'vehicle_0015': 0.39}
+  vehicle_0028 car lane_kauppa_2 s= 140.1 pos=[177.2, 758.3] stall= 19.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0000': 2.1}
+  vehicle_0045 car lane_hallitus_2 s= 446.5 pos=[462.4, 483.8] stall= 18.5 arc=RIGHT rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.0 ff=0.04 blk={'ped_0070': 0.51, 'ped_0074': 0.38}
+  vehicle_0035 car lane_aleks_1 s= 402.5 pos=[432.5, 482.5] stall= 11.7 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0027': 0.41}
+  vehicle_0020 car lane_pohjoiskuja_1 s= 110.4 pos=[367.4, 640.8] stall= 11.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+  vehicle_0026 car lane_hallitus_2 s= 442.0 pos=[467.5, 482.0] stall=  8.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0045': 0.09}
+  vehicle_0062 car lane_pohjoiskuja_1 s= 103.9 pos=[373.4, 638.2] stall=  6.5 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0020': 2.0}
+--- t=280.0  stalled>=6.0s: 9
+  vehicle_0015 car lane_aleks_1 s= 417.2 pos=[447.2, 482.5] stall=117.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.24 ff=0.0 blk={'vehicle_0019': 0.53, 'vehicle_0045': 0.41}
+  vehicle_0027 car lane_aleks_1 s= 407.4 pos=[437.4, 482.5] stall= 71.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=0.75 ff=0.0 blk={'vehicle_0048': 0.4, 'vehicle_0045': 0.41}
+  vehicle_0048 car lane_aleks_1 s= 412.3 pos=[442.3, 482.5] stall= 55.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.5 ff=0.0 blk={'vehicle_0015': 0.39, 'vehicle_0045': 0.41}
+  vehicle_0035 car lane_aleks_1 s= 402.5 pos=[432.5, 482.5] stall= 16.7 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0027': 0.41}
+  vehicle_0020 car lane_pohjoiskuja_1 s= 110.4 pos=[367.4, 640.8] stall= 16.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+  vehicle_0062 car lane_pohjoiskuja_1 s= 105.3 pos=[372.0, 638.8] stall= 11.5 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0020': 0.56}
+  vehicle_0041 car lane_puisto_2 s= 153.4 pos=[334.8, 497.5] stall= 10.2 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.0 ff=1.0 blk={}
+  vehicle_0019 car lane_aleks_1 s= 422.2 pos=[452.2, 482.5] stall=  9.9 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=0.1 ff=0.02 blk={}
+  vehicle_0038 car lane_yliop_2 s=   4.2 pos=[365.5, 733.1] stall=  9.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=0.0 ff=1.0 blk={}

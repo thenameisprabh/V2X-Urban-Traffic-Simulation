@@ -64,6 +64,7 @@ try:
 except Exception:  # an older engine tree without the module
     vk = None
 import math
+from typing import Any
 
 from collections import deque
 
@@ -994,7 +995,8 @@ class PedestrianConflictDetector:
                 lut = turn_geom["lut"] = vk.bezier_lut(*turn_geom["join"])
             if beyond_stop_m < lut[-1]:
                 t = vk.bezier_t_at_length(lut, beyond_stop_m)
-                x, z, heading = vk.bezier_point(*turn_geom["join"], t)
+                bezier_point: Any = getattr(vk, "bezier_point")
+                x, z, heading = bezier_point(*turn_geom["join"], t)
                 return x, z, (heading if heading is not None
                               else turn_geom["out_heading"])
             frac = end_t + (beyond_stop_m - lut[-1]) / out_len

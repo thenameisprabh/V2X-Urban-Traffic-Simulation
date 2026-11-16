@@ -5,12 +5,13 @@ UPDATED: Fixed state serialization and road network endpoint
 """
 
 import asyncio
+import json
 import math
 import time
 import os
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 # Windows consoles default stdout/stderr to cp1252, which can't encode the
 # emoji used in startup/log prints below and crashes the process before it
@@ -1161,6 +1162,7 @@ def _safe_ai_config():
         "KESKUSTORI_AI_PROVIDER": os.environ.get("KESKUSTORI_AI_PROVIDER") or None,
         "KESKUSTORI_AI_MODEL": os.environ.get("KESKUSTORI_AI_MODEL") or None,
         "KESKUSTORI_AI_EFFORT": os.environ.get("KESKUSTORI_AI_EFFORT") or None,
+        "OPENAI_SERVICE_TIER": os.environ.get("OPENAI_SERVICE_TIER") or None,
         "KESKUSTORI_AI_TIMEOUT_S": AI_TIMEOUT_S,
         "KESKUSTORI_AI_DECISIONS": "ON" if AI_DECISIONS_ENABLED else "OFF",
     }
@@ -1183,7 +1185,7 @@ def _attach_ai_stack(engine):
         return None
     from src.ai.provider import get_provider
     from src.ai.stack import AIStack
-    provider = get_provider()
+    provider: Any = get_provider()
     live = provider.is_available()
     engine.ai_stack = AIStack(engine, seed=0, provider=provider,
                               mode="async" if live else "sync",
@@ -1239,6 +1241,9 @@ async def ai_status():
             "last_request": rt["last_request_sim_time"],
             "last_decision": rt["last_decision_sim_time"],
             "last_decision_source": rt["last_decision_source"],
+            "last_cycle_outcome": rt["last_cycle_outcome"],
+            "llm_executing": rt["llm_executing"],
+            "provider_detail": rt["provider_detail"],
             "last_latency_ms": rt["last_latency_ms"],
             "llm_budget": rt["llm_budget"],
             "rate_limit_cooldown_s": rt["rate_limit_cooldown_s"],
@@ -1515,7 +1520,8 @@ async def lidar_scan(request: Request):
             from src.lidar.validation import validate as validate_environment
             scored = validate_environment(
                 result, truth,
-                expected_junctions=len(road_network.intersections))
+                expected_junctions=(len(road_network.intersections)
+                                    if road_network is not None else 0))
 
         environment = result.environment.summary()
         lidar_last_run = {
@@ -1662,6 +1668,13 @@ async def lidar_upload(request: Request):
             {"status": "error", "code": "empty_file",
              "message": f"{filename} is empty (0 bytes)."}, status_code=400)
 
+    # A LiDAR unit's analytics export (one row per detected object) shares
+    # the .csv extension with x,y,z point clouds but is a different thing
+    # entirely; route it by its header, not its extension.
+    from src.traffic_bins import report_kind as _report_kind
+    if target.suffix.lower() in (".csv", ".txt") and _report_kind(target):
+        return _run_traffic_flow_import(target, filename)
+
     try:
         config = _lidar_config_from_query(request)
     except ValueError as error:
@@ -1705,9 +1718,26 @@ def _run_import(path, original_name, config=None, cleanup_on_reject=None):
         record = service.import_file(str(path), config=config,
                                      original_name=original_name)
     except ImportValidationError as error:
+        payload = error.to_dict()
+        if (error.code == "too_few_points"
+                and error.detail.get("points") == 0
+                and Path(path).suffix.lower() in (".csv", ".txt")):
+            # A text file with no numeric x,y,z rows at all is almost never
+            # a tiny scan -- it is some other table. Say what it starts with
+            # so the user (and we) can see why, instead of "0 points".
+            from src.traffic_flow import first_line
+            head = first_line(path)
+            payload["code"] = "not_a_point_cloud"
+            payload["message"] = (
+                f"{original_name} has no numeric x,y,z rows, so it is not a "
+                f"point cloud. It was not recognised as a LiDAR traffic-flow "
+                f"report either (that needs an object-type column plus "
+                f"entry/exit time, zone, lane, speed or presence time). "
+                f"Its first line is: {head!r}")
+            payload["detail"]["first_line"] = head
         if cleanup_on_reject is not None:
             Path(cleanup_on_reject).unlink(missing_ok=True)
-        return JSONResponse(error.to_dict(), status_code=400)
+        return JSONResponse(payload, status_code=400)
     except Exception as error:
         print(f"[ERROR] lidar import: {error}")
         return JSONResponse(
@@ -1936,6 +1966,371 @@ def _apply_candidate_to_simulation(candidate):
                            "starts empty. data/maps/keskustori.json is "
                            "unchanged on disk."),
     }
+
+
+# ============================================================
+# LIDAR TRAFFIC-FLOW REPORTS (src/traffic_flow.py)
+#
+#   POST /api/traffic-flow/upload?filename=...      raw body
+#   GET  /api/traffic-flow/imports
+#   GET  /api/traffic-flow/imports/{id}
+#   POST /api/traffic-flow/imports/{id}/reclassify  {"type_map": {...}}
+#   POST /api/traffic-flow/imports/{id}/apply       {"confirm": true, ...}
+#   GET  /api/traffic-flow/imports/{id}/compare
+#   POST /api/traffic-flow/calibration/clear
+#
+# /api/lidar/upload also lands here when the uploaded CSV is a report.
+# ============================================================
+
+traffic_flow_service = None
+
+
+def _get_traffic_flow_service():
+    global traffic_flow_service
+    if traffic_flow_service is None:
+        from src.traffic_flow import TrafficFlowService
+        traffic_flow_service = TrafficFlowService()
+    return traffic_flow_service
+
+
+def _network_scale():
+    """(lane_km, vehicle_capacity) of the running network, or (None, None)."""
+    if simulation_engine is None:
+        return None, None
+    try:
+        return (simulation_engine.network_lane_km(),
+                simulation_engine.network_vehicle_capacity())
+    except Exception:
+        return None, None
+
+
+def _traffic_flow_payload(record):
+    payload = {"status": "ok", **record.to_dict()}
+    payload["next_step"] = (
+        f"POST /api/traffic-flow/imports/{record.import_id}/apply "
+        f'{{"confirm": true}} to calibrate the running simulation.')
+    return payload
+
+
+def _run_traffic_flow_import(path, filename, type_map=None):
+    from src.traffic_flow import TrafficFlowError
+    lane_km, capacity = _network_scale()
+    try:
+        record = _get_traffic_flow_service().import_file(
+            str(path), filename=filename, type_map=type_map,
+            network_lane_km=lane_km, vehicle_capacity=capacity)
+    except TrafficFlowError as error:
+        payload = error.to_dict()
+        payload["kind"] = "traffic_flow"
+        return JSONResponse(payload, status_code=400)
+    except Exception as error:
+        print(f"[ERROR] traffic-flow import: {error}")
+        return JSONResponse(
+            {"status": "error", "kind": "traffic_flow",
+             "code": "import_failed",
+             "message": f"The report was read, but analysis failed: {error}"},
+            status_code=500)
+    return JSONResponse(_traffic_flow_payload(record))
+
+
+def _traffic_flow_not_found(error):
+    return JSONResponse(error.to_dict(), status_code=404)
+
+
+@app.post("/api/traffic-flow/upload")
+async def traffic_flow_upload(request: Request):
+    """Upload a traffic-flow report (same raw-body convention as
+    /api/lidar/upload). Optional ?type_map=<json> maps vendor class labels
+    onto car/truck/bus/pedestrian/... ."""
+    from src.traffic_flow import MAX_REPORT_BYTES, safe_filename
+    filename = safe_filename(request.query_params.get("filename")
+                             or "traffic_flow.csv")
+    type_map = None
+    raw_map = request.query_params.get("type_map")
+    if raw_map:
+        try:
+            type_map = json.loads(raw_map)
+            assert isinstance(type_map, dict)
+        except Exception:
+            return JSONResponse(
+                {"status": "error", "code": "bad_type_map",
+                 "message": 'type_map must be a JSON object, e.g. '
+                            '{"Kategoria 1": "car"}'}, status_code=400)
+
+    LIDAR_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    target = LIDAR_UPLOAD_DIR / f"{int(time.time() * 1000)}_{filename}"
+    written = 0
+    with open(target, "wb") as handle:
+        async for chunk in request.stream():
+            written += len(chunk)
+            if written > MAX_REPORT_BYTES:
+                handle.close()
+                target.unlink(missing_ok=True)
+                return JSONResponse(
+                    {"status": "error", "code": "too_large",
+                     "message": (f"Upload exceeded the "
+                                 f"{MAX_REPORT_BYTES // (1024 * 1024)} MiB "
+                                 f"limit and was discarded.")},
+                    status_code=413)
+            handle.write(chunk)
+    return _run_traffic_flow_import(target, filename, type_map=type_map)
+
+
+@app.get("/api/traffic-flow/imports")
+async def traffic_flow_imports():
+    service = _get_traffic_flow_service()
+    return JSONResponse({"status": "ok", "imports": [
+        {"import_id": r.import_id, "kind": r.kind, "filename": r.filename,
+         "created": r.created, "detections": r.detections,
+         "applied": r.applied is not None}
+        for r in service.records()]})
+
+
+@app.get("/api/traffic-flow/imports/{import_id}")
+async def traffic_flow_import_detail(import_id: str):
+    from src.traffic_flow import TrafficFlowError
+    try:
+        record = _get_traffic_flow_service().require(import_id)
+    except TrafficFlowError as error:
+        return _traffic_flow_not_found(error)
+    return JSONResponse(_traffic_flow_payload(record))
+
+
+@app.post("/api/traffic-flow/imports/{import_id}/reclassify")
+async def traffic_flow_reclassify(import_id: str, request: Request):
+    """Re-analyse a stored report with a label -> class map, producing a
+    new import (the original stays as it was)."""
+    from src.traffic_flow import TrafficFlowError
+    try:
+        record = _get_traffic_flow_service().require(import_id)
+    except TrafficFlowError as error:
+        return _traffic_flow_not_found(error)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    if record.kind != "traffic_flow":
+        return JSONResponse(
+            {"status": "error", "code": "not_applicable",
+             "message": "An aggregated count report has no object classes "
+                        "to reclassify."}, status_code=400)
+    type_map = body.get("type_map")
+    if not isinstance(type_map, dict) or not type_map:
+        return JSONResponse(
+            {"status": "error", "code": "bad_type_map",
+             "message": 'Provide {"type_map": {"<label>": "car"}}.'},
+            status_code=400)
+    if not record.source_path or not Path(record.source_path).exists():
+        return JSONResponse(
+            {"status": "error", "code": "source_gone",
+             "message": "The uploaded file is no longer on disk; upload it "
+                        "again with ?type_map=..."}, status_code=410)
+    merged = {**record.type_map, **type_map}
+    return _run_traffic_flow_import(record.source_path, record.filename,
+                                    type_map=merged)
+
+
+@app.post("/api/traffic-flow/imports/{import_id}/apply")
+async def traffic_flow_apply(import_id: str, request: Request):
+    """
+    Calibrate the running simulation from a report.
+
+        {"confirm": true,
+         "vehicles": <int, optional override>,
+         "pedestrians": <int, optional override>,
+         "respawn": true}       # rebuild the population so the mix shows now
+
+    Sets the engine's vehicle-type mix (every later spawn draws from it)
+    and the population targets. `respawn: false` keeps the vehicles already
+    on the map and only tops up/trims.
+    """
+    global is_running, simulation_task
+    from src.traffic_flow import TrafficFlowError
+    try:
+        record = _get_traffic_flow_service().require(import_id)
+    except TrafficFlowError as error:
+        return _traffic_flow_not_found(error)
+    if simulation_engine is None:
+        return JSONResponse({"status": "error", "code": "not_ready",
+                             "message": "Simulation engine not initialised"},
+                            status_code=503)
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    if body.get("confirm") is not True:
+        return JSONResponse(
+            {"status": "error", "code": "confirmation_required",
+             "message": 'Applying changes the running population. Send '
+                        '{"confirm": true}.'}, status_code=400)
+
+    if record.kind == "traffic_bins":
+        response = _apply_traffic_bins(record, body)
+        if response.status_code == 200 and not is_running:
+            is_running = True
+            simulation_task = asyncio.create_task(simulation_loop())
+        return response
+
+    cal = record.calibration or {}
+
+    def target(key):
+        value = body.get(key, cal.get(key))
+        if value is None:
+            return None
+        try:
+            return max(0, int(value))
+        except (TypeError, ValueError):
+            raise ValueError(f"{key} must be a whole number")
+
+    try:
+        vehicles = target("vehicles")
+        pedestrians = target("pedestrians")
+    except ValueError as error:
+        return JSONResponse({"status": "error", "code": "bad_value",
+                             "message": str(error)}, status_code=400)
+
+    mix = cal.get("vehicle_mix")
+    if not mix and vehicles is None and pedestrians is None:
+        return JSONResponse(
+            {"status": "error", "code": "nothing_to_apply",
+             "message": "This report yields no vehicle mix and no "
+                        "population targets.",
+             "notes": cal.get("notes", [])}, status_code=400)
+
+    engine = simulation_engine
+    previous_mix = engine.traffic_snapshot().get("vehicle_mix")
+    try:
+        if mix:
+            engine.set_vehicle_mix(mix)
+    except ValueError as error:
+        return JSONResponse({"status": "error", "code": "bad_mix",
+                             "message": str(error)}, status_code=400)
+
+    respawn = bool(body.get("respawn", True)) and bool(mix)
+    if vehicles is None and respawn:
+        vehicles = len(engine.vehicles)       # keep the size, change the mix
+    removed = 0
+    if respawn:
+        removed = engine.set_population(vehicles=0)["removed_vehicles"]
+    population = engine.set_population(vehicles=vehicles,
+                                       pedestrians=pedestrians)
+
+    record.applied = {
+        "time": time.time(),
+        "vehicle_mix": mix,
+        "previous_mix": previous_mix,
+        "vehicles_requested": vehicles,
+        "pedestrians_requested": pedestrians,
+        "respawned": respawn,
+        "removed_for_respawn": removed,
+        "population": population,
+    }
+    if not is_running:
+        is_running = True
+        simulation_task = asyncio.create_task(simulation_loop())
+    return JSONResponse({"status": "ok", "applied": True,
+                         "import_id": import_id, **record.applied})
+
+
+def _apply_traffic_bins(record, body):
+    """
+    Apply an aggregated count report:
+
+        {"confirm": true, "day_type": "weekday"|"weekend", "hour": 0-23,
+         "vehicles": <optional override>, "apply_turns": true}
+
+    Sets the population to the chosen hour's derived target and (unless
+    apply_turns is false) the measured straight/left/right weights.
+    Vehicles already on the map are kept; the population is topped up or
+    trimmed to the target.
+    """
+    cal = record.calibration or {}
+    default = cal.get("default") or {}
+    day_type = body.get("day_type", default.get("day_type", "weekday"))
+    if day_type not in ("weekday", "weekend"):
+        return JSONResponse({"status": "error", "code": "bad_value",
+                             "message": "day_type must be weekday or weekend"},
+                            status_code=400)
+    try:
+        hour = int(body.get("hour", default.get("hour", 8)))
+        if not 0 <= hour <= 23:
+            raise ValueError
+    except (TypeError, ValueError):
+        return JSONResponse({"status": "error", "code": "bad_value",
+                             "message": "hour must be a whole number 0-23"},
+                            status_code=400)
+    row = cal["by_hour"][day_type][hour]
+    vehicles = body.get("vehicles", row.get("vehicles"))
+    try:
+        vehicles = None if vehicles is None else max(0, int(vehicles))
+    except (TypeError, ValueError):
+        return JSONResponse({"status": "error", "code": "bad_value",
+                             "message": "vehicles must be a whole number"},
+                            status_code=400)
+    turns = cal.get("turn_weights") if body.get("apply_turns", True) else None
+    if vehicles is None and not turns:
+        return JSONResponse(
+            {"status": "error", "code": "nothing_to_apply",
+             "message": f"Nothing derivable for {day_type} {hour:02d}:00 and "
+                        f"no turning counts in the report.",
+             "notes": cal.get("notes", [])}, status_code=400)
+
+    engine = simulation_engine
+    previous = engine.traffic_snapshot().get("turn_weights")
+    try:
+        engine.set_turn_weights(turns)
+    except ValueError as error:
+        return JSONResponse({"status": "error", "code": "bad_turns",
+                             "message": str(error)}, status_code=400)
+    population = (engine.set_population(vehicles=vehicles)
+                  if vehicles is not None else None)
+    record.applied = {
+        "time": time.time(),
+        "day_type": day_type, "hour": hour, "hour_figures": row,
+        "vehicles_requested": vehicles,
+        "turn_weights": turns, "previous_turn_weights": previous,
+        "population": population,
+    }
+    return JSONResponse({"status": "ok", "applied": True,
+                         "import_id": record.import_id, **record.applied})
+
+
+@app.get("/api/traffic-flow/imports/{import_id}/compare")
+async def traffic_flow_compare(import_id: str):
+    from src.traffic_flow import TrafficFlowError, compare
+    from src.traffic_bins import compare_bins
+    try:
+        record = _get_traffic_flow_service().require(import_id)
+    except TrafficFlowError as error:
+        return _traffic_flow_not_found(error)
+    if simulation_engine is None:
+        return JSONResponse({"status": "error", "code": "not_ready",
+                             "message": "Simulation engine not initialised"},
+                            status_code=503)
+    snapshot = simulation_engine.traffic_snapshot()
+    if record.kind == "traffic_bins":
+        chosen = record.applied or (record.calibration or {}).get("default") or {}
+        result = compare_bins(record.summary, record.calibration, snapshot,
+                              chosen.get("day_type"), chosen.get("hour"))
+    else:
+        result = compare(record.summary, snapshot)
+    return JSONResponse({"status": "ok", "import_id": import_id,
+                         "kind": record.kind, **result})
+
+
+@app.post("/api/traffic-flow/calibration/clear")
+async def traffic_flow_clear():
+    """Drop the measured vehicle mix and turn weights; later spawns go back
+    to cars and turns back to the uniform choice. Agents already on the map
+    are left as they are."""
+    if simulation_engine is None:
+        return JSONResponse({"status": "error", "code": "not_ready",
+                             "message": "Simulation engine not initialised"},
+                            status_code=503)
+    simulation_engine.set_vehicle_mix(None)
+    simulation_engine.set_turn_weights(None)
+    return JSONResponse({"status": "ok", "vehicle_mix": None,
+                         "turn_weights": None})
 
 
 @app.post("/api/scenario/prompt")
@@ -2405,7 +2800,8 @@ async def load_corridor_demo(request: Request):
     Reset the live engine to a deterministic driving-realism scene
     (src/experiments/corridor.py): "queue" (ambulance behind a red-light
     queue), "moving" (ambulance behind moving traffic), "turn_left",
-    "turn_right". The same scenes tests/test_driving_realism.py measures.
+    "turn_right", "zebra" (ambulance held short of a zebra by a car pulled
+    over beyond it). The same scenes tests/test_driving_realism.py measures.
 
     Body: {"scene": "queue"}
     """

@@ -126,6 +126,8 @@ class SensorManager:
 
     def observer_from_engine(self, vehicle, engine=None):
         engine = engine or self.engine
+        if engine is None:
+            return None
         pose = engine._resolve_vehicle_pose(vehicle)
         position, heading = pose if isinstance(pose, tuple) else (pose, 0.0)
         if position is None:

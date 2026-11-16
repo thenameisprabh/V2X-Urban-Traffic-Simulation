@@ -25,7 +25,7 @@ supports.
 """
 
 from enum import Enum
-from typing import List, Optional
+from typing import Any, List, Optional, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -194,8 +194,8 @@ def scenario_json_schema():
     the model is constrained by and the schema the result is validated
     against can never drift apart.
     """
-    schema = ScenarioRequest.model_json_schema()
-    schema = _inline_defs(schema)
+    schema: dict[str, Any] = ScenarioRequest.model_json_schema()
+    schema = cast(dict[str, Any], _inline_defs(schema))
     schema["additionalProperties"] = False
     schema["required"] = sorted(schema.get("properties", {}).keys())
     return schema

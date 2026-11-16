@@ -69,11 +69,11 @@ class _Track:
         self.vehicle_id = vehicle_id
         self.first_seen = time
         self.moving = False
-        self.stopped_since = None
+        self.stopped_since: float | None = None
         self.max_stall_s = 0.0
         self.stops = []
         self.state_ticks = {}
-        self.current_stop = None
+        self.current_stop: dict | None = None
         self.yielders = set()
 
 

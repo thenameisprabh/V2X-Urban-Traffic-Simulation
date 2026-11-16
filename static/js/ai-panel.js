@@ -45,6 +45,30 @@
   const PROVIDER_NAME = { openrouter: 'OpenRouter', anthropic: 'Anthropic',
     openai: 'OpenAI-compatible', mock: 'mock (test)' };
 
+  // Shown when the last model answer was thrown away rather than executed.
+  const SUPERSEDED_STYLE = ['STALE / REJECTED', 'var(--accent-amber,#f59e0b)'];
+
+  function providerLabel(d) {
+    if (!d.provider || d.provider === 'none') return 'none — not configured';
+    if (d.provider === 'openai' && (d.provider_detail || {}).native_openai) return 'OpenAI';
+    return PROVIDER_NAME[d.provider] || d.provider;
+  }
+
+  // Whether the configured provider can be asked -- NOT whether it decided.
+  function advisoryText(d) {
+    switch (d.provider_state) {
+      case 'connected': return 'CONNECTED';
+      case 'pending': return 'READY — no answer yet';
+      case 'failed': return `FAILED — ${d.provider_error || 'error'}`;
+      case 'configured_unavailable': return `UNAVAILABLE — ${d.unavailable_reason || 'cannot run'}`;
+      case 'forced_fallback': return 'FORCED OFF by operator';
+      case 'budget_exhausted': return 'BUDGET USED UP';
+      case 'rate_limited': return 'RATE-LIMITED';
+      case 'replay': return 'REPLAY';
+      default: return 'NOT CONFIGURED';
+    }
+  }
+
   // ── markup (inserted into the Telemetry panel) ────────────────────────
   function mount() {
     const host = document.getElementById('ai-panels');
@@ -56,7 +80,9 @@
           <div class="research-note" id="ai-mode-note"></div>
           <div class="research-rows">
             <div class="research-row"><span class="rr-label">Real-time controller</span><span class="rr-value" id="ai-rt-controller">DETERMINISTIC · always in control</span></div>
-            <div class="research-row"><span class="rr-label">LLM advisory</span><span class="rr-value muted" id="ai-provider">—</span></div>
+            <div class="research-row"><span class="rr-label">Provider</span><span class="rr-value muted" id="ai-provider">—</span></div>
+            <div class="research-row"><span class="rr-label">Model</span><span class="rr-value muted" id="ai-model">—</span></div>
+            <div class="research-row"><span class="rr-label">LLM advisory</span><span class="rr-value muted" id="ai-advisory">—</span></div>
             <div class="research-row"><span class="rr-label">LLM status</span><span class="rr-value muted" id="ai-llm-status">—</span></div>
             <div class="research-row"><span class="rr-label">Connection</span><span class="rr-value muted" id="ai-connection">—</span></div>
             <div class="research-row"><span class="rr-label">Model calls</span><span class="rr-value muted" id="ai-calls">—</span></div>
@@ -153,13 +179,13 @@
     const state = d.provider_state;
     let [label, colour, note] = MODE_STYLE[mode] || [String(mode).toUpperCase(), '', ''];
     // A configured or reachable model is not a model deciding. LIVE LLM /
-    // LOCAL only when the decision now in force came from the model; while
-    // the first answer is pending, or when the last cycle was answered by
-    // the fallback (model answer stale/malformed/unsafe, or never asked),
-    // say FALLBACK.
-    const modelNotUsed = (mode === 'live' || mode === 'local') &&
-      d.last_decision_source !== 'llm';
-    if (modelNotUsed) [label, colour] = MODE_STYLE.fallback;
+    // LOCAL only when the last cycle was answered by a model decision that
+    // passed schema, safety and freshness validation and had something
+    // executed (server: llm_executing). A model answer thrown away as stale
+    // or rejected says so; anything else is the deterministic fallback.
+    const modelNotUsed = (mode === 'live' || mode === 'local') && !d.llm_executing;
+    const superseded = ['stale', 'rejected'].includes(d.last_cycle_outcome);
+    if (modelNotUsed) [label, colour] = superseded ? SUPERSEDED_STYLE : MODE_STYLE.fallback;
     const pill = document.getElementById('ai-mode-pill');
     if (pill) { pill.textContent = label; pill.style.color = colour; }
     let text = note;
@@ -172,8 +198,14 @@
     } else if (state === 'pending') {
       text = `Model ${d.provider} / ${d.model} configured — first answer pending. ` +
         'The deterministic controller and fallback rules are in control.';
+    } else if (modelNotUsed && superseded) {
+      text = `Model ${d.provider} / ${d.model}: the last answer was ` +
+        (d.last_cycle_outcome === 'stale' ? 'too late (stale)' : 'rejected by validation') +
+        ' and was not executed; the deterministic fallback answered that cycle.';
     } else if (modelNotUsed) {
-      text = `Model ${d.provider} / ${d.model} is reachable, but the last decision came from the fallback rules` +
+      text = `Model ${d.provider} / ${d.model} is reachable, but the last decision ` +
+        (d.last_cycle_outcome === 'no_action' ? 'from the model proposed nothing to execute'
+          : 'came from the fallback rules') +
         (d.rejected_model_decisions ? ` (${d.rejected_model_decisions} model answers rejected by validation)` : '') + '.';
     } else if (state === 'connected') {
       text += ' — decisions are coming from the model.';
@@ -187,7 +219,9 @@
     // simulation's safety behaviour is running: emergency yielding, the
     // corridor, pull-aside manoeuvres and signal preemption are
     // deterministic engine rules and never wait for the model.
-    if (label === MODE_STYLE.fallback[0]) {
+    if (label === MODE_STYLE.fallback[0] || label === SUPERSEDED_STYLE[0]) {
+      label = label === MODE_STYLE.fallback[0] ? 'DETERMINISTIC / FALLBACK' : label;
+      if (pill) pill.textContent = label;
       text += ' FALLBACK = the deterministic real-time controller is deciding;' +
         ' emergency yielding, corridor and preemption do not depend on the LLM.';
     }
@@ -196,8 +230,13 @@
     const c = (dl.ai || {}).counts || {};
     set('ai-llm-status', llmStatusText(d, c));
     const ex = dl.executor || {};
-    set('ai-provider', (d.provider && d.provider !== 'none')
-      ? `${PROVIDER_NAME[d.provider] || d.provider} / ${d.model || '?'}` : 'none — not configured');
+    // the tier the server reported using, else the one requested
+    const pd = d.provider_detail || {};
+    const servedTier = (pd.last_call || {}).service_tier;
+    set('ai-provider', providerLabel(d) + (servedTier ? ` · tier ${servedTier}`
+      : pd.service_tier ? ` · tier ${pd.service_tier} requested` : ''));
+    set('ai-model', d.model || '—');
+    set('ai-advisory', advisoryText(d));
     set('ai-connection', connectionText(d));
     const pc = d.provider_calls;
     const failed = pc ? Object.values(pc.failures || {}).reduce((a, b) => a + b, 0) : 0;

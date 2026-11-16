@@ -1,0 +1,3 @@
+scene              seed  pass r2e_mean r2e_max wait_max   clear s10 dl cf vv vp    res   norm flips
+four                 42  4/4      11.3    16.1      3.5    18.1   0  0  0  0  0   21.4      -     3
+wrote artifacts/multi_ev_2026_11_10/after/four_42.json

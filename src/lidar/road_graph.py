@@ -28,6 +28,8 @@ small, standard and exactly specifiable — see the two sub-iteration
 conditions below, which are the published ones.
 """
 
+from typing import Any
+
 import math
 
 import numpy as np
@@ -276,7 +278,8 @@ def extract_road_graph(surface_mask, cell_size, origin, min_edge_length_m=8.0,
     # A junction is usually a small blob of >=3-degree pixels; collapse each
     # blob to one node at its centroid so a crossroads is one junction and
     # not four.
-    node_labels, node_count = ndimage.label(
+    label_fn: Any = ndimage.label
+    node_labels, node_count = label_fn(
         node_mask, structure=np.ones((3, 3), dtype=bool))
     nodes = {}
     pixel_to_node = {}

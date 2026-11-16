@@ -5,6 +5,7 @@ Handles traffic light phase transitions and coordination
 
 
 # ============================================================
+from typing import Optional
 # SIGNAL TIMING POLICY
 # ============================================================
 
@@ -91,15 +92,15 @@ class PreemptionRecord:
                  "truncation_deadline", "truncation_phase_idx")
 
     def __init__(self):
-        self.state = PREEMPT_NONE
-        self.group = None
-        self.requested_at = None
-        self.granted_at = None
-        self.released_at = None
-        self.recovered_at = None
-        self.reject_reason = None
-        self.truncation_deadline = None
-        self.truncation_phase_idx = None
+        self.state: str = PREEMPT_NONE
+        self.group: Optional[str] = None
+        self.requested_at: Optional[float] = None
+        self.granted_at: Optional[float] = None
+        self.released_at: Optional[float] = None
+        self.recovered_at: Optional[float] = None
+        self.reject_reason: Optional[str] = None
+        self.truncation_deadline: Optional[float] = None
+        self.truncation_phase_idx: Optional[int] = None
 
     def to_dict(self):
         transition_s = None
@@ -395,9 +396,8 @@ class IntersectionManager:
         # only a conflicting GREEN — read from the state machine rather than
         # from the raw request flag, so a rejected request changes nothing.
         record = self._preemption.get(intersection_id)
-        preempting = record is not None and record.state in (
-            PREEMPT_TRANSITION, PREEMPT_ACTIVE)
-        if preempting:
+        if record is not None and record.state in (
+                PREEMPT_TRANSITION, PREEMPT_ACTIVE):
             state = (current_phase.state or '').lower()
             direction = (current_phase.direction or '').upper()
             is_target_green = (state == 'green' and direction == record.group)
@@ -544,6 +544,44 @@ class IntersectionManager:
         reporting what the signal controller actually did.
         """
         return self._emergency_active.get(intersection_id, False)
+
+    def earliest_green_s(self, intersection_id, group):
+        """
+        Soonest `group` could hold GREEN at this junction if it were asked
+        for now, under this controller's own protected-interval rules: 0 if
+        it is green; otherwise what is left of the current phase (a green cut
+        to no less than its minimum green, a yellow / all-red / pedestrian
+        phase in full) plus every non-green phase between it and the
+        target's green. Greens of other groups in between are counted at
+        their minimum green. A pure read, used to rank emergency vehicles by
+        when they can really get through (src/emergency_arbiter.py).
+        Returns None if no phase serves `group`.
+        """
+        intersection = self._intersection(intersection_id)
+        target = self._target_green_index(intersection_id, group)
+        if intersection is None or target is None:
+            return None
+        phases = intersection.phases
+        idx = self.current_phases.get(intersection_id, 0)
+        if idx == target:
+            return 0.0
+        elapsed = self.phase_timers.get(intersection_id, 0.0)
+        phase = phases[idx]
+        if (phase.state or "").upper() == "GREEN":
+            wait = max(0.0, self._minimum_green_for(intersection_id, idx) - elapsed)
+        else:
+            base = self._base_durations[intersection_id][idx]
+            wait = max(0.0, base - elapsed)
+        k = (idx + 1) % len(phases)
+        guard = 0
+        while k != target and guard < len(phases):
+            if (phases[k].state or "").upper() == "GREEN":
+                wait += self._minimum_green_for(intersection_id, k)
+            else:
+                wait += self._base_durations[intersection_id][k]
+            k = (k + 1) % len(phases)
+            guard += 1
+        return wait
 
     def _effective_duration(self, intersection_id, phase_idx):
         """

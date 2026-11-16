@@ -194,7 +194,7 @@ class V2XChannel:
         # (message_type, sender, receiver) -> {last_attempt, last_delivery}.
         # What makes packet loss persist between ticks instead of being
         # re-rolled sixty times a second; see has_current_message.
-        self._delivery_state = {}
+        self._delivery_state: dict[tuple[str, str, str], dict[str, float | None]] = {}
         self.reset_counters()
 
     def reset_counters(self):
@@ -343,6 +343,8 @@ class V2XChannel:
         if len(self._delivery_state) > self.MAX_DELIVERY_STATE:
             self.forget(before_time=now - self.STALE_DELIVERY_STATE_S)
 
+        if state is None:
+            return False
         last_delivery = state.get("last_delivery")
         if last_delivery is None:
             return False

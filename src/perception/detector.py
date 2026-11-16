@@ -38,6 +38,7 @@ and envelope margin, not a calibrated probability. It is reported as such
 
 import math
 import time
+from typing import Any
 
 import numpy as np
 
@@ -180,13 +181,14 @@ def cluster_xy(points, tolerance, min_points):
     try:
         from scipy.sparse import coo_matrix
         from scipy.sparse.csgraph import connected_components
-        from scipy.spatial import cKDTree
+        from scipy import spatial
+        tree_type: Any = getattr(spatial, "cKDTree")
     except ImportError:
         cloud = PointCloud(points if points.shape[1] == 3 else np.column_stack(
             [points, np.zeros(n)]))
         return cluster_euclidean(cloud, tolerance=tolerance,
                                  min_points=min_points)
-    pairs = cKDTree(points).query_pairs(r=tolerance, output_type="ndarray")
+    pairs = tree_type(points).query_pairs(r=tolerance, output_type="ndarray")
     graph = coo_matrix((np.ones(pairs.shape[0], dtype=np.int8),
                         (pairs[:, 0], pairs[:, 1])), shape=(n, n))
     _ncomp, comp = connected_components(graph, directed=False)
@@ -398,7 +400,7 @@ def estimate_ground(cloud, sensor_height_m, config, rng):
     """
     z = cloud.xyz[:, 2]
     n = len(cloud)
-    report = {"method": "calibrated", "tilt_deg": None, "inliers": None}
+    report: dict[str, Any] = {"method": "calibrated", "tilt_deg": None, "inliers": None}
     if n < 50:
         return z.copy(), report
     low = np.nonzero(z < sensor_height_m * 0.5)[0]
@@ -442,7 +444,7 @@ def detect(cloud, sensor_origin, sensor_height_m, sensor_id="lidar",
     t0 = time.perf_counter()
     config = config or DetectorConfig()
     rng = rng if rng is not None else np.random.default_rng(0)
-    report = {"points_in": len(cloud)}
+    report: dict[str, Any] = {"points_in": len(cloud)}
 
     xyz = cloud.xyz
     finite = np.all(np.isfinite(xyz), axis=1)
@@ -532,7 +534,7 @@ def detect(cloud, sensor_origin, sensor_height_m, sensor_id="lidar",
         report["clustering"] = {"clusters": 0}
         report["dropped_too_low"] = 0
 
-    by_class = {}
+    by_class: dict[str, int] = {}
     for d in detections:
         by_class[d.cls] = by_class.get(d.cls, 0) + 1
     report["detections"] = len(detections)

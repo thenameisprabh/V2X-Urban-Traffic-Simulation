@@ -476,12 +476,12 @@ class SimulatedLidar:
         if weather is not None:
             range_factor = float(weather.perception_range_factor)
             dropout = min(0.95, dropout + WEATHER_DROPOUT_GAIN
-                          * (1.0 - float(weather.perception_confidence)))
+                          * (1.0 - float(weather.perception_confidence or 0.0)))
         reach = cfg.range_m * range_factor
 
         az = self._azimuths
         if self.position is None:
-            az = az + heading                      # vehicle-relative fan
+            az = az + (heading or 0.0)              # vehicle-relative fan
         dx = np.cos(az)                            # (A,)
         dz = np.sin(az)
         A = az.shape[0]

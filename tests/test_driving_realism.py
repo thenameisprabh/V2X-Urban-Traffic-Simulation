@@ -35,7 +35,7 @@ EW = "lane_main_ew_1"
 DIMS = {'car': (4.5, 1.9), 'truck': (8.0, 2.4), 'bus': (12.0, 2.6), 'emergency': (6.0, 2.2)}
 
 
-# ── helpers ──────────────────────────────────────────────────────────────
+# â”€â”€ helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def make_engine():
     with contextlib.redirect_stdout(io.StringIO()):
@@ -138,7 +138,7 @@ def queue_scene():
     return e, queue, amb, stop_m
 
 
-# ── A. emergency queue at a red signal ───────────────────────────────────
+# â”€â”€ A. emergency queue at a red signal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @pytest.fixture(scope="module")
 def queue_run():
@@ -224,7 +224,7 @@ def test_no_vehicle_overlap_or_collision_in_the_corridor(queue_run):
     assert e.collision_count_vehicle_pedestrian == 0
 
 
-# ── F. recovery ──────────────────────────────────────────────────────────
+# â”€â”€ F. recovery â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def test_yield_state_clears_and_vehicles_return_to_lane_centre(queue_run):
     e = queue_run["engine"]
@@ -243,7 +243,7 @@ def test_signal_plan_recovers_after_preemption(queue_run):
     assert any(p[1] == "GREEN" for p in queue_run["recovery_phases"])
 
 
-# ── B. pull-aside manoeuvre (the lane-clearing manoeuvre on this map) ───
+# â”€â”€ B. pull-aside manoeuvre (the lane-clearing manoeuvre on this map) â”€â”€â”€
 
 @pytest.fixture(scope="module")
 def pull_run():
@@ -358,7 +358,7 @@ def test_no_pull_aside_inside_a_junction():
     assert target is None and refusal == "junction"
 
 
-# ── C/D/E. turns: smoothness, speed, indicators ──────────────────────────
+# â”€â”€ C/D/E. turns: smoothness, speed, indicators â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def _turning_id(e, lane_id, ix_id, want):
     ix = e.road_network.get_intersection(ix_id)
@@ -449,7 +449,96 @@ def test_turn_indicator_on_before_the_junction_and_off_after(turn_run):
     assert rows[first_arc]["turn"] == want
 
 
-# ── preemption timing ────────────────────────────────────────────────────
+# â”€â”€ turn-arc stall recovery without teleports (open item 2) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+def _car_on_arc(driven_m):
+    """A car committed to a LEFT turn at intersection_main, `driven_m` along
+    its arc, stopped there as if stuck for TURN_ARC_STALL_RELEASE_S."""
+    from src import vehicle_kinematics as vk
+    from src.simulation_engine import TURN_ARC_STALL_RELEASE_S
+    e = make_engine()
+    lane = "lane_main_ns_1"
+    L = lane_len(e, lane)
+    stop_m = dict(e.road_network.lane_stops[lane])["intersection_main"] * L
+    vid = _turning_id(e, lane, "intersection_main", "LEFT")
+    v = place(e, vid, lane, stop_m - 40.0, 10.0, free_mps=10.0)
+    for _ in range(int(15.0 / DT)):
+        step(e)
+        if v.turn_arc is not None:
+            break
+    assert v.turn_arc is not None, "setup: the car never committed its turn"
+    _l, _r, new_len = e._lane_and_length(v)
+    v.position = vk.fraction_after_travel(v.turn_arc['start_t'], v.turn_arc, new_len, driven_m)
+    v.speed = 0.0
+    v.smoothed_speed_mps = 0.0
+    v.stall_time = TURN_ARC_STALL_RELEASE_S + DT
+    e._pose_cache = {}
+    return e, v
+
+
+def test_stuck_turn_arc_is_not_dropped_when_that_would_move_the_body():
+    # Before 2026-10-22 this dropped the arc: a one-tick jump of the body to
+    # its lane pose, 5.9-17.3 m in live traffic.
+    e, v = _car_on_arc(3.0)
+    arc = v.turn_arc
+    before, _h = e._resolve_vehicle_pose(v)
+    lane_pos, _lh = e._landing_pose(v, v.lane_id, v.position)
+    assert math.dist(before, lane_pos) > 2.0, (before, lane_pos)
+    e._last_pedestrian_factors = {}
+    e._arc_stall_recover(v, DT)
+    assert v.turn_arc is arc                          # still on its arc
+    assert v.arc_stall_recovery is arc                # creep-along-the-arc engaged
+    assert e.turn_arc_stall_releases == 0
+    assert math.dist(e._resolve_vehicle_pose(v)[0], before) < 1e-9
+
+
+def test_stuck_turn_arc_waits_for_a_pedestrian_holding_it():
+    e, v = _car_on_arc(3.0)
+    arc = v.turn_arc
+    e._last_pedestrian_factors = {v.id: 0.0}
+    e._arc_stall_recover(v, DT)
+    assert v.turn_arc is arc and v.arc_stall_recovery is None
+    assert e.turn_arc_stall_pedestrian_wait_ticks == 1
+
+
+def test_stuck_turn_arc_near_its_end_is_still_released_within_2_m():
+    from src import vehicle_kinematics as vk
+    e, v = _car_on_arc(0.0)
+    _l, _r, new_len = e._lane_and_length(v)
+    total = (v.turn_arc['end_t'] - v.turn_arc['start_t']) * new_len / vk.arc_rate_scale(v.turn_arc, new_len)
+    v.position = vk.fraction_after_travel(v.turn_arc['start_t'], v.turn_arc, new_len, total - 0.3)
+    e._pose_cache = {}
+    before, _h = e._resolve_vehicle_pose(v)
+    e._last_pedestrian_factors = {}
+    e._arc_stall_recover(v, DT)
+    assert v.turn_arc is None and e.turn_arc_stall_releases == 1
+    assert math.dist(e._resolve_vehicle_pose(v)[0], before) <= 2.0
+
+
+def test_live_traffic_arc_stalls_recover_without_a_pose_jump():
+    # Seed 1234, 70 vehicles / 40 pedestrians (the realism batch setup):
+    # the old release moved vehicle_0061 6.69 m in one tick at t = 25.25 s,
+    # stuck on a right-turn arc waiting for a pedestrian.
+    import random
+    e = make_engine()
+    random.seed(1234)
+    with contextlib.redirect_stdout(io.StringIO()):
+        e.set_population(vehicles=70, pedestrians=40)
+    prev, jumps = {}, []
+    for _ in range(int(32.0 / DT)):
+        step(e)
+        for v in e.vehicles:
+            p, _h = e._resolve_vehicle_pose(v)
+            if v.id in prev and math.dist(p, prev[v.id]) > 2.0:
+                jumps.append((round(e.time, 2), v.id, round(math.dist(p, prev[v.id]), 2)))
+            prev[v.id] = p
+    assert jumps == []
+    assert e.turn_arc_stall_pedestrian_wait_ticks > 0     # the case was reached
+    assert e.collision_count_vehicle_vehicle == 0
+    assert e.collision_count_vehicle_pedestrian == 0
+
+
+# â”€â”€ preemption timing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 def test_preemption_requested_from_eta_not_only_inside_60_m():
     e = make_engine()
@@ -459,6 +548,181 @@ def test_preemption_requested_from_eta_not_only_inside_60_m():
     assert up is not None and up[2] > 150.0
     assert e._emergency_preempt_reasons.get("amb") == "eta"
     assert e.intersection_manager.preemption_info("intersection_main")["state"] in ("TRANSITION", "ACTIVE")
+
+
+# â”€â”€ G. zebra interlock (seed 2024, docs/PASS_2026_10_16.md open item 1) â”€â”€
+#
+# A car stopped at the kerb just beyond crosswalk_midblock_01 on
+# lane_main_ew_2, an ambulance coming up behind it. Before the 2026-10-22
+# fix the crossing gate held the ambulance 25 m short of the zebra (no room
+# beyond it for a car-width body), and the ambulance could not shift into
+# its corridor while stopped, so it never became able to pass the car: the
+# gate's 12 s backstop was the only way out (12.17 s, seed 2024).
+
+ZEBRA_LANE = "lane_main_ew_2"
+ZEBRA_CW = "crosswalk_midblock_01"
+
+
+def zebra_scene():
+    e = make_engine()
+    L = lane_len(e, ZEBRA_LANE)
+    cw_m = dict(e.road_network.lane_crosswalks[ZEBRA_LANE])[ZEBRA_CW] * L
+    parked = place(e, "parked", ZEBRA_LANE, cw_m + 6.3, 0.0, free_mps=0.0)
+    parked.lateral_offset = e._kerb_pull_offset(parked, e.road_network.get_lane(ZEBRA_LANE))
+    amb = place(e, "amb", ZEBRA_LANE, cw_m - 80.0, 13.9, "emergency")
+    return e, amb, parked, cw_m
+
+
+def crossing_pedestrian(e, pid="ped_zebra"):
+    from src.simulation_engine import Pedestrian
+    geom = e.road_network.crosswalk_geometry[ZEBRA_CW]
+    ped = Pedestrian(id=pid, sidewalk_id=geom['sidewalk_a'], position=geom['t_a'])
+    ped.state = 'CROSSING'
+    ped.crosswalk_id = ZEBRA_CW
+    ped.cross_from = geom['a']
+    ped.cross_to = geom['b']
+    ped.cross_progress = 0.0
+    return ped
+
+
+def _run_zebra(ped_at_s=None, seconds=30.0):
+    e, amb, parked, cw_m = zebra_scene()
+    L = lane_len(e, ZEBRA_LANE)
+    band = 2.0 + 3.0                      # CROSSING_BAND_HALF_DEPTH_M + ambulance half-length
+    rows = []
+    t = 0.0
+    while t < seconds and amb in e.vehicles and amb.lane_id == ZEBRA_LANE:
+        if ped_at_s is not None and abs(t - ped_at_s) < DT / 2:
+            e.pedestrians = [crossing_pedestrian(e)]
+        step(e)
+        t += DT
+        p, h = e._resolve_vehicle_pose(amb)
+        pp, ph = e._resolve_vehicle_pose(parked)
+        peds = [(q.id, q.state, q.crosswalk_id, e._pedestrian_world_pos(q)[0]) for q in e.pedestrians]
+        rows.append({
+            "t": t, "lane": amb.lane_id, "speed": e._vehicle_speed_mps(amb), "off": amb.lateral_offset,
+            "lat": lateral_from_centreline(e, amb), "h": h, "ind": amb.indicator,
+            "d_cw": cw_m - amb.position * L,
+            "on_band": abs(cw_m - amb.position * L) < band,
+            "gap": e._rect_rect_gap(p, h, 6.0, 2.2, pp, ph, 4.5, 1.9),
+            "ped_gap": min((e._point_rect_gap(q[3], p, h, 6.0, 2.2) for q in peds), default=None),
+            "ped_on_cw": any(q[1] == 'CROSSING' and q[2] == ZEBRA_CW for q in peds),
+            "gate_hold": e._crossing_gate_holds.get(amb.id, 0.0),
+            "overlaps": overlapping_pairs(e)})
+    return e, rows
+
+
+@pytest.fixture(scope="module")
+def zebra_run():
+    return _run_zebra()
+
+
+def _longest_stop(rows):
+    cur = best = 0.0
+    for r in rows:
+        cur = cur + DT if r["speed"] < 0.5 else 0.0
+        best = max(best, cur)
+    return best
+
+
+def test_held_ambulance_prepares_its_corridor_while_stationary(zebra_run):
+    e, rows = zebra_run
+    held = [r for r in rows if r["speed"] < 0.5 and r["gate_hold"] > 0.0]
+    assert held, "the scene no longer reproduces the crossing-gate hold"
+    # Lateral motion while stopped, towards the centre line, smooth and
+    # bounded (EMERGENCY_STATIONARY_LATERAL_MPS = 0.8 m/s -> 0.0133 m/tick).
+    offs = [r["off"] for r in held]
+    assert offs[-1] < offs[0] - 1.0
+    steps = [abs(b["lat"] - a["lat"]) for a, b in zip(rows, rows[1:])
+             if a["speed"] < 0.5 and b["speed"] < 0.5]
+    assert max(steps) < 0.8 * DT + 0.002
+    # Signalled: the corridor indicator is on during the stationary shift.
+    assert all(r["ind"] == "LEFT" for r in held if r["off"] < -0.05)
+    dh = [abs(wrap_deg(math.degrees(b["h"] - a["h"]))) for a, b in zip(rows, rows[1:])]
+    assert max(dh) < 2.0
+    assert e.stationary_corridor_prep_ticks > 0
+
+
+def test_crossing_gate_releases_by_passability_not_by_its_backstop(zebra_run):
+    from src.simulation_engine import CROSSING_GATE_MAX_HOLD_S
+    e, rows = zebra_run
+    # Before: 12.17 s held, released only by CROSSING_GATE_MAX_HOLD_S.
+    assert max(r["gate_hold"] for r in rows) < CROSSING_GATE_MAX_HOLD_S / 2
+    assert _longest_stop(rows) < 5.0
+    assert e.emergency_crossing_passable_releases > 0
+    # ... and it then really drives over the zebra and past the car.
+    assert min(r["d_cw"] for r in rows if r["lane"] == ZEBRA_LANE) < -10.0
+
+
+def test_ambulance_passes_the_pulled_over_car_without_clipping(zebra_run):
+    e, rows = zebra_run
+    assert min(r["gap"] for r in rows) >= 0.5          # PASS_LATERAL_CLEARANCE_M
+    assert all(not r["overlaps"] for r in rows)
+    assert e.collision_count_vehicle_vehicle == 0
+    # Never stopped with its body on the zebra.
+    assert not any(r["on_band"] and r["speed"] < 0.5 for r in rows)
+
+
+def test_zebra_stays_protected_with_a_pedestrian_crossing():
+    # The pedestrian steps out while the ambulance is shifting into its
+    # corridor; pedestrian rules apply unchanged.
+    e, rows = _run_zebra(ped_at_s=5.0, seconds=40.0)
+    assert any(r["ped_on_cw"] for r in rows)
+    assert e.collision_count_vehicle_pedestrian == 0
+    assert e.pedestrian_conflict.summary().get("under_yields") == 0
+    gaps = [r["ped_gap"] for r in rows if r["ped_gap"] is not None]
+    assert gaps and min(gaps) >= 1.0
+    assert not any(r["on_band"] and r["speed"] < 0.5 for r in rows)
+    assert all(not r["overlaps"] for r in rows)
+
+
+def test_stationary_shift_stops_while_a_pedestrian_is_in_its_strip():
+    from src.simulation_engine import Pedestrian
+    e, amb, _parked, _cw_m = zebra_scene()
+    # Run until the stationary shift is under way.
+    for _ in range(int(20.0 / DT)):
+        step(e)
+        if e._vehicle_speed_mps(amb) < 0.5 and amb.lateral_offset < -0.2:
+            break
+    assert e._vehicle_speed_mps(amb) < 0.5 and amb.lateral_offset < -0.2
+    p, h = e._resolve_vehicle_pose(amb)
+    nx, nz = -math.sin(h), math.cos(h)
+    # A pedestrian standing still 0.8 m beyond the ambulance's left side
+    # (inside the strip it would shift into), held there for the test.
+    side = -(1.1 + 0.8)
+    spot = [p[0] + nx * side, p[1] + nz * side]
+    ped = Pedestrian(id="ped_strip", sidewalk_id="sidewalk_main_ew_b", position=0.5)
+    orig = e._pedestrian_world_pos
+    e._pedestrian_world_pos = lambda q: (spot, 0.0) if q is ped else orig(q)
+    e._update_pedestrians = lambda *a, **k: None
+    e.pedestrians = [ped]
+    before = amb.lateral_offset
+    step(e, 30)
+    assert amb.lateral_offset == pytest.approx(before, abs=1e-9)
+    assert e._vehicle_speed_mps(amb) < 0.5
+    # Gone again: the shift resumes.
+    e.pedestrians = []
+    step(e, 30)
+    assert amb.lateral_offset < before - 0.05
+
+
+def test_crossing_gate_still_holds_for_a_vehicle_the_ambulance_cannot_pass():
+    e, amb, parked, cw_m = zebra_scene()
+    # A truck (2.4 m wide) stopped in the middle of the lane, not pulled over.
+    parked.type = "truck"
+    parked.lateral_offset = 0.0
+    L = lane_len(e, ZEBRA_LANE)
+    amb.position = (cw_m - 22.0) / L                   # inside CROSSING_ENTRY_LOOKAHEAD_M
+    amb.speed = 0.0
+    amb.smoothed_speed_mps = 0.0
+    step(e)
+    # Even shifted fully into the corridor the ambulance cannot pass it
+    # with PASS_LATERAL_CLEARANCE_M, so the zebra gate keeps holding.
+    amb.lateral_offset = -2.6
+    amb.corridor_target = -2.6
+    amb.lateral_maneuver = None
+    assert not e._passable_by_emergency(amb, parked)
+    assert e._crossing_entry_factor(amb, DT) == 0.0
 
 
 def test_emergency_behaviour_does_not_need_the_ai_layer(queue_run):

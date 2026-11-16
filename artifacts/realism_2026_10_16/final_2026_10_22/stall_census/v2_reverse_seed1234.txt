@@ -1,0 +1,23 @@
+ 120.02 dispatched vehicle_0070 on lane_main_ew_1
+--- t=330.0  stalled>=15.0s: 1
+  vehicle_0030 car lane_puisto_2 s= 148.7 pos=[335.4, 502.2] stall= 23.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0023': 2.57}
+--- t=340.0  stalled>=15.0s: 1
+  vehicle_0067 car lane_hameen_1 s= 145.0 pos=[784.3, 343.0] stall= 16.2 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=0.0 ff=1.0 blk={}
+--- t=350.0  stalled>=15.0s: 0
+--- t=360.0  stalled>=15.0s: 0
+ 360.00 dispatched vehicle_0071 on lane_main_ew_2
+--- t=370.0  stalled>=15.0s: 0
+--- t=380.0  stalled>=15.0s: 2
+  vehicle_0032 car lane_puisto_1 s= 153.6 pos=[347.2, 632.7] stall= 20.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+  vehicle_0014 car lane_kauppa_2 s= 144.8 pos=[181.9, 759.1] stall= 16.2 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0038': 0.43}
+--- t=390.0  stalled>=15.0s: 0
+--- t=400.0  stalled>=15.0s: 0
+--- t=410.0  stalled>=15.0s: 1
+  vehicle_0005 car lane_satama_2 s= 135.2 pos=[324.1, 463.1] stall= 24.3 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+--- t=420.0  stalled>=15.0s: 2
+  vehicle_0046 car lane_kauppa_2 s= 139.9 pos=[177.0, 758.2] stall= 22.5 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0014': 0.62}
+  vehicle_0001 car lane_yliop_2 s= 154.1 pos=[217.2, 754.9] stall= 16.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=RIGHT pf=1.0 ff=1.0 blk={}
+--- t=430.0  stalled>=15.0s: 3
+  vehicle_0047 car lane_puisto_1 s= 153.6 pos=[347.2, 632.7] stall= 21.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.44 blk={}
+  vehicle_0050 car lane_kauppa_2 s= 139.9 pos=[177.0, 758.2] stall= 16.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0046': 1.13}
+  vehicle_0052 car lane_main_ns_1 s= 902.2 pos=[197.5, 742.2] stall= 15.7 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=1.0 blk={}

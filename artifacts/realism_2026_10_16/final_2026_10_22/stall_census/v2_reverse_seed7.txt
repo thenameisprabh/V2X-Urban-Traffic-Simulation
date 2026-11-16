@@ -1,0 +1,17 @@
+ 120.02 dispatched vehicle_0070 on lane_main_ns_1
+--- t=330.0  stalled>=15.0s: 0
+--- t=340.0  stalled>=15.0s: 1
+  vehicle_0052 car lane_puisto_1 s= 153.6 pos=[347.2, 632.7] stall= 16.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+--- t=350.0  stalled>=15.0s: 0
+--- t=360.0  stalled>=15.0s: 0
+ 360.00 dispatched vehicle_0071 on lane_main_ns_2
+--- t=370.0  stalled>=15.0s: 0
+--- t=380.0  stalled>=15.0s: 0
+--- t=390.0  stalled>=15.0s: 0
+--- t=400.0  stalled>=15.0s: 0
+--- t=410.0  stalled>=15.0s: 0
+--- t=420.0  stalled>=15.0s: 2
+  vehicle_0029 car lane_kauppa_2 s= 145.0 pos=[182.1, 759.2] stall= 19.5 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=1.0 blk={}
+  vehicle_0049 car lane_puutarha_2 s= 145.0 pos=[754.3, 183.0] stall= 17.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=1.0 blk={}
+--- t=430.0  stalled>=15.0s: 1
+  vehicle_0014 car lane_puisto_1 s= 153.6 pos=[347.2, 632.7] stall= 19.1 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.44 blk={}

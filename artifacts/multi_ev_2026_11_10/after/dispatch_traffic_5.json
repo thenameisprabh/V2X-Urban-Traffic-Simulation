@@ -1,0 +1,109 @@
+[
+ {
+  "scene": "dispatch_traffic",
+  "seed": 5,
+  "sim_end": 60.333,
+  "evs": 4,
+  "passed": 4,
+  "request_to_entry_mean_s": 18.591,
+  "request_to_entry_max_s": 29.183,
+  "wait_total_s": 0.0,
+  "wait_max_s": 0.0,
+  "clear_s": 41.117,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 1,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 5,
+  "min_separation_m": 0.241,
+  "resume_s": 0.0,
+  "normal_resume_s": 5.733,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 0,
+  "preemption_episodes": 2,
+  "phases": [
+   [
+    10.02,
+    "GREEN:NS"
+   ],
+   [
+    13.98,
+    "YELLOW:NS"
+   ],
+   [
+    18.0,
+    "RED:ALLRED"
+   ],
+   [
+    20.52,
+    "GREEN:EW"
+   ],
+   [
+    51.27,
+    "YELLOW:EW"
+   ],
+   [
+    55.28,
+    "RED:ALLRED"
+   ],
+   [
+    57.8,
+    "GREEN:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "vehicle_0040",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 13.483,
+    "entered": 28.017,
+    "exited": 29.967,
+    "request_to_entry_s": 14.533,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0041",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 16.017,
+    "entered": 30.7,
+    "exited": 32.283,
+    "request_to_entry_s": 14.683,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0042",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 18.35,
+    "entered": 34.317,
+    "exited": 36.45,
+    "request_to_entry_s": 15.967,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0043",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 22.583,
+    "entered": 51.767,
+    "exited": 54.6,
+    "request_to_entry_s": 29.183,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   }
+  ]
+ }
+]

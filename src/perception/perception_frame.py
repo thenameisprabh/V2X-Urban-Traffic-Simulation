@@ -29,7 +29,7 @@ class PerceptionFrame:
         self.tracker_stats = {}
         self.queues = {}
         self.timings_ms = timings_ms
-        self.evaluation = None
+        self.evaluation: dict | None = None
         self.cloud = cloud                    # kept for UI point view only
 
     @property

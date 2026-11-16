@@ -1,0 +1,33 @@
+﻿metric | 7 | 1234 | 2024 | 42 | 99 | 5
+VV | 0 | 0 | 0 | 0 | 0 | 0
+VP | 0 | 0 | 0 | 0 | 0 | 0
+overlaps | 0 | 0 | 0 | 0 | 0 | 0
+red | 0 | 0 | 0 | 0 | 0 | 0
+under_yields | 0 | 0 | 0 | 0 | 0 | 0
+stalled>60 end | 0 | 0 | 0 | 0 | 0 | 0
+longest stall | 50.35 | 52.05 | 209.98 | 52.18 | 60.18 | 42.68
+longest stall id | vehicle_0032 | vehicle_0014 | vehicle_0048 | vehicle_0059 | vehicle_0049 | vehicle_0000
+snaps>10 | 0 | 0 | 2 | 0 | 0 | 0
+jumps>2m | 0 | 0 | 1 | 1 | 0 | 0
+turns | 607 | 630 | 599 | 654 | 661 | 639
+avg speed | 3.671 | 3.574 | 3.524 | 3.769 | 3.807 | 3.666
+stopped frac | 0.3 | 0.328 | 0.342 | 0.287 | 0.297 | 0.295
+near-misses | 50 | 69 | 117 | 47 | 64 | 50
+arc releases | 0 | 0 | 2 | 1 | 0 | 0
+rollbacks | 3 | 5 | 8 | 2 | 3 | 2
+totals: snaps 2 jumps 2 turns 3790 near 397 mean speed 3.668 mean stopped 0.308
+seed 7 missions [('vehicle_0070', 18.41, 34.7), ('vehicle_0071', 18.82, 30.27)] ev {'vehicle_0070': (0.43, 0.43), 'vehicle_0071': (0.0, 0.0)} jumps [] snaps []
+seed 1234 missions [('vehicle_0070', 20.01, 39.48), ('vehicle_0071', 18.23, 29.43)] ev {'vehicle_0070': (0.0, 0.0), 'vehicle_0071': (0.0, 0.0)} jumps [] snaps []
+seed 2024 missions [('vehicle_0070', 18.15, 43.75), ('vehicle_0071', 18.72, 29.18)] ev {'vehicle_0070': (4.83, 3.12), 'vehicle_0071': (0.0, 0.0)} jumps [{'t': 308.93, 'vehicle': 'vehicle_0045', 'jump_m': 6.19, 'arc_before': True, 'arc_now': False, 'lane_before': 'lane_hallitus_2', 'lane_now': 'lane_hallitus_2'}] snaps [{'t': 82.32, 'vehicle': 'vehicle_0023', 'deg': 10.3, 'arc': True}, {'t': 82.33, 'vehicle': 'vehicle_0023', 'deg': 10.6, 'arc': True}]
+seed 42 missions [('vehicle_0070', 16.46, 36.13), ('vehicle_0071', 19.55, 32.28)] ev {'vehicle_0070': (3.37, 2.97), 'vehicle_0071': (0.0, 0.0)} jumps [{'t': 306.2, 'vehicle': 'vehicle_0036', 'jump_m': 7.36, 'arc_before': True, 'arc_now': False, 'lane_before': 'lane_pohjoiskuja_1', 'lane_now': 'lane_pohjoiskuja_1'}] snaps []
+seed 99 missions [('vehicle_0070', 17.18, 31.88), ('vehicle_0071', 16.85, 27.23)] ev {'vehicle_0070': (0.0, 0.0), 'vehicle_0071': (0.0, 0.0)} jumps [] snaps []
+seed 5 missions [('vehicle_0070', 26.5, 42.2), ('vehicle_0071', 21.07, 34.97)] ev {'vehicle_0070': (5.72, 4.08), 'vehicle_0071': (0.0, 0.0)} jumps [] snaps []
+dispatch->arrival mean/max 19.16 26.5 n 12
+full trip mean/max 34.29 43.75 n 12
+ambulance stopped total 14.35 longest 4.08
+7 {'stationary_corridor_prep_ticks': 0, 'emergency_crossing_passable_releases': 0} wall 2273.7
+1234 {'stationary_corridor_prep_ticks': 0, 'emergency_crossing_passable_releases': 0} wall 2389.6
+2024 {'stationary_corridor_prep_ticks': 1, 'emergency_crossing_passable_releases': 155} wall 2568.7
+42 {'stationary_corridor_prep_ticks': 0, 'emergency_crossing_passable_releases': 0} wall 2218.1
+99 {'stationary_corridor_prep_ticks': 0, 'emergency_crossing_passable_releases': 0} wall 2302.2
+5 {'stationary_corridor_prep_ticks': 0, 'emergency_crossing_passable_releases': 0} wall 2183.5

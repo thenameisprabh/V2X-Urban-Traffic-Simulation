@@ -1,0 +1,49 @@
+﻿-- turn_left
+  [PASS] S3a LEFT: indicator on before the junction - switched on 60.5 m from the junction centre
+  [PASS] S3b LEFT: indicator lamps visibly drawn (amber pixels) - 189 amber px near the car
+  [PASS] S3c LEFT: slows for the corner - approach max 12.00 m/s, on the arc 5.22-5.22 m/s
+  [PASS] S3d LEFT: drawn heading turns continuously - max 28.8 deg/s, max drawn speed 18.7 m/s over 189 frames; arc received for 4.71820000000298 s
+  [PASS] S3e LEFT: indicator during the turn, cancelled after - during=['LEFT'] after=None
+  [PASS] S3f LEFT: accelerates out of the turn - 5.22 -> 12 m/s (3 s later)
+-- turn_right
+  [PASS] S4a RIGHT: indicator on before the junction - switched on 61.1 m from the junction centre
+  [PASS] S4b RIGHT: indicator lamps visibly drawn (amber pixels) - 208 amber px near the car
+  [PASS] S4c RIGHT: slows for the corner - approach max 12.00 m/s, on the arc 4.16-4.16 m/s
+  [PASS] S4d RIGHT: drawn heading turns continuously - max 37.4 deg/s, max drawn speed 13.9 m/s over 183 frames; arc received for 3.78820000000298 s
+  [PASS] S4e RIGHT: indicator during the turn, cancelled after - during=['RIGHT'] after=None
+  [PASS] S4f RIGHT: accelerates out of the turn - 4.16 -> 11.48 m/s (3 s later)
+-- moving
+  [PASS] S1a moving: vehicles signal RIGHT before moving aside (>= 0.5 s lead) - 6 vehicles
+  [PASS] S1b moving: indicator lamps drawn (amber pixels) - 148 amber px
+  [PASS] S1c moving: vehicles visibly move aside (>= 0.4 m) - 6: moving_0=0.65, moving_1=0.65, moving_2=0.65, moving_3=0.65, moving_4=0.65, moving_5=0.65
+  [PASS] S1d moving: ambulance moves into the corridor - min lateral offset -2.60 m
+  [PASS] S1e moving: ambulance gets through - left its lane 20.1 sim-s after load; longest client-observed stop 0.0 s (wall)
+  [PASS] S1f moving: blue beacon visible on the ambulance - 192 blue px
+  [PASS] S5a moving: lateral manoeuvre drawn continuously - max 26.9 deg/s, max drawn speed 5.5 m/s, 763 frames
+  [PASS] S5c moving: vehicles return to the lane, signalling LEFT - 6/6 back on the centreline, 6 signalled LEFT
+  [PASS] S5e moving: safe lateral gap while passing - 1.2 m body-to-body (from poses)
+-- queue
+  [PASS] S2a queue: vehicles signal RIGHT before moving aside (>= 0.5 s lead) - 8 vehicles
+  [PASS] S2b queue: indicator lamps drawn (amber pixels) - 245 amber px
+  [PASS] S2c queue: vehicles visibly move aside (>= 0.4 m) - 7: queue_1=0.56, queue_2=0.57, queue_3=0.57, queue_4=0.57, queue_5=0.57, queue_6=0.57, queue_7=0.57
+  [PASS] S2d queue: ambulance moves into the corridor - min lateral offset -2.60 m
+  [PASS] S2e queue: ambulance gets through - left its lane 19.7 sim-s after load; longest client-observed stop 0.0 s (wall)
+  [PASS] S2f queue: blue beacon visible on the ambulance - 195 blue px
+  [PASS] S5b queue: lateral manoeuvre drawn continuously - max 16.8 deg/s, max drawn speed 2.0 m/s, 775 frames
+  [PASS] S5d queue: vehicles return to the lane, signalling LEFT - 7/7 back on the centreline, 8 signalled LEFT
+  [PASS] S5f queue: safe lateral gap while passing - 1.12 m body-to-body (from poses)
+-- zebra
+  [PASS] S6a zebra: ambulance shifts into its corridor while stopped - 1.77 m lateral while < 0.5 m/s, 30 samples
+  [PASS] S6b zebra: LEFT indicator during the stationary shift - indicators seen ['LEFT']
+  [PASS] S6c zebra: never stopped on the zebra - 0 stopped samples on the band; crossed=True
+  [PASS] S6d zebra: held briefly, not to the 12 s backstop - longest client-observed stop 3.7 s (wall)
+  [PASS] S6e zebra: passes the pulled-over car without clipping - 1.2 m body-to-body (from poses)
+  [PASS] S6f zebra: drawn continuously - max 96.9 deg/s, max drawn speed 19.5 m/s, 286 frames
+-- live traffic
+  [PASS] S7a live traffic: no pose jump > 2 m between client updates - 0 jumps over 1148 updates
+  [PASS] S7b live traffic: no heading snap > 10 deg between client updates - 0 snaps over 1148 updates
+  [PASS] P1 AI panel names the deterministic real-time controller - DETERMINISTIC · always in control
+  [PASS] P2 AI panel has an LLM status row - not configured
+  [PASS] P3 no browser console errors
+
+41/41 checks passed

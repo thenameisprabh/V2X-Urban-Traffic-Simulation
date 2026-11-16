@@ -1,0 +1,406 @@
+{
+ "results": [
+  {
+   "check": "S3a LEFT: indicator on before the junction",
+   "pass": true,
+   "detail": "switched on 60.7 m from the junction centre"
+  },
+  {
+   "check": "S3b LEFT: indicator lamps visibly drawn (amber pixels)",
+   "pass": true,
+   "detail": "220 amber px near the car"
+  },
+  {
+   "check": "S3c LEFT: slows for the corner",
+   "pass": true,
+   "detail": "approach max 12.00 m/s, on the arc 5.22-5.22 m/s"
+  },
+  {
+   "check": "S3d LEFT: drawn heading turns continuously",
+   "pass": true,
+   "detail": "max 26.7 deg/s, max drawn speed 17.8 m/s over 232 frames; arc received for 4.671099999999628 s"
+  },
+  {
+   "check": "S3e LEFT: indicator during the turn, cancelled after",
+   "pass": true,
+   "detail": "during=['LEFT'] after=None"
+  },
+  {
+   "check": "S3f LEFT: accelerates out of the turn",
+   "pass": true,
+   "detail": "5.3 -> 12 m/s (3 s later)"
+  },
+  {
+   "check": "S4a RIGHT: indicator on before the junction",
+   "pass": true,
+   "detail": "switched on 60.3 m from the junction centre"
+  },
+  {
+   "check": "S4b RIGHT: indicator lamps visibly drawn (amber pixels)",
+   "pass": true,
+   "detail": "167 amber px near the car"
+  },
+  {
+   "check": "S4c RIGHT: slows for the corner",
+   "pass": true,
+   "detail": "approach max 12.00 m/s, on the arc 4.16-4.16 m/s"
+  },
+  {
+   "check": "S4d RIGHT: drawn heading turns continuously",
+   "pass": true,
+   "detail": "max 32.8 deg/s, max drawn speed 17.2 m/s over 224 frames; arc received for 3.9156000000005586 s"
+  },
+  {
+   "check": "S4e RIGHT: indicator during the turn, cancelled after",
+   "pass": true,
+   "detail": "during=['RIGHT'] after=None"
+  },
+  {
+   "check": "S4f RIGHT: accelerates out of the turn",
+   "pass": true,
+   "detail": "4.24 -> 11.96 m/s (3 s later)"
+  },
+  {
+   "check": "S1a moving: vehicles signal RIGHT before moving aside (>= 0.5 s lead)",
+   "pass": true,
+   "detail": "6 vehicles"
+  },
+  {
+   "check": "S1b moving: indicator lamps drawn (amber pixels)",
+   "pass": true,
+   "detail": "200 amber px"
+  },
+  {
+   "check": "S1c moving: vehicles visibly move aside (>= 0.4 m)",
+   "pass": true,
+   "detail": "6: moving_0=0.65, moving_1=0.65, moving_2=0.65, moving_3=0.65, moving_4=0.65, moving_5=0.65"
+  },
+  {
+   "check": "S1d moving: ambulance moves into the corridor",
+   "pass": true,
+   "detail": "min lateral offset -2.60 m"
+  },
+  {
+   "check": "S1e moving: ambulance gets through",
+   "pass": true,
+   "detail": "left its lane 21.4 sim-s after load; longest client-observed stop 0.0 s (wall)"
+  },
+  {
+   "check": "S1f moving: blue beacon visible on the ambulance",
+   "pass": true,
+   "detail": "199 blue px"
+  },
+  {
+   "check": "S5a moving: lateral manoeuvre drawn continuously",
+   "pass": true,
+   "detail": "max 23.2 deg/s, max drawn speed 5.0 m/s, 761 frames"
+  },
+  {
+   "check": "S5c moving: vehicles return to the lane, signalling LEFT",
+   "pass": true,
+   "detail": "6/6 back on the centreline, 6 signalled LEFT"
+  },
+  {
+   "check": "S5e moving: safe lateral gap while passing",
+   "pass": true,
+   "detail": "1.2 m body-to-body (from poses)"
+  },
+  {
+   "check": "S2a queue: vehicles signal RIGHT before moving aside (>= 0.5 s lead)",
+   "pass": true,
+   "detail": "8 vehicles"
+  },
+  {
+   "check": "S2b queue: indicator lamps drawn (amber pixels)",
+   "pass": true,
+   "detail": "159 amber px"
+  },
+  {
+   "check": "S2c queue: vehicles visibly move aside (>= 0.4 m)",
+   "pass": true,
+   "detail": "7: queue_1=0.56, queue_2=0.57, queue_3=0.57, queue_4=0.57, queue_5=0.57, queue_6=0.57, queue_7=0.57"
+  },
+  {
+   "check": "S2d queue: ambulance moves into the corridor",
+   "pass": true,
+   "detail": "min lateral offset -2.60 m"
+  },
+  {
+   "check": "S2e queue: ambulance gets through",
+   "pass": true,
+   "detail": "left its lane 21.2 sim-s after load; longest client-observed stop 0.0 s (wall)"
+  },
+  {
+   "check": "S2f queue: blue beacon visible on the ambulance",
+   "pass": true,
+   "detail": "199 blue px"
+  },
+  {
+   "check": "S5b queue: lateral manoeuvre drawn continuously",
+   "pass": true,
+   "detail": "max 16.5 deg/s, max drawn speed 2.3 m/s, 757 frames"
+  },
+  {
+   "check": "S5d queue: vehicles return to the lane, signalling LEFT",
+   "pass": true,
+   "detail": "7/7 back on the centreline, 8 signalled LEFT"
+  },
+  {
+   "check": "S5f queue: safe lateral gap while passing",
+   "pass": true,
+   "detail": "1.12 m body-to-body (from poses)"
+  },
+  {
+   "check": "S6a zebra: ambulance shifts into its corridor while stopped",
+   "pass": true,
+   "detail": "1.84 m lateral while < 0.5 m/s, 33 samples"
+  },
+  {
+   "check": "S6b zebra: LEFT indicator during the stationary shift",
+   "pass": true,
+   "detail": "indicators seen ['LEFT']"
+  },
+  {
+   "check": "S6c zebra: never stopped on the zebra",
+   "pass": true,
+   "detail": "0 stopped samples on the band; crossed=True"
+  },
+  {
+   "check": "S6d zebra: held briefly, not to the 12 s backstop",
+   "pass": true,
+   "detail": "longest client-observed stop 3.4 s (wall)"
+  },
+  {
+   "check": "S6e zebra: passes the pulled-over car without clipping",
+   "pass": true,
+   "detail": "1.2 m body-to-body (from poses)"
+  },
+  {
+   "check": "S6f zebra: drawn continuously",
+   "pass": true,
+   "detail": "max 95.8 deg/s, max drawn speed 19.1 m/s, 326 frames"
+  },
+  {
+   "check": "S7a live traffic: no pose jump > 2 m between client updates",
+   "pass": true,
+   "detail": "0 jumps over 1259 updates"
+  },
+  {
+   "check": "S7b live traffic: no heading snap > 10 deg between client updates",
+   "pass": true,
+   "detail": "0 snaps over 1259 updates"
+  },
+  {
+   "check": "P1 AI panel names the deterministic real-time controller",
+   "pass": true,
+   "detail": "DETERMINISTIC \u00b7 always in control"
+  },
+  {
+   "check": "P2 AI panel has an LLM status row",
+   "pass": true,
+   "detail": "budget exhausted (0/0)"
+  },
+  {
+   "check": "P3 no browser console errors",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "P4 Provider and Model rows match the configured provider",
+   "pass": true,
+   "detail": "OpenAI / gpt-6-luna (server: openai / gpt-6-luna, native=True)"
+  },
+  {
+   "check": "P5 LIVE LLM shown only when a model decision was executed",
+   "pass": true,
+   "detail": "pill='DETERMINISTIC / FALLBACK' llm_executing=False outcome=fallback"
+  },
+  {
+   "check": "P6 LLM advisory row states the provider's readiness",
+   "pass": true,
+   "detail": "BUDGET USED UP"
+  },
+  {
+   "check": "P7 credential appears nowhere in page, scripts or API responses",
+   "pass": true,
+   "detail": "30 documents scanned, 0 contain it"
+  }
+ ],
+ "passed": 45,
+ "total": 45,
+ "evidence": {
+  "turn_left": {
+   "shots": {
+    "before": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\turn_left_1_indicator_before_2.png"
+   },
+   "frames": 232,
+   "max_drawn_yaw_rate_deg_s": 26.69134639003576,
+   "max_drawn_speed_mps": 17.757657448263462,
+   "indicator_on_m_from_junction": 60.7,
+   "approach_max_mps": 12,
+   "arc_min_mps": 5.22,
+   "arc_max_mps": 5.22,
+   "arc_duration_s_wall": 4.671099999999628,
+   "exit_mps": 5.3,
+   "exit_3s_mps": 12,
+   "amber_px": 220,
+   "received_samples": 259
+  },
+  "turn_right": {
+   "shots": {
+    "before": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\turn_right_1_indicator_before_2.png"
+   },
+   "frames": 224,
+   "max_drawn_yaw_rate_deg_s": 32.80392469419815,
+   "max_drawn_speed_mps": 17.156290891490535,
+   "indicator_on_m_from_junction": 60.3,
+   "approach_max_mps": 12,
+   "arc_min_mps": 4.16,
+   "arc_max_mps": 4.16,
+   "arc_duration_s_wall": 3.9156000000005586,
+   "exit_mps": 4.24,
+   "exit_3s_mps": 11.96,
+   "amber_px": 167,
+   "received_samples": 249
+  },
+  "moving": {
+   "shots": {
+    "indicators": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\S1_moving_1_indicators_2.png",
+    "corridor": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\S1_moving_2_corridor.png",
+    "passing": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\S1_moving_3_passing.png",
+    "recovery": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\S1_moving_5_recovery.png"
+   },
+   "aside_max_m": {
+    "moving_0": 0.65,
+    "moving_1": 0.65,
+    "moving_2": 0.65,
+    "moving_3": 0.65,
+    "moving_4": 0.65,
+    "moving_5": 0.65
+   },
+   "cleared": [
+    "moving_0",
+    "moving_1",
+    "moving_2",
+    "moving_3",
+    "moving_4",
+    "moving_5"
+   ],
+   "returned": [
+    "moving_0",
+    "moving_1",
+    "moving_2",
+    "moving_3",
+    "moving_4",
+    "moving_5"
+   ],
+   "signalled_before_move": 6,
+   "ambulance_min_lateral_m": -2.6,
+   "ambulance_longest_stop_s_wall": 0.0,
+   "pass_gap_m": 1.2,
+   "blue_px": 199,
+   "amber_px": 200,
+   "frames": 761,
+   "max_drawn_yaw_rate_deg_s": 23.15640633826657,
+   "max_drawn_speed_mps": 4.996065866948923,
+   "received_samples": 7133
+  },
+  "queue": {
+   "shots": {
+    "indicators": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\S2_queue_1_indicators_2.png",
+    "corridor": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\S2_queue_2_corridor.png",
+    "passing": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\S2_queue_3_passing.png",
+    "junction": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\S2_queue_4_preempted_junction.png",
+    "recovery": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\S2_queue_5_recovery.png"
+   },
+   "aside_max_m": {
+    "queue_0": 0.265,
+    "queue_1": 0.559,
+    "queue_2": 0.566,
+    "queue_3": 0.571,
+    "queue_4": 0.572,
+    "queue_5": 0.572,
+    "queue_6": 0.572,
+    "queue_7": 0.572
+   },
+   "cleared": [
+    "queue_1",
+    "queue_2",
+    "queue_3",
+    "queue_4",
+    "queue_5",
+    "queue_6",
+    "queue_7"
+   ],
+   "returned": [
+    "queue_1",
+    "queue_2",
+    "queue_3",
+    "queue_4",
+    "queue_5",
+    "queue_6",
+    "queue_7"
+   ],
+   "signalled_before_move": 8,
+   "ambulance_min_lateral_m": -2.6,
+   "ambulance_longest_stop_s_wall": 0.0,
+   "pass_gap_m": 1.12,
+   "blue_px": 199,
+   "amber_px": 159,
+   "frames": 757,
+   "max_drawn_yaw_rate_deg_s": 16.50584975879667,
+   "max_drawn_speed_mps": 2.327871466358789,
+   "received_samples": 9540
+  },
+  "zebra": {
+   "shots": {
+    "prep": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\S6_zebra_1_stationary_prep.png",
+    "passing": "artifacts\\realism_2026_10_16\\final_2026_10_22\\browser_2026_11_03\\S6_zebra_2_passing.png"
+   },
+   "lateral_moved_while_stopped_m": 1.84,
+   "longest_stop_s_wall": 3.4475000000000002,
+   "pass_gap_m": 1.2,
+   "stopped_on_zebra_samples": 0,
+   "frames": 326,
+   "max_drawn_yaw_rate_deg_s": 95.813055955261,
+   "received_samples": 818
+  },
+  "live_traffic": {
+   "updates": 1259,
+   "jumps": [],
+   "snaps": []
+  },
+  "ai_panel": {
+   "ai-mode-pill": "DETERMINISTIC / FALLBACK",
+   "ai-mode-note": "Model request budget used up (0 of 0, KESKUSTORI_AI_MAX_REQUESTS). Fallback rules are active. FALLBACK = the deterministic real-time controller is deciding; emergency yielding, corridor and preemption do not depend on the LLM.",
+   "ai-rt-controller": "DETERMINISTIC \u00b7 always in control",
+   "ai-provider": "OpenAI",
+   "ai-model": "gpt-6-luna",
+   "ai-advisory": "BUDGET USED UP",
+   "ai-llm-status": "budget exhausted (0/0)"
+  },
+  "ai_status": {
+   "provider": "openai",
+   "model": "gpt-6-luna",
+   "provider_state": "budget_exhausted",
+   "mode": "fallback",
+   "llm_executing": false,
+   "last_cycle_outcome": "fallback",
+   "provider_detail": {
+    "credential_present": true,
+    "native_openai": true,
+    "service_tier": null,
+    "reasoning_effort": "none",
+    "last_call": null
+   },
+   "provider_calls": {
+    "requests": 0,
+    "successes": 0,
+    "failures": {},
+    "last_error_category": null,
+    "last_error": null
+   },
+   "unavailable_reason": null
+  }
+ }
+}

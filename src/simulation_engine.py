@@ -8,8 +8,11 @@ Phase 11: Emergency Vehicle Priority & Speed Multipliers.
 import math
 import os
 import random
+import zlib
 from collections import deque
+from typing import Any
 from .intersection_manager import IntersectionManager
+from .emergency_arbiter import EmergencyArbiter
 from .safety import (EmergencyObserver, PedestrianConflictDetector,
                      SignalComplianceDetector)
 from .conditions import WeatherCondition, WeatherModel
@@ -804,6 +807,63 @@ UTURN_ARC_LANE_SPAN_M = 2.0
 # mid-arc) and short enough to clear a lock well inside a phase cycle.
 TURN_ARC_STALL_RELEASE_S = 8.0
 
+# Arc-stall recovery without teleports (2026-10-22). Dropping a started arc
+# moved the body from its arc pose to its lane pose in one tick: 5.9-17.3 m,
+# 15-16 times per seed per 620 s (docs/PASS_2026_10_16.md open item 2), and
+# for 23 of 32 releases measured (seeds 1234 / 42, tools/arc_release_census.py)
+# the vehicle was waiting for a PEDESTRIAN, so the jump carried it past that
+# pedestrian. Now (_arc_stall_recover): a pedestrian hold is waited out on
+# the arc (it clears by itself; _pedestrian_yield_recovery_factor and the
+# pedestrian's own stalemate escape apply as before); the arc is dropped only
+# when the body would move at most TURN_ARC_RELEASE_MAX_JUMP_M; otherwise
+# the vehicle may creep on ALONG ITS OWN ARC past a stationary vehicle that
+# every pose over its next ARC_OPENING_STEPS_M keeps at least
+# ARC_STALL_CREEP_MIN_GAP_M from (the emergency vehicle's existing turn-creep
+# rule, see EMERGENCY_TURN_CREEP_MIN_GAP_M), at no more than
+# ARC_STALL_CREEP_FACTOR of free speed; failing that it holds.
+TURN_ARC_RELEASE_MAX_JUMP_M = 1.9
+ARC_STALL_CREEP_MIN_GAP_M = 0.4
+ARC_STALL_CREEP_FACTOR = 0.18
+ARC_OPENING_STEPS_M = (0.5, 1.0, 1.5, 2.0, 2.5, 3.0)
+# When it cannot creep on -- typically a mutual lock in the box: its arc
+# swings towards a straight-through vehicle 0.3-0.5 m away, and that vehicle
+# is held by it (seeds 7 / 1234, 2026-10-22: 265-272 s, everything behind
+# them queued, once the teleport was gone) -- it backs up ALONG ITS ARC at
+# ARC_STALL_REVERSE_MPS while that opens the gap to the vehicle holding it,
+# until the gap is ARC_STALL_REVERSE_TARGET_GAP_M (clear of
+# TURN_SELF_HARD_STOP_GAP_M, so the other can move). Each step is checked
+# over the next ARC_STALL_REVERSE_PROBE_M of the reverse path: no other
+# vehicle closer than ARC_STALL_REVERSE_MIN_GAP_M (or its current gap, if
+# already closer -- never closing), no pedestrian closer than
+# ARC_STALL_REVERSE_PED_GAP_M, and nothing moving within
+# ARC_STALL_REVERSE_MOVING_ZONE_M. Back at the start of its arc it is
+# rolled back onto its incoming lane (_rollback_unstarted_turn), as before.
+ARC_STALL_REVERSE_MPS = 0.8
+ARC_STALL_REVERSE_TARGET_GAP_M = 2.5
+ARC_STALL_REVERSE_MIN_GAP_M = 1.0
+ARC_STALL_REVERSE_PED_GAP_M = 1.5
+ARC_STALL_REVERSE_MOVING_ZONE_M = 6.0
+ARC_STALL_REVERSE_PROBE_M = (0.5, 1.0)
+# A pedestrian hold mid-arc is waited out, but not indefinitely: a turning
+# body lying across a crowded corner can be what keeps the pedestrians from
+# moving on (seed 2024, 2026-10-22: 115 s on the arc with pedestrians 0.29 m
+# away, Aleksanterinkatu gridlocked behind it). After this long it backs up
+# along its arc the same way, here while that opens the gap to the
+# pedestrians holding it.
+ARC_STALL_PED_REVERSE_AFTER_S = 20.0
+# Last resort, kept because the engine has no continuous way out of one
+# arrangement: a committed turn whose body lies across a footway corner, and
+# a SIDEWALK pedestrian whose next step that body blocks. The pedestrian
+# never walks round a vehicle (only CROSSING pedestrians have a stalemate
+# escape), backing up along the arc opens the gap too slowly to free them,
+# and a vehicle cannot reverse along its incoming lane (tests/
+# test_intersection_progression.py, 25 v / 25 p seed 1234: vehicle_0007 held
+# 113.9 s by ped_0017 at 0.30 m). After this long stuck on a started arc the
+# pre-existing release (drop the arc, landing checked against every vehicle
+# and pedestrian) applies -- a counted jump, 3.75x later than the 8 s it
+# used to fire at.
+TURN_ARC_LAST_RESORT_RELEASE_S = 30.0
+
 # ============================================================
 # DRIVING REALISM (2026-10-16): turn speed, indicators, lateral manoeuvres,
 # emergency corridor. See src/vehicle_kinematics.py and docs/PASS_2026_10_16.md
@@ -896,6 +956,19 @@ EMERGENCY_CORRIDOR_MAX_INWARD_M = 2.6
 # second-order tracker, so a re-plan never steps the lateral velocity).
 EMERGENCY_LATERAL_ACCEL_MPS2 = 1.2
 EMERGENCY_LATERAL_SPEED_MPS = 1.4
+# Stationary corridor preparation (2026-10-22). The corridor shift is a path
+# over forward distance, so an emergency vehicle that is HELD (a crossing
+# gate, a queue) cannot shift at all -- and while it has not shifted, the
+# car pulled over for it is not passable, which is what holds it (seed 2024:
+# 12.17 s before a zebra, docs/PASS_2026_10_16.md open item 1). Below this
+# speed, and only into a corridor target the planner has bounded, with the
+# whole swept strip clear and the body off every crossing band and out of
+# every junction, the shift progresses with time instead: at most this
+# lateral speed, ramped at EMERGENCY_LATERAL_ACCEL_MPS2, while any yaw the
+# body has is straightened at EMERGENCY_STATIONARY_YAW_RATE_DPS.
+EMERGENCY_STATIONARY_PREP_SPEED_MPS = 0.5
+EMERGENCY_STATIONARY_LATERAL_MPS = 0.8
+EMERGENCY_STATIONARY_YAW_RATE_DPS = 20.0
 # The vehicle passed counts as cleared once the emergency vehicle's rear is
 # this far ahead of its front.
 EMERGENCY_PASSED_MARGIN_M = 6.0
@@ -922,6 +995,45 @@ EMERGENCY_TURN_PASS_FACTOR = 0.25
 # Furthest out the ETA rule may ask for preemption: the EVA broadcast range,
 # i.e. the junction hears the ambulance.
 EMERGENCY_PREEMPT_ETA_MAX_RANGE_M = EVA_RANGE_M
+
+# ── Multiple emergency vehicles (2026-11-10) ─────────────────────────────
+# Arbitration constants live in src/emergency_arbiter.py; these are the
+# engine-side geometry it asks about.
+from .emergency_arbiter import (EV_ARB_GRANT_M, EV_ARB_GRANT_MARGIN_M,  # noqa: E402
+                                EV_ARB_ZONE_M)
+# Points sampled along a movement through a junction, and the centre-path
+# separation below which two emergency movements need the same space: two
+# ambulance half-widths (2 x 1.1 m) plus TURN_ARC_SWEEP_CLEARANCE_M. Opposing
+# straight lanes are 5.0 m apart on this map, so they never conflict; a left
+# turn across the opposing straight, or two movements onto one lane, do.
+EV_ARB_PATH_SAMPLES = 24
+EV_ARB_CONFLICT_CLEARANCE_M = 2.8
+# An ordinary vehicle's exit-room hold no longer names a STATIONARY emergency
+# vehicle that stands beside, not in, its exit corridor (the same lateral
+# test EMERGENCY_EXIT_CORRIDOR_ONLY applies the other way round). Measured
+# before: a 2.2 m ambulance waiting at the opposite approach stands 2.95 m
+# from a car's landing pose -- inside INTERSECTION_EXIT_CLEARANCE_M (3.0 m)
+# without being in its way -- so with an ambulance on each of two opposite
+# approaches each one's queue head was held by the OTHER ambulance: a circular
+# wait the gate (excluded from deadlock arbitration) never broke. 165 s,
+# `mixed_queues`, tools/multi_ev_census.py.
+EMERGENCY_BLOCKER_BESIDE_EXIT_IGNORED = True
+# A vehicle that has pulled over for an emergency vehicle behind it, at the
+# head of a GREEN approach within this distance of its stop line, drives on
+# through the junction when the emergency vehicle cannot get past it -- it
+# was stopping on a green to let through a vehicle that had no room to pass,
+# and both waited on each other (measured: `mixed_queues`, the NS2 ambulance
+# behind a car pulled over at its green stop line, 140 s).
+EMERGENCY_YIELD_ADVANCE_M = 25.0
+# An emergency vehicle's sideways motion (its corridor offset, and the body
+# angle that comes with it) is held for the tick when it would bring its body
+# within this distance of another vehicle and close the gap further. The
+# planner's bounds were the only lateral protection while MOVING, and they do
+# not see the rear swing of a yawed body or a deadlock creep: measured,
+# `mixed_queues`, an ambulance under a creep grant swept its rear 0.6 m into a
+# car pulled over beside it, and another cut back to its lane centre into the
+# car stopped behind it (2 collisions; the baseline had the first kind too).
+EMERGENCY_LATERAL_CONTACT_MARGIN_M = 0.3
 
 # ============================================================
 # METRICS CONFIGURATION (see SimulationEngine.get_metrics)
@@ -1590,9 +1702,9 @@ class Pedestrian:
         self.position     = position
         self.walk_dir     = walk_dir       # +1 (toward t=1) or -1 (toward t=0)
         self.state        = 'SIDEWALK'     # SIDEWALK, WAITING, CROSSING
-        self.crosswalk_id = None
-        self.cross_from   = None
-        self.cross_to     = None
+        self.crosswalk_id: str | None = None
+        self.cross_from: list[float] | None = None
+        self.cross_to: list[float] | None = None
         self.cross_progress = 0.0
         self.cross_stall_time = 0.0
         self.cross_squeezing = False
@@ -1600,20 +1712,20 @@ class Pedestrian:
         self.wait_time    = 0.0
         self.age          = 0.0
         self.lifetime     = random.uniform(PEDESTRIAN_MIN_LIFETIME_S, PEDESTRIAN_MAX_LIFETIME_S)
-        self._last_checked_crosswalk = None
+        self._last_checked_crosswalk: str | None = None
         # The crossing this pedestrian has decided to use and the fraction
         # along its sidewalk where that crossing's kerb is. Set when the
         # decision is made (PEDESTRIAN_APPROACH_TOL_M out); the pedestrian
         # keeps walking and only becomes WAITING on arriving at the kerb.
-        self.approach_crosswalk = None
-        self.approach_kerb_t = None
+        self.approach_crosswalk: str | None = None
+        self.approach_kerb_t: float | None = None
         # Which way this pedestrian committed to walking to get out of a
         # carriageway it is standing in, and the stretch that decision
         # belongs to. Both cleared the moment it is back on footway.
         # See _update_pedestrians' road-escape branch for the two-tick
         # oscillation this exists to stop.
-        self.road_escape_dir = None
-        self.road_escape_interval = None
+        self.road_escape_dir: float | None = None
+        self.road_escape_interval: tuple[float, float] | None = None
 
     def __repr__(self):
         return f"Pedestrian({self.id}, sw={self.sidewalk_id}, pos={self.position:.2f}, state={self.state})"
@@ -1684,13 +1796,13 @@ class EmergencyMission:
         self.target_pos = list(target_pos)
         self.dispatched_time = time
         self.state = 'RESPONDING'
-        self.arrived_time = None
-        self.cleared_time = None
+        self.arrived_time: float | None = None
+        self.cleared_time: float | None = None
         self.closest_distance_m = float('inf')
         self.preempted_intersections = set()
-        self.current_distance_m = None
-        self.current_speed_mps = None
-        self.eta_s = None
+        self.current_distance_m: float | None = None
+        self.current_speed_mps: float | None = None
+        self.eta_s: float | None = None
         self.vehicles_yielding = 0
         # How the mission ENDED, kept separate from `state` so that "the
         # mission is over" and "the mission succeeded" can never be read as
@@ -1708,7 +1820,7 @@ class EmergencyMission:
         #   'arrived'   reached the target, then cleared. The success case.
         #   'timeout'   the mission ceiling was hit having never arrived.
         #   'lost'      the vehicle left the simulation before arriving.
-        self.outcome = None
+        self.outcome: str | None = None
         # Route-progress watchdog (see EMERGENCY_NO_PROGRESS_WARN_S). Progress
         # is measured as a NEW closest approach to the target, so creeping
         # forward in a queue that is not getting nearer does not count.
@@ -1786,19 +1898,23 @@ class Vehicle:
         # takes a left/right turn, and cleared once traversed. None means
         # "render from lane/road interpolation as normal" (straight-through
         # vehicles never get one).
-        self.turn_arc      = None
+        self.turn_arc: Any = None
         # Emergency vehicles only: the driving state this tick
         # (EMERGENCY_PRIORITY / EMERGENCY_CAUTION / EMERGENCY_BLOCKED) and
         # which applied factor was binding. Written by
         # SimulationEngine._set_emergency_state from the factors actually
         # used to set the speed; None for every other vehicle.
-        self.emergency_state = None
-        self.emergency_cause = None
+        self.emergency_state: str | None = None
+        self.emergency_cause: str | None = None
         # False once a turn arc has been held so long that it is no longer
         # allowed to gate traffic (see TURN_ARC_STALL_RELEASE_S). The arc
         # is still DRAWN -- only the clearance rules that key off it stop
         # applying. Reset to True whenever a new arc is assigned.
         self.turn_arc_gating = True
+        # The turn arc (the dict itself) this vehicle is in arc-stall
+        # recovery on -- see SimulationEngine._arc_stall_recover. Stale, and
+        # so ignored, as soon as the vehicle is on any other arc or none.
+        self.arc_stall_recovery: Any = None
         # id of the intersection this vehicle most recently turned at (see
         # _try_intersection_transition), kept until it's clearly no longer
         # relevant. Lets ICA conflict detection recognise "I already
@@ -1808,7 +1924,7 @@ class Vehicle:
         # road's own stop-line projection lands right at its end, i.e. an
         # intersection sitting at a road's endpoint, such as this map's
         # intersection_corner_ne on road_aleksanterinkatu).
-        self.last_transition_intersection_id = None
+        self.last_transition_intersection_id: str | None = None
         # Tick number of the most recent intersection transition, or None.
         # Pure observational bookkeeping: nothing in the simulation reads
         # it, so it cannot change behaviour. The independent signal
@@ -1817,14 +1933,14 @@ class Vehicle:
         # this tick" apart from "this vehicle changed lane for some other
         # reason" -- a transition rewrites position onto a new lane, so the
         # before/after position comparison stops being meaningful.
-        self.last_transition_tick = None
+        self.last_transition_tick: int | None = None
         # Set when _signal_speed_factor lets this vehicle through on a
         # committed YELLOW (see YELLOW_COMMIT_DISTANCE_M). Kept until the
         # vehicle actually reaches/crosses that intersection's stop line,
         # so a short yellow phase expiring (-> RED) while it's still en
         # route can't yank it to a dead stop mid-approach -- the "yellow
         # trap". None means "not currently committed to any intersection".
-        self.committed_intersection_id = None
+        self.committed_intersection_id: str | None = None
         # How long (s) the pedestrian-yield factor
         # (_pedestrian_speed_factor / _pedestrian_in_lane_factor, combined)
         # has held this vehicle at a hard 0.0 speed, continuously -- see
@@ -1844,7 +1960,7 @@ class Vehicle:
         # None. The claim is HELD until the conflict releases rather than
         # re-decided per tick -- see _resolve_deadlocks for why a one-tick
         # grant cannot work.
-        self.creep_claim = None
+        self.creep_claim: dict[str, Any] | None = None
         # Continuous seconds this vehicle's footprint has been at rest ON a
         # pedestrian crossing's painted band -- see _crossing_escape_factor.
         self.crossing_dwell_time = 0.0
@@ -1860,7 +1976,7 @@ class Vehicle:
         # vehicle may GAIN speed. None until the first tick. Never used by
         # any safety decision -- those read the commanded
         # base_speed * factor, not this.
-        self.smoothed_speed_mps = None
+        self.smoothed_speed_mps: float | None = None
         # ── Driving realism (2026-10-16) ─────────────────────────────────
         # Lateral offset from the lane centreline, metres to the RIGHT of
         # the direction of travel (see LANE_KERB_MARGIN_M), and its rate.
@@ -1872,17 +1988,17 @@ class Vehicle:
         self.lateral_slope = 0.0
         # Active lateral manoeuvre (pull-aside / return / corridor), or None.
         # See SimulationEngine._start_lateral_maneuver for the fields.
-        self.lateral_maneuver = None
+        self.lateral_maneuver: dict[str, Any] | None = None
         # Emergency vehicles only: the corridor offset being tracked.
         self.corridor_target = 0.0
         # Turn signal: None (off), 'LEFT', 'RIGHT' or 'HAZARD', with the
         # simulation time it last changed (the blink phase reference) and why.
-        self.indicator = None
+        self.indicator: str | None = None
         self.indicator_since = 0.0
-        self.indicator_reason = None
+        self.indicator_reason: str | None = None
         # Emergency-yield state while responding to an EVA, else None:
         # {'ev_id', 'relation', 'strategy', 'since', 'last_seen', 'passed'}.
-        self.emergency_yield = None
+        self.emergency_yield: dict[str, Any] | None = None
 
     def update(self, dt):
         self.position += self.speed * dt
@@ -1968,6 +2084,18 @@ class SimulationEngine:
         self._target_pedestrians = 0
         self._population_focus = None
         self._last_topup_time = 0.0
+        # {type: weight} measured from a LiDAR traffic-flow report (see
+        # src/traffic_flow.py and set_vehicle_mix). When set, every spawn
+        # that does not name its own type -- including the population
+        # top-up -- draws from it instead of defaulting to 'car'.
+        self._vehicle_mix = None
+        # {'straight'|'left'|'right': weight} measured from LiDAR turning-
+        # movement counts (src/traffic_bins.py). None = the original uniform
+        # hash pick in _select_outgoing_lane.
+        self._turn_weights = None
+        # Movements actually taken at junction stop lines since the last
+        # clear() -- what measured turning shares are compared against.
+        self._reset_turn_counters()
         # Blocking relationships discovered AFTER this tick's factor pass
         # (currently only the recycle/U-turn hold, which happens during the
         # movement pass). _blocking_sources is rebuilt from scratch every
@@ -2074,11 +2202,35 @@ class SimulationEngine:
         # (EMERGENCY_EXIT_CORRIDOR_ONLY), and the last such case.
         self.emergency_exit_beside_ignored = 0
         self.emergency_exit_beside_last = None
+        # The single authority for emergency priority at junctions (which
+        # group the controller is asked for, who may enter the box). See
+        # src/emergency_arbiter.py.
+        self.ev_arbiter = EmergencyArbiter()
+        self._ev_path_cache = {}
+        # Ordinary vehicles whose exit-room hold was dropped because the
+        # stationary vehicle named was an emergency vehicle beside, not in,
+        # their exit corridor (EMERGENCY_BLOCKER_BESIDE_EXIT_IGNORED).
+        self.exit_beside_emergency_ignored = 0
+        # Yielding vehicles that drove on through a green junction ahead of an
+        # emergency vehicle that could not pass them (EMERGENCY_YIELD_ADVANCE_M).
+        self.emergency_yield_advances = 0
+        # Ticks an emergency vehicle's lateral motion was held because it
+        # would have closed a near-contact gap (_lateral_step_is_safe).
+        self.emergency_lateral_holds = 0
+        # Crossing-gate holds on an emergency vehicle dropped because the
+        # stationary vehicle was on another lane, beside its path.
+        self.emergency_crossing_beside_releases = 0
         # Turn arcs dropped because the vehicle was stuck on one (see
         # TURN_ARC_STALL_RELEASE_S). Reported: each one is a vehicle that
         # could not complete a turn it had committed to.
         self.turn_arc_stall_releases = 0
         self.turn_arc_stall_release_blocked_ticks = 0
+        # Arc-stall recovery (_arc_stall_recover): ticks a stuck arc waited
+        # for a pedestrian, and episodes put into creep-along-the-arc.
+        self.turn_arc_stall_pedestrian_wait_ticks = 0
+        self.turn_arc_stall_recoveries = 0
+        self.turn_arc_stall_reverse_ticks = 0
+        self.turn_arc_last_resort_releases = 0
         self._init_realism_state()
 
         # ── Environmental conditions ──────────────────────────────────────
@@ -2126,7 +2278,7 @@ class SimulationEngine:
         # engine is being stepped by a test or a headless tool, where the
         # figure would be meaningless -- reported as null rather than as a
         # made-up number.
-        self.measured_tick_rate_hz = None
+        self.measured_tick_rate_hz: float | None = None
 
         # ── Collision / near-miss detection (Phase 13) ───────────────────
         self.collision_count          = 0
@@ -2136,7 +2288,7 @@ class SimulationEngine:
         self.collision_count_vehicle_vehicle    = 0
         self.collision_count_vehicle_pedestrian = 0
         self.near_miss_count          = 0
-        self.min_separation_observed  = None
+        self.min_separation_observed: float | None = None
         # (entity_key_a, entity_key_b) -> 'collision'|'near_miss' for the
         # CURRENT episode — cleared once the pair separates past
         # NEAR_MISS_*_M, so each real approach/near-miss/collision episode
@@ -2225,8 +2377,17 @@ class SimulationEngine:
         # emergency-priority hook: an emergency vehicle approaching a stop
         # line requests preemption so its own light reaches/holds GREEN
         # sooner. This does not let it skip a still-red light.
+        #
+        # 2026-11-10: with several emergency vehicles this loop used to call
+        # set_emergency_active once PER VEHICLE, and the controller holds one
+        # group per junction -- so the last vehicle in self.vehicles won,
+        # every tick, whatever anyone else needed (see
+        # src/emergency_arbiter.py for the measured failure). The loop now
+        # only OBSERVES: whether each vehicle asks, and why. The arbiter
+        # decides, and the controller is written once per junction below.
         try:
             self.intersection_manager.clear_traffic_state()
+            requesting = {}
             for v in self.vehicles:
                 if getattr(v, 'type', None) != 'emergency':
                     continue
@@ -2275,19 +2436,35 @@ class SimulationEngine:
                     group = self.road_network.get_lane_group(
                         v.lane_id, intersection_id)
                     if group:
-                        self.intersection_manager.set_emergency_active(intersection_id, group)
-                        # The signal itself is a responder: the emergency
-                        # vehicle's request changed what the junction does.
-                        # Recorded with speed 0 -> 0 because a signal has no
-                        # speed; the response label is what carries meaning.
-                        self.v2x_events.record_response(
-                            "EVA", v.id, self._emergency_label(v.id),
-                            responder_id=f"signal:{intersection_id}",
-                            speed_before_mps=0.0, speed_after_mps=0.0,
-                            response="PREEMPT",
-                            detail={"intersection_id": intersection_id,
-                                    "approach_group": group},
-                        )
+                        requesting[v.id] = (intersection_id, group)
+
+            # One authority: rank, serve one group, reserve the box.
+            self.ev_arbiter.step(self.time, dt,
+                                 self._ev_arbiter_observations(requesting),
+                                 self._ev_movements_conflict)
+            for intersection_id in sorted(self.ev_arbiter.active_junctions()):
+                group = self.ev_arbiter.requested_group(intersection_id)
+                served = self.ev_arbiter.served_vehicle(intersection_id)
+                # Written while the served vehicle is asking, and while it is
+                # still in the box finishing its movement on that green.
+                if not group or not (
+                        requesting.get(served, (None,))[0] == intersection_id
+                        or self.ev_arbiter.served_inside(intersection_id)):
+                    continue
+                self.intersection_manager.set_emergency_active(intersection_id, group)
+                # The signal itself is a responder: the emergency vehicle's
+                # request changed what the junction does. Recorded with
+                # speed 0 -> 0 because a signal has no speed; the response
+                # label is what carries meaning. Credited to the vehicle the
+                # junction is actually serving, not to every vehicle asking.
+                self.v2x_events.record_response(
+                    "EVA", served, self._emergency_label(served),
+                    responder_id=f"signal:{intersection_id}",
+                    speed_before_mps=0.0, speed_after_mps=0.0,
+                    response="PREEMPT",
+                    detail={"intersection_id": intersection_id,
+                            "approach_group": group},
+                )
         except Exception as e:
             print(f"   ❌ Emergency preemption error: {e}")
 
@@ -2315,6 +2492,12 @@ class SimulationEngine:
                         continue
                     current = self.intersection_manager.is_emergency_active(ix)
                     if current and current != req["group"]:
+                        continue
+                    # The arbiter is the authority while it has emergency
+                    # vehicles queued at this junction: an AI request may
+                    # agree with its decision but never replace it.
+                    arb_group = self.ev_arbiter.requested_group(ix)
+                    if arb_group and arb_group != req["group"]:
                         continue
                     self.intersection_manager.set_emergency_active(ix, req["group"])
                     self._ai_priority_applied[vid] = {
@@ -2489,7 +2672,8 @@ class SimulationEngine:
         # snapshot above (build the state vehicles will read, then let
         # vehicles react to it within the same tick).
         try:
-            self._update_pedestrians(dt, all_vehicles_snapshot, stationary_vehicle_ids)
+            self._update_pedestrians(
+                dt, all_vehicles_snapshot, frozenset(stationary_vehicle_ids))
         except Exception as e:
             print(f"   ❌ Pedestrian update error: {e}")
         # ── end Phase 13 pedestrian update ────────────────────────────
@@ -2506,6 +2690,9 @@ class SimulationEngine:
         # Seeded with holds recorded during the previous tick's movement
         # pass (see _carry_blockers) so they are visible to the deadlock
         # arbitration and the progress invariant.
+        # Last tick's complete record, for decisions taken before this
+        # tick's factors exist (_arc_stall_reverse).
+        self._prev_blocking_sources = self._blocking_sources
         self._blocking_sources = {k: dict(v) for k, v in self._carry_blockers.items()}
         self._carry_blockers = {}
         pending = {}
@@ -2561,31 +2748,10 @@ class SimulationEngine:
                     self.turn_arc_stall_rollbacks += 1
                 elif (vehicle.turn_arc is not None
                         and vehicle.turn_arc_gating
-                        and vehicle.stall_time >= TURN_ARC_STALL_RELEASE_S
-                        and self._arc_release_blocker(vehicle) is None):
-                    # Drop the arc entirely, which also returns the
-                    # vehicle's FOOTPRINT from lying diagonally across the
-                    # junction to sitting on its lane. Keeping the arc
-                    # drawn but merely ungated was measured to be worse
-                    # than doing nothing (151.3 s longest stall, 12
-                    # vehicles stuck, against 94.0 s and 4): the stall is
-                    # physical -- everyone else is blocked by where the
-                    # stuck vehicle's body is, not by the rules it
-                    # triggers. The cost is a bounded, counted reposition
-                    # of a vehicle that has been stuck for 8 s; see
-                    # TURN_ARC_STALL_RELEASE_S.
-                    vehicle.turn_arc = None
-                    vehicle.turn_arc_gating = True
-                    self.turn_arc_stall_releases += 1
-                elif (vehicle.turn_arc is not None
-                        and vehicle.turn_arc_gating
                         and vehicle.stall_time >= TURN_ARC_STALL_RELEASE_S):
-                    # Eligible, but the lane pose it would drop back to is
-                    # occupied. Holding the arc is the pre-release
-                    # behaviour and is always survivable; driving into
-                    # somebody is not. Counted so a release that never
-                    # becomes safe is visible rather than silent.
-                    self.turn_arc_stall_release_blocked_ticks += 1
+                    # Started arc, stuck: continuous recovery only (see
+                    # _arc_stall_recover) -- never a jump to the lane pose.
+                    self._arc_stall_recover(vehicle, dt)
 
                 lane_, road_, lane_len = self._lane_and_length(vehicle)
                 if getattr(vehicle, 'type', None) == 'emergency':
@@ -2854,6 +3020,13 @@ class SimulationEngine:
                 # time-bounded), so it is not arbitrated.
                 gate_factor = min(gate_factor,
                                   self._turn_entry_yield_factor(vehicle, lane_len, dt))
+                # Emergency vehicle not (yet) given the box by the arbiter:
+                # hold short of the line while a conflicting emergency
+                # movement has it. Same group: it releases when that vehicle
+                # clears the box, and is bounded (EV_ARB_HOLD_MAX_S).
+                if getattr(vehicle, 'type', None) == 'emergency':
+                    gate_factor = min(gate_factor,
+                                      self._ev_arbiter_entry_factor(vehicle))
 
                 # The vehicle-clearance group is one physical question
                 # ("is my path physically occupied?") answered by four
@@ -3123,7 +3296,7 @@ class SimulationEngine:
         """
         factors = dict(self._emergency_factor_breakdown.get(vehicle.id, {}))
         factors["vehicle"] = clearance
-        cause = min(factors, key=factors.get) if factors else None
+        cause = min(factors, key=lambda key: factors[key]) if factors else None
         lane = self.road_network.get_lane(vehicle.lane_id)
         road = self.road_network.get_road(lane.road_id) if lane else None
         road_length = self.road_network.get_road_length(road) if road else 0.0
@@ -3202,6 +3375,203 @@ class SimulationEngine:
             return False          # already green: nothing to ask for
         self._emergency_preempt_reasons[emergency.id] = "impeded_on_route"
         return True
+
+    # ------------------------------------------------------------------ #
+    # EMERGENCY PRIORITY ARBITRATION (2026-11-10, src/emergency_arbiter.py)
+    # ------------------------------------------------------------------ #
+
+    def _ev_inside_junction(self, ev):
+        """Junction id whose box this emergency vehicle's body is in (or
+        whose turn arc it is still on), else None. "In" starts at the stop
+        line: the box radius plus the vehicle's half-length reaches it."""
+        arc = getattr(ev, 'turn_arc', None)
+        if arc is not None and ev.position < arc['end_t'] and arc.get('intersection_id'):
+            return arc['intersection_id']
+        last = self.road_network.get_last_stop(ev.lane_id, ev.position)
+        if last is None:
+            return None
+        ix = self.road_network.get_intersection(last[0])
+        ipos = getattr(ix, 'position', None) if ix else None
+        pos = self._get_vehicle_world_pos(ev)
+        if not ipos or not pos:
+            return None
+        reach = INTERSECTION_ZONE_RADIUS_M + self._vehicle_dimensions(ev)[0] / 2.0
+        if math.hypot(pos[0] - ipos[0], pos[1] - ipos[1]) <= reach:
+            return last[0]
+        # Past its stop line but not yet at the box (a long setback): it has
+        # still committed to this junction, not to the next one.
+        _p, heading = self._resolve_vehicle_pose(ev)
+        if ((ipos[0] - pos[0]) * math.cos(heading)
+                + (ipos[1] - pos[1]) * math.sin(heading)) > 0:
+            return last[0]
+        return None
+
+    def _ev_arbiter_observations(self, requesting):
+        """What the arbiter is told about every emergency vehicle this tick:
+        where it is relative to its junction, which movement it will make,
+        whether its approach is green, and whether it is asking. Read from
+        the same state every other rule reads; decides nothing."""
+        observations = []
+        for v in self.vehicles:
+            if getattr(v, 'type', None) != 'emergency':
+                continue
+            inside = self._ev_inside_junction(v)
+            if inside is not None:
+                arc = getattr(v, 'turn_arc', None)
+                movement = self.ev_arbiter.movement_of(v.id)
+                if movement is None:
+                    movement = ((arc.get('from_lane'), v.lane_id) if arc is not None
+                                else (v.lane_id, v.lane_id))
+                observations.append({
+                    "vid": v.id, "junction": inside, "inside": True,
+                    "group": None, "movement": movement, "dist_m": 0.0,
+                    "eta_s": 0.0, "requesting": False, "signal_green": True,
+                    "committed": True, "must_go": True,
+                    "grant_range_m": 0.0, "speed_mps": abs(self._vehicle_speed_mps(v)),
+                    "can_enter": True, "priority": 0})
+                continue
+            upcoming = self._get_upcoming_signal(v)
+            if upcoming is None:
+                continue
+            ix_id, _t, dist_m = upcoming
+            ix = self.road_network.get_intersection(ix_id)
+            if ix is None:
+                continue
+            group = self.road_network.get_lane_group(v.lane_id, ix_id)
+            out_id = self._select_outgoing_lane(ix, v.lane_id, v.id)
+            speed = abs(self._vehicle_speed_mps(v))
+            length = self._vehicle_dimensions(v)[0]
+            front_gap = dist_m - length / 2.0
+            stopping = self._stopping_distance_m(v, include_margin=False)
+            green = (bool(group) and self.intersection_manager.get_signal_state(
+                ix_id, group) == 'GREEN')
+            # Only the first vehicle in line can be given the box: nothing on
+            # its lane between it and the stop line that it cannot pass.
+            first_in_line = not any(
+                o is not v and v.position < o.position < _t
+                and not self._passable_by_emergency(v, o)
+                for o in self._lane_order.get(v.lane_id, ()))
+            exit_clear = True
+            if first_in_line and dist_m <= max(EV_ARB_GRANT_M, stopping + EV_ARB_GRANT_MARGIN_M):
+                blocked = self._intersection_exit_blocked(v, ix)
+                if blocked and EMERGENCY_EXIT_CORRIDOR_ONLY:
+                    blocked = self._emergency_exit_corridor_blocker(v, ix, blocked)
+                exit_clear = not blocked
+            observations.append({
+                "vid": v.id, "junction": ix_id, "inside": False,
+                "group": group,
+                "movement": (v.lane_id, out_id or v.lane_id),
+                "dist_m": dist_m,
+                "eta_s": dist_m / max(speed, 1.0),
+                "requesting": requesting.get(v.id, (None,))[0] == ix_id,
+                "signal_green": green,
+                "committed": v.committed_intersection_id == ix_id,
+                # Too close to stop before the line at the speed it is doing.
+                "must_go": speed > 0.5 and front_gap < stopping,
+                "grant_range_m": max(EV_ARB_GRANT_M, stopping + EV_ARB_GRANT_MARGIN_M),
+                "speed_mps": speed,
+                "can_enter": first_in_line and exit_clear,
+                "signal_wait_s": (self.intersection_manager.earliest_green_s(ix_id, group)
+                                  if group else None),
+                "priority": 0,
+            })
+        return observations
+
+    def _ev_waiting_its_turn(self, ev):
+        """True while another emergency vehicle is the one being served at
+        the junction ahead (within EV_ARB_ZONE_M) and this one has not been
+        given the box. Always False with a single emergency vehicle.
+
+        Not conditioned on its own light: an ambulance that overtook its
+        queue on a green it was not being served on (the plan's own green)
+        was stranded across the centre line when that green ended, beside
+        the queue it had passed and unable to move back -- in the path of
+        the next emergency movement (measured, `mixed_queues`, 25 s)."""
+        upcoming = self._get_upcoming_signal(ev)
+        if upcoming is None or upcoming[2] > EV_ARB_ZONE_M:
+            return False
+        served = self.ev_arbiter.served_vehicle(upcoming[0])
+        if served is None or served == ev.id:
+            return False
+        return not self.ev_arbiter.is_granted(ev.id)
+
+    def _ev_movement_path(self, ix, in_lane_id, out_lane_id):
+        """World points along an emergency vehicle's movement through `ix`:
+        the stop line to TURN_ARC_DISTANCE_M down the outgoing lane, along
+        the same Bezier _try_intersection_transition builds for a turn and
+        straight along the lane otherwise. Cached: map geometry only."""
+        key = (ix.id, in_lane_id, out_lane_id)
+        cached = self._ev_path_cache.get(key)
+        if cached is not None:
+            return cached
+        rn = self.road_network
+        in_lane, out_lane = rn.get_lane(in_lane_id), rn.get_lane(out_lane_id)
+        pts = []
+        if in_lane is not None and out_lane is not None:
+            in_road, out_road = rn.get_road(in_lane.road_id), rn.get_road(out_lane.road_id)
+            in_len, out_len = rn.get_road_length(in_road), rn.get_road_length(out_road)
+            stop_t = next((t for i, t in rn.lane_stops.get(in_lane_id, []) if i == ix.id), None)
+            if stop_t is not None and in_len > 0 and out_len > 0:
+                start = self._lane_world_pos(in_lane, in_road, stop_t)
+                end_t = min(0.999, rn.lane_frame_t(out_lane, out_road, ix.position)
+                            + TURN_ARC_DISTANCE_M / out_len)
+                end = self._lane_world_pos(out_lane, out_road, end_t)
+                in_dir = self._lane_direction_vector(in_lane)
+                out_dir = self._lane_direction_vector(out_lane)
+                if in_lane_id == out_lane_id or in_dir is None or out_dir is None:
+                    for i in range(EV_ARB_PATH_SAMPLES + 1):
+                        u = i / EV_ARB_PATH_SAMPLES
+                        pts.append((start[0] + (end[0] - start[0]) * u,
+                                    start[1] + (end[1] - start[1]) * u))
+                else:
+                    h_in, h_out = vk.turn_handles(start, in_dir, end, out_dir,
+                                                  TURN_ARC_DISTANCE_M * 0.5)
+                    c1 = [start[0] + in_dir[0] * h_in, start[1] + in_dir[1] * h_in]
+                    c2 = [end[0] - out_dir[0] * h_out, end[1] - out_dir[1] * h_out]
+                    for i in range(EV_ARB_PATH_SAMPLES + 1):
+                        x, z, _h = vk.bezier_point(start, c1, c2, end, i / EV_ARB_PATH_SAMPLES)
+                        pts.append((x, z))
+        self._ev_path_cache[key] = pts
+        return pts
+
+    def _ev_movements_conflict(self, ix_id, mv_a, mv_b):
+        """Do two emergency movements through `ix_id` need the same space?
+        Same approach lane: no -- that is following, which the following
+        rule already orders. Otherwise yes when the two centre paths come
+        within EV_ARB_CONFLICT_CLEARANCE_M (two ambulance half-widths plus
+        the swept-arc margin) anywhere through the box."""
+        if mv_a is None or mv_b is None or mv_a[0] == mv_b[0]:
+            return False
+        ix = self.road_network.get_intersection(ix_id)
+        if ix is None:
+            return False
+        a = self._ev_movement_path(ix, *mv_a)
+        b = self._ev_movement_path(ix, *mv_b)
+        if not a or not b:
+            return True     # geometry unknown: treat as conflicting
+        lim = EV_ARB_CONFLICT_CLEARANCE_M ** 2
+        return any((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < lim for p in a for q in b)
+
+    def _ev_arbiter_entry_factor(self, vehicle):
+        """Speed factor holding an emergency vehicle short of its stop line
+        while the arbiter has not let it into the box (a conflicting
+        emergency movement holds or is about to take it). Same ramp and
+        resting point as a red light; 1.0 for everyone else."""
+        hold = self.ev_arbiter.hold_for(vehicle.id)
+        if hold is None:
+            return 1.0
+        upcoming = self._get_upcoming_signal(vehicle)
+        if upcoming is None or upcoming[0] != hold["junction"]:
+            return 1.0
+        front_gap = upcoming[2] - self._vehicle_dimensions(vehicle)[0] / 2.0
+        if front_gap <= SIGNAL_FRONT_BUMPER_GAP_M:
+            return 0.0
+        approach = max(self._wx_signal_approach_distance_m(vehicle),
+                       self._stopping_distance_m(vehicle) + SIGNAL_FRONT_BUMPER_GAP_M)
+        if front_gap >= approach:
+            return 1.0
+        factor = (front_gap - SIGNAL_FRONT_BUMPER_GAP_M) / (approach - SIGNAL_FRONT_BUMPER_GAP_M)
+        return 0.0 if factor <= CLEARANCE_STOP_EPSILON else max(0.0, min(1.0, factor))
 
     def _emergency_exit_lane_ahead(self, emergency):
         """
@@ -3413,6 +3783,12 @@ class SimulationEngine:
         self.emergency_yield_episodes = 0
         self.emergency_yield_cleared = 0
         self.emergency_yield_expired = 0
+        # Ticks of time-based corridor shift while held (_stationary_corridor_step),
+        # and crossing-gate holds lifted because the stationary vehicle beyond
+        # the zebra was already passable through the corridor
+        # (_emergency_crossing_blocker).
+        self.stationary_corridor_prep_ticks = 0
+        self.emergency_crossing_passable_releases = 0
         self._lane_order = {}
         self._corridor_bounds = {}
         self._emergency_passing = {}
@@ -3426,6 +3802,8 @@ class SimulationEngine:
             "emergency_yield_episodes": self.emergency_yield_episodes,
             "emergency_yield_cleared": self.emergency_yield_cleared,
             "emergency_yield_expired": self.emergency_yield_expired,
+            "stationary_corridor_prep_ticks": self.stationary_corridor_prep_ticks,
+            "emergency_crossing_passable_releases": self.emergency_crossing_passable_releases,
             "turn_arc_stall_rollbacks": self.turn_arc_stall_rollbacks,
             "turn_entry_yields": self.turn_entry_yields,
             "refused_turn_arc_holds": self.refused_turn_arc_holds,
@@ -3617,7 +3995,8 @@ class SimulationEngine:
             return 1.0
         since = getattr(vehicle, '_turn_yield_since', None)
         if since is None:
-            vehicle._turn_yield_since = since = self.time
+            since = self.time
+            vehicle._turn_yield_since = since
             self.turn_entry_yields += 1
         if self.time - since >= TURN_ENTRY_YIELD_MAX_HOLD_S:
             return 1.0
@@ -3822,18 +4201,158 @@ class SimulationEngine:
         if self.time < man['signal_until']:
             vehicle.lateral_velocity = 0.0
             return
+        if (getattr(vehicle, 'type', None) == 'emergency'
+                and self._stationary_corridor_step(vehicle, man, dt)):
+            return
+        prev_travelled = man['travelled_m']
         man['travelled_m'] += max(0.0, travelled_m)
         p = min(1.0, man['travelled_m'] / max(1e-6, man['length_m']))
-        man['progress'] = round(p, 4)
         new, slope = self._maneuver_offset_and_slope(man, p)
         if p >= 1.0:
             new, slope = man['to'], 0.0
+        if (getattr(vehicle, 'type', None) == 'emergency'
+                and not self._lateral_step_is_safe(vehicle, new, slope)):
+            # The sideways part of this tick's motion would close an
+            # already-tight gap to another vehicle: hold the lateral path
+            # where it is (it resumes from here once clear). See
+            # EMERGENCY_LATERAL_CONTACT_MARGIN_M.
+            man['travelled_m'] = prev_travelled
+            vehicle.lateral_velocity = 0.0
+            self.emergency_lateral_holds += 1
+            return
+        man['progress'] = round(p, 4)
+        if p >= 1.0:
             vehicle.lateral_maneuver = None
             self.lateral_maneuvers_completed[man['kind']] = (
                 self.lateral_maneuvers_completed.get(man['kind'], 0) + 1)
         vehicle.lateral_offset = new
         vehicle.lateral_slope = slope
         vehicle.lateral_velocity = (new - old) / dt if dt > 0 else 0.0
+
+    def _lateral_step_is_safe(self, vehicle, new_offset, new_slope):
+        """Would moving this vehicle's body to (new_offset, new_slope) --
+        offset AND body angle, so the rear swing of a yawed body counts --
+        bring it within EMERGENCY_LATERAL_CONTACT_MARGIN_M of another vehicle
+        while making that gap smaller than it already is? Same test as
+        _creep_is_safe (an already-tight gap may open, never close)."""
+        pos_now, h_now = self._resolve_vehicle_pose(vehicle)
+        if pos_now is None:
+            return True
+        prev = (vehicle.lateral_offset, vehicle.lateral_slope)
+        vehicle.lateral_offset, vehicle.lateral_slope = new_offset, new_slope
+        try:
+            pos_new, h_new = self._resolve_vehicle_pose(vehicle)
+        finally:
+            vehicle.lateral_offset, vehicle.lateral_slope = prev
+        if pos_new is None:
+            return True
+        length, width = self._vehicle_dimensions(vehicle)
+        reach = math.hypot(length / 2.0, width / 2.0) + 6.0
+        for other in self.vehicles:
+            if other is vehicle:
+                continue
+            opos, oh = self._resolve_vehicle_pose(other)
+            if (opos is None or abs(opos[0] - pos_now[0]) > reach
+                    or abs(opos[1] - pos_now[1]) > reach):
+                continue
+            ol, ow = self._vehicle_dimensions(other)
+            gap_new = self._rect_rect_gap(pos_new, h_new, length, width, opos, oh, ol, ow)
+            if gap_new >= EMERGENCY_LATERAL_CONTACT_MARGIN_M:
+                continue
+            gap_now = self._rect_rect_gap(pos_now, h_now, length, width, opos, oh, ol, ow)
+            if gap_new < gap_now - 1e-6:
+                return False
+        return True
+
+    def _stationary_corridor_step(self, ev, man, dt):
+        """
+        One tick of time-based corridor preparation for a held emergency
+        vehicle (see EMERGENCY_STATIONARY_PREP_SPEED_MPS). Returns True if it
+        handled this tick's lateral motion, False to leave the ordinary
+        distance-based path in charge (which, stationary, does not move).
+
+        Permitted only when ALL hold, re-checked every tick:
+          * the vehicle is (nearly) stationary and the manoeuvre is a move
+            INTO the corridor towards the planner's current target;
+          * the corridor is active (something ahead or alongside needs it)
+            and the target lies inside the planner's bounds this tick -- its
+            kerb/centre-line limit and its projection of oncoming traffic;
+          * the body is not on a pedestrian crossing band and not inside a
+            junction's approach box;
+          * the strip between the body and the target, plus
+            PASS_LATERAL_CLEARANCE_M beyond it, is clear of every vehicle
+            (lane-mates included) and every pedestrian.
+        Anything failing stops lateral motion at once, where it is.
+        """
+        if abs(self._vehicle_speed_mps(ev)) >= EMERGENCY_STATIONARY_PREP_SPEED_MPS:
+            return False
+        if man.get('kind') != 'corridor' or abs(man['to'] - ev.corridor_target) > 1e-6:
+            return False
+        bounds = self._corridor_bounds.get(ev.id)
+        if bounds is None:
+            return False
+        lo, hi, need, alongside = bounds
+        target = man['to']
+        if not (need or alongside) or not (lo - 1e-6 <= target <= hi + 1e-6):
+            return False
+        cur = ev.lateral_offset
+        delta = target - cur
+        if abs(delta) < 1e-3 and abs(getattr(ev, 'lateral_slope', 0.0) or 0.0) < 1e-4:
+            return False
+        band = self._crossing_band_state(ev)
+        if band is not None and abs(band[2]) < CROSSING_BAND_HALF_DEPTH_M + band[3]:
+            return False
+        pos, _h = self._resolve_vehicle_pose(ev)
+        if pos is None or self._near_junction(pos) is not None:
+            return False
+        frame = self._lane_frame(ev)
+        if frame is None:
+            return False
+        ev_len, ev_w = self._vehicle_dimensions(ev)
+        if delta < 0:
+            lat_lo = target - ev_w / 2.0 - PASS_LATERAL_CLEARANCE_M
+            lat_hi = cur - ev_w / 2.0
+        else:
+            lat_lo = cur + ev_w / 2.0
+            lat_hi = target + ev_w / 2.0 + PASS_LATERAL_CLEARANCE_M
+        if self._strip_blocker(ev, frame, -ev_len / 2.0 - 0.5, ev_len / 2.0 + 0.5,
+                               lat_lo, lat_hi, skip_lane_mates=False) is not None:
+            ev.lateral_velocity = 0.0
+            return True
+        # Lateral speed: ramped up and down at EMERGENCY_LATERAL_ACCEL_MPS2,
+        # capped at EMERGENCY_STATIONARY_LATERAL_MPS.
+        remaining = abs(delta)
+        direction = 1.0 if delta > 0 else -1.0
+        v_prev = ev.lateral_velocity * direction
+        v = min(EMERGENCY_STATIONARY_LATERAL_MPS,
+                max(0.0, v_prev) + EMERGENCY_LATERAL_ACCEL_MPS2 * dt,
+                math.sqrt(2.0 * EMERGENCY_LATERAL_ACCEL_MPS2 * remaining))
+        step = min(remaining, v * dt)
+        new = cur + direction * step
+        # Straighten any body angle left from a move that stopped part-way.
+        yaw = math.atan(getattr(ev, 'lateral_slope', 0.0) or 0.0)
+        max_dyaw = math.radians(EMERGENCY_STATIONARY_YAW_RATE_DPS) * dt
+        yaw -= max(-max_dyaw, min(max_dyaw, yaw))
+        slope = math.tan(yaw)
+        ev.lateral_offset = new
+        ev.lateral_slope = slope
+        ev.lateral_velocity = (new - cur) / dt if dt > 0 else 0.0
+        if abs(target - new) < 1e-3 and abs(slope) < 1e-4:
+            ev.lateral_offset, ev.lateral_slope = target, 0.0
+            ev.lateral_maneuver = None
+            self.lateral_maneuvers_completed[man['kind']] = (
+                self.lateral_maneuvers_completed.get(man['kind'], 0) + 1)
+        else:
+            # Re-based where the body now is, so the distance-based path
+            # carries on from here, with the current slope, once it moves.
+            man['from'] = new
+            man['slope0'] = slope
+            man['travelled_m'] = 0.0
+            man['progress'] = 0.0
+            man['length_m'] = round(max(
+                vk.min_travel_for_lateral(target - new, LATERAL_MAX_YAW_RAD), 6.0), 3)
+        self.stationary_corridor_prep_ticks += 1
+        return True
 
     def _replan_corridor_maneuver(self, ev):
         """Start (or re-plan) the emergency vehicle's move to its corridor
@@ -4089,11 +4608,27 @@ class SimulationEngine:
                 pulling = True
                 state['refusal'] = None
             else:
-                if state.get('refusal') != refusal:
-                    self.lateral_maneuver_refusals[refusal.split(':')[0]] = (
-                        self.lateral_maneuver_refusals.get(refusal.split(':')[0], 0) + 1)
+                if refusal is not None and state.get('refusal') != refusal:
+                    refusal_key = refusal.split(':')[0]
+                    self.lateral_maneuver_refusals[refusal_key] = (
+                        self.lateral_maneuver_refusals.get(refusal_key, 0) + 1)
                 state['refusal'] = refusal
         speed = abs(self._vehicle_speed_mps(vehicle))
+        if (pulling and relation == 'AHEAD_SAME_LANE'
+                and (state.get('strategy') == 'ADVANCE_ON_GREEN'
+                     or self._yield_should_advance_on_green(vehicle, ev))):
+            # Same rule as the pulled-over case below, for a car still
+            # moving aside: at the head of a green approach that the
+            # emergency vehicle cannot pass, creeping aside at
+            # YIELD_CREEP_SPEED_MPS through the whole junction (measured:
+            # 1.5 m/s across the box, three cars in a row, the green spent
+            # before the ambulance reached its line) only delays it. The
+            # lateral move completes on its own path; speed is governed by
+            # the ordinary rules.
+            if state.get('strategy') != 'ADVANCE_ON_GREEN':
+                self.emergency_yield_advances += 1
+            state['strategy'] = 'ADVANCE_ON_GREEN'
+            return 1.0
         if pulling:
             state['strategy'] = 'PULL_ASIDE'
             if free_mps <= 1e-6:
@@ -4110,8 +4645,33 @@ class SimulationEngine:
             target_mps = max(YIELD_CREEP_SPEED_MPS, target_mps)
             return max(0.0, min(1.0, target_mps / free_mps))
         if aside:
+            # Sticky for the episode: once through the line its next stop is
+            # the next junction, and it must not then pull up just past the
+            # box it is clearing.
+            if relation == 'AHEAD_SAME_LANE' and (
+                    state.get('strategy') == 'ADVANCE_ON_GREEN'
+                    or self._yield_should_advance_on_green(vehicle, ev)):
+                # Pulled over at the head of a green approach, and the
+                # emergency vehicle has no room to pass: stopping here only
+                # keeps it waiting. Drive on through the junction like the
+                # ADVANCE strategy below -- every signal, gate, clearance and
+                # pedestrian rule still governs the movement. See
+                # EMERGENCY_YIELD_ADVANCE_M.
+                if state.get('strategy') != 'ADVANCE_ON_GREEN':
+                    self.emergency_yield_advances += 1
+                state['strategy'] = 'ADVANCE_ON_GREEN'
+                return 1.0
             state['strategy'] = 'PULLED_OVER'
             if relation == 'ONCOMING' or free_mps <= 1e-6:
+                return 1.0
+            vpos, _vh = self._resolve_vehicle_pose(vehicle)
+            if vpos is not None and self._near_junction(vpos) is not None:
+                # In the junction box: drive on out of it -- the comment
+                # below always said so, and the code stopped it anyway
+                # (measured, `mixed_queues`: a car pulled over for the
+                # ambulance behind it stood 7.7 m from the junction centre
+                # for 27 s, holding the box against every approach).
+                state['strategy'] = 'CLEARING_JUNCTION'
                 return 1.0
             # Inside a junction's approach box or on a crossing the vehicle
             # does not stop; the crossing/junction gates govern it as usual.
@@ -4119,6 +4679,24 @@ class SimulationEngine:
             return max(0.0, min(1.0, target_mps / free_mps))
         state['strategy'] = 'ADVANCE' if speed > 0.5 else 'HOLD'
         return 1.0
+
+    def _yield_should_advance_on_green(self, vehicle, ev):
+        """A vehicle pulled over in front of `ev` on its lane: is it at the
+        head of a GREEN approach (nobody between it and its stop line, the
+        line within EMERGENCY_YIELD_ADVANCE_M) while `ev` cannot pass it?"""
+        if self._passable_by_emergency(ev, vehicle):
+            return False
+        upcoming = self._get_upcoming_signal(vehicle)
+        if upcoming is None:
+            return False
+        ix_id, stop_t, dist_m = upcoming
+        if dist_m - self._vehicle_dimensions(vehicle)[0] / 2.0 > EMERGENCY_YIELD_ADVANCE_M:
+            return False
+        group = self.road_network.get_lane_group(vehicle.lane_id, ix_id)
+        if not group or self.intersection_manager.get_signal_state(ix_id, group) != 'GREEN':
+            return False
+        return not any(o is not vehicle and vehicle.position < o.position < stop_t
+                       for o in self._lane_order.get(vehicle.lane_id, ()))
 
     def _update_emergency_yield_expiry(self, vehicle, held_relation):
         """End a yield whose emergency vehicle has passed, gone, or not been
@@ -4209,6 +4787,18 @@ class SimulationEngine:
                 # right -- by however far its planned motion takes it.
                 l1 += max(0.0, other.lateral_offset - self._planned_offsets(other)[0])
                 lo = max(lo, l1 + g + ev_w / 2.0)
+        if self._ev_waiting_its_turn(ev):
+            # Another emergency vehicle is being served at the junction ahead
+            # and this one's light is not green: it does not widen its
+            # corridor across the centre line. Overtaking its queue to stand
+            # at a red line on the wrong side of the road puts it in the
+            # oncoming lane leaving the junction -- the served vehicle's own
+            # exit (measured, `mixed_queues`: a car stopped beside such an
+            # ambulance stood in the served one's landing, and that one
+            # withdrew its request twice). It keeps whatever offset it
+            # already has; it is never pushed sideways by this.
+            own_half = -(EMERGENCY_CORRIDOR_MAX_INWARD_M - 0.1 - ev_w / 2.0)
+            lo = max(lo, min(own_half, ev.lateral_offset))
         if need or alongside:
             # As far towards the centre line as oncoming traffic allows: the
             # most clearance to the vehicles being passed. If even that does
@@ -4485,9 +5075,11 @@ class SimulationEngine:
         # least-bad attempt rather than crashing; this is the extreme-stress
         # case the caller (spawn_agents/_recycle_vehicle) has no better
         # option for.
+        if fallback_spawn is None:
+            raise RuntimeError("no spawn point is available")
         return SpawnPoint(fallback_spawn.id, fallback_spawn.lane_id, fallback_position)
 
-    def _downtown_centre(self):
+    def _downtown_centre(self) -> list[float] | None:
         """
         World [x, z] of the downtown core, as the map itself nominates it
         (metadata.default_view.center -- the same point the renderer opens
@@ -4497,7 +5089,7 @@ class SimulationEngine:
         Falls back to the main signalised junction, then to None.
         """
         cached = getattr(self, '_downtown_centre_cache', 'unset')
-        if cached != 'unset':
+        if cached != 'unset' and (cached is None or isinstance(cached, list)):
             return cached
 
         centre = None
@@ -4511,7 +5103,7 @@ class SimulationEngine:
                 if ipos and len(ipos) >= 2:
                     centre = [float(ipos[0]), float(ipos[1])]
                     break
-        self._downtown_centre_cache = centre
+        self._downtown_centre_cache: list[float] | None = centre
         return centre
 
     def _centre_weighted_order(self, candidates):
@@ -4603,6 +5195,11 @@ class SimulationEngine:
             if len(type_sequence) < vehicle_count:
                 type_sequence.extend(['car'] * (vehicle_count - len(type_sequence)))
             type_sequence = type_sequence[:vehicle_count]
+        elif 'vehicle_type' not in config and self._vehicle_mix:
+            kinds = list(self._vehicle_mix)
+            type_sequence = random.choices(
+                kinds, weights=[self._vehicle_mix[k] for k in kinds],
+                k=vehicle_count)
         else:
             type_sequence = [config.get('vehicle_type', 'car')] * vehicle_count
 
@@ -4862,6 +5459,79 @@ class SimulationEngine:
         if road is None:
             return None
         return self._lane_world_pos(lane, road, spawn.position)
+
+    def set_vehicle_mix(self, mix):
+        """
+        Set (or, with None/{}, clear) the background vehicle-type mix.
+
+        `mix` is {type: weight} over the types this engine can draw
+        (VEHICLE_DIMENSIONS_M, minus 'emergency', which is dispatched with a
+        mission rather than spawned as traffic). Weights are normalised.
+        Raises ValueError for an unknown type or no positive weight, rather
+        than quietly spawning cars.
+        """
+        if not mix:
+            self._vehicle_mix = None
+            return None
+        allowed = set(VEHICLE_DIMENSIONS_M) - {'emergency'}
+        unknown = sorted(set(mix) - allowed)
+        if unknown:
+            raise ValueError(f"unknown vehicle type(s) {unknown}; "
+                             f"allowed: {sorted(allowed)}")
+        clean = {k: float(w) for k, w in mix.items() if float(w) > 0}
+        total = sum(clean.values())
+        if total <= 0:
+            raise ValueError("vehicle mix has no positive weight")
+        self._vehicle_mix = {k: w / total for k, w in clean.items()}
+        return dict(self._vehicle_mix)
+
+    def network_lane_km(self):
+        """Total driveable lane length of the loaded network, in km (the
+        same figure network_vehicle_capacity is derived from)."""
+        total_m = 0.0
+        for road in getattr(self.road_network, 'roads', []):
+            length = self.road_network.get_road_length(road)
+            lanes = len(getattr(road, 'lanes', [])) or 1
+            total_m += max(0.0, length) * lanes
+        return total_m / 1000.0
+
+    def traffic_snapshot(self):
+        """
+        Live population by type with instantaneous speeds in km/h -- what a
+        measured traffic-flow report is compared against. Read-only.
+        """
+        by_type = {}
+        for v in self.vehicles:
+            by_type.setdefault(v.type, []).append(
+                self._vehicle_speed_mps(v) * 3.6)
+
+        def stats(speeds):
+            s = sorted(speeds)
+            if not s:
+                return {"n": 0}
+
+            def pct(p):
+                k = (len(s) - 1) * p
+                lo, hi = int(math.floor(k)), int(math.ceil(k))
+                return s[lo] + (s[hi] - s[lo]) * (k - lo)
+            return {"n": len(s), "mean": round(sum(s) / len(s), 2),
+                    "p15": round(pct(0.15), 2), "p50": round(pct(0.5), 2),
+                    "p85": round(pct(0.85), 2), "max": round(s[-1], 2)}
+
+        return {
+            "time": self.time,
+            "vehicles": len(self.vehicles),
+            "pedestrians": len(self.pedestrians),
+            "vehicles_by_type": {t: {"count": len(sp), "speed_kmh": stats(sp)}
+                                 for t, sp in by_type.items()},
+            "vehicle_mix": dict(self._vehicle_mix) if self._vehicle_mix else None,
+            "turn_weights": dict(self._turn_weights) if self._turn_weights else None,
+            "turn_movements": dict(self.turn_movements),
+            "turn_movements_four_way": dict(self.turn_movements_four_way),
+            "turn_crossings": dict(self.turn_crossings),
+            "target_vehicles": self._target_vehicles,
+            "target_pedestrians": self._target_pedestrians,
+        }
 
     def network_vehicle_capacity(self):
         """
@@ -5137,10 +5807,25 @@ class SimulationEngine:
             if position >= stop:
                 continue
 
-            occupants = sum(
-                1 for v in self.vehicles
-                if v.lane_id == lane_id and abs(v.position - position) * road_length < SPAWN_SAFE_GAP_M
-            )
+            def occupants_at(t):
+                return sum(
+                    1 for v in self.vehicles
+                    if v.lane_id == lane_id and abs(v.position - t) * road_length < SPAWN_SAFE_GAP_M
+                )
+            occupants = occupants_at(position)
+            # Occupied (2026-11-10): with several dispatches to one junction
+            # every approach can already hold an emergency vehicle at the
+            # spawn point, and the least-occupied one was then used anyway --
+            # the fourth ambulance was placed 0.05-0.27 m from the first
+            # (a footprint collision at t = 0 on seeds 7, 1234 and 2024,
+            # tools/multi_ev_census.py `dispatch_traffic`). Step back along
+            # the approach to the first clear spot instead.
+            step = SPAWN_SAFE_GAP_M / road_length
+            back = position
+            while occupants and back - step >= 0.01:
+                back -= step
+                if occupants_at(back) == 0:
+                    position, occupants = back, 0
             # Traffic between the spawn point and the junction: the vehicles
             # that will actually be in front of the EV and can be seen to
             # respond to it. Counted from `position` forward, so a vehicle
@@ -5158,7 +5843,11 @@ class SimulationEngine:
             return None
 
         candidates.sort()
-        _occ, _neg_ahead, _neg_len, lane_id, position = candidates[0]
+        occ, _neg_ahead, _neg_len, lane_id, position = candidates[0]
+        if occ:
+            # Nowhere clear on any approach: refuse, rather than place an
+            # emergency vehicle on top of another vehicle.
+            return None
         return lane_id, position
 
     def _update_emergency_missions(self):
@@ -5244,10 +5933,15 @@ class SimulationEngine:
             # 2026-09-27 this credited every junction with any live emergency
             # request to every active mission, so with two ambulances out each
             # was recorded as having preempted the other's junctions.
+            # Since 2026-11-10 a junction serves one emergency vehicle's group
+            # at a time (src/emergency_arbiter.py), so the request is credited
+            # only when it is this vehicle's own approach group being served.
             upcoming = self._get_upcoming_signal(vehicle)
             if upcoming is not None:
                 ix_id = upcoming[0]
-                if self.intersection_manager.is_emergency_active(ix_id):
+                active = self.intersection_manager.is_emergency_active(ix_id)
+                if active and active == self.road_network.get_lane_group(
+                        vehicle.lane_id, ix_id):
                     mission.preempted_intersections.add(ix_id)
 
             elapsed = self.time - mission.dispatched_time
@@ -5496,6 +6190,7 @@ class SimulationEngine:
         self._target_pedestrians = 0
         self._population_focus = None
         self._last_topup_time = 0.0
+        self._reset_turn_counters()
         self._intersection_occupants = {}
         self._last_pedestrian_factors = {}
         # vehicle_id -> the predicted-path pedestrian hazard it is reacting
@@ -5521,6 +6216,7 @@ class SimulationEngine:
         if self.ai_stack is not None:
             self.ai_stack.reset(self)
         self.emergency_observer = EmergencyObserver()
+        self.ev_arbiter.reset()
         self.collision_count = 0
         self.collision_count_vehicle_vehicle = 0
         self.collision_count_vehicle_pedestrian = 0
@@ -6151,6 +6847,23 @@ class SimulationEngine:
                     and getattr(vehicle, 'type', None) == 'emergency'):
                 blocked_exit = self._emergency_exit_corridor_blocker(
                     vehicle, intersection, blocked_exit)
+            elif (blocked_exit and EMERGENCY_BLOCKER_BESIDE_EXIT_IGNORED
+                    and getattr(self._vehicle_by_id.get(blocked_exit[0]), 'type', None)
+                    == 'emergency'):
+                # The stationary vehicle named is an emergency vehicle: keep
+                # the hold only if it (or another stationary vehicle) is IN
+                # this vehicle's exit corridor. See
+                # EMERGENCY_BLOCKER_BESIDE_EXIT_IGNORED.
+                ignored_before = self.emergency_exit_beside_ignored
+                last_before = self.emergency_exit_beside_last
+                blocked_exit = self._emergency_exit_corridor_blocker(
+                    vehicle, intersection, blocked_exit)
+                if self.emergency_exit_beside_ignored != ignored_before:
+                    # Counted on its own, not as an emergency vehicle's
+                    # beside-the-exit case.
+                    self.emergency_exit_beside_ignored = ignored_before
+                    self.emergency_exit_beside_last = last_before
+                    self.exit_beside_emergency_ignored += 1
             if not others and not blocked_exit:
                 continue
 
@@ -6236,7 +6949,7 @@ class SimulationEngine:
         self._exit_block_holds.pop(vehicle.id, None)
         return 1.0
 
-    def _crossing_band_state(self, vehicle):
+    def _crossing_band_state(self, vehicle) -> Any:
         """
         Where this vehicle stands relative to the nearest pedestrian
         crossing on its OWN lane, in the lane's own direction-of-travel
@@ -6335,6 +7048,8 @@ class SimulationEngine:
 
         blocker = self._landing_blocker(vehicle, vehicle.lane_id, exit_t,
                                         clearance_m=CROSSING_EXIT_CLEARANCE_M)
+        if blocker is not None and getattr(vehicle, 'type', None) == 'emergency':
+            blocker = self._emergency_crossing_blocker(vehicle, exit_t, blocker)
         if blocker is None:
             release()
             return 1.0
@@ -6350,6 +7065,70 @@ class SimulationEngine:
             return 1.0   # backstop; every geometric clearance check still applies
         self._note_blocker(vehicle.id, blocker_id, gap_m)
         return 0.0
+
+    def _emergency_crossing_blocker(self, ev, exit_t, blocker):
+        """
+        The crossing gate's landing blocker for an emergency vehicle, with
+        every stationary lane-mate it can ALREADY pass through its corridor
+        left out (seed 2024: the car that pulled over for the ambulance just
+        beyond a zebra held the ambulance before it -- open item 1 of
+        docs/PASS_2026_10_16.md).
+
+        Left out only when the lane-mate is beside the landing in the same
+        lane, off any turn arc, and _passable_by_emergency holds for it with
+        the space both bodies occupy NOW and are moving into: the ambulance
+        will drive past it, not stop behind it on the zebra. Anything else
+        found at the landing -- an unpassable car, a car on another lane --
+        still holds the gate. Pedestrian rules are not involved here: they
+        apply on their own, unchanged.
+        """
+        ignore = set()
+        while blocker is not None:
+            other = self._vehicle_by_id.get(blocker[0])
+            if (other is not None and other.lane_id != ev.lane_id
+                    and other.turn_arc is None
+                    and self._beside_emergency_path(ev, other)):
+                # 2026-11-10: a stationary vehicle on ANOTHER lane, parallel
+                # and laterally clear of the ambulance's own band by
+                # PASS_LATERAL_CLEARANCE_M, is beside its path beyond the
+                # zebra, not in it (measured, `mixed_queues`: an ambulance
+                # straddling the centre line was held inside the junction box
+                # for 10 s by the opposing queue head standing at its own
+                # line 1.15 m away).
+                ignore.add(other.id)
+                self.emergency_crossing_beside_releases += 1
+                blocker = self._landing_blocker(ev, ev.lane_id, exit_t,
+                                                clearance_m=CROSSING_EXIT_CLEARANCE_M,
+                                                ignore_ids=ignore)
+                continue
+            if (other is None or other.lane_id != ev.lane_id
+                    or other.turn_arc is not None
+                    or other.position <= ev.position
+                    or not self._passable_by_emergency(ev, other)):
+                return blocker
+            ignore.add(other.id)
+            blocker = self._landing_blocker(ev, ev.lane_id, exit_t,
+                                            clearance_m=CROSSING_EXIT_CLEARANCE_M,
+                                            ignore_ids=ignore)
+        self.emergency_crossing_passable_releases += 1
+        return None
+
+    def _beside_emergency_path(self, ev, other):
+        """True if `other` is parallel to `ev`'s lane (same or opposite way,
+        within ~11 degrees) and its body stays PASS_LATERAL_CLEARANCE_M clear,
+        sideways, of the band `ev` occupies now and is moving into -- the
+        same parallel test _cross_traffic_clearance_factor applies to an
+        emergency vehicle."""
+        frame = self._lane_frame(ev)
+        opos, oh = self._resolve_vehicle_pose(other)
+        if frame is None or opos is None:
+            return False
+        if abs(math.sin(oh - frame[1])) >= 0.2:
+            return False
+        ol, ow = self._vehicle_dimensions(other)
+        _a0, _a1, l0, l1 = self._footprint_in_frame(frame, opos, oh, ol, ow)
+        e_lo, e_hi = self._lateral_band(ev)
+        return l1 <= e_lo - PASS_LATERAL_CLEARANCE_M or l0 >= e_hi + PASS_LATERAL_CLEARANCE_M
 
     def _crossing_escape_factor(self, vehicle, vehicle_pos, vehicle_heading,
                                 base_factor, signal_factor, dt):
@@ -6480,8 +7259,11 @@ class SimulationEngine:
         if outgoing_lane_id == vehicle.lane_id and exit_t <= vehicle.position:
             return None  # straight-through, already past the point tested
 
+        # A turn lands centred on the outgoing lane; straight on, the vehicle
+        # keeps whatever offset it has (see _landing_pose).
         blocker = self._landing_blocker(vehicle, outgoing_lane_id, exit_t,
-                                        clearance_m=INTERSECTION_EXIT_CLEARANCE_M)
+                                        clearance_m=INTERSECTION_EXIT_CLEARANCE_M,
+                                        centred=outgoing_lane_id != vehicle.lane_id)
         if blocker is None:
             return None
         other = next((v for v in self.vehicles if v.id == blocker[0]), None)
@@ -6514,7 +7296,9 @@ class SimulationEngine:
         base_t = self.road_network.lane_frame_t(lane, road, intersection.position)
         exit_t = min(0.999, base_t + (INTERSECTION_ZONE_RADIUS_M + length / 2.0
                                       + INTERSECTION_EXIT_CLEARANCE_M) / road_length)
-        landing_pos, landing_heading = self._landing_pose(vehicle, outgoing_lane_id, exit_t)
+        landing_pos, landing_heading = self._landing_pose(
+            vehicle, outgoing_lane_id, exit_t,
+            centred=outgoing_lane_id != vehicle.lane_id)
         if landing_pos is None:
             return blocker
         cos_h, sin_h = math.cos(landing_heading), math.sin(landing_heading)
@@ -7002,11 +7786,15 @@ class SimulationEngine:
         best_factor = 1.0
         opening_check = None
         arc = vehicle.turn_arc
-        if getattr(vehicle, 'type', None) == 'emergency' and arc is not None:
+        is_emergency = getattr(vehicle, 'type', None) == 'emergency'
+        # Arc-stall recovery (see _arc_stall_recover): the same opening test
+        # as the emergency vehicle's, with its own gap and speed bound.
+        recovering = arc is not None and getattr(vehicle, 'arc_stall_recovery', None) is arc
+        if (is_emergency or recovering) and arc is not None:
             _l, _r, alen = self._lane_and_length(vehicle)
             if alen > 0:
                 opening_check = []
-                for step_m in (0.5, 1.0, 1.5, 2.0, 2.5, 3.0):
+                for step_m in ARC_OPENING_STEPS_M:
                     f_ahead = vk.fraction_after_travel(vehicle.position, arc, alen, step_m)
                     if f_ahead >= arc['end_t']:
                         break
@@ -7024,8 +7812,9 @@ class SimulationEngine:
                 vehicle_pos, vehicle_heading, length, width,
                 other_pos, other_heading, other_length, other_width,
             )
+            min_gap = EMERGENCY_TURN_CREEP_MIN_GAP_M if is_emergency else ARC_STALL_CREEP_MIN_GAP_M
             if (opening_check and gap_m < TURN_SELF_SLOWDOWN_ZONE_M
-                    and gap_m >= EMERGENCY_TURN_CREEP_MIN_GAP_M
+                    and gap_m >= min_gap
                     and abs(self._vehicle_speed_index.get(other_id, 0.0)) < 0.5):
                 # Emergency vehicle that committed its turn from the corridor
                 # with a pulled-aside car beside it (the arc commit accepts
@@ -7040,13 +7829,16 @@ class SimulationEngine:
                 if all(self._rect_rect_gap(
                         cp, ch, length, width,
                         other_pos, other_heading, other_length, other_width)
-                       >= EMERGENCY_TURN_CREEP_MIN_GAP_M for cp, ch in opening_check):
-                    # Bounded: never above EMERGENCY_TURN_PASS_FACTOR of free
-                    # speed past a stationary car this close, and the ordinary
-                    # ramp still applies when that is higher.
+                       >= min_gap for cp, ch in opening_check):
+                    # Bounded: never above EMERGENCY_TURN_PASS_FACTOR (an
+                    # emergency vehicle) / ARC_STALL_CREEP_FACTOR (arc-stall
+                    # recovery) of free speed past a stationary car this
+                    # close, and the ordinary ramp still applies when that
+                    # is higher.
                     span = TURN_SELF_SLOWDOWN_ZONE_M - TURN_SELF_HARD_STOP_GAP_M
                     ramp = max(0.0, min(1.0, (gap_m - TURN_SELF_HARD_STOP_GAP_M) / span))
-                    best_factor = min(best_factor, max(ramp, EMERGENCY_TURN_PASS_FACTOR))
+                    best_factor = min(best_factor, max(
+                        ramp, EMERGENCY_TURN_PASS_FACTOR if is_emergency else ARC_STALL_CREEP_FACTOR))
                     continue
             if gap_m <= TURN_SELF_HARD_STOP_GAP_M:
                 factor = 0.0
@@ -7165,6 +7957,17 @@ class SimulationEngine:
         best_factor = 1.0
         for other_id, other_pos, other_heading, other_length, other_width in all_vehicles:
             if other_id == vehicle.id:
+                continue
+            if (not is_emergency
+                    and getattr(self._vehicle_by_id.get(other_id), 'type', None) == 'emergency'
+                    and self._beside_emergency_path(self._vehicle_by_id[other_id], vehicle)):
+                # 2026-11-10: the emergency corridor's parallel test, applied
+                # from the other side. An emergency vehicle already treats a
+                # parallel car laterally clear of it by
+                # PASS_LATERAL_CLEARANCE_M as beside its path; the car kept
+                # the over-approximated reach below and hard-stopped 0.75 m
+                # beside an ambulance in its corridor, nose to nose, so each
+                # held the other (measured, `mixed_queues`, 17 s).
                 continue
             dx = other_pos[0] - vehicle_pos[0]
             dz = other_pos[1] - vehicle_pos[1]
@@ -8309,7 +9112,8 @@ class SimulationEngine:
         lane_walk = [False] * (n_samples + 1)
         seg_i, acc = 0, 0.0
         for k in range(1, n_samples + 1):
-            if turn_dist is not None and k * PED_HAZARD_SAMPLE_M > turn_dist:
+            if turn is not None and turn_dist is not None \
+                    and k * PED_HAZARD_SAMPLE_M > turn_dist:
                 points[k], headings[k] = self._predicted_turn_point(
                     turn[1], k * PED_HAZARD_SAMPLE_M - turn_dist)
                 continue
@@ -8992,7 +9796,8 @@ class SimulationEngine:
                 return False  # a separating axis exists -> footprints clear
         return True
 
-    def _rect_rect_gap(self, center_a, heading_a, len_a, wid_a, center_b, heading_b, len_b, wid_b):
+    def _rect_rect_gap(self, center_a, heading_a, len_a, wid_a,
+                       center_b, heading_b, len_b, wid_b) -> float:
         """
         Clearance (m) between two vehicles' actual oriented footprints —
         0.0 if they touch/overlap, otherwise the true minimum distance
@@ -9012,17 +9817,17 @@ class SimulationEngine:
             return 0.0
         corners_a = self._rect_corners(center_a, heading_a, len_a, wid_a)
         corners_b = self._rect_corners(center_b, heading_b, len_b, wid_b)
-        best = None
+        best = float("inf")
         for i in range(4):
             a1, a2 = corners_a[i], corners_a[(i + 1) % 4]
             for p in corners_b:
                 d = self._point_seg_dist(p, a1, a2)
-                if best is None or d < best:
+                if d < best:
                     best = d
             b1, b2 = corners_b[i], corners_b[(i + 1) % 4]
             for p in corners_a:
                 d = self._point_seg_dist(p, b1, b2)
-                if best is None or d < best:
+                if d < best:
                     best = d
         return best
 
@@ -9035,7 +9840,7 @@ class SimulationEngine:
         return abs(local_f) <= length / 2.0 and abs(local_l) <= width / 2.0
 
     @staticmethod
-    def _point_rect_gap(point, center, heading, length, width):
+    def _point_rect_gap(point, center, heading, length, width) -> float:
         """Clearance (m) from a point to an oriented rectangle footprint —
         0.0 if the point is inside it.
 
@@ -9063,8 +9868,11 @@ class SimulationEngine:
             return 0.0
         return math.hypot(max(local_f, 0.0), max(local_l, 0.0))
 
-    def _vehicle_dimensions(self, vehicle):
-        return VEHICLE_DIMENSIONS_M.get(getattr(vehicle, 'type', None), DEFAULT_VEHICLE_DIMENSIONS_M)
+    def _vehicle_dimensions(self, vehicle) -> tuple[float, float]:
+        vehicle_type = getattr(vehicle, 'type', None)
+        if not isinstance(vehicle_type, str):
+            vehicle_type = 'car'
+        return VEHICLE_DIMENSIONS_M.get(vehicle_type, DEFAULT_VEHICLE_DIMENSIONS_M)
 
     def _update_collision_metrics(self):
         """
@@ -9163,19 +9971,30 @@ class SimulationEngine:
         """True if this landing is clear of every other vehicle."""
         return self._landing_blocker(vehicle, lane_id, position, clearance_m) is None
 
-    def _landing_pose(self, vehicle, lane_id, position):
+    def _landing_pose(self, vehicle, lane_id, position, centred=False):
         """World (pos, heading) `vehicle` would have at `position` on
-        `lane_id`, off any turn arc. The vehicle itself is left unchanged."""
+        `lane_id`, off any turn arc. The vehicle itself is left unchanged.
+
+        `centred`: on the lane centreline, ignoring the vehicle's current
+        lateral offset -- where a TURN actually lands it (the arc absorbs any
+        offset, see _try_intersection_transition). Without it an emergency
+        vehicle in its corridor, 1.9 m towards the centre line, had its turn
+        exit tested 1.9 m inside the opposing lane, and was held by a vehicle
+        waiting there that its real landing cleared (2026-11-10)."""
         prev_lane, prev_pos, prev_arc = (
             vehicle.lane_id, vehicle.position, vehicle.turn_arc)
+        prev_lat = (vehicle.lateral_offset, vehicle.lateral_slope)
         vehicle.lane_id = lane_id
         vehicle.position = min(max(position, 0.0), 0.999)
         vehicle.turn_arc = None
+        if centred:
+            vehicle.lateral_offset, vehicle.lateral_slope = 0.0, 0.0
         try:
             return self._resolve_vehicle_pose(vehicle)
         finally:
             vehicle.lane_id, vehicle.position = prev_lane, prev_pos
             vehicle.turn_arc = prev_arc
+            vehicle.lateral_offset, vehicle.lateral_slope = prev_lat
 
     def _landing_pedestrian_blocker(self, vehicle, lane_id, position):
         """
@@ -9265,7 +10084,8 @@ class SimulationEngine:
         return (self._landing_blocker(vehicle, lane_id, position)
                 or self._landing_pedestrian_blocker(vehicle, lane_id, position))
 
-    def _landing_blocker(self, vehicle, lane_id, position, clearance_m=None):
+    def _landing_blocker(self, vehicle, lane_id, position, clearance_m=None,
+                         ignore_ids=(), centred=False):
         """
         The (vehicle_id, gap) that would be too close if `vehicle` were
         placed at `position` on `lane_id`, or None if the landing is clear.
@@ -9280,7 +10100,7 @@ class SimulationEngine:
         if clearance_m is None:
             clearance_m = MIN_TURN_LANDING_FOOTPRINT_GAP_M
 
-        pos, heading = self._landing_pose(vehicle, lane_id, position)
+        pos, heading = self._landing_pose(vehicle, lane_id, position, centred=centred)
         if pos is None:
             return None
 
@@ -9295,7 +10115,7 @@ class SimulationEngine:
         reach = math.hypot(length / 2.0, width / 2.0)
         closest = None
         for other in self.vehicles:
-            if other.id == vehicle.id:
+            if other.id == vehicle.id or other.id in ignore_ids:
                 continue
             opos, oheading = self._resolve_vehicle_pose(other)
             if opos is None:
@@ -9703,6 +10523,7 @@ class SimulationEngine:
             return False
 
         outgoing_lane_id = self._select_outgoing_lane(intersection, vehicle.lane_id, vehicle.id)
+        self._record_turn_movement(intersection, vehicle.lane_id, outgoing_lane_id)
         if outgoing_lane_id is None or outgoing_lane_id == vehicle.lane_id:
             return False  # straight-through: same physical lane, nothing to change
 
@@ -10021,6 +10842,125 @@ class SimulationEngine:
         self._reset_lateral_state(vehicle)
         return True
 
+    def _arc_stall_recover(self, vehicle, dt):
+        """
+        One tick of recovery for a vehicle stuck on a STARTED turn arc for
+        TURN_ARC_STALL_RELEASE_S (unstarted arcs are rolled back first). No
+        branch moves the body more than TURN_ARC_RELEASE_MAX_JUMP_M, except
+        the counted last resort after TURN_ARC_LAST_RESORT_RELEASE_S (see
+        there for the one arrangement it exists for):
+
+          * held by a pedestrian (last tick's pedestrian factor at 0): wait
+            on the arc -- the hold clears when the pedestrian moves on, and
+            the lane pose is on the far side of them;
+          * lane pose within TURN_ARC_RELEASE_MAX_JUMP_M of the arc pose and
+            clear (_arc_release_blocker): drop the arc, the pre-existing
+            release, now bounded in distance;
+          * otherwise: arc-stall recovery -- creep on along its own arc
+            where that keeps clear of the stationary vehicle holding it
+            (_turning_self_clearance_factor), else back up along it while
+            that frees the vehicle holding it (_arc_stall_reverse), else
+            hold.
+        """
+        arc = vehicle.turn_arc
+        if (vehicle.stall_time >= TURN_ARC_LAST_RESORT_RELEASE_S
+                and self._arc_release_blocker(vehicle) is None):
+            vehicle.turn_arc = None
+            vehicle.turn_arc_gating = True
+            self.turn_arc_stall_releases += 1
+            self.turn_arc_last_resort_releases += 1
+            return
+        if self._last_pedestrian_factors.get(vehicle.id, 1.0) <= CLEARANCE_STOP_EPSILON:
+            self.turn_arc_stall_pedestrian_wait_ticks += 1
+            if (vehicle.stall_time >= ARC_STALL_PED_REVERSE_AFTER_S
+                    and self._arc_stall_reverse(vehicle, arc, dt)):
+                self.turn_arc_stall_reverse_ticks += 1
+            return
+        pos, _h = self._resolve_vehicle_pose(vehicle)
+        lane_pos, _lh = self._landing_pose(vehicle, vehicle.lane_id, vehicle.position)
+        if (pos is not None and lane_pos is not None
+                and math.dist(pos, lane_pos) <= TURN_ARC_RELEASE_MAX_JUMP_M
+                and self._arc_release_blocker(vehicle) is None):
+            vehicle.turn_arc = None
+            vehicle.turn_arc_gating = True
+            self.turn_arc_stall_releases += 1
+            return
+        if vehicle.arc_stall_recovery is not arc:
+            vehicle.arc_stall_recovery = arc
+            self.turn_arc_stall_recoveries += 1
+        if self._arc_stall_reverse(vehicle, arc, dt):
+            self.turn_arc_stall_reverse_ticks += 1
+        else:
+            self.turn_arc_stall_release_blocked_ticks += 1
+
+    def _arc_stall_reverse(self, vehicle, arc, dt):
+        """
+        Back a stuck vehicle up along its own turn arc by one tick at
+        ARC_STALL_REVERSE_MPS if that opens the gap to what is holding it --
+        vehicles or pedestrians, as last tick's blocker record names them --
+        and the reverse path is otherwise clear (see ARC_STALL_REVERSE_MPS).
+        Returns True if it moved. Speed stays 0: this is a deliberate creep,
+        not a commanded speed, and nothing else moves the vehicle this tick.
+        """
+        held_by = set(getattr(self, '_prev_blocking_sources', {}).get(vehicle.id) or {})
+        blockers = {b for b in held_by if b in self._vehicle_by_id}
+        ped_blockers = held_by - blockers
+        if not held_by or dt <= 0:
+            return False
+        _l, _r, lane_len = self._lane_and_length(vehicle)
+        if lane_len <= 0 or vehicle.position <= arc['start_t'] + 1e-9:
+            return False
+        length, width = self._vehicle_dimensions(vehicle)
+        pos, heading = self._resolve_vehicle_pose(vehicle)
+        reach = math.hypot(length / 2.0, width / 2.0)
+
+        def back(m):
+            f = max(arc['start_t'], vk.fraction_after_travel(vehicle.position, arc, lane_len, -m))
+            x, z, h = vk.arc_point_at_fraction(arc, f)
+            return f, [x, z], (h if h is not None else heading)
+
+        step_t, _sp, _sh = back(ARC_STALL_REVERSE_MPS * dt)
+        probes = [back(ARC_STALL_REVERSE_MPS * dt)[1:]] + [back(m)[1:] for m in ARC_STALL_REVERSE_PROBE_M]
+        opened = False
+        for other in self.vehicles:
+            if other is vehicle:
+                continue
+            opos, oh = self._resolve_vehicle_pose(other)
+            if opos is None:
+                continue
+            ol, ow = self._vehicle_dimensions(other)
+            if math.dist(opos, pos) - reach - math.hypot(ol / 2.0, ow / 2.0) > ARC_STALL_REVERSE_MOVING_ZONE_M:
+                continue
+            if abs(self._vehicle_speed_index.get(other.id, 0.0)) >= 0.5:
+                return False                      # never back up near traffic in motion
+            g_now = self._rect_rect_gap(pos, heading, length, width, opos, oh, ol, ow)
+            gaps = [self._rect_rect_gap(p, h, length, width, opos, oh, ol, ow) for p, h in probes]
+            if other.id in blockers and g_now < ARC_STALL_REVERSE_TARGET_GAP_M:
+                if gaps[0] <= g_now + 1e-6:
+                    return False                  # backing up does not free it
+                opened = True
+            elif min(gaps) < min(g_now, ARC_STALL_REVERSE_MIN_GAP_M):
+                return False
+        for ped in self.pedestrians:
+            ppos = self._pedestrian_world_pos(ped)[0]
+            if ppos is None or math.dist(ppos, pos) - reach > ARC_STALL_REVERSE_PED_GAP_M + 2.0:
+                continue
+            g_now = self._point_rect_gap(ppos, pos, heading, length, width) - PEDESTRIAN_RADIUS_M
+            gaps = [self._point_rect_gap(ppos, p, h, length, width) - PEDESTRIAN_RADIUS_M
+                    for p, h in probes]
+            if ped.id in ped_blockers and g_now < ARC_STALL_REVERSE_PED_GAP_M:
+                if gaps[0] <= g_now + 1e-6:
+                    return False                  # backing up does not free them
+                opened = True
+            elif min(gaps) < min(g_now, ARC_STALL_REVERSE_PED_GAP_M):
+                return False
+        if not opened:
+            return False
+        vehicle.position = step_t
+        vehicle.speed = 0.0
+        vehicle.smoothed_speed_mps = 0.0
+        return True
+
     def _hold_refused_turn(self, vehicle, stop_t, old_len, must_turn):
         """
         After a refused turn commit on a lane with NO straight-on movement
@@ -10118,7 +11058,7 @@ class SimulationEngine:
         stopped 1.51 m apart, each the other's blocker, for the rest of the
         run (424 s). Pedestrian, signal and EVA factors were 1.0 throughout.
         """
-        self._arc_refusal_reason = None
+        self._arc_refusal_reason: str | None = None
         arc = vehicle.turn_arc
         if not arc:
             return True
@@ -10402,8 +11342,78 @@ class SimulationEngine:
         if preferred is not None:
             return preferred
 
+        if self._turn_weights:
+            # Measured turning shares, renormalised over the movements this
+            # approach actually offers. Still a pure function of the two ids
+            # (crc32, not hash(), so it is stable across processes), so every
+            # caller -- prediction, conflict checks, the transition itself --
+            # keeps agreeing on what this vehicle will do here.
+            weighted = [(lane_id, self._turn_weights.get(name, 0.0))
+                        for name, lane_id in movements]
+            total = sum(w for _l, w in weighted)
+            if total > 0:
+                u = zlib.crc32(f"{vehicle_id}|{intersection.id}".encode()) / 2**32
+                acc = 0.0
+                for lane_id, w in weighted:
+                    acc += w / total
+                    if u < acc:
+                        return lane_id
+                return weighted[-1][0]
+
         seed = sum(ord(c) for c in str(vehicle_id)) + sum(ord(c) for c in str(intersection.id))
         return movements[seed % len(movements)][1]
+
+    def _record_turn_movement(self, intersection, incoming_lane_id, outgoing_lane_id):
+        """
+        Count the movement a vehicle actually took at a stop line -- over
+        all crossings, and separately at approaches offering all three
+        movements. The latter is what a measured four-way junction compares
+        against: on approaches where the map forces a turn (T-junctions,
+        road ends) no turn weighting can produce 'straight'.
+        """
+        if outgoing_lane_id is None:
+            return
+        movements = self._legal_movements(intersection, incoming_lane_id)
+        offered = {n for n, _l in movements}
+        if outgoing_lane_id == incoming_lane_id:
+            name = 'straight'
+        else:
+            name = next((n for n, lane_id in movements
+                         if lane_id == outgoing_lane_id), None)
+        if name not in self.turn_movements:
+            return
+        self.turn_movements[name] += 1
+        self.turn_crossings['total'] += 1
+        if 'straight' in offered:
+            self.turn_crossings['straight_offered'] += 1
+        if offered >= {'straight', 'left', 'right'}:
+            self.turn_movements_four_way[name] += 1
+
+    def _reset_turn_counters(self):
+        self.turn_movements = {'straight': 0, 'left': 0, 'right': 0}
+        self.turn_movements_four_way = {'straight': 0, 'left': 0, 'right': 0}
+        self.turn_crossings = {'total': 0, 'straight_offered': 0}
+
+    def set_turn_weights(self, weights):
+        """
+        Set (or, with None/{}, clear) straight/left/right weights for the
+        turn choice at junctions. Weights are normalised; a movement an
+        approach does not offer simply drops out there.
+        """
+        if not weights:
+            self._turn_weights = None
+            return None
+        allowed = {'straight', 'left', 'right'}
+        unknown = sorted(set(weights) - allowed)
+        if unknown:
+            raise ValueError(f"unknown movement(s) {unknown}; allowed: "
+                             f"{sorted(allowed)}")
+        clean = {k: float(w) for k, w in weights.items() if float(w) > 0}
+        total = sum(clean.values())
+        if total <= 0:
+            raise ValueError("turn weights have no positive weight")
+        self._turn_weights = {k: w / total for k, w in clean.items()}
+        return dict(self._turn_weights)
 
     def _legal_movements(self, intersection, incoming_lane_id):
         """
@@ -11443,6 +12453,16 @@ class SimulationEngine:
                 "emergency_gate_releases": self.emergency_gate_releases,
                 "emergency_exit_beside_ignored": self.emergency_exit_beside_ignored,
                 "emergency_exit_beside_last": self.emergency_exit_beside_last,
+                # Multi-emergency-vehicle arbitration (src/emergency_arbiter.py):
+                # who is served at each junction, reservations, holds, and
+                # the counters of every backstop -- a non-zero backstop or
+                # committed_into_conflict is a finding, not normal operation.
+                "arbitration": self.ev_arbiter.summary(),
+                "exit_beside_emergency_ignored": self.exit_beside_emergency_ignored,
+                "emergency_yield_advances": self.emergency_yield_advances,
+                "emergency_lateral_holds": self.emergency_lateral_holds,
+                "emergency_crossing_beside_releases":
+                    self.emergency_crossing_beside_releases,
                 # Independent: every emergency-vehicle stop, classified
                 # necessary / unnecessary from outside the controller.
                 "observer": self.emergency_observer.summary(self),
@@ -11452,6 +12472,11 @@ class SimulationEngine:
                 "refused_turn_hold_expiries": self.refused_turn_hold_expiries,
                 "turn_arc_stall_release_blocked_ticks":
                     self.turn_arc_stall_release_blocked_ticks,
+                "turn_arc_stall_pedestrian_wait_ticks":
+                    self.turn_arc_stall_pedestrian_wait_ticks,
+                "turn_arc_stall_recoveries": self.turn_arc_stall_recoveries,
+                "turn_arc_stall_reverse_ticks": self.turn_arc_stall_reverse_ticks,
+                "turn_arc_last_resort_releases": self.turn_arc_last_resort_releases,
             },
             # Junction-level signal picture, read straight off the
             # controller: how many junctions are currently showing a green,

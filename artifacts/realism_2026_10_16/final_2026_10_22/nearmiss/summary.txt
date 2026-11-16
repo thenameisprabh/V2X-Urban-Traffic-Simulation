@@ -1,0 +1,46 @@
+﻿seed 7 pre      engine=33 raw=33 haz=5 corridor_pass=0
+     raw {'normal_following': 14, 'pedestrian': 16, 'turn_arc': 3, 'ambulance_corridor': 0, 'lateral_maneuver': 0, 'stationary_pair': 0, 'other': 0}
+     haz {'normal_following': 0, 'pedestrian': 5, 'turn_arc': 0, 'ambulance_corridor': 0, 'lateral_maneuver': 0, 'stationary_pair': 0, 'other': 0}
+       H {'t': 134.05, 'pair': ['vehicle_0060', 'ped_0027'], 'cat': 'pedestrian', 'min_gap': 0.702, 'min_gap_moving': 0.702, 'min_ttc': 0.62, 'speeds': [0.79]}
+       H {'t': 304.82, 'pair': ['vehicle_0026', 'ped_0046'], 'cat': 'pedestrian', 'min_gap': 0.704, 'min_gap_moving': 0.704, 'min_ttc': 0.62, 'speeds': [0.98]}
+       H {'t': 367.22, 'pair': ['vehicle_0011', 'ped_0112'], 'cat': 'pedestrian', 'min_gap': 0.215, 'min_gap_moving': 0.598, 'min_ttc': 0.75, 'speeds': [0.81]}
+       H {'t': 561.27, 'pair': ['vehicle_0023', 'ped_0165'], 'cat': 'pedestrian', 'min_gap': 0.626, 'min_gap_moving': 0.626, 'min_ttc': 0.47, 'speeds': [0.95]}
+       H {'t': 564.3, 'pair': ['vehicle_0023', 'ped_0140'], 'cat': 'pedestrian', 'min_gap': 0.701, 'min_gap_moving': 0.701, 'min_ttc': 0.61, 'speeds': [0.95]}
+seed 7 head     engine=37 raw=37 haz=5 corridor_pass=1
+     raw {'normal_following': 17, 'pedestrian': 17, 'turn_arc': 0, 'ambulance_corridor': 1, 'lateral_maneuver': 1, 'stationary_pair': 1, 'other': 0}
+     haz {'normal_following': 0, 'pedestrian': 5, 'turn_arc': 0, 'ambulance_corridor': 0, 'lateral_maneuver': 0, 'stationary_pair': 0, 'other': 0}
+       H {'t': 151.88, 'pair': ['vehicle_0060', 'ped_0020'], 'cat': 'pedestrian', 'min_gap': 0.703, 'min_gap_moving': 0.703, 'min_ttc': 0.62, 'speeds': [0.79]}
+       H {'t': 213.78, 'pair': ['vehicle_0030', 'ped_0041'], 'cat': 'pedestrian', 'min_gap': 0.792, 'min_gap_moving': 0.792, 'min_ttc': 0.6, 'speeds': [6.94]}
+       H {'t': 412.1, 'pair': ['vehicle_0050', 'ped_0110'], 'cat': 'pedestrian', 'min_gap': 0.703, 'min_gap_moving': 0.703, 'min_ttc': 0.62, 'speeds': [0.83]}
+       H {'t': 417.15, 'pair': ['vehicle_0062', 'ped_0092'], 'cat': 'pedestrian', 'min_gap': 0.702, 'min_gap_moving': 0.702, 'min_ttc': 0.62, 'speeds': [0.87]}
+       H {'t': 564.3, 'pair': ['vehicle_0041', 'ped_0141'], 'cat': 'pedestrian', 'min_gap': 0.701, 'min_gap_moving': 0.701, 'min_ttc': 0.61, 'speeds': [1.0]}
+       P {'t': 138.97, 'pair': ['vehicle_0001', 'vehicle_0070'], 'min_gap': 0.815, 'min_ttc': 0.6}
+seed 7 current  engine=54 raw=54 haz=4 corridor_pass=1
+     raw {'normal_following': 26, 'pedestrian': 16, 'turn_arc': 7, 'ambulance_corridor': 1, 'lateral_maneuver': 1, 'stationary_pair': 3, 'other': 0}
+     haz {'normal_following': 0, 'pedestrian': 3, 'turn_arc': 1, 'ambulance_corridor': 0, 'lateral_maneuver': 0, 'stationary_pair': 0, 'other': 0}
+       H {'t': 151.88, 'pair': ['vehicle_0060', 'ped_0020'], 'cat': 'pedestrian', 'min_gap': 0.704, 'min_gap_moving': 0.704, 'min_ttc': 0.62, 'speeds': [0.79]}
+       H {'t': 357.02, 'pair': ['vehicle_0016', 'vehicle_0067'], 'cat': 'turn_arc', 'min_gap': 0.153, 'min_gap_moving': 0.153, 'min_ttc': 0.14, 'speeds': [0.34, 0.48]}
+       H {'t': 372.88, 'pair': ['vehicle_0004', 'ped_0083'], 'cat': 'pedestrian', 'min_gap': 0.704, 'min_gap_moving': 0.704, 'min_ttc': 0.62, 'speeds': [0.95]}
+       H {'t': 424.8, 'pair': ['vehicle_0040', 'ped_0089'], 'cat': 'pedestrian', 'min_gap': 0.807, 'min_gap_moving': 0.807, 'min_ttc': 0.85, 'speeds': [1.62]}
+       P {'t': 138.97, 'pair': ['vehicle_0001', 'vehicle_0070'], 'min_gap': 0.815, 'min_ttc': 0.6}
+seed 1234 pre      engine=29 raw=29 haz=5 corridor_pass=0
+     raw {'normal_following': 16, 'pedestrian': 11, 'turn_arc': 2, 'ambulance_corridor': 0, 'lateral_maneuver': 0, 'stationary_pair': 0, 'other': 0}
+     haz {'normal_following': 0, 'pedestrian': 5, 'turn_arc': 0, 'ambulance_corridor': 0, 'lateral_maneuver': 0, 'stationary_pair': 0, 'other': 0}
+       H {'t': 30.1, 'pair': ['vehicle_0051', 'ped_0005'], 'cat': 'pedestrian', 'min_gap': 0.704, 'min_gap_moving': 0.704, 'min_ttc': 0.62, 'speeds': [1.11]}
+       H {'t': 70.95, 'pair': ['vehicle_0029', 'ped_0004'], 'cat': 'pedestrian', 'min_gap': 0.704, 'min_gap_moving': 0.704, 'min_ttc': 0.62, 'speeds': [0.83]}
+       H {'t': 314.4, 'pair': ['vehicle_0040', 'ped_0073'], 'cat': 'pedestrian', 'min_gap': 0.647, 'min_gap_moving': 0.647, 'min_ttc': 0.56, 'speeds': [0.98]}
+       H {'t': 408.83, 'pair': ['vehicle_0044', 'ped_0094'], 'cat': 'pedestrian', 'min_gap': 0.715, 'min_gap_moving': 0.805, 'min_ttc': 0.6, 'speeds': [7.83]}
+       H {'t': 477.1, 'pair': ['vehicle_0064', 'ped_0135'], 'cat': 'pedestrian', 'min_gap': 0.705, 'min_gap_moving': 0.705, 'min_ttc': 0.62, 'speeds': [0.98]}
+seed 1234 head     engine=59 raw=59 haz=2 corridor_pass=1
+     raw {'normal_following': 33, 'pedestrian': 14, 'turn_arc': 9, 'ambulance_corridor': 1, 'lateral_maneuver': 0, 'stationary_pair': 1, 'other': 1}
+     haz {'normal_following': 0, 'pedestrian': 1, 'turn_arc': 0, 'ambulance_corridor': 0, 'lateral_maneuver': 0, 'stationary_pair': 0, 'other': 1}
+       H {'t': 146.48, 'pair': ['vehicle_0069', 'ped_0046'], 'cat': 'pedestrian', 'min_gap': 0.704, 'min_gap_moving': 0.704, 'min_ttc': 0.62, 'speeds': [1.11]}
+       H {'t': 458.42, 'pair': ['vehicle_0018', 'vehicle_0068'], 'cat': 'other', 'min_gap': 0.452, 'min_gap_moving': 0.452, 'min_ttc': 0.5, 'speeds': [0.38, 0.35]}
+       P {'t': 124.17, 'pair': ['vehicle_0035', 'vehicle_0070'], 'min_gap': 0.676, 'min_ttc': 0.84}
+seed 1234 current  engine=72 raw=72 haz=3 corridor_pass=1
+     raw {'normal_following': 38, 'pedestrian': 16, 'turn_arc': 11, 'ambulance_corridor': 1, 'lateral_maneuver': 0, 'stationary_pair': 6, 'other': 0}
+     haz {'normal_following': 0, 'pedestrian': 1, 'turn_arc': 2, 'ambulance_corridor': 0, 'lateral_maneuver': 0, 'stationary_pair': 0, 'other': 0}
+       H {'t': 146.48, 'pair': ['vehicle_0069', 'ped_0046'], 'cat': 'pedestrian', 'min_gap': 0.704, 'min_gap_moving': 0.704, 'min_ttc': 0.62, 'speeds': [1.11]}
+       H {'t': 364.77, 'pair': ['vehicle_0043', 'vehicle_0059'], 'cat': 'turn_arc', 'min_gap': 0.157, 'min_gap_moving': 0.157, 'min_ttc': 0.21, 'speeds': [0.65, 0.63]}
+       H {'t': 397.13, 'pair': ['vehicle_0027', 'vehicle_0042'], 'cat': 'turn_arc', 'min_gap': 0.845, 'min_gap_moving': 0.845, 'min_ttc': 0.62, 'speeds': [4.31, 0.0]}
+       P {'t': 124.37, 'pair': ['vehicle_0035', 'vehicle_0070'], 'min_gap': 0.695, 'min_ttc': 0.76}

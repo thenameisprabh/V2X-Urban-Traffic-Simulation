@@ -1,0 +1,109 @@
+[
+ {
+  "scene": "four_turning",
+  "seed": 42,
+  "sim_end": 76.95,
+  "evs": 4,
+  "passed": 4,
+  "request_to_entry_mean_s": 19.334,
+  "request_to_entry_max_s": 29.867,
+  "wait_total_s": 29.667,
+  "wait_max_s": 17.217,
+  "clear_s": 31.917,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": 2.775,
+  "resume_s": 15.383,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 2,
+  "preemption_episodes": 2,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    14.75,
+    "YELLOW:NS"
+   ],
+   [
+    18.77,
+    "RED:ALLRED"
+   ],
+   [
+    21.28,
+    "GREEN:EW"
+   ],
+   [
+    47.3,
+    "YELLOW:EW"
+   ],
+   [
+    51.32,
+    "RED:ALLRED"
+   ],
+   [
+    53.83,
+    "GREEN:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_1",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ns_2",
+    "first_request": 0.017,
+    "entered": 23.883,
+    "exited": 26.8,
+    "request_to_entry_s": 23.867,
+    "wait_s": 10.917,
+    "max_wait_s": 10.917,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb_2",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 8.7,
+    "exited": 11.517,
+    "request_to_entry_s": 8.683,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "evc_0",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ew_2",
+    "first_request": 0.017,
+    "entered": 29.883,
+    "exited": 31.933,
+    "request_to_entry_s": 29.867,
+    "wait_s": 17.217,
+    "max_wait_s": 17.217,
+    "stops": 1
+   },
+   {
+    "vehicle": "evd_0",
+    "lane": "lane_main_ns_2",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 14.933,
+    "exited": 16.85,
+    "request_to_entry_s": 14.917,
+    "wait_s": 1.533,
+    "max_wait_s": 1.533,
+    "stops": 1
+   }
+  ]
+ }
+]

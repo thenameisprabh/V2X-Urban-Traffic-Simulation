@@ -21,6 +21,7 @@ renumbers itself every run is not a result.
 """
 
 import numpy as np
+from typing import Any
 
 
 class _UnionFind:
@@ -71,14 +72,15 @@ def cluster_euclidean(cloud, tolerance=0.6, min_points=10, max_points=None):
                         "noise_points": 0, "rejected_small": 0}
 
     try:
-        from scipy.spatial import cKDTree
+        from scipy import spatial
+        tree_type: Any = getattr(spatial, "cKDTree")
         backend = "kdtree"
     except ImportError:
-        cKDTree = None
+        tree_type = None
         backend = "voxel"
 
     if backend == "kdtree":
-        tree = cKDTree(cloud.xyz)
+        tree = tree_type(cloud.xyz)
         pairs = tree.query_pairs(r=tolerance, output_type="ndarray")
         uf = _UnionFind(n)
         for a, b in pairs:

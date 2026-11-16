@@ -1,0 +1,3 @@
+scene              seed  pass r2e_mean r2e_max wait_max   clear s10 dl cf vv vp    res   norm flips
+perpendicular        42  2/2      11.3    16.1      3.5    18.1   0  0  0  0  0   21.4      -     1
+wrote artifacts/multi_ev_2026_11_10/before/perpendicular_42.json

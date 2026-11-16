@@ -30,6 +30,7 @@ tools/realism_scenario.py and loaded on the live server for the browser
 
 import math
 import random
+from typing import Any
 
 from ..road_network import closest_point_on_polyline
 
@@ -130,7 +131,7 @@ def build(engine, seed=DEFAULT_SEED, dispatch_emergency=True):
     engine.spawn_agents({"vehicles": BACKGROUND_VEHICLES,
                          "pedestrians": BACKGROUND_PEDESTRIANS})
     rn = engine.road_network
-    subjects = {"seed": seed}
+    subjects: dict[str, Any] = {"seed": seed}
 
     # emergency first: SimulationEngine.spawn_emergency_response names the
     # vehicle vehicle_<len(vehicles)>, which is only unique while no

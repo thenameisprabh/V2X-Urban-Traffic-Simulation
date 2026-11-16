@@ -23,6 +23,7 @@ import re
 import time
 from abc import ABC, abstractmethod
 from pathlib import Path
+from typing import Any
 
 # JSON-Schema keywords that structured-output endpoints reject (Anthropic's
 # output_config.format: no numeric bounds, no string-length bounds, no
@@ -50,9 +51,11 @@ def provider_schema(schema):
 # KESKUSTORI_AI_MODEL if a different one is wanted.
 DEFAULT_ANTHROPIC_MODEL = "claude-opus-5"
 
-# Default model for the OpenAI-compatible backend. Overridable with
-# KESKUSTORI_AI_MODEL, the same variable the Anthropic backend uses.
-DEFAULT_OPENAI_MODEL = "gpt-4o-mini"
+# Default model for the native OpenAI backend. Overridable with
+# KESKUSTORI_AI_MODEL, the same variable the other backends use.
+DEFAULT_OPENAI_MODEL = "gpt-6-luna"
+DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
+DEFAULT_OPENAI_EFFORT = "none"
 
 # OpenRouter: an OpenAI-compatible gateway. The default model is the free
 # NVIDIA Nemotron 3 Ultra endpoint, whose OpenRouter listing does NOT
@@ -437,13 +440,13 @@ class AnthropicProvider(AIProvider):
         self._fallbacks = os.environ.get("KESKUSTORI_AI_FALLBACKS",
                                          "on").strip().lower() not in (
             "off", "0", "false", "no")
-        self._client = None
+        self._client: Any = None
         self._import_error = None
         self._credential_source = self._find_credential()
 
         try:
             import anthropic  # noqa: F401  (probe only)
-            self._sdk = anthropic
+            self._sdk: Any = anthropic
         except ImportError as exc:
             self._sdk = None
             self._import_error = str(exc)
@@ -528,7 +531,7 @@ class AnthropicProvider(AIProvider):
             # token, `ant auth login` profile, federation); passing
             # api_key=None explicitly is not equivalent -- it pins the
             # client to the one source we do not have.
-            kwargs = {}
+            kwargs: dict[str, Any] = {}
             if self._api_key:
                 kwargs["api_key"] = self._api_key
             if self._base_url:
@@ -547,7 +550,8 @@ class AnthropicProvider(AIProvider):
                       timeout_s=None):
         if not self.is_available():
             raise AIProviderError(
-                "Anthropic provider unavailable: " + self.unavailable_reason(),
+                "Anthropic provider unavailable: " + (
+                    self.unavailable_reason() or "unknown error"),
                 "no_credential" if self._sdk is not None else "sdk_missing")
 
         client = self._get_client()
@@ -557,7 +561,7 @@ class AnthropicProvider(AIProvider):
             # caller (src/ai/runtime.py) owns what happens on failure.
             client = client.with_options(timeout=timeout_s, max_retries=0)
 
-        kwargs = dict(
+        kwargs: dict[str, Any] = dict(
             model=self._model,
             max_tokens=self._max_tokens,
             system=system_prompt,
@@ -653,24 +657,54 @@ class OpenAICompatibleProvider(AIProvider):
     def __init__(self, api_key=None, model=None, base_url=None,
                  max_tokens=DEFAULT_MAX_TOKENS):
         self._api_key = api_key or os.environ.get("OPENAI_API_KEY")
+        configured_base = base_url or os.environ.get("OPENAI_BASE_URL")
+        self._native_openai = not configured_base or configured_base.rstrip(
+            "/") == DEFAULT_OPENAI_BASE_URL
         self._model_configured = bool(model or os.environ.get("KESKUSTORI_AI_MODEL")
                                       or os.environ.get("MODEL"))
         self._model = model or os.environ.get("KESKUSTORI_AI_MODEL",
                                               os.environ.get("MODEL",
                                                              DEFAULT_OPENAI_MODEL))
-        self._base_url = base_url or os.environ.get("OPENAI_BASE_URL")
+        self._base_url = configured_base
         self._max_tokens = max_tokens
+        self._service_tier = None
+        self._service_tier_error = None
+        if self._native_openai:
+            tier = (os.environ.get("OPENAI_SERVICE_TIER")
+                    or os.environ.get("KESKUSTORI_OPENAI_SERVICE_TIER")
+                    or "").strip().lower()
+            if tier in ("", "auto", "default"):
+                self._service_tier = tier or None
+            elif tier in ("priority", "fast", "flex"):
+                self._service_tier = "priority" if tier == "fast" else tier
+            else:
+                self._service_tier_error = (
+                    "OPENAI_SERVICE_TIER must be auto, default, fast, "
+                    "priority, or flex")
+        # gpt-6-luna documents reasoning_effort none | low | medium (its
+        # default) | high | xhigh | max -- NOT "minimal" (that was GPT-5's).
+        # "none" is the lowest documented level and is SENT as "none": left
+        # out, the model would reason at medium. "" / "off" / "default"
+        # leave the field out. Other values are passed through untouched for
+        # other models; a value the model rejects fails the request, which
+        # falls back like any other provider error.
+        self._reasoning_effort = (
+            os.environ.get("KESKUSTORI_AI_EFFORT", DEFAULT_OPENAI_EFFORT).strip().lower()
+            if self._native_openai else None)
+        # set by get_provider when the configuration contradicts itself; no
+        # request is ever sent while it is set
+        self._config_error: str | None = None
         # response_format=json_schema is sent unless switched off. Servers
         # that do not enforce it get the schema in the system prompt
         # instead; the answer is validated locally either way.
         self.structured_output = os.environ.get(
             "KESKUSTORI_AI_STRUCTURED_OUTPUT", "on").strip().lower() not in (
             "off", "0", "false", "no")
-        self._client = None
+        self._client: Any = None
         self._import_error = None
         try:
             import openai  # noqa: F401  (probe only)
-            self._sdk = openai
+            self._sdk: Any = openai
         except ImportError as exc:
             self._sdk = None
             self._import_error = str(exc)
@@ -694,6 +728,10 @@ class OpenAICompatibleProvider(AIProvider):
         return self.unavailable_reason() is None
 
     def unavailable_reason(self):
+        if self._config_error:
+            return self._config_error
+        if self._service_tier_error:
+            return self._service_tier_error
         if self._sdk is None:
             return f"openai SDK not installed ({self._import_error})"
         if self.mode == "local":
@@ -717,6 +755,9 @@ class OpenAICompatibleProvider(AIProvider):
             "credential_present": bool(self._api_key),
             "mode": self.mode if self.is_available() else "fallback",
             "structured_output": self.structured_output,
+            "native_openai": self._native_openai,
+            "service_tier": self._service_tier,
+            "reasoning_effort": self._reasoning_effort,
             "unavailable_reason": self.unavailable_reason(),
             "calls": self.request_stats(),
         }
@@ -726,12 +767,25 @@ class OpenAICompatibleProvider(AIProvider):
             info["import_error"] = self._import_error
         return info
 
+    def _request_options(self):
+        """Native OpenAI-only request fields; compatibility gateways opt out."""
+        if not self._native_openai:
+            return {}
+        options: dict[str, Any] = {
+            "max_completion_tokens": self._max_tokens}
+        if self._service_tier not in (None, "auto", "default"):
+            options["service_tier"] = self._service_tier
+        if self._reasoning_effort not in (None, "", "off", "default"):
+            options["reasoning_effort"] = self._reasoning_effort
+        return options
+
     def _get_client(self):
         if self._client is None:
             if self._sdk is None:
                 raise AIProviderError(
                     f"openai SDK not installed: {self._import_error}", "sdk_missing")
-            kwargs = {"api_key": self._api_key or "not-needed-for-local"}
+            kwargs: dict[str, Any] = {
+                "api_key": self._api_key or "not-needed-for-local"}
             if self._base_url:
                 kwargs["base_url"] = self._base_url
             headers = self._default_headers()
@@ -751,13 +805,14 @@ class OpenAICompatibleProvider(AIProvider):
                       timeout_s=None):
         if not self.is_available():
             raise AIProviderError(
-                "OpenAI-compatible provider unavailable: " + self.unavailable_reason(),
+                "OpenAI-compatible provider unavailable: " + (
+                    self.unavailable_reason() or "unknown error"),
                 "no_credential")
 
         client = self._get_client()
         if timeout_s is not None:
             client = client.with_options(timeout=timeout_s, max_retries=0)
-        kwargs = dict(
+        kwargs: dict[str, Any] = dict(
             model=self._model,
             max_tokens=self._max_tokens,
             messages=[
@@ -768,6 +823,9 @@ class OpenAICompatibleProvider(AIProvider):
                 {"role": "user", "content": user_prompt},
             ],
         )
+        if self._native_openai:
+            kwargs.pop("max_tokens")
+            kwargs.update(self._request_options())
         if self.structured_output:
             kwargs["response_format"] = {
                 "type": "json_schema",
@@ -816,6 +874,9 @@ class OpenAICompatibleProvider(AIProvider):
                            or getattr(response, "id", None)),
             "response_id": getattr(response, "id", None),
             "upstream_provider": extra_fields.get("provider"),
+            # the tier the server says it USED, which need not be the one
+            # requested (OPENAI_SERVICE_TIER=fast is sent as "priority")
+            "service_tier": getattr(response, "service_tier", None),
         }
         # OpenRouter can report an upstream failure as an error BODY with
         # HTTP 200 (no choices); the SDK raises nothing for that.
@@ -909,6 +970,7 @@ class OpenRouterProvider(OpenAICompatibleProvider):
             "KESKUSTORI_AI_STRUCTURED_OUTPUT", "off").strip().lower() in (
             "on", "1", "true", "yes")
         self._effort = os.environ.get("KESKUSTORI_AI_EFFORT", DEFAULT_EFFORT).strip().lower()
+        self._native_openai = False
 
     @property
     def mode(self):
@@ -958,8 +1020,10 @@ def get_provider(name=None):
       5. "openai" if OPENAI_API_KEY is present
       6. otherwise "none"
 
-    "openai" with OPENAI_BASE_URL at openrouter.ai also resolves to the
-    OpenRouter backend (same API, but OpenRouter's key and request shape).
+    An inferred "openai" (step 5) with OPENAI_BASE_URL at openrouter.ai
+    resolves to the OpenRouter backend (same API, but OpenRouter's key and
+    request shape). An EXPLICIT "openai" never does: with that base URL it
+    returns an OpenAI provider that reports the conflict and sends nothing.
 
     A `.env` file beside the project root is read first (without overriding
     anything already exported), so enabling AI later is a matter of adding
@@ -984,6 +1048,18 @@ def get_provider(name=None):
 
     if choice == "anthropic":
         return anthropic_probe
+    if choice == "openai" and explicit and openrouter_base:
+        # Explicitly asked for OpenAI, but OPENAI_BASE_URL still points at
+        # OpenRouter (the older OpenRouter configuration). Do not quietly
+        # serve OpenRouter under the name "openai", and do not send
+        # OPENAI_API_KEY -- which in that configuration may be an
+        # OpenRouter key -- to api.openai.com: report it and send nothing.
+        provider = OpenAICompatibleProvider(base_url=DEFAULT_OPENAI_BASE_URL)
+        provider._config_error = (
+            "KESKUSTORI_AI_PROVIDER=openai but OPENAI_BASE_URL points at "
+            "openrouter.ai: remove OPENAI_BASE_URL for native OpenAI, or set "
+            "KESKUSTORI_AI_PROVIDER=openrouter")
+        return provider
     if choice == "openrouter" or (choice == "openai" and openrouter_base):
         return OpenRouterProvider()
     if choice in ("openai", "openai-compatible", "azure", "local"):

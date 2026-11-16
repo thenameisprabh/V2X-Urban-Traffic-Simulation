@@ -9,6 +9,7 @@ way to see it is to count.
 """
 
 import numpy as np
+from typing import Any
 
 from .point_cloud import PointCloud
 
@@ -93,13 +94,14 @@ def remove_statistical_outliers(cloud, neighbours=12, std_ratio=2.0):
                        "removed": 0, "kept": len(cloud),
                        "skipped": "too few points"}
     try:
-        from scipy.spatial import cKDTree
+        from scipy import spatial
+        tree_type: Any = getattr(spatial, "cKDTree")
     except ImportError:
         return cloud, {"stage": "remove_statistical_outliers",
                        "removed": 0, "kept": len(cloud),
                        "skipped": "scipy unavailable"}
 
-    tree = cKDTree(cloud.xyz)
+    tree = tree_type(cloud.xyz)
     # k+1 because the first neighbour of a point is itself.
     distances, _ = tree.query(cloud.xyz, k=neighbours + 1, workers=-1)
     mean_distance = distances[:, 1:].mean(axis=1)

@@ -246,11 +246,11 @@ class ImportRecord:
         self.created_at = time.time()
         self.status = "PENDING"
         self.stats = {}
-        self.candidate = None
-        self.candidate_validation = None
-        self.build_report = None
-        self.environment = None
-        self.pipeline_report = None
+        self.candidate: dict | None = None
+        self.candidate_validation: dict | None = None
+        self.build_report: dict | None = None
+        self.environment: dict | None = None
+        self.pipeline_report: dict | None = None
         self.notes = []
         self.applied = False
         self.applied_at = None

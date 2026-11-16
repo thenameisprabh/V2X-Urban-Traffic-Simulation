@@ -249,13 +249,152 @@ def test_disabling_v2x_measurably_reduces_emergency_yielding():
     assert with_ticks > without_ticks * 1.5, (with_ticks, without_ticks)
 
 
+# Fewer distinct encounters than this and a yield share is an anecdote, not
+# a measurement. The scene below produces 10-12.
+MIN_EVA_ENCOUNTERS = 8
+
+
+def _eva_eligible(engine):
+    """
+    {vehicle id: emergency vehicle id} for every non-emergency vehicle that
+    has an EVA opportunity this tick: inside the EVA awareness range of an
+    emergency vehicle, and placed where the engine applies an EVA response
+    at all -- in its corridor or oncoming to it (_emergency_relation), or
+    otherwise neither directly in front of it on its own lane nor opposing
+    traffic beyond the full-yield band (_emergency_yield_factor < 1).
+
+    Pure geometry: whether a message was actually delivered is NOT
+    consulted, so eligibility means the same thing on a lossless and a
+    lossy channel. The nearest qualifying emergency vehicle is credited,
+    as the engine does.
+    """
+    reach = engine.v2x_channel.awareness_range_m("EVA", EVA_YIELD_RANGE_M)
+    evs = [(ev, engine._get_vehicle_world_pos(ev)) for ev in engine.vehicles
+           if getattr(ev, "type", None) == "emergency"]
+    eligible = {}
+    for vehicle in engine.vehicles:
+        if getattr(vehicle, "type", None) == "emergency":
+            continue
+        v_pos = engine._get_vehicle_world_pos(vehicle)
+        if not v_pos:
+            continue
+        best = None
+        for ev, e_pos in evs:
+            if not e_pos:
+                continue
+            d = ((v_pos[0] - e_pos[0]) ** 2 + (v_pos[1] - e_pos[1]) ** 2) ** 0.5
+            if d > reach:
+                continue
+            if engine._emergency_relation(vehicle, ev, d) is None:
+                if vehicle.lane_id == ev.lane_id and vehicle.position > ev.position:
+                    continue
+                if engine._emergency_yield_factor(vehicle, ev.id, d) >= 1.0:
+                    continue
+            if best is None or d < best[0]:
+                best = (d, ev.id)
+        if best is not None:
+            eligible[vehicle.id] = best[1]
+    return eligible
+
+
+def _eva_yield_share(config, seconds=45.0, seed=4242):
+    """
+    The same emergency response as _eva_yielding, measured per ENCOUNTER.
+
+    An encounter is one (vehicle, emergency vehicle) pair that was ever
+    eligible (_eva_eligible); it counts once however long it lasts. Its
+    score is the fraction of its eligible ticks on which the engine
+    recorded an EVA yield for that vehicle (`engine._yield_reasons`). The
+    yield share is the mean score over encounters: the probability that an
+    eligible vehicle is actually yielding, with every encounter weighted
+    equally.
+    """
+    random.seed(seed)
+    engine = make_engine()
+    engine.configure_v2x(config)
+    encounters = {}            # (vehicle, ev) -> [eligible ticks, yield ticks]
+    yield_ticks = outside = 0
+    with contextlib.redirect_stdout(io.StringIO()):
+        engine.spawn_agents({"vehicles": 40, "pedestrians": 20})
+        for _ in range(int(20 / DT)):
+            engine.update(DT)
+        engine.spawn_emergency_response(location="Keskustori Square")
+        for _ in range(int(seconds / DT)):
+            engine.update(DT)
+            eligible = _eva_eligible(engine)
+            yielding = {vehicle_id for vehicle_id, reason
+                        in engine._yield_reasons.items() if reason == "EVA"}
+            yield_ticks += len(yielding)
+            outside += len(yielding - eligible.keys())
+            for vehicle_id, ev_id in eligible.items():
+                counts = encounters.setdefault((vehicle_id, ev_id), [0, 0])
+                counts[0] += 1
+                counts[1] += vehicle_id in yielding
+    n = len(encounters)
+    return {
+        "encounters": n,
+        "scores": sorted(y / e for e, y in encounters.values()),
+        "ever_yielded": sum(1 for _e, y in encounters.values() if y),
+        "eligible_ticks": sum(e for e, _y in encounters.values()),
+        "yield_share": (sum(y / e for e, y in encounters.values()) / n
+                        if n else 0.0),
+        "yield_ticks": yield_ticks,
+        "yield_ticks_outside_eligibility": outside,
+        "pdr": engine.v2x_channel.statistics()["pdr"],
+    }
+
+
 def test_packet_loss_is_causal_not_merely_counted():
     """A configured loss rate must change BEHAVIOUR, not just the PDR
-    figure. Measured at seed 4242: 8308 vehicle-ticks of yielding on an
-    ideal channel, 4905 at 70 % loss."""
-    _v, ideal_ticks = _eva_yielding(ChannelConfig())
-    _v, lossy_ticks = _eva_yielding(ChannelConfig(packet_loss=0.7, seed=1))
-    assert lossy_ticks < ideal_ticks * 0.85, (ideal_ticks, lossy_ticks)
+    figure. Measured at seed 4242 (2026-10-23, re-measured 2026-11-02):
+    ideal channel, 10 encounters, yield share 0.998, PDR 1.00; 70 % loss,
+    12 encounters, yield share 0.603, PDR 0.30. Every encounter yielded at
+    least once in both runs, and the lossy run had 17437 eligible
+    vehicle-ticks against 9702 -- see the comment under B. Per encounter:
+    control 0.996-1.000, lossy 0.493-0.678 (AUC 1.0)."""
+    ideal = _eva_yield_share(ChannelConfig())
+    lossy = _eva_yield_share(ChannelConfig(packet_loss=0.7, seed=1))
+    report = "\n".join(
+        f"{name}: eligible vehicles = {r['encounters']}, yielded vehicles = "
+        f"{r['ever_yielded']}, yield share = {r['yield_share']:.3f} "
+        f"(eligible vehicle-ticks {r['eligible_ticks']}, PDR {r['pdr']:.3f})"
+        for name, r in (("control", ideal), ("70 % packet loss", lossy)))
+
+    # A. The two channel conditions really delivered differently.
+    assert ideal["pdr"] == 1.0 and lossy["pdr"] < 0.45, report
+    for r in (ideal, lossy):
+        assert r["encounters"] >= MIN_EVA_ENCOUNTERS, (
+            f"too few EVA encounters to measure a yield share\n{report}")
+        # The eligibility geometry must cover the vehicles the engine
+        # actually holds on EVA, or the share describes the wrong population.
+        assert r["yield_ticks_outside_eligibility"] <= 0.05 * r["yield_ticks"], (
+            r, report)
+
+    # B. Behaviour. The old test compared raw yield totals. After the
+    # driving-realism pass, packet loss can slow the ambulance and increase
+    # its exposure time, producing more eligible encounters (here 17437
+    # eligible vehicle-ticks against 9702), so raw totals are confounded by
+    # exposure duration. Yield share among eligible encounters preserves the
+    # original causal-behaviour intent. It is the per-encounter yielding
+    # fraction rather than "ever yielded", because a single delivered
+    # broadcast makes a vehicle yield for message_hold_s, so over a
+    # multi-second encounter nearly every vehicle yields at least once at
+    # any loss rate (10/10 and 12/12 here). Observed reduction ~0.40; 0.15
+    # leaves room for engine changes while a no-op channel fails it.
+    assert ideal["yield_share"] - lossy["yield_share"] >= 0.15, report
+    # The original test's criterion (lossy < 0.85 x ideal), unchanged, on
+    # the exposure-normalised quantity.
+    assert lossy["yield_share"] < ideal["yield_share"] * 0.85, report
+    # C. Not carried by one or two encounters: the probability that a
+    # random control encounter yielded on a larger share of its ticks than
+    # a random lossy one (Mann-Whitney AUC; 0.5 = no effect, 1.0 = fully
+    # separated, measured 1.0). 0.8 is a conventionally large effect.
+    pairs = [(c > lo) + 0.5 * (c == lo)
+             for c in ideal["scores"] for lo in lossy["scores"]]
+    auc = sum(pairs) / len(pairs)
+    print(f"\n{report}\nabsolute reduction "
+          f"{ideal['yield_share'] - lossy['yield_share']:.3f}, AUC {auc:.3f}")
+    assert auc >= 0.8, (auc, report)
 
 
 def test_measured_pdr_matches_the_configured_loss_rate():

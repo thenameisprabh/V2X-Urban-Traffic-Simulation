@@ -1,0 +1,34 @@
+start Mon 11/09/2026 20:40:18.26 
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+..............s......................................................... [ 41%]
+........................................................................ [ 50%]
+........................................................................ [ 58%]
+........................................................................ [ 66%]
+........................................................................ [ 75%]
+........................................................................ [ 83%]
+........................................................................ [ 92%]
+....................................................................     [100%]
+============================ slowest 15 durations =============================
+740.03s call     tests/test_stress_invariants.py::test_safety_invariants_hold_under_load[120-60]
+677.74s call     tests/test_stress_invariants.py::test_no_permanent_deadlock_under_load[120-60]
+597.13s call     tests/test_geometry_and_lifecycle.py::test_vehicle_waiting_to_turn_round_keeps_its_body_inside_its_street
+406.48s call     tests/test_stress_invariants.py::test_safety_invariants_hold_under_load[70-40]
+366.93s call     tests/test_stress_invariants.py::test_no_permanent_deadlock_under_load[70-40]
+265.38s call     tests/test_emergency_priority_routing.py::test_the_watchdog_fires_when_the_ambulance_gets_nowhere
+249.69s call     tests/test_emergency_priority_routing.py::test_a_mission_that_never_arrives_is_not_recorded_as_a_success
+239.51s call     tests/test_crossing_clearance.py::test_no_permanent_pedestrian_stall_at_rush_hour_density[2]
+235.60s call     tests/test_intersection_progression.py::test_no_permanent_stall_at_any_density[50-25]
+230.56s call     tests/test_crossing_clearance.py::test_no_permanent_pedestrian_stall_at_rush_hour_density[1234]
+225.93s call     tests/test_crossing_clearance.py::test_no_permanent_pedestrian_stall_at_rush_hour_density[3]
+192.34s call     tests/test_crossing_clearance.py::test_no_permanent_pedestrian_stall_at_rush_hour_density[1]
+187.59s call     tests/test_intersection_progression.py::test_no_permanent_stall_at_any_density[40-25]
+148.82s call     tests/test_crossing_clearance.py::test_no_vehicle_rests_on_a_crossing_indefinitely[2]
+143.41s call     tests/test_crossing_clearance.py::test_no_vehicle_rests_on_a_crossing_indefinitely[1234]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_geometry_and_lifecycle.py:107: no vehicle reached a dead end in this window
+859 passed, 1 skipped in 10750.37s (2:59:10)
+exit=0 
+end Mon 11/09/2026 23:39:30.72 

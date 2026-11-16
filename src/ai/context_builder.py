@@ -508,7 +508,8 @@ class ContextBuilder:
                       "ped_state": p.get("ped_state"),
                       "crossing_id": p.get("crossing_id")})
         o["sources"] = sources
-        o["id"] = sender if sender is not None else track.track_id
+        o["id"] = (sender if sender is not None
+                   else (track.track_id if track is not None else None))
         if track is not None and mstate is not None:
             # inverse-variance fusion of position; velocity from V2X when
             # reported (a vehicle knows its own speed), else LiDAR
@@ -532,6 +533,13 @@ class ContextBuilder:
             o["fusion"] = "lidar_only"
             o["confidence"] = _r(track.confidence, 3)
         else:
+            if msg is None or mstate is None:
+                o["position"] = None
+                o["velocity"] = None
+                o["fusion"] = "none"
+                o["confidence"] = 0.0
+                o["confidence_kind"] = "no source"
+                return o
             o["position"] = [_r(mstate[0][0]), _r(mstate[0][1])]
             o["velocity"] = [_r(mstate[1][0]), _r(mstate[1][1])]
             o["speed_mps"] = _r(mstate[2])
@@ -637,4 +645,3 @@ def _route_context(builder, engine, bus, vehicle_id, junction_id):
     }
     ctx["context_hash"] = context_hash(ctx)
     return ctx
-

@@ -1,0 +1,1537 @@
+﻿......................................................FFFFFFFFFFFF.F..FF [  8%]
+F.FFFFFFFFFFFFFFFFF...F.FFF..F..F....................................... [ 16%]
+........................................................................ [ 25%]
+........................................................................ [ 33%]
+..s...............................F..F.......F...FF.F..FFF.....F........ [ 42%]
+.....F.F.F...............F...FFF.F.FFFFFFF.......................s...... [ 50%]
+...................ss................................................... [ 59%]
+........................................................................ [ 67%]
+........................................................................ [ 76%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+........................F...............................                 [100%]
+================================== FAILURES ===================================
+_______________ test_env_file_is_detected_and_selects_anthropic _______________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B578BE060>
+tmp_path = WindowsPath('F:/v2x_pytest/full/test_env_file_is_detected_and_0')
+
+    def test_env_file_is_detected_and_selects_anthropic(clean_env, tmp_path):
+        env = tmp_path / ".env"
+        env.write_text(f"# comment\nANTHROPIC_API_KEY={SECRET}\n"
+                       "KESKUSTORI_AI_MODEL=claude-opus-5\n", encoding="utf-8")
+        assert load_dotenv(env) == ["ANTHROPIC_API_KEY", "KESKUSTORI_AI_MODEL"]
+        p = get_provider()
+>       assert isinstance(p, AnthropicProvider)
+E       assert False
+E        +  where False = isinstance(<src.ai.provider.NullProvider object at 0x0000013B57666BA0>, AnthropicProvider)
+
+tests\test_ai_live_readiness.py:159: AssertionError
+___________ test_no_credential_says_why_and_decisions_are_fallback ____________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B578BE3F0>
+
+    def test_no_credential_says_why_and_decisions_are_fallback(clean_env):
+        p = get_provider()
+        assert isinstance(p, NullProvider)
+>       assert "ANTHROPIC_API_KEY" in p.unavailable_reason()
+E       assert 'ANTHROPIC_API_KEY' in "no provider credential found -- anthropic SDK not installed (No module named 'anthropic'); no OPENROUTER_API_KEY, OPENAI_API_KEY or OPENAI_BASE_URL either"
+E        +  where "no provider credential found -- anthropic SDK not installed (No module named 'anthropic'); no OPENROUTER_API_KEY, OPENAI_API_KEY or OPENAI_BASE_URL either" = unavailable_reason()
+E        +    where unavailable_reason = <src.ai.provider.NullProvider object at 0x0000013B578D2210>.unavailable_reason
+
+tests\test_ai_live_readiness.py:170: AssertionError
+___________ test_configured_but_unavailable_is_not_reported_as_none ___________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B578BBAD0>
+
+    def test_configured_but_unavailable_is_not_reported_as_none(clean_env):
+        clean_env.setenv("KESKUSTORI_AI_PROVIDER", "anthropic")
+        p = get_provider()
+        assert isinstance(p, AnthropicProvider) and not p.is_available()
+        e, ps, bus = stack(vehicles=20, pedestrians=5)
+        rt = AIRuntime(e.road_network, provider=p)
+        run(e, ps, bus, rt, 40)
+        st = rt.status()
+        assert st["provider"] == "anthropic" and st["model"] == "claude-opus-5"
+        assert st["provider_state"] == "configured_unavailable"
+        assert st["connected"] is False and st["fallback_active"] is True
+>       assert "no Anthropic credential" in st["unavailable_reason"]
+E       assert 'no Anthropic credential' in "anthropic SDK not installed (No module named 'anthropic')"
+
+tests\test_ai_live_readiness.py:194: AssertionError
+_______ test_configured_provider_is_really_called_and_decisions_are_llm _______
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B578B17B0>
+
+    def test_configured_provider_is_really_called_and_decisions_are_llm(clean_env):
+        """Fails if a provider is configured and available but the runtime
+        never sends it a request (the 440-decisions-all-fallback symptom)."""
+        stub = StubMessagesAPI(answer=fallback_answer)
+        try:
+            p = AnthropicProvider(api_key=SECRET, base_url=stub.url)
+            e, ps, bus = stack()
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            recs = run(e, ps, bus, rt, 90)
+        finally:
+            stub.close()
+        st = rt.status()
+        assert st["counts"]["cycles"] > 0
+>       assert p.requests == len(stub.requests) == st["counts"]["llm_requests"] \
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            == st["counts"]["cycles"], "configured provider was not called every cycle"
+E       KeyError: 'llm_requests'
+
+tests\test_ai_live_readiness.py:212: KeyError
+_ test_provider_errors_are_named_and_fallback_keeps_running[401-authentication_error-authentication_error] _
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B578B19D0>
+status = 401, error_type = 'authentication_error'
+category = 'authentication_error'
+
+    @pytest.mark.parametrize("status, error_type, category", [
+        (401, "authentication_error", "authentication_error"),
+        (403, "permission_error", "permission_error"),
+        (404, "not_found_error", "invalid_model"),
+        (429, "rate_limit_error", "rate_limited"),
+        (500, "api_error", "server_error"),
+    ])
+    def test_provider_errors_are_named_and_fallback_keeps_running(
+            clean_env, status, error_type, category):
+        stub = StubMessagesAPI(status=status, error_type=error_type)
+        try:
+            p = AnthropicProvider(api_key=SECRET, base_url=stub.url)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                        # the simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0        # one attempt per cycle, no retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.AnthropicProvider object at 0x0000013B578BC180>.requests
+
+tests\test_ai_live_readiness.py:265: AssertionError
+_ test_provider_errors_are_named_and_fallback_keeps_running[403-permission_error-permission_error] _
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B57655050>
+status = 403, error_type = 'permission_error', category = 'permission_error'
+
+    @pytest.mark.parametrize("status, error_type, category", [
+        (401, "authentication_error", "authentication_error"),
+        (403, "permission_error", "permission_error"),
+        (404, "not_found_error", "invalid_model"),
+        (429, "rate_limit_error", "rate_limited"),
+        (500, "api_error", "server_error"),
+    ])
+    def test_provider_errors_are_named_and_fallback_keeps_running(
+            clean_env, status, error_type, category):
+        stub = StubMessagesAPI(status=status, error_type=error_type)
+        try:
+            p = AnthropicProvider(api_key=SECRET, base_url=stub.url)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                        # the simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0        # one attempt per cycle, no retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.AnthropicProvider object at 0x0000013B550F4CB0>.requests
+
+tests\test_ai_live_readiness.py:265: AssertionError
+_ test_provider_errors_are_named_and_fallback_keeps_running[404-not_found_error-invalid_model] _
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B57655350>
+status = 404, error_type = 'not_found_error', category = 'invalid_model'
+
+    @pytest.mark.parametrize("status, error_type, category", [
+        (401, "authentication_error", "authentication_error"),
+        (403, "permission_error", "permission_error"),
+        (404, "not_found_error", "invalid_model"),
+        (429, "rate_limit_error", "rate_limited"),
+        (500, "api_error", "server_error"),
+    ])
+    def test_provider_errors_are_named_and_fallback_keeps_running(
+            clean_env, status, error_type, category):
+        stub = StubMessagesAPI(status=status, error_type=error_type)
+        try:
+            p = AnthropicProvider(api_key=SECRET, base_url=stub.url)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                        # the simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0        # one attempt per cycle, no retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.AnthropicProvider object at 0x0000013B578B0C00>.requests
+
+tests\test_ai_live_readiness.py:265: AssertionError
+_ test_provider_errors_are_named_and_fallback_keeps_running[429-rate_limit_error-rate_limited] _
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B5784AD50>
+status = 429, error_type = 'rate_limit_error', category = 'rate_limited'
+
+    @pytest.mark.parametrize("status, error_type, category", [
+        (401, "authentication_error", "authentication_error"),
+        (403, "permission_error", "permission_error"),
+        (404, "not_found_error", "invalid_model"),
+        (429, "rate_limit_error", "rate_limited"),
+        (500, "api_error", "server_error"),
+    ])
+    def test_provider_errors_are_named_and_fallback_keeps_running(
+            clean_env, status, error_type, category):
+        stub = StubMessagesAPI(status=status, error_type=error_type)
+        try:
+            p = AnthropicProvider(api_key=SECRET, base_url=stub.url)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                        # the simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0        # one attempt per cycle, no retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.AnthropicProvider object at 0x0000013B578B1AE0>.requests
+
+tests\test_ai_live_readiness.py:265: AssertionError
+_ test_provider_errors_are_named_and_fallback_keeps_running[500-api_error-server_error] _
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B58A24230>
+status = 500, error_type = 'api_error', category = 'server_error'
+
+    @pytest.mark.parametrize("status, error_type, category", [
+        (401, "authentication_error", "authentication_error"),
+        (403, "permission_error", "permission_error"),
+        (404, "not_found_error", "invalid_model"),
+        (429, "rate_limit_error", "rate_limited"),
+        (500, "api_error", "server_error"),
+    ])
+    def test_provider_errors_are_named_and_fallback_keeps_running(
+            clean_env, status, error_type, category):
+        stub = StubMessagesAPI(status=status, error_type=error_type)
+        try:
+            p = AnthropicProvider(api_key=SECRET, base_url=stub.url)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                        # the simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0        # one attempt per cycle, no retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.AnthropicProvider object at 0x0000013B58A18150>.requests
+
+tests\test_ai_live_readiness.py:265: AssertionError
+________________ test_timeout_and_connection_failure_are_named ________________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B5501B3F0>
+
+    def test_timeout_and_connection_failure_are_named(clean_env):
+        stub = StubMessagesAPI(answer=fallback_answer, delay_s=1.0)
+        try:
+            p = AnthropicProvider(api_key=SECRET, base_url=stub.url)
+            e, ps, bus = stack(vehicles=15, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=0.3)
+            run(e, ps, bus, rt, 2)
+        finally:
+            stub.close()
+>       assert rt.status()["provider_error"] == "timeout"
+E       AssertionError: assert None == 'timeout'
+
+tests\test_ai_live_readiness.py:291: AssertionError
+___________ test_malformed_model_output_is_rejected_then_falls_back ___________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B550B0D70>
+
+    def test_malformed_model_output_is_rejected_then_falls_back(clean_env):
+        stub = StubMessagesAPI(raw_text="Sure! I would slow vehicle 3 down.")
+        try:
+            p = AnthropicProvider(api_key=SECRET, base_url=stub.url)
+            e, ps, bus = stack(vehicles=15, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            recs = run(e, ps, bus, rt, 2)
+        finally:
+            stub.close()
+        # step() returns the fallback that replaced the rejected answer; the
+        # model's own (rejected) record is in the ledger.
+        llm, fb = rt.ledger.get("AI-00001"), recs[0]
+>       assert rt.ledger.get("AI-00002") is fb
+E       AssertionError: assert <src.ai.ledger.AIDecisionRecord object at 0x0000013B577F17D0> is <src.ai.ledger.AIDecisionRecord object at 0x0000013B577F39F0>
+E        +  where <src.ai.ledger.AIDecisionRecord object at 0x0000013B577F17D0> = get('AI-00002')
+E        +    where get = <src.ai.ledger.AILedger object at 0x0000013B57654250>.get
+E        +      where <src.ai.ledger.AILedger object at 0x0000013B57654250> = <src.ai.runtime.AIRuntime object at 0x0000013B57786990>.ledger
+
+tests\test_ai_live_readiness.py:318: AssertionError
+_______ test_async_worker_calls_the_provider_without_blocking_the_loop ________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B577C0460>
+
+    def test_async_worker_calls_the_provider_without_blocking_the_loop(clean_env):
+        stub = StubMessagesAPI(answer=fallback_answer, delay_s=0.4)
+        try:
+            p = AnthropicProvider(api_key=SECRET, base_url=stub.url)
+            e, ps, bus = stack(vehicles=30, pedestrians=10)
+            rt = AIRuntime(e.road_network, provider=p, mode="async", timeout_s=3.0)
+            step_ms, recs = [], []
+            deadline = time.perf_counter() + 8.0
+            with contextlib.redirect_stdout(io.StringIO()):
+                while time.perf_counter() < deadline and not any(
+                        r.decision_source == "llm" for r in recs):
+                    e.update(1 / 60)
+                    bus.step(e)
+                    ps.step(e)
+                    t0 = time.perf_counter()
+                    recs += rt.step(e, ps, bus)
+                    step_ms.append((time.perf_counter() - t0) * 1e3)
+                    time.sleep(1 / 120)
+            st = rt.status()
+            rt.shutdown()
+        finally:
+            stub.close()
+        llm = [r for r in recs if r.decision_source == "llm"]
+>       assert llm, f"no model answer collected: {st['worker']} {st['last_error']}"
+E       AssertionError: no model answer collected: {'started': False} None
+E       assert []
+
+tests\test_ai_live_readiness.py:349: AssertionError
+___________ test_openrouter_key_is_detected_and_selects_openrouter ____________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B58A68D10>
+
+    def test_openrouter_key_is_detected_and_selects_openrouter(clean_env):
+        clean_env.setenv("OPENROUTER_API_KEY", SECRET)
+        p = get_provider()
+        assert isinstance(p, OpenRouterProvider)
+        d = p.describe()
+>       assert d["provider"] == "openrouter" and d["available"] is True
+E       AssertionError: assert ('openrouter' == 'openrouter'
+E         
+E           openrouter and False is True)
+
+tests\test_ai_openrouter.py:192: AssertionError
+___________ test_missing_key_is_unavailable_and_runtime_falls_back ____________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B578E11D0>
+
+    def test_missing_key_is_unavailable_and_runtime_falls_back(clean_env):
+        clean_env.setenv("KESKUSTORI_AI_PROVIDER", "openrouter")
+        p = get_provider()
+        assert isinstance(p, OpenRouterProvider) and not p.is_available()
+>       assert "OpenRouter credentials unavailable" in p.unavailable_reason()
+E       assert 'OpenRouter credentials unavailable' in "openai SDK not installed (No module named 'openai')"
+E        +  where "openai SDK not installed (No module named 'openai')" = unavailable_reason()
+E        +    where unavailable_reason = <src.ai.provider.OpenRouterProvider object at 0x0000013B578BE3F0>.unavailable_reason
+
+tests\test_ai_openrouter.py:235: AssertionError
+____________ test_request_is_openrouter_shaped_and_success_is_llm _____________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B578E1590>
+
+    def test_request_is_openrouter_shaped_and_success_is_llm(clean_env):
+        stub = StubOpenRouter(answer=fallback_answer)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack()
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        st = rt.status()
+>       assert recs and p.requests == len(stub.requests) == st["counts"]["llm_requests"]
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'llm_requests'
+
+tests\test_ai_openrouter.py:259: KeyError
+_______________ test_fenced_answer_is_extracted_then_validated ________________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B578EA570>
+
+    def test_fenced_answer_is_extracted_then_validated(clean_env):
+        stub = StubOpenRouter(answer=fallback_answer, wrap=True)
+        try:
+            p, rt, recs = _one_cycle(stub)
+        finally:
+            stub.close()
+>       assert recs and recs[0].decision_source == "llm"
+E       AssertionError: assert ([<src.ai.ledger.AIDecisionRecord object at 0x0000013B5CA88790>, <src.ai.ledger.AIDecisionRecord object at 0x0000013B5CA88110>] and 'fallback' == 'llm'
+E         
+E         - llm
+E         + fallback)
+
+tests\test_ai_openrouter.py:295: AssertionError
+______________ test_malformed_answer_is_rejected_and_falls_back _______________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B57744DD0>
+
+    def test_malformed_answer_is_rejected_and_falls_back(clean_env):
+        stub = StubOpenRouter(raw_text="Sure! I would slow vehicle 3 down a bit.")
+        try:
+            p, rt, recs = _one_cycle(stub)
+        finally:
+            stub.close()
+        model_rec, fb = rt.ledger.get("AI-00001"), recs[0]
+>       assert model_rec.decision_source == "llm" and model_rec.summary["malformed"] is True
+E       AssertionError: assert ('fallback' == 'llm'
+E         
+E         - llm
+E         + fallback)
+
+tests\test_ai_openrouter.py:324: AssertionError
+____________ test_schema_invalid_answer_is_rejected_and_falls_back ____________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B57835150>
+
+    def test_schema_invalid_answer_is_rejected_and_falls_back(clean_env):
+        def bad(user):
+            d = fallback_answer(user)
+            d["actions"] = [{"type": "REDUCE_SPEED", "vehicle_id": "v1",
+                             "target_speed_mps": 3.0, "duration_s": 99.0,   # > 4 s
+                             "confidence": 0.9, "target_object": None,
+                             "reason": "x", "evidence": []}]
+            d["teleport_to"] = [0, 0]                                       # unknown field
+            return d
+        stub = StubOpenRouter(answer=bad)
+        try:
+            p, rt, recs = _one_cycle(stub)
+        finally:
+            stub.close()
+        assert recs[0].decision_source == "fallback"
+>       assert recs[0].provider_error == "malformed_output"
+E       AssertionError: assert None == 'malformed_output'
+E        +  where None = <src.ai.ledger.AIDecisionRecord object at 0x0000013B5CA89D80>.provider_error
+
+tests\test_ai_openrouter.py:348: AssertionError
+____________ test_safety_invalid_answer_is_rejected_and_falls_back ____________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B5787CFA0>
+
+    def test_safety_invalid_answer_is_rejected_and_falls_back(clean_env):
+        def unsafe(user):
+            ctx = ctx_of(user)
+            return {"context_hash": ctx["context_hash"],
+                    "actions": [{"type": "REDUCE_SPEED", "vehicle_id": "ghost_999",
+                                 "target_speed_mps": 0.0, "duration_s": 4.0,
+                                 "confidence": 1.0, "target_object": None,
+                                 "reason": "invented vehicle", "evidence": ["ghost_999"]}],
+                    "route_preferences": [], "priority_requests": [], "hazards": [],
+                    "explanation": "unsafe on purpose"}
+        stub = StubOpenRouter(answer=unsafe)
+        try:
+            p, rt, recs = _one_cycle(stub)
+        finally:
+            stub.close()
+        model_rec, fb = rt.ledger.get("AI-00001"), recs[0]
+>       assert model_rec.decision_source == "llm"
+E       AssertionError: assert 'fallback' == 'llm'
+E         
+E         - llm
+E         + fallback
+
+tests\test_ai_openrouter.py:369: AssertionError
+_ test_http_errors_are_named_and_fallback_keeps_running[401-authentication_error] _
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B5780C440>
+status = 401, category = 'authentication_error'
+
+    @pytest.mark.parametrize("status, category", [
+        (401, "authentication_error"),
+        (402, "payment_required"),
+        (403, "permission_error"),
+        (404, "invalid_model"),
+        (408, "upstream_timeout"),
+        (500, "server_error"),
+        (502, "server_error"),
+        (503, "server_error"),
+    ])
+    def test_http_errors_are_named_and_fallback_keeps_running(clean_env, status, category):
+        stub = StubOpenRouter(status=status)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                          # simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0          # no SDK retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.OpenRouterProvider object at 0x0000013B5784A120>.requests
+
+tests\test_ai_openrouter.py:402: AssertionError
+_ test_http_errors_are_named_and_fallback_keeps_running[402-payment_required] _
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B58A786E0>
+status = 402, category = 'payment_required'
+
+    @pytest.mark.parametrize("status, category", [
+        (401, "authentication_error"),
+        (402, "payment_required"),
+        (403, "permission_error"),
+        (404, "invalid_model"),
+        (408, "upstream_timeout"),
+        (500, "server_error"),
+        (502, "server_error"),
+        (503, "server_error"),
+    ])
+    def test_http_errors_are_named_and_fallback_keeps_running(clean_env, status, category):
+        stub = StubOpenRouter(status=status)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                          # simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0          # no SDK retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.OpenRouterProvider object at 0x0000013B5784AB70>.requests
+
+tests\test_ai_openrouter.py:402: AssertionError
+_ test_http_errors_are_named_and_fallback_keeps_running[403-permission_error] _
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B57832350>
+status = 403, category = 'permission_error'
+
+    @pytest.mark.parametrize("status, category", [
+        (401, "authentication_error"),
+        (402, "payment_required"),
+        (403, "permission_error"),
+        (404, "invalid_model"),
+        (408, "upstream_timeout"),
+        (500, "server_error"),
+        (502, "server_error"),
+        (503, "server_error"),
+    ])
+    def test_http_errors_are_named_and_fallback_keeps_running(clean_env, status, category):
+        stub = StubOpenRouter(status=status)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                          # simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0          # no SDK retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.OpenRouterProvider object at 0x0000013B550B3A10>.requests
+
+tests\test_ai_openrouter.py:402: AssertionError
+__ test_http_errors_are_named_and_fallback_keeps_running[404-invalid_model] ___
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B58981BE0>
+status = 404, category = 'invalid_model'
+
+    @pytest.mark.parametrize("status, category", [
+        (401, "authentication_error"),
+        (402, "payment_required"),
+        (403, "permission_error"),
+        (404, "invalid_model"),
+        (408, "upstream_timeout"),
+        (500, "server_error"),
+        (502, "server_error"),
+        (503, "server_error"),
+    ])
+    def test_http_errors_are_named_and_fallback_keeps_running(clean_env, status, category):
+        stub = StubOpenRouter(status=status)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                          # simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0          # no SDK retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.OpenRouterProvider object at 0x0000013B550B3230>.requests
+
+tests\test_ai_openrouter.py:402: AssertionError
+_ test_http_errors_are_named_and_fallback_keeps_running[408-upstream_timeout] _
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B57831080>
+status = 408, category = 'upstream_timeout'
+
+    @pytest.mark.parametrize("status, category", [
+        (401, "authentication_error"),
+        (402, "payment_required"),
+        (403, "permission_error"),
+        (404, "invalid_model"),
+        (408, "upstream_timeout"),
+        (500, "server_error"),
+        (502, "server_error"),
+        (503, "server_error"),
+    ])
+    def test_http_errors_are_named_and_fallback_keeps_running(clean_env, status, category):
+        stub = StubOpenRouter(status=status)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                          # simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0          # no SDK retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.OpenRouterProvider object at 0x0000013B588C0FC0>.requests
+
+tests\test_ai_openrouter.py:402: AssertionError
+___ test_http_errors_are_named_and_fallback_keeps_running[500-server_error] ___
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B550A25F0>
+status = 500, category = 'server_error'
+
+    @pytest.mark.parametrize("status, category", [
+        (401, "authentication_error"),
+        (402, "payment_required"),
+        (403, "permission_error"),
+        (404, "invalid_model"),
+        (408, "upstream_timeout"),
+        (500, "server_error"),
+        (502, "server_error"),
+        (503, "server_error"),
+    ])
+    def test_http_errors_are_named_and_fallback_keeps_running(clean_env, status, category):
+        stub = StubOpenRouter(status=status)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                          # simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0          # no SDK retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.OpenRouterProvider object at 0x0000013B5786BE90>.requests
+
+tests\test_ai_openrouter.py:402: AssertionError
+___ test_http_errors_are_named_and_fallback_keeps_running[502-server_error] ___
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B5780F5B0>
+status = 502, category = 'server_error'
+
+    @pytest.mark.parametrize("status, category", [
+        (401, "authentication_error"),
+        (402, "payment_required"),
+        (403, "permission_error"),
+        (404, "invalid_model"),
+        (408, "upstream_timeout"),
+        (500, "server_error"),
+        (502, "server_error"),
+        (503, "server_error"),
+    ])
+    def test_http_errors_are_named_and_fallback_keeps_running(clean_env, status, category):
+        stub = StubOpenRouter(status=status)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                          # simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0          # no SDK retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.OpenRouterProvider object at 0x0000013B58A69A90>.requests
+
+tests\test_ai_openrouter.py:402: AssertionError
+___ test_http_errors_are_named_and_fallback_keeps_running[503-server_error] ___
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B5787F540>
+status = 503, category = 'server_error'
+
+    @pytest.mark.parametrize("status, category", [
+        (401, "authentication_error"),
+        (402, "payment_required"),
+        (403, "permission_error"),
+        (404, "invalid_model"),
+        (408, "upstream_timeout"),
+        (500, "server_error"),
+        (502, "server_error"),
+        (503, "server_error"),
+    ])
+    def test_http_errors_are_named_and_fallback_keeps_running(clean_env, status, category):
+        stub = StubOpenRouter(status=status)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            tick0 = e.tick
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert e.tick == tick0 + 40                          # simulation went on
+        st = rt.status()
+>       assert len(stub.requests) == p.requests > 0          # no SDK retries
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 > 0
+E        +  where 0 = <src.ai.provider.OpenRouterProvider object at 0x0000013B577AA780>.requests
+
+tests\test_ai_openrouter.py:402: AssertionError
+___________________ test_429_backs_off_instead_of_hammering ___________________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B588EDA90>
+
+    def test_429_backs_off_instead_of_hammering(clean_env):
+        stub = StubOpenRouter(status=429, retry_after=30)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0)
+            recs = run(e, ps, bus, rt, 90)                   # 3 cadence cycles
+        finally:
+            stub.close()
+        st = rt.status()
+>       assert len(stub.requests) == p.requests == 1         # one request, then cool-down
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 == 1
+E        +  where 0 = <src.ai.provider.OpenRouterProvider object at 0x0000013B577AAC50>.requests
+
+tests\test_ai_openrouter.py:424: AssertionError
+_________________ test_http_200_error_body_is_a_named_failure _________________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B588EEF90>
+
+    def test_http_200_error_body_is_a_named_failure(clean_env):
+        stub = StubOpenRouter(body_error={"code": 429, "message": "upstream rate limit"})
+        try:
+            p, rt, recs = _one_cycle(stub)
+        finally:
+            stub.close()
+        assert recs[0].decision_source == "fallback"
+>       assert recs[0].provider_error == "rate_limited"
+E       AssertionError: assert None == 'rate_limited'
+E        +  where None = <src.ai.ledger.AIDecisionRecord object at 0x0000013B5CBDCD40>.provider_error
+
+tests\test_ai_openrouter.py:442: AssertionError
+____________________ test_timeout_is_named_and_falls_back _____________________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B55C40520>
+
+    def test_timeout_is_named_and_falls_back(clean_env):
+        stub = StubOpenRouter(answer=fallback_answer, delay_s=1.0)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=15, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=0.3)
+            recs = run(e, ps, bus, rt, 1)
+        finally:
+            stub.close()
+>       assert rt.status()["provider_error"] == "timeout"
+E       AssertionError: assert None == 'timeout'
+
+tests\test_ai_openrouter.py:456: AssertionError
+_______________ test_connection_failure_is_named_and_falls_back _______________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B5780E040>
+
+    def test_connection_failure_is_named_and_falls_back(clean_env):
+        with socket.socket() as s:                       # a port nobody listens on
+            s.bind(("127.0.0.1", 0))
+            dead = f"http://127.0.0.1:{s.getsockname()[1]}/api/v1"
+        p = OpenRouterProvider(api_key=SECRET, base_url=dead)
+        e, ps, bus = stack(vehicles=15, pedestrians=5)
+        rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=15.0)
+        recs = run(e, ps, bus, rt, 1)
+>       assert rt.status()["provider_error"] == "connection_error"
+E       AssertionError: assert None == 'connection_error'
+
+tests\test_ai_openrouter.py:468: AssertionError
+______________ test_request_budget_caps_requests_and_is_reported ______________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B550A29E0>
+
+    def test_request_budget_caps_requests_and_is_reported(clean_env):
+        stub = StubOpenRouter(answer=fallback_answer)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0,
+                           max_llm_requests=2)
+            recs = run(e, ps, bus, rt, 150)
+        finally:
+            stub.close()
+        st = rt.status()
+>       assert len(stub.requests) == p.requests == 2
+E       assert 0 == 2
+E        +  where 0 = <src.ai.provider.OpenRouterProvider object at 0x0000013B577AB280>.requests
+
+tests\test_ai_openrouter.py:485: AssertionError
+____________________ test_gate_sends_only_selected_scopes _____________________
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B57831F60>
+
+    def test_gate_sends_only_selected_scopes(clean_env):
+        stub = StubOpenRouter(answer=fallback_answer)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="sync", timeout_s=5.0,
+                           llm_gate=lambda scope, ctx: False)
+            recs = run(e, ps, bus, rt, 40)
+        finally:
+            stub.close()
+        assert stub.requests == [] and p.requests == 0
+        assert recs and all(r.decision_source == "fallback" for r in recs)
+>       assert rt.status()["counts"]["llm_skipped_gated"] == len(recs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'llm_skipped_gated'
+
+tests\test_ai_openrouter.py:506: KeyError
+_______ test_async_late_model_answer_is_stale_rejected_and_not_credited _______
+
+clean_env = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B54FEF460>
+
+    def test_async_late_model_answer_is_stale_rejected_and_not_credited(clean_env):
+        """What the live server showed with the real model: the 60 Hz loop keeps
+        running while the request is in flight; the answer arrives seconds of
+        simulation later, the validator rejects it as stale, the fallback
+        answers that cycle, and the model is not credited with a decision."""
+        def one_advisory(user):
+            ctx = ctx_of(user)
+            vid = (ctx.get("controllable_vehicles") or ["vehicle_0001"])[0]
+            return {"context_hash": ctx["context_hash"],
+                    "actions": [{"type": "CAUTION", "vehicle_id": vid,
+                                 "target_speed_mps": 5.0, "duration_s": 2.0,
+                                 "confidence": 0.8, "target_object": None,
+                                 "reason": "test", "evidence": [vid]}],
+                    "route_preferences": [], "priority_requests": [], "hazards": [],
+                    "explanation": "late advisory"}
+        stub = StubOpenRouter(answer=one_advisory, delay_s=1.5)
+        try:
+            p = provider_for(stub)
+            e, ps, bus = stack(vehicles=20, pedestrians=5)
+            rt = AIRuntime(e.road_network, provider=p, mode="async", timeout_s=10.0,
+                           max_llm_requests=1)
+            step_ms, recs = [], []
+            deadline = time.perf_counter() + 10.0
+            with contextlib.redirect_stdout(io.StringIO()):
+                while time.perf_counter() < deadline and not p.successes:
+                    for _ in range(30):                  # sim runs ~fast-forward
+                        e.update(1 / 60)
+                        bus.step(e)
+                        ps.step(e)
+                        t0 = time.perf_counter()
+                        recs += rt.step(e, ps, bus)
+                        step_ms.append((time.perf_counter() - t0) * 1e3)
+                recs += run(e, ps, bus, rt, 2)           # collect the finished job
+            rt.shutdown()
+        finally:
+            stub.close()
+>       assert p.requests == 1 and p.successes == 1
+E       assert (0 == 1)
+E        +  where 0 = <src.ai.provider.OpenRouterProvider object at 0x0000013B577AAC50>.requests
+
+tests\test_ai_openrouter.py:595: AssertionError
+________________ test_anthropic_request_is_built_as_documented ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B5780FCB0>
+
+    def test_anthropic_request_is_built_as_documented(monkeypatch):
+        fake = FakeAnthropicClient()
+        p = anthropic_with(fake, monkeypatch)
+>       out = p.complete_json("sys", "user", decision_json_schema(), timeout_s=1.5)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ai_provider_live_path.py:77: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <src.ai.provider.AnthropicProvider object at 0x0000013B578E3890>
+system_prompt = 'sys', user_prompt = 'user'
+json_schema = {'additionalProperties': False, 'description': 'What a policy returns for one context.', 'properties': {'context_hash'......}, 'required': ['actions', 'context_hash', 'explanation', 'hazards', 'priority_requests', 'route_preferences'], ...}
+timeout_s = 1.5
+
+    def complete_json(self, system_prompt, user_prompt, json_schema,
+                      timeout_s=None):
+        if not self.is_available():
+>           raise AIProviderError(
+                "Anthropic provider unavailable: " + self.unavailable_reason(),
+                "no_credential" if self._sdk is not None else "sdk_missing")
+E           src.ai.provider.AIProviderError: Anthropic provider unavailable: anthropic SDK not installed (No module named 'anthropic')
+
+src\ai\provider.py:549: AIProviderError
+_____________________ test_fallbacks_can_be_switched_off ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B5787CE50>
+
+    def test_fallbacks_can_be_switched_off(monkeypatch):
+        fake = FakeAnthropicClient()
+        p = anthropic_with(fake, monkeypatch, fallbacks="off")
+>       p.complete_json("s", "u", {"type": "object", "properties": {}})
+
+tests\test_ai_provider_live_path.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <src.ai.provider.AnthropicProvider object at 0x0000013B578E09B0>
+system_prompt = 's', user_prompt = 'u'
+json_schema = {'type': 'object', 'properties': {}}, timeout_s = None
+
+    def complete_json(self, system_prompt, user_prompt, json_schema,
+                      timeout_s=None):
+        if not self.is_available():
+>           raise AIProviderError(
+                "Anthropic provider unavailable: " + self.unavailable_reason(),
+                "no_credential" if self._sdk is not None else "sdk_missing")
+E           src.ai.provider.AIProviderError: Anthropic provider unavailable: anthropic SDK not installed (No module named 'anthropic')
+
+src\ai\provider.py:549: AIProviderError
+___________ test_served_model_is_recorded_when_a_fallback_answered ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B588EDD30>
+
+    def test_served_model_is_recorded_when_a_fallback_answered(monkeypatch):
+        fake = FakeAnthropicClient(model="claude-opus-4-8")
+        p = anthropic_with(fake, monkeypatch)
+>       p.complete_json("s", "u", {"type": "object", "properties": {}})
+
+tests\test_ai_provider_live_path.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <src.ai.provider.AnthropicProvider object at 0x0000013B578E32F0>
+system_prompt = 's', user_prompt = 'u'
+json_schema = {'type': 'object', 'properties': {}}, timeout_s = None
+
+    def complete_json(self, system_prompt, user_prompt, json_schema,
+                      timeout_s=None):
+        if not self.is_available():
+>           raise AIProviderError(
+                "Anthropic provider unavailable: " + self.unavailable_reason(),
+                "no_credential" if self._sdk is not None else "sdk_missing")
+E           src.ai.provider.AIProviderError: Anthropic provider unavailable: anthropic SDK not installed (No module named 'anthropic')
+
+src\ai\provider.py:549: AIProviderError
+__________________ test_sdk_timeout_becomes_a_named_timeout ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B55C42E40>
+
+    def test_sdk_timeout_becomes_a_named_timeout(monkeypatch):
+>       import anthropic
+E       ModuleNotFoundError: No module named 'anthropic'
+
+tests\test_ai_provider_live_path.py:118: ModuleNotFoundError
+____________ test_local_openai_compatible_server_is_reported_local ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000013B55C43540>
+
+    def test_local_openai_compatible_server_is_reported_local(monkeypatch):
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        p = OpenAICompatibleProvider(base_url="http://localhost:11434/v1", model="llama3.1")
+>       assert p.is_available()
+E       assert False
+E        +  where False = is_available()
+E        +    where is_available = <src.ai.provider.OpenAICompatibleProvider object at 0x0000013B578D3110>.is_available
+
+tests\test_ai_provider_live_path.py:148: AssertionError
+_____________________ test_scan_reconstructs_and_reports ______________________
+
+live_engine = (<src.simulation_engine.SimulationEngine object at 0x0000013B576D7250>, RoadNetwork(16 roads, 32 lanes, 18 intersections, 23 spawns))
+
+    def test_scan_reconstructs_and_reports(live_engine):
+        with contextlib.redirect_stdout(io.StringIO()):
+            response = asyncio.run(server.lidar_scan(
+                FakeRequest({"seed": 3, "density": 3.0,
+                             "config": {"voxel_size": 0.3, "denoise": False}})))
+        payload = body_of(response)
+        assert payload["status"] == "ok", payload.get("message")
+    
+        assert payload["report"]["points_in"] > 0
+        assert payload["environment"]["objects"] > 0
+>       assert payload["candidate_map"]["validation"]["connected"] in (True, False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'connected'
+
+tests\test_lidar_api.py:84: KeyError
+______________________ test_status_reflects_the_last_run ______________________
+
+live_engine = (<src.simulation_engine.SimulationEngine object at 0x0000013B589A0690>, RoadNetwork(16 roads, 32 lanes, 18 intersections, 23 spawns))
+
+    def test_status_reflects_the_last_run(live_engine):
+        with contextlib.redirect_stdout(io.StringIO()):
+            asyncio.run(server.lidar_scan(
+                FakeRequest({"seed": 4, "density": 2.0,
+                             "config": {"voxel_size": 0.4, "denoise": False}})))
+            payload = body_of(asyncio.run(server.lidar_status()))
+        assert payload["scan_loaded"] is True
+        assert payload["point_count"] > 0
+        assert payload["objects"] > 0
+        assert payload["synthetic"] is True
+        assert payload["notes"], "a run must always state what it could not derive"
+>       assert payload["map_status"]["usable_for_simulation"] is False
+E       assert None is False
+
+tests\test_lidar_api.py:134: AssertionError
+____________ test_kerb_split_separates_footway_at_the_right_height ____________
+
+city_scan = (PointCloud(317500 pts, source='synthetic:map'), <src.lidar.synthetic.GroundTruth object at 0x0000013B578BED70>, <src.lidar.pipeline.PipelineResult object at 0x0000013B550C9C70>)
+
+    def test_kerb_split_separates_footway_at_the_right_height(city_scan):
+        """The generator puts footway 0.12 m proud of the carriageway. The
+        split must recover that step, not some fraction of it -- a cell-level
+        split measured 0.085 m because a 1 m cell averages across the kerb."""
+        _cloud, _truth, result = city_scan
+        carriageway, footway, report = split_surface_by_kerb(result.ground_cloud)
+        assert report["carriageway_points"] > 0
+>       assert report["footway_points"] > 0
+E       assert 0 > 0
+
+tests\test_lidar_environment.py:115: AssertionError
+________________ test_road_centrelines_land_on_the_real_roads _________________
+
+city_scan = (PointCloud(317500 pts, source='synthetic:map'), <src.lidar.synthetic.GroundTruth object at 0x0000013B578BED70>, <src.lidar.pipeline.PipelineResult object at 0x0000013B550C9C70>)
+
+    def test_road_centrelines_land_on_the_real_roads(city_scan):
+        """Extracted centrelines must sit on the map's actual road centrelines.
+        Measured median error is ~0.5 m; the bound allows for the 1 m surface
+        raster plus polyline simplification."""
+        _cloud, truth, result = city_scan
+        report = validate(result, truth)["centreline_error"]
+>       assert report["samples"] > 100
+E       assert 0 > 100
+
+tests\test_lidar_environment.py:158: AssertionError
+_________________ test_road_network_coverage_is_near_complete _________________
+
+city_scan = (PointCloud(317500 pts, source='synthetic:map'), <src.lidar.synthetic.GroundTruth object at 0x0000013B578BED70>, <src.lidar.pipeline.PipelineResult object at 0x0000013B550C9C70>)
+
+    def test_road_network_coverage_is_near_complete(city_scan):
+        """The complement of centreline error: did the reconstruction find all
+        sixteen streets, or one street very accurately."""
+        _cloud, truth, result = city_scan
+        report = validate(result, truth)["centreline_coverage"]
+>       assert report["covered_fraction"] > 0.90, report
+E       AssertionError: {'covered_fraction': 0.0, 'samples': 0, 'note': 'no extracted centreline'}
+E       assert 0.0 > 0.9
+
+tests\test_lidar_environment.py:168: AssertionError
+___________________ test_carriageway_area_is_close_to_truth ___________________
+
+city_scan = (PointCloud(317500 pts, source='synthetic:map'), <src.lidar.synthetic.GroundTruth object at 0x0000013B578BED70>, <src.lidar.pipeline.PipelineResult object at 0x0000013B550C9C70>)
+
+    def test_carriageway_area_is_close_to_truth(city_scan):
+        """Rasterising strips into square cells dilates them, so a positive
+        bias is expected; a large one would mean footway leaked in."""
+        _cloud, truth, result = city_scan
+        report = validate(result, truth)["surface"]
+>       assert 0.0 <= report["error_fraction"] < 0.25, report
+E       AssertionError: {'measured_m2': 66066.0, 'truth_m2': 37725.0, 'error_m2': 28341.0, 'error_fraction': 0.7513, ...}
+E       assert 0.7513 < 0.25
+
+tests\test_lidar_environment.py:187: AssertionError
+___________ test_candidate_map_is_structurally_valid_and_connected ____________
+
+city_scan = (PointCloud(317500 pts, source='synthetic:map'), <src.lidar.synthetic.GroundTruth object at 0x0000013B578BED70>, <src.lidar.pipeline.PipelineResult object at 0x0000013B550C9C70>)
+
+    def test_candidate_map_is_structurally_valid_and_connected(city_scan):
+        _cloud, _truth, result = city_scan
+        candidate, build_report = build_candidate_map(result.environment)
+>       assert candidate is not None
+E       assert None is not None
+
+tests\test_lidar_environment.py:210: AssertionError
+________________ test_candidate_map_admits_what_it_cannot_know ________________
+
+city_scan = (PointCloud(317500 pts, source='synthetic:map'), <src.lidar.synthetic.GroundTruth object at 0x0000013B578BED70>, <src.lidar.pipeline.PipelineResult object at 0x0000013B550C9C70>)
+
+    def test_candidate_map_admits_what_it_cannot_know(city_scan):
+        """A scan carries no signal plans, speed limits or spawn points. The
+        candidate must leave them absent and say so, not fill them with
+        defaults that would read as measurements."""
+        _cloud, _truth, result = city_scan
+        candidate, _report = build_candidate_map(result.environment)
+    
+>       assert candidate["traffic_signals"] == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests\test_lidar_environment.py:225: TypeError
+_______________ test_candidate_map_lane_geometry_is_consistent ________________
+
+city_scan = (PointCloud(317500 pts, source='synthetic:map'), <src.lidar.synthetic.GroundTruth object at 0x0000013B578BED70>, <src.lidar.pipeline.PipelineResult object at 0x0000013B550C9C70>)
+
+    def test_candidate_map_lane_geometry_is_consistent(city_scan):
+        _cloud, _truth, result = city_scan
+        candidate, _report = build_candidate_map(result.environment)
+>       for road in candidate["roads"]:
+                    ^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests\test_lidar_environment.py:245: TypeError
+________ test_uploading_a_real_scan_imports_it_and_reports_statistics _________
+
+scan_bytes = b'# .PCD v0.7 - Point Cloud Data file format\nVERSION 0.7\nFIELDS x y z intensity\nSIZE 4 4 4 4\nTYPE F F F F\nCOUNT 1...270.055084 0.004855 182.678894\n464.321014 270.372314 0.029618 183.713669\n464.284241 271.014862 0.024412 183.408813\n'
+
+    def test_uploading_a_real_scan_imports_it_and_reports_statistics(scan_bytes):
+        response = upload(scan_bytes)
+        assert response.status_code == 200
+        payload = body_of(response)
+    
+        assert payload["status"] == "ok"
+        assert payload["import_id"]
+        assert payload["filename"] == "site.pcd"
+        assert payload["authoritative_map_untouched"] is True
+    
+        stats = payload["stats"]
+        assert stats["point_count"] > 0
+        assert stats["ground_points"] > 0
+>       assert stats["road_segments"] > 0
+E       assert 0 > 0
+
+tests\test_lidar_import_api.py:146: AssertionError
+________ test_preview_returns_candidate_geometry_marked_as_a_candidate ________
+
+scan_bytes = b'# .PCD v0.7 - Point Cloud Data file format\nVERSION 0.7\nFIELDS x y z intensity\nSIZE 4 4 4 4\nTYPE F F F F\nCOUNT 1...270.055084 0.004855 182.678894\n464.321014 270.372314 0.029618 183.713669\n464.284241 271.014862 0.024412 183.408813\n'
+
+    def test_preview_returns_candidate_geometry_marked_as_a_candidate(scan_bytes):
+        import_id = body_of(upload(scan_bytes))["import_id"]
+        payload = body_of(call(server.lidar_import_preview(import_id)))
+    
+        assert payload["status"] == "ok"
+>       assert payload["is_candidate_only"] is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'is_candidate_only'
+
+tests\test_lidar_import_api.py:268: KeyError
+________________ test_detail_carries_the_candidate_map_itself _________________
+
+scan_bytes = b'# .PCD v0.7 - Point Cloud Data file format\nVERSION 0.7\nFIELDS x y z intensity\nSIZE 4 4 4 4\nTYPE F F F F\nCOUNT 1...270.055084 0.004855 182.678894\n464.321014 270.372314 0.029618 183.713669\n464.284241 271.014862 0.024412 183.408813\n'
+
+    def test_detail_carries_the_candidate_map_itself(scan_bytes):
+        import_id = body_of(upload(scan_bytes))["import_id"]
+        payload = body_of(call(server.lidar_import_detail(import_id)))
+>       assert payload["candidate_map"]["roads"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests\test_lidar_import_api.py:284: TypeError
+___________ test_apply_of_a_scan_candidate_is_refused_with_a_reason ___________
+
+scan_bytes = b'# .PCD v0.7 - Point Cloud Data file format\nVERSION 0.7\nFIELDS x y z intensity\nSIZE 4 4 4 4\nTYPE F F F F\nCOUNT 1...270.055084 0.004855 182.678894\n464.321014 270.372314 0.029618 183.713669\n464.284241 271.014862 0.024412 183.408813\n'
+
+    def test_apply_of_a_scan_candidate_is_refused_with_a_reason(scan_bytes):
+        import_id = body_of(upload(scan_bytes))["import_id"]
+        response = call(server.lidar_import_apply(
+            import_id, FakeRequest(payload={"confirm": True})))
+    
+        assert response.status_code == 409
+        payload = body_of(response)
+        assert payload["applied"] is False
+>       assert payload["code"] in ("structurally_invalid",
+                                  "not_usable_for_simulation")
+E       AssertionError: assert 'no_candidate' in ('structurally_invalid', 'not_usable_for_simulation')
+
+tests\test_lidar_import_api.py:308: AssertionError
+________ test_a_real_file_imports_and_reports_every_promised_statistic ________
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B58A79470>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+
+    def test_a_real_file_imports_and_reports_every_promised_statistic(
+            service, sample_scan):
+        record = service.import_file(sample_scan)
+        stats = record.stats
+    
+        assert record.status == "IMPORTED"
+        # Point count and bounding box.
+        assert stats["point_count"] > MIN_POINTS
+        box = stats["bounding_box"]
+        assert len(box["min"]) == 3 and len(box["max"]) == 3
+        assert all(hi >= lo for lo, hi in zip(box["min"], box["max"]))
+        # Ground detection.
+        assert stats["ground_points"] > 0
+        assert stats["ground_points"] <= stats["points_after_preprocessing"]
+        # Road regions and objects.
+        assert stats["road_regions"] is not None
+        assert stats["carriageway_area_m2"] > 0
+        assert stats["objects"] is not None
+        assert isinstance(stats["objects_by_class"], dict)
+        # Generated network.
+>       assert stats["road_segments"] > 0
+E       assert 0 > 0
+
+tests\test_lidar_import_workflow.py:202: AssertionError
+________ test_preview_returns_drawable_geometry_marked_as_a_candidate _________
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B589838C0>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+
+    def test_preview_returns_drawable_geometry_marked_as_a_candidate(
+            service, sample_scan):
+        record = service.import_file(sample_scan)
+        preview = service.preview(record.import_id)
+    
+>       assert preview["available"] is True
+E       assert False is True
+
+tests\test_lidar_import_workflow.py:236: AssertionError
+___________________ test_previewing_does_not_apply_anything ___________________
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B58981E10>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+
+    def test_previewing_does_not_apply_anything(service, sample_scan):
+        record = service.import_file(sample_scan)
+        service.preview(record.import_id)
+        assert record.applied is False
+>       assert record.status == "PREVIEWED"
+E       AssertionError: assert 'IMPORTED' == 'PREVIEWED'
+E         
+E         - PREVIEWED
+E         + IMPORTED
+
+tests\test_lidar_import_workflow.py:253: AssertionError
+________________ test_preview_decimation_keeps_the_last_vertex ________________
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B55C62E40>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+
+    def test_preview_decimation_keeps_the_last_vertex(service, sample_scan):
+        record = service.import_file(sample_scan)
+        preview = service.preview(record.import_id, max_points=2)
+>       for road, original in zip(preview["roads"],
+                                  ^^^^^^^^^^^^^^^^
+                                  record.candidate["roads"]):
+E                                 KeyError: 'roads'
+
+tests\test_lidar_import_workflow.py:259: KeyError
+__________________ test_a_candidate_map_never_applies_itself __________________
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B55C63540>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+
+    def test_a_candidate_map_never_applies_itself(service, sample_scan):
+        """
+        The central invariant of this workflow: importing produces a candidate
+        and changes nothing. Applying is a separate call.
+        """
+        record = service.import_file(sample_scan)
+        assert record.applied is False
+        assert record.status == "IMPORTED"
+>       assert record.candidate is not None
+E       assert None is not None
+E        +  where None = <src.lidar.import_service.ImportRecord object at 0x0000013B57647240>.candidate
+
+tests\test_lidar_import_workflow.py:281: AssertionError
+_________________ test_apply_is_refused_with_a_stated_reason __________________
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B55C61080>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+
+    def test_apply_is_refused_with_a_stated_reason(service, sample_scan):
+        record = service.import_file(sample_scan)
+        applied_calls = []
+        result = service.apply(record.import_id,
+                               apply_callback=applied_calls.append)
+    
+        assert result["status"] == "refused"
+        assert result["applied"] is False
+>       assert result["code"] in ("structurally_invalid",
+                                 "not_usable_for_simulation")
+E       AssertionError: assert 'no_candidate' in ('structurally_invalid', 'not_usable_for_simulation')
+
+tests\test_lidar_import_workflow.py:301: AssertionError
+_________ test_a_scan_derived_candidate_is_not_usable_for_simulation __________
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B5715DBE0>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+
+    def test_a_scan_derived_candidate_is_not_usable_for_simulation(
+            service, sample_scan):
+        """
+        Not a limitation being papered over: a point cloud contains no signal
+        plans, sidewalks or spawn points, so a candidate built from one cannot
+        drive this simulation. The workflow must say so rather than apply a map
+        that would run an empty, signal-less city.
+        """
+        record = service.import_file(sample_scan)
+        validation = record.candidate_validation
+        assert validation["usable_for_simulation"] is False
+        assert validation["usable_reason"]
+>       assert set(validation["empty_sections"]) >= {"traffic_signals",
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                                     "spawn_points"}
+E       KeyError: 'empty_sections'
+
+tests\test_lidar_import_workflow.py:322: KeyError
+_____________ test_apply_runs_the_callback_once_every_gate_passes _____________
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B5715C2F0>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+
+    def test_apply_runs_the_callback_once_every_gate_passes(service,
+                                                            sample_scan):
+        """
+        The positive path, proven against a candidate whose gates are made to
+        pass. This is what stops the refusal tests above from passing merely
+        because apply() never works.
+        """
+        record = service.import_file(sample_scan)
+        record.candidate_validation = dict(record.candidate_validation,
+                                           valid=True,
+                                           usable_for_simulation=True,
+                                           problems=[], empty_sections=[])
+        seen = []
+    
+        def callback(candidate):
+            seen.append(candidate)
+            return {"roads": len(candidate["roads"])}
+    
+        result = service.apply(record.import_id, apply_callback=callback)
+>       assert result["applied"] is True
+E       assert False is True
+
+tests\test_lidar_import_workflow.py:345: AssertionError
+_________ test_force_bypasses_usability_but_never_structural_validity _________
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B55C61940>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+
+    def test_force_bypasses_usability_but_never_structural_validity(
+            service, sample_scan):
+        record = service.import_file(sample_scan)
+        record.candidate_validation = dict(record.candidate_validation,
+                                           valid=False,
+                                           usable_for_simulation=False)
+        result = service.apply(record.import_id, apply_callback=lambda c: c,
+                               force=True)
+        assert result["applied"] is False
+>       assert result["code"] == "structurally_invalid"
+E       AssertionError: assert 'no_candidate' == 'structurally_invalid'
+E         
+E         - structurally_invalid
+E         + no_candidate
+
+tests\test_lidar_import_workflow.py:361: AssertionError
+_____ test_the_whole_workflow_leaves_the_authoritative_map_byte_identical _____
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B5715C2F0>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+tmp_path = WindowsPath('F:/v2x_pytest/full/test_the_whole_workflow_leaves0')
+
+    def test_the_whole_workflow_leaves_the_authoritative_map_byte_identical(
+            service, sample_scan, tmp_path):
+        before = map_digest()
+    
+        record = service.import_file(sample_scan)
+        service.preview(record.import_id)
+        service.apply(record.import_id, apply_callback=lambda c: c)
+>       service.write_candidate(record.import_id, str(tmp_path / "cand.json"))
+
+tests\test_lidar_import_workflow.py:373: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <src.lidar.import_service.LidarImportService object at 0x0000013B5715C2F0>
+import_id = '1a52c3759d44'
+path = 'F:\\v2x_pytest\\full\\test_the_whole_workflow_leaves0\\cand.json'
+
+    def write_candidate(self, import_id, path=None):
+        """
+        Write a candidate map to disk, beside the others, never over the
+        authoritative one (`write_candidate_map` raises if asked).
+        """
+        record = self.require(import_id)
+        if record.candidate is None:
+>           raise ImportValidationError(
+                "no_candidate",
+                "This import produced no candidate map to write.",
+                {"import_id": import_id})
+E           src.lidar.import_service.ImportValidationError: This import produced no candidate map to write.
+
+src\lidar\import_service.py:582: ImportValidationError
+_________ test_writing_a_candidate_over_the_authoritative_map_raises __________
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B57811F60>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+
+    def test_writing_a_candidate_over_the_authoritative_map_raises(
+            service, sample_scan):
+        record = service.import_file(sample_scan)
+>       with pytest.raises(ValueError, match="refusing to overwrite"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'refusing to overwrite'
+E         Actual message: 'This import produced no candidate map to write.'
+
+tests\test_lidar_import_workflow.py:381: AssertionError
+_______ test_a_written_candidate_is_valid_json_carrying_its_own_caveats _______
+
+service = <src.lidar.import_service.LidarImportService object at 0x0000013B57833230>
+sample_scan = WindowsPath('F:/v2x_pytest/full/scans0/site.pcd')
+tmp_path = WindowsPath('F:/v2x_pytest/full/test_a_written_candidate_is_va0')
+
+    def test_a_written_candidate_is_valid_json_carrying_its_own_caveats(
+            service, sample_scan, tmp_path):
+        record = service.import_file(sample_scan)
+>       path = service.write_candidate(record.import_id,
+                                       str(tmp_path / "candidate.json"))
+
+tests\test_lidar_import_workflow.py:391: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <src.lidar.import_service.LidarImportService object at 0x0000013B57833230>
+import_id = '1fe21117f63d'
+path = 'F:\\v2x_pytest\\full\\test_a_written_candidate_is_va0\\candidate.json'
+
+    def write_candidate(self, import_id, path=None):
+        """
+        Write a candidate map to disk, beside the others, never over the
+        authoritative one (`write_candidate_map` raises if asked).
+        """
+        record = self.require(import_id)
+        if record.candidate is None:
+>           raise ImportValidationError(
+                "no_candidate",
+                "This import produced no candidate map to write.",
+                {"import_id": import_id})
+E           src.lidar.import_service.ImportValidationError: This import produced no candidate map to write.
+
+src\lidar\import_service.py:582: ImportValidationError
+________________ test_packet_loss_is_causal_not_merely_counted ________________
+
+    def test_packet_loss_is_causal_not_merely_counted():
+        """A configured loss rate must change BEHAVIOUR, not just the PDR
+        figure. Measured at seed 4242: 8308 vehicle-ticks of yielding on an
+        ideal channel, 4905 at 70 % loss."""
+        _v, ideal_ticks = _eva_yielding(ChannelConfig())
+        _v, lossy_ticks = _eva_yielding(ChannelConfig(packet_loss=0.7, seed=1))
+>       assert lossy_ticks < ideal_ticks * 0.85, (ideal_ticks, lossy_ticks)
+E       AssertionError: (9703, 10568)
+E       assert 10568 < (9703 * 0.85)
+
+tests\test_v2x_channel.py:258: AssertionError
+============================== warnings summary ===============================
+server.py:186
+  F:\Projects\keskustori-v2x\server.py:186: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv\Lib\site-packages\fastapi\applications.py:4723
+.venv\Lib\site-packages\fastapi\applications.py:4723
+  F:\Projects\keskustori-v2x\.venv\Lib\site-packages\fastapi\applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:302
+  F:\Projects\keskustori-v2x\server.py:302: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_ai_live_readiness.py::test_env_file_is_detected_and_selects_anthropic
+FAILED tests/test_ai_live_readiness.py::test_no_credential_says_why_and_decisions_are_fallback
+FAILED tests/test_ai_live_readiness.py::test_configured_but_unavailable_is_not_reported_as_none
+FAILED tests/test_ai_live_readiness.py::test_configured_provider_is_really_called_and_decisions_are_llm
+FAILED tests/test_ai_live_readiness.py::test_provider_errors_are_named_and_fallback_keeps_running[401-authentication_error-authentication_error]
+FAILED tests/test_ai_live_readiness.py::test_provider_errors_are_named_and_fallback_keeps_running[403-permission_error-permission_error]
+FAILED tests/test_ai_live_readiness.py::test_provider_errors_are_named_and_fallback_keeps_running[404-not_found_error-invalid_model]
+FAILED tests/test_ai_live_readiness.py::test_provider_errors_are_named_and_fallback_keeps_running[429-rate_limit_error-rate_limited]
+FAILED tests/test_ai_live_readiness.py::test_provider_errors_are_named_and_fallback_keeps_running[500-api_error-server_error]
+FAILED tests/test_ai_live_readiness.py::test_timeout_and_connection_failure_are_named
+FAILED tests/test_ai_live_readiness.py::test_malformed_model_output_is_rejected_then_falls_back
+FAILED tests/test_ai_live_readiness.py::test_async_worker_calls_the_provider_without_blocking_the_loop
+FAILED tests/test_ai_openrouter.py::test_openrouter_key_is_detected_and_selects_openrouter
+FAILED tests/test_ai_openrouter.py::test_missing_key_is_unavailable_and_runtime_falls_back
+FAILED tests/test_ai_openrouter.py::test_request_is_openrouter_shaped_and_success_is_llm
+FAILED tests/test_ai_openrouter.py::test_fenced_answer_is_extracted_then_validated
+FAILED tests/test_ai_openrouter.py::test_malformed_answer_is_rejected_and_falls_back
+FAILED tests/test_ai_openrouter.py::test_schema_invalid_answer_is_rejected_and_falls_back
+FAILED tests/test_ai_openrouter.py::test_safety_invalid_answer_is_rejected_and_falls_back
+FAILED tests/test_ai_openrouter.py::test_http_errors_are_named_and_fallback_keeps_running[401-authentication_error]
+FAILED tests/test_ai_openrouter.py::test_http_errors_are_named_and_fallback_keeps_running[402-payment_required]
+FAILED tests/test_ai_openrouter.py::test_http_errors_are_named_and_fallback_keeps_running[403-permission_error]
+FAILED tests/test_ai_openrouter.py::test_http_errors_are_named_and_fallback_keeps_running[404-invalid_model]
+FAILED tests/test_ai_openrouter.py::test_http_errors_are_named_and_fallback_keeps_running[408-upstream_timeout]
+FAILED tests/test_ai_openrouter.py::test_http_errors_are_named_and_fallback_keeps_running[500-server_error]
+FAILED tests/test_ai_openrouter.py::test_http_errors_are_named_and_fallback_keeps_running[502-server_error]
+FAILED tests/test_ai_openrouter.py::test_http_errors_are_named_and_fallback_keeps_running[503-server_error]
+FAILED tests/test_ai_openrouter.py::test_429_backs_off_instead_of_hammering
+FAILED tests/test_ai_openrouter.py::test_http_200_error_body_is_a_named_failure
+FAILED tests/test_ai_openrouter.py::test_timeout_is_named_and_falls_back - As...
+FAILED tests/test_ai_openrouter.py::test_connection_failure_is_named_and_falls_back
+FAILED tests/test_ai_openrouter.py::test_request_budget_caps_requests_and_is_reported
+FAILED tests/test_ai_openrouter.py::test_gate_sends_only_selected_scopes - Ke...
+FAILED tests/test_ai_openrouter.py::test_async_late_model_answer_is_stale_rejected_and_not_credited
+FAILED tests/test_ai_provider_live_path.py::test_anthropic_request_is_built_as_documented
+FAILED tests/test_ai_provider_live_path.py::test_fallbacks_can_be_switched_off
+FAILED tests/test_ai_provider_live_path.py::test_served_model_is_recorded_when_a_fallback_answered
+FAILED tests/test_ai_provider_live_path.py::test_sdk_timeout_becomes_a_named_timeout
+FAILED tests/test_ai_provider_live_path.py::test_local_openai_compatible_server_is_reported_local
+FAILED tests/test_lidar_api.py::test_scan_reconstructs_and_reports - KeyError...
+FAILED tests/test_lidar_api.py::test_status_reflects_the_last_run - assert No...
+FAILED tests/test_lidar_environment.py::test_kerb_split_separates_footway_at_the_right_height
+FAILED tests/test_lidar_environment.py::test_road_centrelines_land_on_the_real_roads
+FAILED tests/test_lidar_environment.py::test_road_network_coverage_is_near_complete
+FAILED tests/test_lidar_environment.py::test_carriageway_area_is_close_to_truth
+FAILED tests/test_lidar_environment.py::test_candidate_map_is_structurally_valid_and_connected
+FAILED tests/test_lidar_environment.py::test_candidate_map_admits_what_it_cannot_know
+FAILED tests/test_lidar_environment.py::test_candidate_map_lane_geometry_is_consistent
+FAILED tests/test_lidar_import_api.py::test_uploading_a_real_scan_imports_it_and_reports_statistics
+FAILED tests/test_lidar_import_api.py::test_preview_returns_candidate_geometry_marked_as_a_candidate
+FAILED tests/test_lidar_import_api.py::test_detail_carries_the_candidate_map_itself
+FAILED tests/test_lidar_import_api.py::test_apply_of_a_scan_candidate_is_refused_with_a_reason
+FAILED tests/test_lidar_import_workflow.py::test_a_real_file_imports_and_reports_every_promised_statistic
+FAILED tests/test_lidar_import_workflow.py::test_preview_returns_drawable_geometry_marked_as_a_candidate
+FAILED tests/test_lidar_import_workflow.py::test_previewing_does_not_apply_anything
+FAILED tests/test_lidar_import_workflow.py::test_preview_decimation_keeps_the_last_vertex
+FAILED tests/test_lidar_import_workflow.py::test_a_candidate_map_never_applies_itself
+FAILED tests/test_lidar_import_workflow.py::test_apply_is_refused_with_a_stated_reason
+FAILED tests/test_lidar_import_workflow.py::test_a_scan_derived_candidate_is_not_usable_for_simulation
+FAILED tests/test_lidar_import_workflow.py::test_apply_runs_the_callback_once_every_gate_passes
+FAILED tests/test_lidar_import_workflow.py::test_force_bypasses_usability_but_never_structural_validity
+FAILED tests/test_lidar_import_workflow.py::test_the_whole_workflow_leaves_the_authoritative_map_byte_identical
+FAILED tests/test_lidar_import_workflow.py::test_writing_a_candidate_over_the_authoritative_map_raises
+FAILED tests/test_lidar_import_workflow.py::test_a_written_candidate_is_valid_json_carrying_its_own_caveats
+FAILED tests/test_v2x_channel.py::test_packet_loss_is_causal_not_merely_counted
+65 failed, 779 passed, 4 skipped, 4 warnings in 7891.71s (2:11:31)

@@ -1,0 +1,494 @@
+{
+ "seed": 7,
+ "seconds": 620.0,
+ "engine_near_misses": 37,
+ "categories": {
+  "vehicle_pedestrian": 17,
+  "same_lane": 17,
+  "emergency_vehicle": 1,
+  "both_stationary": 1,
+  "yield_or_lateral": 1
+ },
+ "census": {
+  "raw_total": 37,
+  "hazardous_total": 5,
+  "validated_corridor_passes": 1,
+  "raw": {
+   "normal_following": 17,
+   "pedestrian": 17,
+   "turn_arc": 0,
+   "ambulance_corridor": 1,
+   "lateral_maneuver": 1,
+   "stationary_pair": 1,
+   "other": 0
+  },
+  "hazardous": {
+   "normal_following": 0,
+   "pedestrian": 5,
+   "turn_arc": 0,
+   "ambulance_corridor": 0,
+   "lateral_maneuver": 0,
+   "stationary_pair": 0,
+   "other": 0
+  },
+  "definition": {
+   "min_gap_m": 0.3,
+   "ttc_s": 1.0,
+   "min_closing_mps": 0.5,
+   "rate_window_ticks": 6,
+   "corridor_pass_min_gap_m": 0.5
+  },
+  "hazardous_episodes": [
+   {
+    "t": 151.88,
+    "pair": [
+     "vehicle_0060",
+     "ped_0020"
+    ],
+    "cat": "pedestrian",
+    "min_gap": 0.703,
+    "min_gap_moving": 0.703,
+    "min_ttc": 0.62,
+    "max_closing_mps": 1.15,
+    "corridor_party": false,
+    "speeds": [
+     0.79
+    ],
+    "validated_corridor_pass": false,
+    "hazardous": true,
+    "end_t": 153.72
+   },
+   {
+    "t": 213.78,
+    "pair": [
+     "vehicle_0030",
+     "ped_0041"
+    ],
+    "cat": "pedestrian",
+    "min_gap": 0.792,
+    "min_gap_moving": 0.792,
+    "min_ttc": 0.6,
+    "max_closing_mps": 1.35,
+    "corridor_party": false,
+    "speeds": [
+     6.94
+    ],
+    "validated_corridor_pass": false,
+    "hazardous": true,
+    "end_t": 214.05
+   },
+   {
+    "t": 412.1,
+    "pair": [
+     "vehicle_0050",
+     "ped_0110"
+    ],
+    "cat": "pedestrian",
+    "min_gap": 0.703,
+    "min_gap_moving": 0.703,
+    "min_ttc": 0.62,
+    "max_closing_mps": 1.15,
+    "corridor_party": false,
+    "speeds": [
+     0.83
+    ],
+    "validated_corridor_pass": false,
+    "hazardous": true,
+    "end_t": 416.53
+   },
+   {
+    "t": 417.15,
+    "pair": [
+     "vehicle_0062",
+     "ped_0092"
+    ],
+    "cat": "pedestrian",
+    "min_gap": 0.702,
+    "min_gap_moving": 0.702,
+    "min_ttc": 0.62,
+    "max_closing_mps": 1.15,
+    "corridor_party": false,
+    "speeds": [
+     0.87
+    ],
+    "validated_corridor_pass": false,
+    "hazardous": true,
+    "end_t": 422.22
+   },
+   {
+    "t": 564.3,
+    "pair": [
+     "vehicle_0041",
+     "ped_0141"
+    ],
+    "cat": "pedestrian",
+    "min_gap": 0.701,
+    "min_gap_moving": 0.701,
+    "min_ttc": 0.61,
+    "max_closing_mps": 1.15,
+    "corridor_party": false,
+    "speeds": [
+     1.0
+    ],
+    "validated_corridor_pass": false,
+    "hazardous": true,
+    "end_t": 565.53
+   }
+  ],
+  "corridor_pass_episodes": [
+   {
+    "t": 138.97,
+    "pair": [
+     "vehicle_0001",
+     "vehicle_0070"
+    ],
+    "cat": "ambulance_corridor",
+    "min_gap": 0.815,
+    "min_gap_moving": 0.815,
+    "min_ttc": 0.6,
+    "max_closing_mps": 1.35,
+    "corridor_party": true,
+    "speeds": [
+     0.0,
+     6.67
+    ],
+    "validated_corridor_pass": true,
+    "hazardous": false,
+    "end_t": 142.82
+   }
+  ]
+ },
+ "samples": {
+  "vehicle_pedestrian": [
+   {
+    "t": 40.27,
+    "pair": [
+     "vehicle_0059",
+     "ped_0001"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_kauppa_1"
+    ],
+    "speeds": [
+     0.0
+    ],
+    "arcs": [
+     true
+    ]
+   },
+   {
+    "t": 112.5,
+    "pair": [
+     "vehicle_0050",
+     "ped_0014"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_yliop_2"
+    ],
+    "speeds": [
+     0.5
+    ],
+    "arcs": [
+     false
+    ]
+   },
+   {
+    "t": 148.72,
+    "pair": [
+     "vehicle_0020",
+     "ped_0042"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_pohjoiskuja_1"
+    ],
+    "speeds": [
+     0.0
+    ],
+    "arcs": [
+     true
+    ]
+   },
+   {
+    "t": 151.88,
+    "pair": [
+     "vehicle_0060",
+     "ped_0020"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_1"
+    ],
+    "speeds": [
+     0.79
+    ],
+    "arcs": [
+     false
+    ]
+   },
+   {
+    "t": 182.77,
+    "pair": [
+     "vehicle_0004",
+     "ped_0044"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_2"
+    ],
+    "speeds": [
+     0.0
+    ],
+    "arcs": [
+     false
+    ]
+   },
+   {
+    "t": 213.78,
+    "pair": [
+     "vehicle_0030",
+     "ped_0041"
+    ],
+    "types": [
+     "car"
+    ],
+    "lanes": [
+     "lane_main_ns_2"
+    ],
+    "speeds": [
+     6.94
+    ],
+    "arcs": [
+     false
+    ]
+   }
+  ],
+  "same_lane": [
+   {
+    "t": 55.62,
+    "pair": [
+     "vehicle_0018",
+     "vehicle_0031"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_main_ns_1",
+     "lane_main_ns_1"
+    ],
+    "speeds": [
+     0.0,
+     0.48
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 68.4,
+    "pair": [
+     "vehicle_0039",
+     "vehicle_0051"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_yliop_2",
+     "lane_yliop_2"
+    ],
+    "speeds": [
+     0.37,
+     0.0
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 87.03,
+    "pair": [
+     "vehicle_0010",
+     "vehicle_0029"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_kauppa_2",
+     "lane_kauppa_2"
+    ],
+    "speeds": [
+     0.33,
+     0.0
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 150.17,
+    "pair": [
+     "vehicle_0022",
+     "vehicle_0040"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_1",
+     "lane_aleks_1"
+    ],
+    "speeds": [
+     0.0,
+     0.5
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 171.28,
+    "pair": [
+     "vehicle_0027",
+     "vehicle_0044"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_hallitus_2",
+     "lane_hallitus_2"
+    ],
+    "speeds": [
+     0.35,
+     0.0
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   },
+   {
+    "t": 223.07,
+    "pair": [
+     "vehicle_0016",
+     "vehicle_0042"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_yliop_2",
+     "lane_yliop_2"
+    ],
+    "speeds": [
+     0.0,
+     0.37
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   }
+  ],
+  "emergency_vehicle": [
+   {
+    "t": 138.97,
+    "pair": [
+     "vehicle_0001",
+     "vehicle_0070"
+    ],
+    "types": [
+     "car",
+     "emergency"
+    ],
+    "lanes": [
+     "lane_main_ns_1",
+     "lane_main_ns_1"
+    ],
+    "speeds": [
+     0.0,
+     6.67
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   }
+  ],
+  "both_stationary": [
+   {
+    "t": 142.17,
+    "pair": [
+     "vehicle_0004",
+     "vehicle_0061"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_aleks_2",
+     "lane_aleks_2"
+    ],
+    "speeds": [
+     0.0,
+     0.29
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   }
+  ],
+  "yield_or_lateral": [
+   {
+    "t": 143.53,
+    "pair": [
+     "vehicle_0001",
+     "vehicle_0028"
+    ],
+    "types": [
+     "car",
+     "car"
+    ],
+    "lanes": [
+     "lane_main_ns_1",
+     "lane_main_ns_1"
+    ],
+    "speeds": [
+     0.0,
+     0.51
+    ],
+    "arcs": [
+     false,
+     false
+    ]
+   }
+  ]
+ }
+}

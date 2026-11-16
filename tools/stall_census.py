@@ -49,6 +49,7 @@ while eng.time < secs:
         ys = (v.emergency_yield or {}) if getattr(v, "emergency_yield", None) else {}
         print(f"  {v.id} {v.type[:3]} {v.lane_id} s={v.position*L:6.1f} pos={[round(c,1) for c in p]} "
               f"stall={v.stall_time:5.1f} arc={(v.turn_arc or {}).get('turn') if v.turn_arc else '-'} "
+              f"rec={'Y' if v.turn_arc is not None and getattr(v, 'arc_stall_recovery', None) is v.turn_arc else '-'} "
               f"lat={v.lateral_offset:+.2f} man={(v.lateral_maneuver or {}).get('kind')} "
               f"yield={ys.get('strategy')}/{ys.get('relation')} ind={v.indicator} "
               f"pf={round(eng._last_pedestrian_factors.get(v.id, 1), 2)} ff={round(eng._last_following_factors.get(v.id, 1), 2)} "

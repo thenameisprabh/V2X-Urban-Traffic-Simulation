@@ -1,0 +1,3 @@
+scene              seed  pass r2e_mean r2e_max wait_max   clear s10 dl cf vv vp    res   norm flips
+dispatch_traffic      5  4/4      18.6    29.2      0.0    41.1   0  1  0  0  0    0.0    5.7     0
+wrote artifacts/multi_ev_2026_11_10/after/dispatch_traffic_5.json

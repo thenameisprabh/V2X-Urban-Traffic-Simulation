@@ -21,6 +21,7 @@ ACTION_RESULT only from engine state observed at the time.
 """
 
 from collections import OrderedDict, deque
+from typing import Any, Optional
 
 EVENT_TYPES = ("AI_PERCEPTION", "AI_PREDICTION", "AI_DECISION",
                "SAFETY_VALIDATION", "ACTION_APPLIED", "ACTION_RESULT")
@@ -44,24 +45,24 @@ class AIDecisionRecord:
         self.context_hash = context_hash
         self.events = []
         self.summary = {}
-        self.validation = None
-        self.raw_response = None
-        self.call = None
+        self.validation: Optional[dict[str, Any]] = None
+        self.raw_response: Optional[str] = None
+        self.call: Optional[dict[str, Any]] = None
         # Where the decision text actually came from: "llm" only when a
         # real model API returned it on this cycle; "fallback", "replay",
         # or "test" (MockProvider) otherwise. Set by the runtime from the
         # code path taken, never from provider availability.
-        self.decision_source = None
-        self.provider = None
-        self.model = None               # model that served the answer
-        self.request_id = None
-        self.latency_ms = None
-        self.timestamp = None           # wall clock, ISO-8601 UTC
-        self.provider_error = None      # safe category, when the LLM failed
-        self.fallback_reason = None
+        self.decision_source: Optional[str] = None
+        self.provider: Optional[str] = None
+        self.model: Optional[str] = None  # model that served the answer
+        self.request_id: Optional[str] = None
+        self.latency_ms: Optional[float] = None
+        self.timestamp: Optional[str] = None  # wall clock, ISO-8601 UTC
+        self.provider_error: Optional[str] = None  # safe category
+        self.fallback_reason: Optional[str] = None
         # set when this (model) decision was rejected and a fallback
         # decision answered the cycle instead
-        self.superseded_by = None
+        self.superseded_by: Optional[str] = None
 
     def add(self, event_type, sim_time, tick, **detail):
         assert event_type in EVENT_TYPES, event_type

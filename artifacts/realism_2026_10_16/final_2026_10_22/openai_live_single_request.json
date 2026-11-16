@@ -1,0 +1,43 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "requests_per_tier": 1,
+  "tiers": [
+    {
+      "tier": "standard",
+      "requests_tested": 0,
+      "latencies_ms": [],
+      "answered": 0,
+      "schema_valid": 0,
+      "safety_accepted": 0,
+      "fresh_for": {
+        "speed": 0,
+        "priority": 0,
+        "route": 0
+      },
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "calls": [],
+      "unavailable_reason": "no OPENAI_API_KEY for the hosted endpoint https://api.openai.com/v1",
+      "status": "BLOCKED: OPENAI_API_KEY NOT CONFIGURED"
+    },
+    {
+      "tier": "fast",
+      "requests_tested": 0,
+      "latencies_ms": [],
+      "answered": 0,
+      "schema_valid": 0,
+      "safety_accepted": 0,
+      "fresh_for": {
+        "speed": 0,
+        "priority": 0,
+        "route": 0
+      },
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "calls": [],
+      "unavailable_reason": "no OPENAI_API_KEY for the hosted endpoint https://api.openai.com/v1",
+      "status": "BLOCKED: OPENAI_API_KEY NOT CONFIGURED"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+ 120.02 dispatched vehicle_0070 on lane_main_ns_1
+--- t=330.0  stalled>=15.0s: 0
+--- t=340.0  stalled>=15.0s: 1
+  vehicle_0052 car lane_puisto_1 s= 153.6 pos=[347.2, 632.7] stall= 16.8 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=1.0 blk={}
+--- t=350.0  stalled>=15.0s: 0
+--- t=360.0  stalled>=15.0s: 0
+ 360.00 dispatched vehicle_0071 on lane_main_ns_2
+--- t=370.0  stalled>=15.0s: 2
+  vehicle_0067 car lane_main_ns_1 s= 360.1 pos=[197.5, 200.1] stall= 22.0 arc=- rec=- lat=+0.00 man=None yield=None/None ind=None pf=1.0 ff=0.0 blk={'vehicle_0016': 0.43}
+  vehicle_0016 car lane_main_ew_2 s= 636.7 pos=[200.1, 204.5] stall= 17.7 arc=LEFT rec=Y lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0067': 0.43}
+--- t=380.0  stalled>=15.0s: 2
+  vehicle_0067 car lane_main_ns_1 s= 360.1 pos=[197.5, 200.1] stall= 32.0 arc=- rec=- lat=+0.00 man=None yield=HOLD/ONCOMING ind=None pf=1.0 ff=0.0 blk={'vehicle_0016': 0.43}
+  vehicle_0016 car lane_main_ew_2 s= 636.7 pos=[200.1, 204.5] stall= 27.7 arc=LEFT rec=Y lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0067': 0.43}
+--- t=390.0  stalled>=15.0s: 5
+  vehicle_0067 car lane_main_ns_1 s= 360.1 pos=[197.5, 200.1] stall= 42.0 arc=- rec=- lat=+0.00 man=None yield=HOLD/ONCOMING ind=None pf=1.0 ff=0.0 blk={'vehicle_0016': 0.43}
+  vehicle_0016 car lane_main_ew_2 s= 636.7 pos=[200.1, 204.5] stall= 37.7 arc=LEFT rec=Y lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0067': 0.43}
+  vehicle_0024 car lane_main_ns_2 s= 665.2 pos=[203.1, 234.8] stall= 19.5 arc=- rec=- lat=+0.56 man=None yield=None/None ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0071': -3.45}
+  vehicle_0057 car lane_main_ns_2 s= 675.4 pos=[203.2, 224.6] stall= 16.9 arc=- rec=- lat=+0.65 man=None yield=PULLED_OVER/AHEAD_SAME_LANE ind=RIGHT pf=1.0 ff=0.0 blk={'vehicle_0018': 4.48}
+  vehicle_0018 car lane_main_ns_2 s= 684.4 pos=[202.8, 215.6] stall= 16.9 arc=- rec=- lat=+0.26 man=None yield=PULLED_OVER/AHEAD_SAME_LANE ind=RIGHT pf=0.72 ff=0.07 blk={}
+--- t=400.0  stalled>=15.0s: 4
+  vehicle_0067 car lane_main_ns_1 s= 360.1 pos=[197.5, 200.1] stall= 52.0 arc=- rec=- lat=+0.00 man=None yield=HOLD/ONCOMING ind=None pf=1.0 ff=0.0 blk={'vehicle_0016': 0.43}
+  vehicle_0016 car lane_main_ew_2 s= 636.7 pos=[200.1, 204.5] stall= 47.7 arc=LEFT rec=Y lat=+0.00 man=None yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0067': 0.43}
+  vehicle_0057 car lane_main_ns_2 s= 677.0 pos=[202.9, 223.0] stall= 26.9 arc=- rec=- lat=+0.43 man=return yield=None/None ind=LEFT pf=1.0 ff=0.0 blk={'vehicle_0071': -0.08}
+  vehicle_0018 car lane_main_ns_2 s= 684.4 pos=[202.8, 215.6] stall= 26.9 arc=- rec=- lat=+0.26 man=None yield=PULLED_OVER/AHEAD_SAME_LANE ind=RIGHT pf=0.56 ff=0.07 blk={}
