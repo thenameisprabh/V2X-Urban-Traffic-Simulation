@@ -1,0 +1,96 @@
+{
+ "engine": "current",
+ "seed": 7,
+ "vehicles": 70,
+ "pedestrians": 40,
+ "seconds": 120.0,
+ "wall_s": 382.8,
+ "vehicle_hours": 2.343,
+ "decel_ticks_per_vehicle_hour": {
+  "gt_3.5": 1013.9,
+  "gt_6.0": 233.0,
+  "gt_9.0": 138.3
+ },
+ "decel_ticks": {
+  "gt_3.5": 2376,
+  "gt_6.0": 546,
+  "gt_9.0": 324
+ },
+ "emergency_vehicle_decel_ticks": {
+  "gt_3.5": 160,
+  "gt_6.0": 47,
+  "gt_9.0": 3
+ },
+ "speed_steps_gt_0_5mps": 167,
+ "speed_steps_per_vehicle_hour": 71.3,
+ "speed_step_causes": {
+  "junction_gate": 48,
+  "signal": 26,
+  "other": 24,
+  "following": 11,
+  "corner_speed": 9,
+  "pedestrian_path": 9,
+  "own_turn_clearance": 8,
+  "pedestrian_crossing": 8,
+  "pedestrian_in_lane": 7,
+  "turning_leader": 7,
+  "cross_traffic": 4,
+  "crossing_gate": 3,
+  "turn_entry_yield": 2,
+  "emergency_yield": 1
+ },
+ "hard_decel_tick_causes": {
+  "following": 668,
+  "own_turn_clearance": 575,
+  "signal": 506,
+  "pedestrian_crossing": 201,
+  "other": 154,
+  "pedestrian_in_lane": 94,
+  "junction_gate": 51,
+  "pedestrian_path": 48,
+  "turning_leader": 31,
+  "cross_traffic": 20,
+  "corner_speed": 10,
+  "turn_entry_yield": 7,
+  "pedestrian_turn": 6,
+  "crossing_gate": 4,
+  "emergency_yield": 1
+ },
+ "max_decel_mps2": 747.17,
+ "max_decel_vehicle": "vehicle_0009",
+ "max_decel_time": 67.08,
+ "braking_episodes": 1319,
+ "episode_peak_share": {
+  "gt_3.5": 0.3389,
+  "gt_6.0": 0.2335,
+  "gt_9.0": 0.2092
+ },
+ "episode_peak_p50_p90_p99": [
+  1.811,
+  48.537,
+  310.22
+ ],
+ "decel_tick_p50_p90_p99": [
+  0.112,
+  1.377,
+  3.644
+ ],
+ "accel_tick_p50_p90_p99_max": [
+  0.498,
+  2.6,
+  2.6,
+  2.6
+ ],
+ "stops": 104,
+ "stop_crawl_s_p50_p90_max": [
+  5.983,
+  12.583,
+  17.467
+ ],
+ "stops_crawling_over_2s_share": 0.519,
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 6,
+ "red_light_violations": 0,
+ "ped_under_yields": 0
+}

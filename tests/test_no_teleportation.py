@@ -153,7 +153,12 @@ def test_arc_release_never_lands_on_a_pedestrian():
         network = RoadNetwork()
         network.load_from_json(str(MAP_PATH))
         engine = SimulationEngine(network)
-        engine.spawn_agents({"vehicles": 25, "pedestrians": 25})
+        # 2026-11-16: 70 / 40, not 25 / 25. With that pass's braking and
+        # following changes no turn arc stalls at all at 25 / 25 (0 releases,
+        # pedestrian waits, recoveries and rollbacks in 180 s on seeds 1234,
+        # 7, 42, 2024, 5 and 99), so the setup check below could not be met
+        # and nothing was being tested. At 70 / 40 stalled arcs still occur.
+        engine.spawn_agents({"vehicles": 70, "pedestrians": 40})
 
         releases = 0
         for _ in range(int(60 * 180)):

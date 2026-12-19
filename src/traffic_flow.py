@@ -229,7 +229,7 @@ def _split_table(text, predicate=None):
     if not lines:
         return [], [], ",", 0
     index, delimiter = _locate_header(lines, forced, predicate)
-    if index is None:
+    if index is None or delimiter is None:
         index = 0
         delimiter = forced or _guess_delimiter(lines[0])
     reader = csv.reader(io.StringIO("\n".join(lines[index:])),

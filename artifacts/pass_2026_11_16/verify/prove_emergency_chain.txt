@@ -1,0 +1,97 @@
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+PROMPT: Spawn an ambulance near the central intersection and make nearby traffic yield.
+AI provider: {"provider": "none", "available": false, "mode": "fallback", "unavailable_reason": "no provider credential found -- no Anthropic credential: ANTHROPIC_API_KEY is not set in keskustori-v2x/.env or the environment (nor ANTHROPIC_AUTH_TOKEN, an `ant auth login` profile, or workload-identity variables); no OPENROUTER_API_KEY, OPENAI_API_KEY or OPENAI_BASE_URL either", "fallback": "deterministic keyword parser", "fallback_active": true, "supported_providers": ["anthropic", "openai", "none"], "configuration": {"env_file": ".env (read at start-up, never overrides the shell)", "anthropic": "ANTHROPIC_API_KEY=... , or ANTHROPIC_AUTH_TOKEN, or a signed-in `ant auth login` profile -- any of the credential sources the Anthropic SDK resolves. Optionally KESKUSTORI_AI_MODEL and KESKUSTORI_AI_EFFORT", "openai": "OPENAI_API_KEY=... , optionally OPENAI_BASE_URL for any OpenAI-compatible server, and KESKUSTORI_AI_MODEL", "force": "KESKUSTORI_AI_PROVIDER=anthropic|openai|none"}}
+
+STRUCTURED REQUEST (validated ScenarioRequest):
+{
+  "scenario_type": "emergency_response",
+  "traffic_density": "moderate",
+  "vehicle_count": 45,
+  "pedestrian_count": 25,
+  "emergency_vehicle": true,
+  "emergency_type": "ambulance",
+  "location": "central intersection",
+  "duration": 120,
+  "weather": "clear",
+  "requested_events": [
+    "emergency_dispatch",
+    "vehicle_yielding"
+  ],
+  "clear_existing": false
+}
+interpretation source: fallback | notes: ["AI provider 'none' unavailable; used deterministic parser"]
+🚑 [EMERGENCY] Ambulance EV-01 dispatched to intersection_main via lane_main_ew_1 @ t=0.108
+
+SCENARIO EXECUTION:
+{
+  "status": "ok",
+  "actions": [
+    "Set traffic to 45 vehicles (moderate density) and 25 pedestrians",
+    "Ambulance EV-01 dispatched to Keskustori Square",
+    "EVA broadcast active \u2014 nearby vehicles will yield"
+  ],
+  "warnings": [],
+  "emergency": {
+    "status": "ok",
+    "vehicle_id": "vehicle_0045",
+    "label": "Ambulance EV-01",
+    "kind": "ambulance",
+    "target_id": "intersection_main",
+    "target_name": "Keskustori Square",
+    "target_pos": [
+      200,
+      200
+    ],
+    "lane_id": "lane_main_ew_1",
+    "spawn_position": 0.1081
+  }
+}
+
+EMERGENCY VEHICLE: vehicle_0045  (EVA broadcast range 200 m)
+🚑 [EMERGENCY] Ambulance EV-01 reached intersection_main after 15.7s
+🚑 [EMERGENCY] Ambulance EV-01 cleared after 31.3s — traffic resuming
+
+EVA EVENT (from the causal ledger — same numbers the engine applied):
+  message type : EVA — Emergency Vehicle Alert
+  sender       : vehicle_0045 (Ambulance EV-01)
+  reached      : 14 vehicles in range
+  responded    : 17
+
+  receiver        action      before    after  first seen at  distance
+  signal:intersection_mainPREEMPT     0.00 m/s   0.00 m/s            — s        — m
+  vehicle_0031    YIELD       0.00 m/s   0.00 m/s        33.33 s   199.57 m
+  vehicle_0032    YIELD       2.94 m/s   0.00 m/s        33.42 s   199.72 m
+  vehicle_0041    YIELD       8.83 m/s   0.00 m/s        33.88 s   199.63 m
+  vehicle_0040    YIELD       4.52 m/s   0.00 m/s        35.32 s   119.79 m
+  vehicle_0028    YIELD       5.22 m/s   2.96 m/s        36.72 s   119.65 m
+  vehicle_0009    YIELD      12.45 m/s   0.00 m/s         37.1 s    129.4 m
+  vehicle_0038    YIELD       6.06 m/s   2.50 m/s        45.02 s   199.76 m
+  vehicle_0014    YIELD       4.44 m/s   2.50 m/s         45.8 s   199.64 m
+  vehicle_0001    YIELD      13.46 m/s  10.69 m/s        47.33 s    159.5 m
+  vehicle_0043    YIELD       2.60 m/s   2.50 m/s        47.33 s   199.91 m
+  vehicle_0002    YIELD      10.28 m/s   4.39 m/s        49.68 s   131.63 m
+  signal:intersection_northPREEMPT     0.00 m/s   0.00 m/s            — s        — m
+  vehicle_0042    YIELD       0.00 m/s   0.00 m/s        56.48 s   199.66 m
+  vehicle_0005    YIELD       0.00 m/s   0.00 m/s        57.25 s    199.8 m
+  vehicle_0034    YIELD       0.00 m/s   0.00 m/s        58.13 s   199.79 m
+  vehicle_0019    YIELD       0.00 m/s   0.00 m/s        59.12 s   199.84 m
+
+MISSION TIMELINE (traffic recovery):
+  {"t": 30.02, "ev_pos": [-52.7, 202.5], "ev_speed_mps": 15.59, "vehicles_yielding_to_eva": 0, "network_avg_mps": 4.09}
+  {"t": 35.02, "ev_pos": [25.2, 202.5], "ev_speed_mps": 15.59, "vehicles_yielding_to_eva": 3, "network_avg_mps": 4.53}
+  {"t": 40.02, "ev_pos": [103.1, 202.5], "ev_speed_mps": 15.59, "vehicles_yielding_to_eva": 5, "network_avg_mps": 4.67}
+  {"t": 45.02, "ev_pos": [164.5, 199.9], "ev_speed_mps": 13.83, "vehicles_yielding_to_eva": 6, "network_avg_mps": 3.71}
+  {"t": 50.02, "ev_pos": [196.6, 207.0], "ev_speed_mps": 5.21, "vehicles_yielding_to_eva": 8, "network_avg_mps": 3.53}
+  {"t": 55.02, "ev_pos": [197.5, 253.8], "ev_speed_mps": 15.59, "vehicles_yielding_to_eva": 9, "network_avg_mps": 3.78}
+  {"t": 60.02, "ev_pos": [200.1, 315.0], "ev_speed_mps": 9.84, "vehicles_yielding_to_eva": 11, "network_avg_mps": 4.12}
+  {"t": 61.32, "note": "mission complete, EV left the network"}
+
+SAFETY DURING EPISODE: {"ica_conflicts": 1092, "ica_active": 0, "signal_violations": 0, "signal_compliance": {"red_light_violations": 0, "committed_yellow_crossings": 1, "yellow_crossings": 5, "green_crossings": 41, "emergency_exceptions": 0, "stop_line_crossings": 47, "valid_stops": 46, "green_releases": 30, "observed_ticks": 3679, "recent_violations": []}, "stop_line_guard": {"holds": 0, "recent": []}, "collisions": 0, "vehicle_vehicle_collisions": 0, "vehicle_pedestrian_collisions": 0, "near_misses": 0, "min_separation_m": 1.2}

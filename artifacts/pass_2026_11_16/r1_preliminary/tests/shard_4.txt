@@ -1,0 +1,3 @@
+FILES: test_signal_compliance_hard.py test_ai_decision_safety.py test_sidewalk_termini_and_signal_plans.py test_perception_lidar.py test_emergency_priority.py test_signal_compliance_detector.py test_geometry_and_lifecycle.py test_ai_runtime.py test_pedestrian_placement.py test_crossing_clearance.py test_scenario_population.py
+...........F............................................................ [ 39%]
+............................E......................................s

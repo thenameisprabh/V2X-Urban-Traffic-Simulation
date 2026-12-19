@@ -1,0 +1,498 @@
+FILES: test_driving_realism.py test_pedestrian_conflict.py test_lidar_import_workflow.py test_ai_engine_integration.py test_lidar_environment.py test_lidar_perception.py test_ica_conflict.py test_api_subsystems.py test_lidar_io.py test_lidar_api.py test_emergency_observer.py
+.........................F.F...FF...................F..EEEEEEEEEE..EEEEE [ 34%]
+EEEEEEEEEEEEEE..F..........................E............................ [ 69%]
+.................................EEEEEEEEEEE..............E...           [100%]
+=================================== ERRORS ====================================
+__________ ERROR at setup of test_a_missing_file_is_refused_by_name ___________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+__ ERROR at setup of test_an_empty_file_is_refused_before_the_reader_sees_it __
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_____ ERROR at setup of test_las_is_refused_with_the_reason_it_is_refused _____
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_____ ERROR at setup of test_an_unknown_extension_lists_what_is_supported _____
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_________ ERROR at setup of test_a_file_with_no_extension_is_refused __________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+__ ERROR at setup of test_an_oversized_file_is_refused_on_its_declared_size ___
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+__________ ERROR at setup of test_a_supported_file_passes_validation __________
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_ ERROR at setup of test_garbage_with_a_valid_extension_is_reported_as_unreadable _
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+________ ERROR at setup of test_a_scan_with_too_few_points_is_refused _________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+__ ERROR at setup of test_a_scan_in_the_wrong_units_is_refused_as_degenerate __
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_ ERROR at setup of test_a_real_file_imports_and_reports_every_promised_statistic _
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+___ ERROR at setup of test_import_records_what_the_scan_could_not_determine ___
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_____ ERROR at setup of test_a_pipeline_override_is_applied_and_reported ______
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_ ERROR at setup of test_an_unknown_pipeline_setting_is_rejected_not_ignored __
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_ ERROR at setup of test_preview_returns_drawable_geometry_marked_as_a_candidate _
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+__________ ERROR at setup of test_previewing_does_not_apply_anything __________
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_______ ERROR at setup of test_preview_decimation_keeps_the_last_vertex _______
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+___ ERROR at setup of test_an_unknown_import_id_is_named_not_silently_empty ___
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_________ ERROR at setup of test_a_candidate_map_never_applies_itself _________
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_______ ERROR at setup of test_apply_without_a_callback_changes_nothing _______
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+________ ERROR at setup of test_apply_is_refused_with_a_stated_reason _________
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_ ERROR at setup of test_a_scan_derived_candidate_is_not_usable_for_simulation _
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+____ ERROR at setup of test_apply_runs_the_callback_once_every_gate_passes ____
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_ ERROR at setup of test_force_bypasses_usability_but_never_structural_validity _
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_ ERROR at setup of test_the_whole_workflow_leaves_the_authoritative_map_byte_identical _
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_ ERROR at setup of test_writing_a_candidate_over_the_authoritative_map_raises _
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_ ERROR at setup of test_a_written_candidate_is_valid_json_carrying_its_own_caveats _
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+______ ERROR at setup of test_the_store_is_bounded_and_keeps_the_newest _______
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_______________ ERROR at setup of test_records_are_newest_first _______________
+tests\test_lidar_import_workflow.py:62: in sample_scan
+    path = tmp_path_factory.mktemp("scans") / "site.pcd"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:136: in mktemp
+    basename = self._ensure_relative_to_basetemp(basename)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:117: in _ensure_relative_to_basetemp
+    if (self.getbasetemp() / basename).resolve().parent != self.getbasetemp():
+        ^^^^^^^^^^^^^^^^^^
+.venv\Lib\site-packages\_pytest\tmpdir.py:158: in getbasetemp
+    basetemp.mkdir(mode=0o700)
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_ ERROR at setup of test_candidate_map_refuses_to_overwrite_the_authoritative_map _
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_________________ ERROR at setup of test_pcd_roundtrip[False] _________________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_________________ ERROR at setup of test_pcd_roundtrip[True] __________________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_________________ ERROR at setup of test_ply_roundtrip[False] _________________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_________________ ERROR at setup of test_ply_roundtrip[True] __________________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+_______ ERROR at setup of test_text_reader_handles_header_and_intensity _______
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+______________________ ERROR at setup of test_csv_reader ______________________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+________________ ERROR at setup of test_dispatch_by_extension _________________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+______ ERROR at setup of test_unsupported_format_is_refused_not_guessed _______
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+___________ ERROR at setup of test_pcd_binary_compressed_is_refused ___________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+__________ ERROR at setup of test_missing_file_raises_file_not_found __________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+____________ ERROR at setup of test_pcd_without_z_field_is_refused ____________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+________________ ERROR at setup of test_scan_from_a_real_file _________________
+C:\Users\asus\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:722: in mkdir
+    os.mkdir(self, mode)
+E   FileNotFoundError: [WinError 3] The system cannot find the path specified: 'F:\\tmp_pytest\\r1\\shard_0'
+================================== FAILURES ===================================
+__________ test_live_traffic_arc_stalls_recover_without_a_pose_jump ___________
+tests\test_driving_realism.py:536: in test_live_traffic_arc_stalls_recover_without_a_pose_jump
+    assert e.turn_arc_stall_pedestrian_wait_ticks > 0     # the case was reached
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert 0 > 0
+E    +  where 0 = <src.simulation_engine.SimulationEngine object at 0x000002CACA90EE90>.turn_arc_stall_pedestrian_wait_ticks
+_________ test_held_ambulance_prepares_its_corridor_while_stationary __________
+tests\test_driving_realism.py:631: in test_held_ambulance_prepares_its_corridor_while_stationary
+    assert held, "the scene no longer reproduces the crossing-gate hold"
+E   AssertionError: the scene no longer reproduces the crossing-gate hold
+E   assert []
+_______ test_stationary_shift_stops_while_a_pedestrian_is_in_its_strip ________
+tests\test_driving_realism.py:687: in test_stationary_shift_stops_while_a_pedestrian_is_in_its_strip
+    assert e._vehicle_speed_mps(amb) < 0.5 and amb.lateral_offset < -0.2
+E   assert (8.951393400074286 < 0.5)
+E    +  where 8.951393400074286 = _vehicle_speed_mps(Vehicle(amb, lane=lane_main_ew_2, pos=0.98))
+E    +    where _vehicle_speed_mps = <src.simulation_engine.SimulationEngine object at 0x000002CACAA5BED0>._vehicle_speed_mps
+___ test_crossing_gate_still_holds_for_a_vehicle_the_ambulance_cannot_pass ____
+tests\test_driving_realism.py:725: in test_crossing_gate_still_holds_for_a_vehicle_the_ambulance_cannot_pass
+    assert e._crossing_entry_factor(amb, DT) == 0.0
+E   assert 0.5046563374253739 == 0.0
+E    +  where 0.5046563374253739 = _crossing_entry_factor(Vehicle(amb, lane=lane_main_ew_2, pos=0.76), 0.016666666666666666)
+E    +    where _crossing_entry_factor = <src.simulation_engine.SimulationEngine object at 0x000002CACAA5BB10>._crossing_entry_factor
+_____ test_live_traffic_yields_to_conflicts_and_hits_no_pedestrian[1234] ______
+tests\test_pedestrian_conflict.py:459: in test_live_traffic_yields_to_conflicts_and_hits_no_pedestrian
+    assert detector.over_yields_hard == 0
+E   assert 7 == 0
+E    +  where 7 = <src.safety.pedestrian_conflict.PedestrianConflictDetector object at 0x000002CACA71FE10>.over_yields_hard
+_________________ test_speed_advisory_binds_and_lowers_speed __________________
+tests\test_ai_engine_integration.py:129: in test_speed_advisory_binds_and_lowers_speed
+    assert e._vehicle_speed_mps(v) <= 0.3 * free_mps(e, v) + 1e-6
+E   assert 6.811686013190992 <= ((0.3 * 6.853352679857659) + 1e-06)
+E    +  where 6.811686013190992 = _vehicle_speed_mps(Vehicle(vehicle_0000, lane=lane_torikatu_1, pos=0.25))
+E    +    where _vehicle_speed_mps = <src.simulation_engine.SimulationEngine object at 0x000002CACA7B3B10>._vehicle_speed_mps
+E    +  and   6.853352679857659 = free_mps(<src.simulation_engine.SimulationEngine object at 0x000002CACA7B3B10>, Vehicle(vehicle_0000, lane=lane_torikatu_1, pos=0.25))
+============================== warnings summary ===============================
+server.py:187
+  F:\Projects\keskustori-v2x\server.py:187: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv\Lib\site-packages\fastapi\applications.py:4723
+.venv\Lib\site-packages\fastapi\applications.py:4723
+  F:\Projects\keskustori-v2x\.venv\Lib\site-packages\fastapi\applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:303
+  F:\Projects\keskustori-v2x\server.py:303: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_driving_realism.py::test_live_traffic_arc_stalls_recover_without_a_pose_jump
+FAILED tests/test_driving_realism.py::test_held_ambulance_prepares_its_corridor_while_stationary
+FAILED tests/test_driving_realism.py::test_stationary_shift_stops_while_a_pedestrian_is_in_its_strip
+FAILED tests/test_driving_realism.py::test_crossing_gate_still_holds_for_a_vehicle_the_ambulance_cannot_pass
+FAILED tests/test_pedestrian_conflict.py::test_live_traffic_yields_to_conflicts_and_hits_no_pedestrian[1234]
+FAILED tests/test_ai_engine_integration.py::test_speed_advisory_binds_and_lowers_speed
+ERROR tests/test_lidar_import_workflow.py::test_a_missing_file_is_refused_by_name
+ERROR tests/test_lidar_import_workflow.py::test_an_empty_file_is_refused_before_the_reader_sees_it
+ERROR tests/test_lidar_import_workflow.py::test_las_is_refused_with_the_reason_it_is_refused
+ERROR tests/test_lidar_import_workflow.py::test_an_unknown_extension_lists_what_is_supported
+ERROR tests/test_lidar_import_workflow.py::test_a_file_with_no_extension_is_refused
+ERROR tests/test_lidar_import_workflow.py::test_an_oversized_file_is_refused_on_its_declared_size
+ERROR tests/test_lidar_import_workflow.py::test_a_supported_file_passes_validation
+ERROR tests/test_lidar_import_workflow.py::test_garbage_with_a_valid_extension_is_reported_as_unreadable
+ERROR tests/test_lidar_import_workflow.py::test_a_scan_with_too_few_points_is_refused
+ERROR tests/test_lidar_import_workflow.py::test_a_scan_in_the_wrong_units_is_refused_as_degenerate
+ERROR tests/test_lidar_import_workflow.py::test_a_real_file_imports_and_reports_every_promised_statistic
+ERROR tests/test_lidar_import_workflow.py::test_import_records_what_the_scan_could_not_determine
+ERROR tests/test_lidar_import_workflow.py::test_a_pipeline_override_is_applied_and_reported
+ERROR tests/test_lidar_import_workflow.py::test_an_unknown_pipeline_setting_is_rejected_not_ignored
+ERROR tests/test_lidar_import_workflow.py::test_preview_returns_drawable_geometry_marked_as_a_candidate
+ERROR tests/test_lidar_import_workflow.py::test_previewing_does_not_apply_anything
+ERROR tests/test_lidar_import_workflow.py::test_preview_decimation_keeps_the_last_vertex
+ERROR tests/test_lidar_import_workflow.py::test_an_unknown_import_id_is_named_not_silently_empty
+ERROR tests/test_lidar_import_workflow.py::test_a_candidate_map_never_applies_itself
+ERROR tests/test_lidar_import_workflow.py::test_apply_without_a_callback_changes_nothing
+ERROR tests/test_lidar_import_workflow.py::test_apply_is_refused_with_a_stated_reason
+ERROR tests/test_lidar_import_workflow.py::test_a_scan_derived_candidate_is_not_usable_for_simulation
+ERROR tests/test_lidar_import_workflow.py::test_apply_runs_the_callback_once_every_gate_passes
+ERROR tests/test_lidar_import_workflow.py::test_force_bypasses_usability_but_never_structural_validity
+ERROR tests/test_lidar_import_workflow.py::test_the_whole_workflow_leaves_the_authoritative_map_byte_identical
+ERROR tests/test_lidar_import_workflow.py::test_writing_a_candidate_over_the_authoritative_map_raises
+ERROR tests/test_lidar_import_workflow.py::test_a_written_candidate_is_valid_json_carrying_its_own_caveats
+ERROR tests/test_lidar_import_workflow.py::test_the_store_is_bounded_and_keeps_the_newest
+ERROR tests/test_lidar_import_workflow.py::test_records_are_newest_first - Fi...
+ERROR tests/test_lidar_environment.py::test_candidate_map_refuses_to_overwrite_the_authoritative_map
+ERROR tests/test_lidar_io.py::test_pcd_roundtrip[False] - FileNotFoundError: ...
+ERROR tests/test_lidar_io.py::test_pcd_roundtrip[True] - FileNotFoundError: [...
+ERROR tests/test_lidar_io.py::test_ply_roundtrip[False] - FileNotFoundError: ...
+ERROR tests/test_lidar_io.py::test_ply_roundtrip[True] - FileNotFoundError: [...
+ERROR tests/test_lidar_io.py::test_text_reader_handles_header_and_intensity
+ERROR tests/test_lidar_io.py::test_csv_reader - FileNotFoundError: [WinError ...
+ERROR tests/test_lidar_io.py::test_dispatch_by_extension - FileNotFoundError:...
+ERROR tests/test_lidar_io.py::test_unsupported_format_is_refused_not_guessed
+ERROR tests/test_lidar_io.py::test_pcd_binary_compressed_is_refused - FileNot...
+ERROR tests/test_lidar_io.py::test_missing_file_raises_file_not_found - FileN...
+ERROR tests/test_lidar_io.py::test_pcd_without_z_field_is_refused - FileNotFo...
+ERROR tests/test_lidar_api.py::test_scan_from_a_real_file - FileNotFoundError...
+6 failed, 158 passed, 4 warnings, 42 errors in 672.37s (0:11:12)

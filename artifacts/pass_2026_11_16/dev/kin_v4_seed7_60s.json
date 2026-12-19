@@ -1,0 +1,1131 @@
+{
+ "engine": "current",
+ "seed": 7,
+ "vehicles": 70,
+ "pedestrians": 40,
+ "seconds": 60.0,
+ "wall_s": 187.5,
+ "vehicle_hours": 1.175,
+ "decel_ticks_per_vehicle_hour": {
+  "gt_3.5": 931.7,
+  "gt_6.0": 165.9,
+  "gt_9.0": 84.2
+ },
+ "decel_ticks": {
+  "gt_3.5": 1095,
+  "gt_6.0": 195,
+  "gt_9.0": 99
+ },
+ "emergency_vehicle_decel_ticks": {
+  "gt_3.5": 127,
+  "gt_6.0": 5,
+  "gt_9.0": 1
+ },
+ "speed_steps_gt_0_5mps": 63,
+ "speed_steps_per_vehicle_hour": 53.6,
+ "speed_step_causes": {
+  "turning_leader": 18,
+  "other": 17,
+  "signal": 9,
+  "pedestrian_crossing": 7,
+  "corner_speed": 6,
+  "junction_gate": 3,
+  "own_turn_clearance": 1,
+  "following": 1,
+  "cross_traffic": 1
+ },
+ "hard_decel_tick_causes": {
+  "junction_gate": 358,
+  "own_turn_clearance": 246,
+  "following": 157,
+  "other": 156,
+  "pedestrian_turn": 51,
+  "signal": 41,
+  "pedestrian_crossing": 37,
+  "turning_leader": 28,
+  "cross_traffic": 7,
+  "corner_speed": 7,
+  "turn_entry_yield": 4,
+  "pedestrian_path": 2,
+  "pedestrian_in_lane": 1
+ },
+ "max_decel_mps2": 441.09,
+ "max_decel_vehicle": "vehicle_0028",
+ "max_decel_time": 52.3,
+ "braking_episodes": 8084,
+ "episode_peak_share": {
+  "gt_3.5": 0.0477,
+  "gt_6.0": 0.0153,
+  "gt_9.0": 0.0104
+ },
+ "episode_peak_p50_p90_p99": [
+  2.5,
+  2.6,
+  15.244
+ ],
+ "decel_tick_p50_p90_p99": [
+  2.498,
+  2.595,
+  4.393
+ ],
+ "accel_tick_p50_p90_p99_max": [
+  1.472,
+  2.6,
+  2.6,
+  2.6
+ ],
+ "stops": 122,
+ "stop_crawl_s_p50_p90_max": [
+  0.367,
+  0.367,
+  1.533
+ ],
+ "stops_crawling_over_2s_share": 0.0,
+ "brake_overrides": 22,
+ "step_samples": [
+  {
+   "t": 1.38,
+   "vehicle": "vehicle_0015",
+   "type": "car",
+   "from_mps": 10.79,
+   "to_mps": 8.17,
+   "cause": "other",
+   "lane": "lane_main_ns_1",
+   "lane_before": "lane_main_ns_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 2.05,
+   "vehicle": "vehicle_0068",
+   "type": "car",
+   "from_mps": 5.81,
+   "to_mps": 5.07,
+   "cause": "own_turn_clearance",
+   "lane": "lane_itakatu_1",
+   "lane_before": "lane_itakatu_1",
+   "arc": true,
+   "changed": {
+    "own_turn_clearance": [
+     1.0,
+     0.612
+    ]
+   }
+  },
+  {
+   "t": 3.4,
+   "vehicle": "vehicle_0050",
+   "type": "car",
+   "from_mps": 6.92,
+   "to_mps": 5.43,
+   "cause": "other",
+   "lane": "lane_kauppa_2",
+   "lane_before": "lane_kauppa_2",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 4.17,
+   "vehicle": "vehicle_0001",
+   "type": "car",
+   "from_mps": 11.63,
+   "to_mps": 10.7,
+   "cause": "signal",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {
+    "signal": [
+     1.0,
+     0.869
+    ]
+   }
+  },
+  {
+   "t": 4.18,
+   "vehicle": "vehicle_0001",
+   "type": "car",
+   "from_mps": 10.7,
+   "to_mps": 10.04,
+   "cause": "signal",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 4.2,
+   "vehicle": "vehicle_0001",
+   "type": "car",
+   "from_mps": 10.04,
+   "to_mps": 9.49,
+   "cause": "signal",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 4.22,
+   "vehicle": "vehicle_0001",
+   "type": "car",
+   "from_mps": 9.49,
+   "to_mps": 8.96,
+   "cause": "signal",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 4.23,
+   "vehicle": "vehicle_0001",
+   "type": "car",
+   "from_mps": 8.96,
+   "to_mps": 8.41,
+   "cause": "signal",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 4.25,
+   "vehicle": "vehicle_0001",
+   "type": "car",
+   "from_mps": 8.41,
+   "to_mps": 7.86,
+   "cause": "signal",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 5.33,
+   "vehicle": "vehicle_0040",
+   "type": "car",
+   "from_mps": 9.91,
+   "to_mps": 8.28,
+   "cause": "other",
+   "lane": "lane_main_ns_2",
+   "lane_before": "lane_main_ns_2",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 7.88,
+   "vehicle": "vehicle_0058",
+   "type": "car",
+   "from_mps": 3.03,
+   "to_mps": 1.28,
+   "cause": "turning_leader",
+   "lane": "lane_torikatu_1",
+   "lane_before": "lane_torikatu_1",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.409,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.173
+    ]
+   }
+  },
+  {
+   "t": 9.72,
+   "vehicle": "vehicle_0050",
+   "type": "car",
+   "from_mps": 6.03,
+   "to_mps": 5.14,
+   "cause": "signal",
+   "lane": "lane_kauppa_2",
+   "lane_before": "lane_kauppa_2",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 9.98,
+   "vehicle": "vehicle_0050",
+   "type": "car",
+   "from_mps": 5.79,
+   "to_mps": 4.78,
+   "cause": "signal",
+   "lane": "lane_kauppa_2",
+   "lane_before": "lane_kauppa_2",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 12.48,
+   "vehicle": "vehicle_0069",
+   "type": "car",
+   "from_mps": 5.22,
+   "to_mps": 0.0,
+   "cause": "pedestrian_crossing",
+   "lane": "lane_aleks_2",
+   "lane_before": "lane_aleks_2",
+   "arc": true,
+   "changed": {
+    "pedestrian_crossing": [
+     1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "t": 13.23,
+   "vehicle": "vehicle_0055",
+   "type": "car",
+   "from_mps": 3.0,
+   "to_mps": 1.22,
+   "cause": "turning_leader",
+   "lane": "lane_torikatu_1",
+   "lane_before": "lane_torikatu_1",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.372,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.152
+    ]
+   }
+  },
+  {
+   "t": 13.87,
+   "vehicle": "vehicle_0041",
+   "type": "car",
+   "from_mps": 8.3,
+   "to_mps": 6.68,
+   "cause": "corner_speed",
+   "lane": "lane_kauppa_1",
+   "lane_before": "lane_kauppa_1",
+   "arc": false,
+   "changed": {
+    "corner_speed": [
+     1.0,
+     0.805
+    ]
+   }
+  },
+  {
+   "t": 14.27,
+   "vehicle": "vehicle_0066",
+   "type": "car",
+   "from_mps": 8.06,
+   "to_mps": 6.68,
+   "cause": "corner_speed",
+   "lane": "lane_hameen_1",
+   "lane_before": "lane_hameen_1",
+   "arc": false,
+   "changed": {
+    "corner_speed": [
+     1.0,
+     0.829
+    ]
+   }
+  },
+  {
+   "t": 15.02,
+   "vehicle": "vehicle_0062",
+   "type": "car",
+   "from_mps": 7.26,
+   "to_mps": 6.69,
+   "cause": "corner_speed",
+   "lane": "lane_yliop_1",
+   "lane_before": "lane_yliop_1",
+   "arc": false,
+   "changed": {
+    "corner_speed": [
+     1.0,
+     0.921
+    ]
+   }
+  },
+  {
+   "t": 17.52,
+   "vehicle": "vehicle_0004",
+   "type": "car",
+   "from_mps": 7.91,
+   "to_mps": 6.69,
+   "cause": "corner_speed",
+   "lane": "lane_puisto_1",
+   "lane_before": "lane_puisto_1",
+   "arc": false,
+   "changed": {
+    "corner_speed": [
+     1.0,
+     0.846
+    ]
+   }
+  },
+  {
+   "t": 17.67,
+   "vehicle": "vehicle_0008",
+   "type": "car",
+   "from_mps": 8.81,
+   "to_mps": 4.84,
+   "cause": "pedestrian_crossing",
+   "lane": "lane_hallitus_1",
+   "lane_before": "lane_hallitus_1",
+   "arc": false,
+   "changed": {
+    "pedestrian_crossing": [
+     1.0,
+     0.55
+    ]
+   }
+  },
+  {
+   "t": 18.58,
+   "vehicle": "vehicle_0053",
+   "type": "car",
+   "from_mps": 3.01,
+   "to_mps": 1.19,
+   "cause": "turning_leader",
+   "lane": "lane_torikatu_1",
+   "lane_before": "lane_torikatu_1",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.417,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.165
+    ]
+   }
+  },
+  {
+   "t": 22.0,
+   "vehicle": "vehicle_0045",
+   "type": "car",
+   "from_mps": 9.97,
+   "to_mps": 7.25,
+   "cause": "pedestrian_crossing",
+   "lane": "lane_main_ns_2",
+   "lane_before": "lane_main_ns_2",
+   "arc": false,
+   "changed": {
+    "pedestrian_crossing": [
+     1.0,
+     0.559
+    ]
+   }
+  },
+  {
+   "t": 22.7,
+   "vehicle": "vehicle_0028",
+   "type": "car",
+   "from_mps": 11.31,
+   "to_mps": 9.38,
+   "cause": "other",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 23.93,
+   "vehicle": "vehicle_0026",
+   "type": "car",
+   "from_mps": 3.01,
+   "to_mps": 1.19,
+   "cause": "turning_leader",
+   "lane": "lane_torikatu_1",
+   "lane_before": "lane_torikatu_1",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.367,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.146
+    ]
+   }
+  },
+  {
+   "t": 26.02,
+   "vehicle": "vehicle_0047",
+   "type": "car",
+   "from_mps": 11.17,
+   "to_mps": 10.46,
+   "cause": "pedestrian_crossing",
+   "lane": "lane_main_ns_1",
+   "lane_before": "lane_main_ns_1",
+   "arc": false,
+   "changed": {
+    "pedestrian_crossing": [
+     1.0,
+     0.937
+    ]
+   }
+  },
+  {
+   "t": 26.45,
+   "vehicle": "vehicle_0027",
+   "type": "car",
+   "from_mps": 2.77,
+   "to_mps": 0.81,
+   "cause": "turning_leader",
+   "lane": "lane_puisto_2",
+   "lane_before": "lane_puisto_2",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.366,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.105
+    ]
+   }
+  },
+  {
+   "t": 26.47,
+   "vehicle": "vehicle_0036",
+   "type": "car",
+   "from_mps": 2.56,
+   "to_mps": 0.73,
+   "cause": "turning_leader",
+   "lane": "lane_satama_2",
+   "lane_before": "lane_satama_2",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.347,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.098
+    ]
+   }
+  },
+  {
+   "t": 26.47,
+   "vehicle": "vehicle_0056",
+   "type": "car",
+   "from_mps": 2.63,
+   "to_mps": 0.67,
+   "cause": "turning_leader",
+   "lane": "lane_torikatu_2",
+   "lane_before": "lane_torikatu_2",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.373,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.096
+    ]
+   }
+  },
+  {
+   "t": 26.58,
+   "vehicle": "vehicle_0068",
+   "type": "car",
+   "from_mps": 8.28,
+   "to_mps": 6.7,
+   "cause": "corner_speed",
+   "lane": "lane_itakatu_1",
+   "lane_before": "lane_itakatu_1",
+   "arc": false,
+   "changed": {
+    "corner_speed": [
+     1.0,
+     0.81
+    ]
+   }
+  },
+  {
+   "t": 27.17,
+   "vehicle": "vehicle_0048",
+   "type": "car",
+   "from_mps": 4.31,
+   "to_mps": 0.0,
+   "cause": "junction_gate",
+   "lane": "lane_aleks_1",
+   "lane_before": "lane_aleks_1",
+   "arc": true,
+   "changed": {
+    "junction_gate": [
+     1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "t": 29.28,
+   "vehicle": "vehicle_0000",
+   "type": "car",
+   "from_mps": 3.0,
+   "to_mps": 1.19,
+   "cause": "turning_leader",
+   "lane": "lane_torikatu_1",
+   "lane_before": "lane_torikatu_1",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.438,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.174
+    ]
+   }
+  },
+  {
+   "t": 30.45,
+   "vehicle": "vehicle_0051",
+   "type": "car",
+   "from_mps": 3.0,
+   "to_mps": 0.57,
+   "cause": "turning_leader",
+   "lane": "lane_yliop_2",
+   "lane_before": "lane_yliop_2",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.379,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.072
+    ]
+   }
+  },
+  {
+   "t": 30.47,
+   "vehicle": "vehicle_0046",
+   "type": "car",
+   "from_mps": 2.72,
+   "to_mps": 0.58,
+   "cause": "turning_leader",
+   "lane": "lane_kauppa_2",
+   "lane_before": "lane_kauppa_2",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.367,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.075
+    ]
+   }
+  },
+  {
+   "t": 31.95,
+   "vehicle": "vehicle_0015",
+   "type": "car",
+   "from_mps": 10.79,
+   "to_mps": 9.56,
+   "cause": "other",
+   "lane": "lane_main_ns_1",
+   "lane_before": "lane_main_ns_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 32.43,
+   "vehicle": "vehicle_0015",
+   "type": "car",
+   "from_mps": 10.77,
+   "to_mps": 10.0,
+   "cause": "other",
+   "lane": "lane_main_ns_1",
+   "lane_before": "lane_main_ns_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 32.5,
+   "vehicle": "vehicle_0054",
+   "type": "car",
+   "from_mps": 2.5,
+   "to_mps": 0.57,
+   "cause": "turning_leader",
+   "lane": "lane_hallitus_2",
+   "lane_before": "lane_hallitus_2",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.262,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.059
+    ]
+   }
+  },
+  {
+   "t": 34.03,
+   "vehicle": "vehicle_0020",
+   "type": "car",
+   "from_mps": 2.58,
+   "to_mps": 0.67,
+   "cause": "turning_leader",
+   "lane": "lane_torikatu_2",
+   "lane_before": "lane_torikatu_2",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.412,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.108
+    ]
+   }
+  },
+  {
+   "t": 34.47,
+   "vehicle": "vehicle_0009",
+   "type": "car",
+   "from_mps": 3.0,
+   "to_mps": 0.58,
+   "cause": "turning_leader",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.241,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.047
+    ]
+   }
+  },
+  {
+   "t": 37.37,
+   "vehicle": "vehicle_0069",
+   "type": "car",
+   "from_mps": 7.07,
+   "to_mps": 6.47,
+   "cause": "signal",
+   "lane": "lane_aleks_2",
+   "lane_before": "lane_aleks_2",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 37.87,
+   "vehicle": "vehicle_0004",
+   "type": "car",
+   "from_mps": 7.91,
+   "to_mps": 6.77,
+   "cause": "other",
+   "lane": "lane_puisto_2",
+   "lane_before": "lane_puisto_2",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 37.98,
+   "vehicle": "vehicle_0039",
+   "type": "car",
+   "from_mps": 2.72,
+   "to_mps": 1.05,
+   "cause": "turning_leader",
+   "lane": "lane_yliop_2",
+   "lane_before": "lane_yliop_2",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.335,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.129
+    ]
+   }
+  },
+  {
+   "t": 38.28,
+   "vehicle": "vehicle_0036",
+   "type": "car",
+   "from_mps": 4.99,
+   "to_mps": 0.0,
+   "cause": "other",
+   "lane": "lane_satama_2",
+   "lane_before": "lane_satama_2",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 40.63,
+   "vehicle": "vehicle_0009",
+   "type": "car",
+   "from_mps": 4.16,
+   "to_mps": 0.0,
+   "cause": "pedestrian_crossing",
+   "lane": "lane_main_ns_1",
+   "lane_before": "lane_main_ns_1",
+   "arc": true,
+   "changed": {
+    "own_turn_clearance": [
+     1.0,
+     0.404
+    ],
+    "pedestrian_crossing": [
+     1.0,
+     0.0
+    ],
+    "corner_speed": [
+     0.334,
+     0.241
+    ]
+   }
+  },
+  {
+   "t": 40.83,
+   "vehicle": "vehicle_0067",
+   "type": "car",
+   "from_mps": 1.5,
+   "to_mps": 0.0,
+   "cause": "following",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.21,
+     0.0
+    ]
+   }
+  },
+  {
+   "t": 43.38,
+   "vehicle": "vehicle_0069",
+   "type": "car",
+   "from_mps": 0.82,
+   "to_mps": 0.0,
+   "cause": "junction_gate",
+   "lane": "lane_aleks_2",
+   "lane_before": "lane_aleks_2",
+   "arc": false,
+   "changed": {
+    "junction_gate": [
+     1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "t": 44.98,
+   "vehicle": "vehicle_0052",
+   "type": "car",
+   "from_mps": 4.36,
+   "to_mps": 0.0,
+   "cause": "other",
+   "lane": "lane_puutarha_1",
+   "lane_before": "lane_puutarha_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 45.35,
+   "vehicle": "vehicle_0053",
+   "type": "car",
+   "from_mps": 7.21,
+   "to_mps": 6.65,
+   "cause": "other",
+   "lane": "lane_itakatu_1",
+   "lane_before": "lane_itakatu_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 46.0,
+   "vehicle": "vehicle_0049",
+   "type": "car",
+   "from_mps": 1.18,
+   "to_mps": 0.0,
+   "cause": "turning_leader",
+   "lane": "lane_puutarha_1",
+   "lane_before": "lane_puutarha_1",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.088,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "t": 46.0,
+   "vehicle": "vehicle_0052",
+   "type": "car",
+   "from_mps": 0.52,
+   "to_mps": 0.0,
+   "cause": "pedestrian_crossing",
+   "lane": "lane_etelakatu_2",
+   "lane_before": "lane_etelakatu_2",
+   "arc": true,
+   "changed": {
+    "own_turn_clearance": [
+     1.0,
+     0.406
+    ],
+    "pedestrian_crossing": [
+     1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "t": 48.2,
+   "vehicle": "vehicle_0070",
+   "type": "emergency",
+   "from_mps": 12.93,
+   "to_mps": 8.54,
+   "cause": "corner_speed",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {
+    "corner_speed": [
+     1.0,
+     0.661
+    ]
+   }
+  },
+  {
+   "t": 49.95,
+   "vehicle": "vehicle_0025",
+   "type": "car",
+   "from_mps": 3.0,
+   "to_mps": 0.57,
+   "cause": "turning_leader",
+   "lane": "lane_torikatu_1",
+   "lane_before": "lane_torikatu_1",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.431,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.082
+    ]
+   }
+  },
+  {
+   "t": 50.45,
+   "vehicle": "vehicle_0061",
+   "type": "car",
+   "from_mps": 4.16,
+   "to_mps": 0.0,
+   "cause": "pedestrian_crossing",
+   "lane": "lane_aleks_2",
+   "lane_before": "lane_aleks_2",
+   "arc": true,
+   "changed": {
+    "pedestrian_crossing": [
+     1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "t": 50.93,
+   "vehicle": "vehicle_0049",
+   "type": "car",
+   "from_mps": 1.21,
+   "to_mps": 0.6,
+   "cause": "cross_traffic",
+   "lane": "lane_puutarha_1",
+   "lane_before": "lane_puutarha_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 52.3,
+   "vehicle": "vehicle_0028",
+   "type": "car",
+   "from_mps": 11.31,
+   "to_mps": 3.96,
+   "cause": "other",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 52.3,
+   "vehicle": "vehicle_0067",
+   "type": "car",
+   "from_mps": 3.17,
+   "to_mps": 2.39,
+   "cause": "turning_leader",
+   "lane": "lane_main_ew_1",
+   "lane_before": "lane_main_ew_1",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.296,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.224
+    ],
+    "cross_traffic": [
+     1.0,
+     0.436
+    ]
+   }
+  },
+  {
+   "t": 52.63,
+   "vehicle": "vehicle_0052",
+   "type": "car",
+   "from_mps": 1.13,
+   "to_mps": 0.31,
+   "cause": "other",
+   "lane": "lane_etelakatu_2",
+   "lane_before": "lane_etelakatu_2",
+   "arc": true,
+   "changed": {
+    "own_turn_clearance": [
+     0.0,
+     0.049
+    ]
+   }
+  },
+  {
+   "t": 53.18,
+   "vehicle": "vehicle_0002",
+   "type": "car",
+   "from_mps": 10.28,
+   "to_mps": 3.6,
+   "cause": "other",
+   "lane": "lane_main_ew_2",
+   "lane_before": "lane_main_ew_2",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 55.03,
+   "vehicle": "vehicle_0040",
+   "type": "car",
+   "from_mps": 2.51,
+   "to_mps": 0.57,
+   "cause": "turning_leader",
+   "lane": "lane_main_ns_2",
+   "lane_before": "lane_main_ns_2",
+   "arc": false,
+   "changed": {
+    "following": [
+     0.228,
+     1.0
+    ],
+    "turning_leader": [
+     1.0,
+     0.051
+    ]
+   }
+  },
+  {
+   "t": 55.58,
+   "vehicle": "vehicle_0022",
+   "type": "car",
+   "from_mps": 4.16,
+   "to_mps": 0.0,
+   "cause": "junction_gate",
+   "lane": "lane_aleks_1",
+   "lane_before": "lane_aleks_1",
+   "arc": true,
+   "changed": {
+    "junction_gate": [
+     1.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "t": 55.72,
+   "vehicle": "vehicle_0065",
+   "type": "car",
+   "from_mps": 9.91,
+   "to_mps": 7.88,
+   "cause": "other",
+   "lane": "lane_main_ew_2",
+   "lane_before": "lane_main_ew_2",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 58.1,
+   "vehicle": "vehicle_0069",
+   "type": "car",
+   "from_mps": 10.65,
+   "to_mps": 6.73,
+   "cause": "other",
+   "lane": "lane_aleks_2",
+   "lane_before": "lane_aleks_2",
+   "arc": false,
+   "changed": {}
+  },
+  {
+   "t": 58.42,
+   "vehicle": "vehicle_0052",
+   "type": "car",
+   "from_mps": 1.13,
+   "to_mps": 0.19,
+   "cause": "other",
+   "lane": "lane_etelakatu_2",
+   "lane_before": "lane_etelakatu_2",
+   "arc": true,
+   "changed": {
+    "own_turn_clearance": [
+     0.0,
+     0.03
+    ]
+   }
+  },
+  {
+   "t": 59.1,
+   "vehicle": "vehicle_0047",
+   "type": "car",
+   "from_mps": 4.16,
+   "to_mps": 0.0,
+   "cause": "other",
+   "lane": "lane_main_ns_1",
+   "lane_before": "lane_main_ns_1",
+   "arc": false,
+   "changed": {}
+  }
+ ],
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 2,
+ "red_light_violations": 0,
+ "ped_under_yields": 0
+}

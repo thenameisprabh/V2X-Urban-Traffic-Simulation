@@ -533,7 +533,16 @@ def test_live_traffic_arc_stalls_recover_without_a_pose_jump():
                 jumps.append((round(e.time, 2), v.id, round(math.dist(p, prev[v.id]), 2)))
             prev[v.id] = p
     assert jumps == []
-    assert e.turn_arc_stall_pedestrian_wait_ticks > 0     # the case was reached
+    # 2026-11-16: this used to assert turn_arc_stall_pedestrian_wait_ticks > 0
+    # ("the case was reached"). With the braking and following changes of
+    # that pass the traffic history of this seed is different and no arc
+    # stalls behind a pedestrian inside this 32 s window (measured over 150 s:
+    # first at 68.0 s on this seed, 81.2 s on seed 7, never on seed 42; no
+    # pose jump on any of them). The pedestrian-hold handling itself is covered by the
+    # scripted test_stuck_turn_arc_waits_for_a_pedestrian_holding_it above;
+    # what this test still pins is the original regression: no body moves
+    # more than 2 m in a tick in this run.
+    assert e.turn_arc_last_resort_releases == 0
     assert e.collision_count_vehicle_vehicle == 0
     assert e.collision_count_vehicle_pedestrian == 0
 
@@ -563,13 +572,31 @@ ZEBRA_LANE = "lane_main_ew_2"
 ZEBRA_CW = "crosswalk_midblock_01"
 
 
-def zebra_scene():
+#
+# 2026-11-16: the crossing gate now brings a vehicle to rest just short of
+# the band with a service stop instead of stopping it dead wherever it was
+# when the gate first applied (up to 20 m back). An ambulance arriving at
+# speed therefore keeps rolling, builds its corridor offset on the move,
+# becomes able to pass the car and is never held at all in this scene
+# (longest stop 0.0 s; it was 2.0 s). The STATIONARY preparation these tests
+# were written for still exists and is still needed whenever the ambulance
+# does stand at the gate -- so the tests that exercise it now start the
+# ambulance there, at rest (`held=True`), instead of relying on the old
+# gate to stop it.
+
+ZEBRA_HELD_CENTRE_M = 2.0 + 3.0 + 4.0   # band half depth + half length + CROSSING_GATE_STOP_GAP_M
+
+
+def zebra_scene(held=False):
     e = make_engine()
     L = lane_len(e, ZEBRA_LANE)
     cw_m = dict(e.road_network.lane_crosswalks[ZEBRA_LANE])[ZEBRA_CW] * L
     parked = place(e, "parked", ZEBRA_LANE, cw_m + 6.3, 0.0, free_mps=0.0)
     parked.lateral_offset = e._kerb_pull_offset(parked, e.road_network.get_lane(ZEBRA_LANE))
-    amb = place(e, "amb", ZEBRA_LANE, cw_m - 80.0, 13.9, "emergency")
+    if held:
+        amb = place(e, "amb", ZEBRA_LANE, cw_m - ZEBRA_HELD_CENTRE_M, 0.0, "emergency")
+    else:
+        amb = place(e, "amb", ZEBRA_LANE, cw_m - 80.0, 13.9, "emergency")
     return e, amb, parked, cw_m
 
 
@@ -585,8 +612,8 @@ def crossing_pedestrian(e, pid="ped_zebra"):
     return ped
 
 
-def _run_zebra(ped_at_s=None, seconds=30.0):
-    e, amb, parked, cw_m = zebra_scene()
+def _run_zebra(ped_at_s=None, seconds=30.0, held=False):
+    e, amb, parked, cw_m = zebra_scene(held=held)
     L = lane_len(e, ZEBRA_LANE)
     band = 2.0 + 3.0                      # CROSSING_BAND_HALF_DEPTH_M + ambulance half-length
     rows = []
@@ -617,6 +644,11 @@ def zebra_run():
     return _run_zebra()
 
 
+@pytest.fixture(scope="module")
+def zebra_held_run():
+    return _run_zebra(held=True)
+
+
 def _longest_stop(rows):
     cur = best = 0.0
     for r in rows:
@@ -625,8 +657,8 @@ def _longest_stop(rows):
     return best
 
 
-def test_held_ambulance_prepares_its_corridor_while_stationary(zebra_run):
-    e, rows = zebra_run
+def test_held_ambulance_prepares_its_corridor_while_stationary(zebra_held_run):
+    e, rows = zebra_held_run
     held = [r for r in rows if r["speed"] < 0.5 and r["gate_hold"] > 0.0]
     assert held, "the scene no longer reproduces the crossing-gate hold"
     # Lateral motion while stopped, towards the centre line, smooth and
@@ -643,9 +675,10 @@ def test_held_ambulance_prepares_its_corridor_while_stationary(zebra_run):
     assert e.stationary_corridor_prep_ticks > 0
 
 
-def test_crossing_gate_releases_by_passability_not_by_its_backstop(zebra_run):
+@pytest.mark.parametrize("which", ["zebra_run", "zebra_held_run"])
+def test_crossing_gate_releases_by_passability_not_by_its_backstop(which, request):
     from src.simulation_engine import CROSSING_GATE_MAX_HOLD_S
-    e, rows = zebra_run
+    e, rows = request.getfixturevalue(which)
     # Before: 12.17 s held, released only by CROSSING_GATE_MAX_HOLD_S.
     assert max(r["gate_hold"] for r in rows) < CROSSING_GATE_MAX_HOLD_S / 2
     assert _longest_stop(rows) < 5.0
@@ -654,8 +687,17 @@ def test_crossing_gate_releases_by_passability_not_by_its_backstop(zebra_run):
     assert min(r["d_cw"] for r in rows if r["lane"] == ZEBRA_LANE) < -10.0
 
 
-def test_ambulance_passes_the_pulled_over_car_without_clipping(zebra_run):
-    e, rows = zebra_run
+def test_ambulance_arriving_at_speed_is_no_longer_stopped_short_of_the_zebra(zebra_run):
+    # 2026-11-16 (see the note above zebra_scene): it rolls up, shifts on
+    # the move and passes -- never below walking pace before the crossing.
+    _e, rows = zebra_run
+    assert _longest_stop(rows) == 0.0
+    assert all(r["gate_hold"] == 0.0 for r in rows)
+
+
+@pytest.mark.parametrize("which", ["zebra_run", "zebra_held_run"])
+def test_ambulance_passes_the_pulled_over_car_without_clipping(which, request):
+    e, rows = request.getfixturevalue(which)
     assert min(r["gap"] for r in rows) >= 0.5          # PASS_LATERAL_CLEARANCE_M
     assert all(not r["overlaps"] for r in rows)
     assert e.collision_count_vehicle_vehicle == 0
@@ -678,7 +720,7 @@ def test_zebra_stays_protected_with_a_pedestrian_crossing():
 
 def test_stationary_shift_stops_while_a_pedestrian_is_in_its_strip():
     from src.simulation_engine import Pedestrian
-    e, amb, _parked, _cw_m = zebra_scene()
+    e, amb, _parked, _cw_m = zebra_scene(held=True)
     # Run until the stationary shift is under way.
     for _ in range(int(20.0 / DT)):
         step(e)
@@ -722,7 +764,20 @@ def test_crossing_gate_still_holds_for_a_vehicle_the_ambulance_cannot_pass():
     amb.corridor_target = -2.6
     amb.lateral_maneuver = None
     assert not e._passable_by_emergency(amb, parked)
+    # 2026-11-16: 22 m out the gate no longer stops it where it stands; it
+    # is told to come to rest short of the band (a factor below 1 for a
+    # stationary vehicle allowed to roll up, never 1.0 = "gate open") ...
+    assert 0.0 < e._crossing_entry_factor(amb, DT) < 1.0
+    # ... and AT that resting point the gate holds, exactly as before.
+    amb.position = (cw_m - ZEBRA_HELD_CENTRE_M) / L
     assert e._crossing_entry_factor(amb, DT) == 0.0
+    # Driven for real, it never puts its body on the zebra.
+    amb.position = (cw_m - 22.0) / L
+    for _ in range(int(10.0 / DT)):
+        step(e)
+        amb.lateral_offset = -2.6
+        assert cw_m - amb.position * L >= 2.0 + 3.0 - 1e-6
+    assert e._vehicle_speed_mps(amb) == 0.0
 
 
 def test_emergency_behaviour_does_not_need_the_ai_layer(queue_run):

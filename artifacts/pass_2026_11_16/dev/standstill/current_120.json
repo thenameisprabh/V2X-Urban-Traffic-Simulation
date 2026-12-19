@@ -1,0 +1,22 @@
+{
+ "engine": "current",
+ "seed": 1234,
+ "vehicles": 120,
+ "pedestrians": 60,
+ "seconds": 180.0,
+ "longest_standstill_s": 91.1,
+ "longest_standstill_vehicle": "vehicle_0005",
+ "longest_standstill_lane": "lane_hallitus_2",
+ "spells_over_30s": 81,
+ "spells_over_60s": 9,
+ "vehicle_time_share_in_spells_over_30s": 0.1429,
+ "standing_over_60s_at_end": [],
+ "vehicle_km": 59.34,
+ "mean_speed_mps": 2.747,
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 17,
+ "red_light_violations": 0,
+ "ped_under_yields": 0,
+ "engine_longest_stall_time_s": 35.3
+}

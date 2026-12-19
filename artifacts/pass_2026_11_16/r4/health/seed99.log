@@ -1,0 +1,109 @@
+{
+ "engine": "current",
+ "seed": 99,
+ "vehicles": 70,
+ "pedestrians": 40,
+ "seconds": 620.0,
+ "wall_s": 6226.4,
+ "tick_rate_hz": 6.0,
+ "average_speed_mps": 3.566,
+ "stopped_fraction": 0.409,
+ "max_vehicle_stall_s": 60.0,
+ "max_vehicle_stall_id": "vehicle_0054",
+ "vehicles_stalled_over_60s_at_end": 0,
+ "arcs_completed": 660,
+ "independent_overlap_pairs": 0,
+ "independent_overlap_ticks": 0,
+ "teleports_gt_2m": 0,
+ "teleport_samples": [],
+ "heading_snaps_gt_10deg": 1,
+ "snap_samples": [
+  {
+   "t": 238.4,
+   "vehicle": "vehicle_0039",
+   "deg": 21.1,
+   "arc": false
+  }
+ ],
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 39,
+ "red_light_violations": 0,
+ "ped_under_yields": 0,
+ "ped_detector_errors": 0,
+ "turn_arc_stall_releases": 1,
+ "turn_arc_stall_rollbacks": 6,
+ "turn_arc_last_resort_releases": 0,
+ "turn_arc_stall_reverse_ticks": 8,
+ "turn_arc_stall_pedestrian_wait_ticks": 2393,
+ "refused_turn_hold_expiries": 2,
+ "emergency_vehicles": {
+  "vehicle_0070": {
+   "dispatched": 120.02,
+   "stopped_s": 8.82,
+   "longest_stop_s": 8.47,
+   "gone": 158.05
+  },
+  "vehicle_0071": {
+   "dispatched": 360.0,
+   "stopped_s": 2.57,
+   "longest_stop_s": 2.57,
+   "gone": 391.78
+  }
+ },
+ "missions": [
+  {
+   "vehicle_id": "vehicle_0070",
+   "state": "CLEARED",
+   "dispatched_time": 120.02,
+   "arrived_time": 135.48,
+   "cleared_time": 158.05,
+   "eta_s": null,
+   "distance_m": null
+  },
+  {
+   "vehicle_id": "vehicle_0071",
+   "state": "CLEARED",
+   "dispatched_time": 360.0,
+   "arrived_time": 375.28,
+   "cleared_time": 391.78,
+   "eta_s": null,
+   "distance_m": null
+  }
+ ],
+ "emergency_observer": {
+  "stops_necessary": 3,
+  "stops_unnecessary": 0,
+  "max_stall_s": 8.27,
+  "model": "a stop is necessary only if a pedestrian (detector path projection, standing or walking on, 8.0 m), a non-green signal (30.0 m), a vehicle on the path (10.0 m, 1.5 m gap), an occupied junction or a stationary vehicle in its exit lane is present at the tick it stops; the engine's own cause is recorded, never used"
+ },
+ "vehicles_ever_in_yield": 3,
+ "vehicles_ever_pulled_aside_gt_0_3m": 2,
+ "realism": {
+  "lateral_maneuvers_started": {
+   "pull_aside": 4,
+   "corridor": 2,
+   "corridor_return": 3,
+   "return": 2
+  },
+  "lateral_maneuvers_completed": {
+   "pull_aside": 4,
+   "corridor": 2,
+   "return": 2,
+   "corridor_return": 2
+  },
+  "lateral_maneuver_refusals": {},
+  "emergency_yield_episodes": 4,
+  "emergency_yield_cleared": 4,
+  "emergency_yield_expired": 0,
+  "stationary_corridor_prep_ticks": 154,
+  "emergency_crossing_passable_releases": 234,
+  "brake_overrides": 232,
+  "turn_arc_stall_rollbacks": 6,
+  "turn_entry_yields": 878,
+  "refused_turn_arc_holds": 5,
+  "vehicles_pulled_aside_now": 0,
+  "vehicles_in_emergency_yield_now": 0
+ },
+ "preemption_log_len": 4
+}

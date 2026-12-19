@@ -1,0 +1,99 @@
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+intersections loaded          : 18
+signalized                    : 18
+approach entries in lane_stops: 78
+LIVE approaches (t > 0)       : 50
+inert (clamped to t == 0)     : 28
+JUNCTION_STOP_LINE_SETBACK_M  : 13.0
+INTERSECTION_ZONE_RADIUS_M    : 10.0
+
+intersection         lane             road                stop_t  junc_t  dist_m  inbox  xwalk  live
+----------------------------------------------------------------------------------------------------
+intersection_corner_ne lane_aleks_1     road_aleksanterinkatu  0.9705  1.0000   13.00  False   True  True
+intersection_corner_ne lane_aleks_2     road_aleksanterinkatu  0.0000  0.0000    0.00   True   True False
+intersection_corner_ne lane_hallitus_1  road_hallituskatu   0.1911  0.2143   13.00  False   True  True
+intersection_corner_ne lane_hallitus_2  road_hallituskatu   0.7625  0.7857   13.00  False   True  True
+intersection_east    lane_hallitus_1  road_hallituskatu   0.6911  0.7143   13.00  False   True  True
+intersection_east    lane_hallitus_2  road_hallituskatu   0.2625  0.2857   13.00  False   True  True
+intersection_east    lane_main_ew_1   road_main_ew        0.6232  0.6364   13.00  False   True  True
+intersection_east    lane_main_ew_2   road_main_ew        0.3505  0.3636   13.00  False   True  True
+intersection_etela_a lane_etelakaari_1 road_etelakaari     0.0000  0.0000    0.00   True   True False
+intersection_etela_a lane_etelakaari_2 road_etelakaari     0.9606  1.0000   13.00  False   True  True
+intersection_etela_a lane_kauppa_1    road_kauppakatu     0.9201  1.0000   13.00  False   True  True
+intersection_etela_a lane_kauppa_2    road_kauppakatu     0.0000  0.0000    0.00   True   True False
+intersection_etela_b lane_etelakaari_1 road_etelakaari     0.9606  1.0000   13.00  False   True  True
+intersection_etela_b lane_etelakaari_2 road_etelakaari     0.0000  0.0000    0.00   True   True False
+intersection_etela_b lane_yliop_1     road_yliopistonkatu  0.9243  1.0000   13.00  False   True  True
+intersection_etela_b lane_yliop_2     road_yliopistonkatu  0.0000  0.0000    0.00   True   True False
+intersection_etelakatu_a lane_etelakatu_1 road_etelakatu      0.0000  0.0000    0.00   True   True False
+intersection_etelakatu_a lane_etelakatu_2 road_etelakatu      0.9500  1.0000   13.00  False   True  True
+intersection_etelakatu_a lane_hallitus_1  road_hallituskatu   0.9768  1.0000   13.00  False   True  True
+intersection_etelakatu_a lane_hallitus_2  road_hallituskatu   0.0000  0.0000    0.00   True   True False
+intersection_etelakatu_b lane_etelakatu_1 road_etelakatu      0.9500  1.0000   13.00  False   True  True
+intersection_etelakatu_b lane_etelakatu_2 road_etelakatu      0.0000  0.0000    0.00   True   True False
+intersection_etelakatu_b lane_puutarha_1  road_puutarhakatu   0.9201  1.0000   13.00  False   True  True
+intersection_etelakatu_b lane_puutarha_2  road_puutarhakatu   0.0000  0.0000    0.00   True   True False
+intersection_far_east lane_hameen_1    road_hameenkatu     0.0000  0.0000    0.00   True   True False
+intersection_far_east lane_hameen_2    road_hameenkatu     0.9201  1.0000   13.00  False   True  True
+intersection_far_east lane_main_ew_1   road_main_ew        0.9162  0.9293   13.00  False   True  True
+intersection_far_east lane_main_ew_2   road_main_ew        0.0576  0.0707   13.00  False   True  True
+intersection_far_east lane_puutarha_1  road_puutarhakatu   0.0000  0.0000    0.00   True   True False
+intersection_far_east lane_puutarha_2  road_puutarhakatu   0.9201  1.0000   13.00  False   True  True
+intersection_far_north lane_kauppa_1    road_kauppakatu     0.0000  0.0000    0.00   True   True False
+intersection_far_north lane_kauppa_2    road_kauppakatu     0.9201  1.0000   13.00  False   True  True
+intersection_far_north lane_main_ns_1   road_main_ns        0.8557  0.8679   13.00  False   True  True
+intersection_far_north lane_main_ns_2   road_main_ns        0.1198  0.1321   13.00  False   True  True
+intersection_far_north lane_yliop_1     road_yliopistonkatu  0.0000  0.0000    0.00   True   True False
+intersection_far_north lane_yliop_2     road_yliopistonkatu  0.9243  1.0000   13.00  False   True  True
+intersection_ita_a   lane_itakatu_1   road_itakatu        0.0000  0.0000    0.00   True   True False
+intersection_ita_a   lane_itakatu_2   road_itakatu        0.9334  1.0000   13.00  False   True  True
+intersection_ita_a   lane_torikatu_1  road_torikatu       0.9018  1.0000   13.00  False   True  True
+intersection_ita_a   lane_torikatu_2  road_torikatu       0.0000  0.0000    0.00   True   True False
+intersection_ita_b   lane_hameen_1    road_hameenkatu     0.9201  1.0000   13.00  False   True  True
+intersection_ita_b   lane_hameen_2    road_hameenkatu     0.0000  0.0000    0.00   True   True False
+intersection_ita_b   lane_itakatu_1   road_itakatu        0.9334  1.0000   13.00  False   True  True
+intersection_ita_b   lane_itakatu_2   road_itakatu        0.0000  0.0000    0.00   True   True False
+intersection_lansi_a lane_aleks_1     road_aleksanterinkatu  0.0000  0.0000    0.00   True   True False
+intersection_lansi_a lane_aleks_2     road_aleksanterinkatu  0.9705  1.0000   13.00  False   True  True
+intersection_lansi_a lane_lansikatu_1 road_lansikatu      0.0000  0.0000    0.00   True   True False
+intersection_lansi_a lane_lansikatu_2 road_lansikatu      0.9579  1.0000   13.00  False   True  True
+intersection_lansi_b lane_lansikatu_1 road_lansikatu      0.9579  1.0000   13.00  False   True  True
+intersection_lansi_b lane_lansikatu_2 road_lansikatu      0.0000  0.0000    0.00   True   True False
+intersection_lansi_b lane_satama_1    road_satamakatu     0.9150  1.0000   13.00  False   True  True
+intersection_lansi_b lane_satama_2    road_satamakatu     0.0000  0.0000    0.00   True   True False
+intersection_main    lane_main_ew_1   road_main_ew        0.3505  0.3636   13.00  False   True  True
+intersection_main    lane_main_ew_2   road_main_ew        0.6232  0.6364   13.00  False   True  True
+intersection_main    lane_main_ns_1   road_main_ns        0.3274  0.3396   13.00  False   True  True
+intersection_main    lane_main_ns_2   road_main_ns        0.6481  0.6604   13.00  False   True  True
+intersection_mid_e   lane_hallitus_1  road_hallituskatu   0.4411  0.4643   13.00  False   True  True
+intersection_mid_e   lane_hallitus_2  road_hallituskatu   0.5125  0.5357   13.00  False   True  True
+intersection_mid_e   lane_torikatu_1  road_torikatu       0.0000  0.0000    0.00   True   True False
+intersection_mid_e   lane_torikatu_2  road_torikatu       0.9018  1.0000   13.00  False   True  True
+intersection_mid_n   lane_aleks_1     road_aleksanterinkatu  0.6523  0.6818   13.00  False   True  True
+intersection_mid_n   lane_aleks_2     road_aleksanterinkatu  0.2886  0.3182   13.00  False   True  True
+intersection_mid_n   lane_puisto_1    road_puistokatu     0.0000  0.0000    0.00   True   True False
+intersection_mid_n   lane_puisto_2    road_puistokatu     0.9242  1.0000   13.00  False   True  True
+intersection_mid_n   lane_satama_1    road_satamakatu     0.0000  0.0000    0.00   True   True False
+intersection_mid_n   lane_satama_2    road_satamakatu     0.9150  1.0000   13.00  False   True  True
+intersection_north   lane_aleks_1     road_aleksanterinkatu  0.3568  0.3864   13.00  False   True  True
+intersection_north   lane_aleks_2     road_aleksanterinkatu  0.5841  0.6136   13.00  False   True  True
+intersection_north   lane_main_ns_1   road_main_ns        0.5915  0.6038   13.00  False   True  True
+intersection_north   lane_main_ns_2   road_main_ns        0.3840  0.3962   13.00  False   True  True
+intersection_pohjois_a lane_hallitus_1  road_hallituskatu   0.0000  0.0000    0.00   True   True False
+intersection_pohjois_a lane_hallitus_2  road_hallituskatu   0.9768  1.0000   13.00  False   True  True
+intersection_pohjois_a lane_pohjoiskuja_1 road_pohjoiskuja    0.0000  0.0000    0.00   True   True False
+intersection_pohjois_a lane_pohjoiskuja_2 road_pohjoiskuja    0.8986  1.0000   13.00  False   True  True
+intersection_pohjois_b lane_pohjoiskuja_1 road_pohjoiskuja    0.8986  1.0000   13.00  False   True  True
+intersection_pohjois_b lane_pohjoiskuja_2 road_pohjoiskuja    0.0000  0.0000    0.00   True   True False
+intersection_pohjois_b lane_puisto_1    road_puistokatu     0.9242  1.0000   13.00  False   True  True
+intersection_pohjois_b lane_puisto_2    road_puistokatu     0.0000  0.0000    0.00   True   True False
+
+LIVE approaches with stop line INSIDE the conflict box: 0
+LIVE non-crosswalk approaches set back less than 13.0 m: 0
+
+--- named checks ---
+lane_satama_2 @ intersection_mid_n: stop_t=0.9150 junction_t=1.0000 road_len=153.0 dist=13.00 m inside_box=False crosswalk=True
+lane_puisto_2 @ intersection_mid_n: stop_t=0.9242 junction_t=1.0000 road_len=171.4 dist=13.00 m inside_box=False crosswalk=True

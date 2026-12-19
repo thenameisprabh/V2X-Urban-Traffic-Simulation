@@ -1,0 +1,113 @@
+{
+ "baseline": {
+  "vv_collisions": 0,
+  "vp_collisions": 0,
+  "independent_overlap_pairs": 0,
+  "red_light_violations": 0,
+  "ped_under_yields": 0,
+  "vehicles_stalled_over_60s_at_end": 0,
+  "teleports_gt_2m": 2,
+  "heading_snaps_gt_10deg": 2,
+  "arcs_completed": 3744,
+  "near_misses": 384,
+  "turn_arc_last_resort_releases": 2,
+  "mean_avg_speed": 3.642,
+  "mean_stopped_frac": 0.306,
+  "worst_stall": 227.03,
+  "stalls_per_seed": [
+   50.02,
+   52.05,
+   227.03,
+   52.18,
+   60.18,
+   43.08
+  ],
+  "ev_arrive_mean_max": [
+   18.76,
+   26.5,
+   12
+  ],
+  "ev_trip_mean_max": [
+   36.62,
+   49.23
+  ],
+  "ev_stopped_total_longest": [
+   39.33,
+   5.28
+  ]
+ },
+ "r3": {
+  "vv_collisions": 0,
+  "vp_collisions": 0,
+  "independent_overlap_pairs": 0,
+  "red_light_violations": 0,
+  "ped_under_yields": 0,
+  "vehicles_stalled_over_60s_at_end": 1,
+  "teleports_gt_2m": 2,
+  "heading_snaps_gt_10deg": 5,
+  "arcs_completed": 3979,
+  "near_misses": 225,
+  "turn_arc_last_resort_releases": 2,
+  "mean_avg_speed": 3.78,
+  "mean_stopped_frac": 0.382,
+  "worst_stall": 106.28,
+  "stalls_per_seed": [
+   47.08,
+   70.52,
+   88.45,
+   61.92,
+   106.28,
+   45.65
+  ],
+  "ev_arrive_mean_max": [
+   18.08,
+   23.17,
+   12
+  ],
+  "ev_trip_mean_max": [
+   35.87,
+   46.88
+  ],
+  "ev_stopped_total_longest": [
+   37.55,
+   7.53
+  ]
+ },
+ "r4": {
+  "vv_collisions": 0,
+  "vp_collisions": 0,
+  "independent_overlap_pairs": 0,
+  "red_light_violations": 0,
+  "ped_under_yields": 0,
+  "vehicles_stalled_over_60s_at_end": 0,
+  "teleports_gt_2m": 0,
+  "heading_snaps_gt_10deg": 7,
+  "arcs_completed": 4039,
+  "near_misses": 167,
+  "turn_arc_last_resort_releases": 0,
+  "mean_avg_speed": 3.854,
+  "mean_stopped_frac": 0.373,
+  "worst_stall": 80.18,
+  "stalls_per_seed": [
+   70.78,
+   80.18,
+   72.95,
+   40.28,
+   60.0,
+   40.73
+  ],
+  "ev_arrive_mean_max": [
+   19.62,
+   36.97,
+   12
+  ],
+  "ev_trip_mean_max": [
+   37.0,
+   47.65
+  ],
+  "ev_stopped_total_longest": [
+   45.83,
+   8.47
+  ]
+ }
+}

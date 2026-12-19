@@ -80,7 +80,18 @@ def test_eva_causes_a_recorded_yield_with_real_speeds():
 
     # 1. The behaviour actually changed.
     assert speed_after < speed_before, "vehicle in EVA range did not slow"
-    assert speed_after == pytest.approx(speed_before * EVA_YIELD_FACTOR, rel=0.02)
+    # 2026-11-16: the yield is a slow-down TO EVA_YIELD_FACTOR of free speed,
+    # reached at a service-braking rate. It used to be applied in one tick
+    # (asserted here as speed_after == speed_before * EVA_YIELD_FACTOR:
+    # 12.0 -> 4.2 m/s in 16.7 ms, 468 m/s^2). The cause, the attribution and
+    # the recorded speeds below are unchanged; the first tick is now one
+    # tick of braking ...
+    from src.simulation_engine import SERVICE_BRAKE_DECEL_MPS2
+    assert speed_after == pytest.approx(
+        speed_before - SERVICE_BRAKE_DECEL_MPS2 * DT, abs=1e-6)
+    # ... and the vehicle is on its way down to the yield speed, never below
+    # it because of the alert alone.
+    assert speed_after > speed_before * EVA_YIELD_FACTOR
 
     # 2. The change is attributed to the emergency vehicle that caused it.
     events = engine.v2x_events.recent(10)

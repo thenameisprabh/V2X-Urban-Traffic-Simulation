@@ -1,0 +1,111 @@
+{
+ "engine": "pre_pass_2026_11_16",
+ "seed": 42,
+ "vehicles": 70,
+ "pedestrians": 40,
+ "seconds": 620.0,
+ "wall_s": 2161.5,
+ "tick_rate_hz": 17.2,
+ "average_speed_mps": 3.693,
+ "stopped_fraction": 0.292,
+ "max_vehicle_stall_s": 52.18,
+ "max_vehicle_stall_id": "vehicle_0059",
+ "vehicles_stalled_over_60s_at_end": 0,
+ "arcs_completed": 626,
+ "independent_overlap_pairs": 0,
+ "independent_overlap_ticks": 0,
+ "teleports_gt_2m": 1,
+ "teleport_samples": [
+  {
+   "t": 306.2,
+   "vehicle": "vehicle_0036",
+   "jump_m": 7.36,
+   "arc_before": true,
+   "arc_now": false,
+   "lane_before": "lane_pohjoiskuja_1",
+   "lane_now": "lane_pohjoiskuja_1"
+  }
+ ],
+ "heading_snaps_gt_10deg": 0,
+ "snap_samples": [],
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 43,
+ "red_light_violations": 0,
+ "ped_under_yields": 0,
+ "ped_detector_errors": 0,
+ "turn_arc_stall_releases": 1,
+ "turn_arc_stall_rollbacks": 2,
+ "turn_arc_last_resort_releases": 1,
+ "turn_arc_stall_reverse_ticks": 3,
+ "turn_arc_stall_pedestrian_wait_ticks": 5339,
+ "refused_turn_hold_expiries": 2,
+ "emergency_vehicles": {
+  "vehicle_0070": {
+   "dispatched": 120.02,
+   "stopped_s": 7.63,
+   "longest_stop_s": 5.28,
+   "gone": 158.63
+  },
+  "vehicle_0071": {
+   "dispatched": 360.0,
+   "stopped_s": 0.0,
+   "longest_stop_s": 0.0,
+   "gone": 392.4
+  }
+ },
+ "missions": [
+  {
+   "vehicle_id": "vehicle_0070",
+   "state": "CLEARED",
+   "dispatched_time": 120.02,
+   "arrived_time": 135.47,
+   "cleared_time": 158.63,
+   "eta_s": null,
+   "distance_m": null
+  },
+  {
+   "vehicle_id": "vehicle_0071",
+   "state": "CLEARED",
+   "dispatched_time": 360.0,
+   "arrived_time": 379.68,
+   "cleared_time": 392.4,
+   "eta_s": null,
+   "distance_m": null
+  }
+ ],
+ "emergency_observer": {
+  "stops_necessary": 2,
+  "stops_unnecessary": 0,
+  "max_stall_s": 5.12,
+  "model": "a stop is necessary only if a pedestrian (detector path projection, standing or walking on, 8.0 m), a non-green signal (30.0 m), a vehicle on the path (10.0 m, 1.5 m gap), an occupied junction or a stationary vehicle in its exit lane is present at the tick it stops; the engine's own cause is recorded, never used"
+ },
+ "vehicles_ever_in_yield": 8,
+ "vehicles_ever_pulled_aside_gt_0_3m": 7,
+ "realism": {
+  "lateral_maneuvers_started": {
+   "pull_aside": 8,
+   "corridor": 8,
+   "corridor_return": 4,
+   "return": 8
+  },
+  "lateral_maneuvers_completed": {
+   "pull_aside": 8,
+   "corridor": 4,
+   "return": 8,
+   "corridor_return": 1
+  },
+  "lateral_maneuver_refusals": {},
+  "emergency_yield_episodes": 8,
+  "emergency_yield_cleared": 8,
+  "emergency_yield_expired": 0,
+  "stationary_corridor_prep_ticks": 0,
+  "emergency_crossing_passable_releases": 54,
+  "turn_arc_stall_rollbacks": 2,
+  "turn_entry_yields": 482,
+  "refused_turn_arc_holds": 12,
+  "vehicles_pulled_aside_now": 0,
+  "vehicles_in_emergency_yield_now": 0
+ },
+ "preemption_log_len": 2
+}

@@ -1,0 +1,43 @@
+FILES: test_ai_openrouter.py test_v2x_channel.py test_ai_live_readiness.py test_multi_emergency_arbitration.py test_lidar_import_api.py test_pedestrian_routes.py test_experiments.py test_weather.py test_no_teleportation.py test_emergency_preemption.py test_scenario_population.py test_emergency_observer.py
+........................................................................ [ 36%]
+........................................................................ [ 73%]
+.....................................F..............                     [100%]
+================================== FAILURES ===================================
+________________ test_arc_release_never_lands_on_a_pedestrian _________________
+tests\test_no_teleportation.py:195: in test_arc_release_never_lands_on_a_pedestrian
+    assert handled > 0, "setup: no stalled arc reached, so nothing was tested"
+E   AssertionError: setup: no stalled arc reached, so nothing was tested
+E   assert 0 > 0
+============================== warnings summary ===============================
+server.py:187
+  F:\Projects\keskustori-v2x\server.py:187: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv\Lib\site-packages\fastapi\applications.py:4723
+.venv\Lib\site-packages\fastapi\applications.py:4723
+  F:\Projects\keskustori-v2x\.venv\Lib\site-packages\fastapi\applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:303
+  F:\Projects\keskustori-v2x\server.py:303: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_no_teleportation.py::test_arc_release_never_lands_on_a_pedestrian
+1 failed, 195 passed, 4 warnings in 2468.68s (0:41:08)

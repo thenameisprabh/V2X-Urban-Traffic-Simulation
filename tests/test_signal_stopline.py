@@ -27,7 +27,33 @@ from src.simulation_engine import (
     SIGNAL_APPROACH_DISTANCE_M,
     SIGNAL_FRONT_BUMPER_GAP_M,
     YELLOW_COMMIT_DISTANCE_M,
+    SERVICE_BRAKE_DECEL_MPS2,
+    FULL_BRAKE_DECEL_MPS2,
+    STOP_ROOM_GUARD_M,
 )
+
+DT = 1.0 / 60.0
+
+
+def expected_stop_speed(speed_mps, room_m, dt=DT):
+    """The speed _stop_room_factor commands for a stop in `room_m` (see the
+    BRAKING PROFILE block in simulation_engine.py), written out independently:
+    the service-stop envelope if the vehicle is at or under it, else one tick
+    of braking at the constant rate that uses the room it has.
+
+    2026-11-16: these tests used to pin the proportional ramp
+    (gap - stop_gap) / (approach - stop_gap). That shape is what the pass
+    replaced -- it braked hardest at its onset and then crawled to the line
+    (7.5 s below 1 m/s, tools/brake_profile.py) -- so the expectation is now
+    the constant-deceleration profile. WHERE the vehicle stops is unchanged
+    and is still asserted below."""
+    room = max(0.0, room_m - STOP_ROOM_GUARD_M)
+    envelope = (2.0 * SERVICE_BRAKE_DECEL_MPS2 * room) ** 0.5
+    if speed_mps <= envelope:
+        return envelope
+    needed = speed_mps * speed_mps / (2.0 * room)
+    assert needed <= FULL_BRAKE_DECEL_MPS2, "test setup: outside the braking regime"
+    return max(envelope, speed_mps - max(needed, SERVICE_BRAKE_DECEL_MPS2) * dt)
 
 MAP_PATH = PROJECT_ROOT / "data" / "maps" / "keskustori.json"
 LANE_ID = "lane_main_ns_1"
@@ -101,11 +127,13 @@ def test_car_approaching_red_ramps_down():
     v = place_vehicle(engine, "veh_a", LANE_ID, 15.0, 10.0)
     force_signal(engine, LANE_ID, "RED")
     factor = engine._signal_speed_factor(v)
-    expected = (15.0 - CAR_HALF - SIGNAL_FRONT_BUMPER_GAP_M) / (
-        SIGNAL_APPROACH_DISTANCE_M - SIGNAL_FRONT_BUMPER_GAP_M
-    )
+    room = 15.0 - CAR_HALF - SIGNAL_FRONT_BUMPER_GAP_M
+    expected = expected_stop_speed(10.0, room) / engine._free_speed_mps(v)
     assert 0.0 < factor < 1.0
     assert factor == pytest.approx(expected, abs=1e-6)
+    # 10 m/s with 10.25 m of room: a constant 4.9 m/s^2 stop, not a step.
+    assert 10.0 - factor * engine._free_speed_mps(v) == pytest.approx(
+        (100.0 / (2.0 * (room - STOP_ROOM_GUARD_M))) * DT, abs=1e-6)
 
 
 # b) long bus approaching red -> must fully stop with FRONT BUMPER at/before
@@ -144,7 +172,22 @@ def test_car_approaching_yellow_not_committed_ramps_down():
     v = place_vehicle(engine, "veh_c", LANE_ID, 25.0, 10.0)
     force_signal(engine, LANE_ID, "YELLOW")
     factor = engine._signal_speed_factor(v)
-    assert 0.0 < factor < 1.0
+    # 2026-11-16: at 25 m and 10 m/s a service stop (2.5 m/s^2) needs 20.0 m
+    # and the car has 20.25 m, so it is told to stop but does not have to
+    # brake on this tick yet -- the old proportional ramp had already cut
+    # its speed by a quarter here. What matters: it has NOT committed, it
+    # has decided to stop, and its speed is capped by the stopping envelope.
+    assert v.committed_intersection_id is None
+    assert v.signal_stop_decision is not None
+    room = 25.0 - CAR_HALF - SIGNAL_FRONT_BUMPER_GAP_M
+    assert factor * engine._free_speed_mps(v) <= expected_stop_speed(10.0, room) + 1e-9
+    # Two metres closer it is braking.
+    engine2 = make_engine()
+    v2 = place_vehicle(engine2, "veh_c2", LANE_ID, 23.0, 10.0)
+    force_signal(engine2, LANE_ID, "YELLOW")
+    factor2 = engine2._signal_speed_factor(v2)
+    assert 0.0 < factor2 < 1.0
+    assert v2.committed_intersection_id is None
 
 
 # d) vehicle already committed during yellow -> continues at full speed,
@@ -189,9 +232,8 @@ def test_emergency_vehicle_still_stops_for_red():
     v = place_vehicle(engine, "veh_e", LANE_ID, 15.0, 10.0, vehicle_type="emergency")
     force_signal(engine, LANE_ID, "RED")
     factor = engine._signal_speed_factor(v)
-    expected = (15.0 - EMERGENCY_HALF - SIGNAL_FRONT_BUMPER_GAP_M) / (
-        SIGNAL_APPROACH_DISTANCE_M - SIGNAL_FRONT_BUMPER_GAP_M
-    )
+    room = 15.0 - EMERGENCY_HALF - SIGNAL_FRONT_BUMPER_GAP_M
+    expected = expected_stop_speed(10.0, room) / engine._free_speed_mps(v)
     assert 0.0 < factor < 1.0
     assert factor == pytest.approx(expected, abs=1e-6)
 
@@ -207,3 +249,25 @@ def test_vehicle_past_stop_line_not_reheld():
     first_intersection_id = force_signal(engine, LANE_ID, "RED")
     upcoming = engine._get_upcoming_signal(v)
     assert upcoming is None or upcoming[0] != first_intersection_id
+
+
+# g) 2026-11-16: a vehicle STANDING short of the line when the light turns
+# yellow stays where it is. It used to "commit" whenever its bumper was
+# inside the stopping model's fixed 2.5 m margin, and then drove in on red
+# as soon as whatever held it let go (traced: 13.1 s standing on a crossing
+# in front of a pedestrian with the green).
+@pytest.mark.parametrize("front_gap_m", [0.3, 1.0, 2.4])
+def test_standing_vehicle_short_of_the_line_does_not_commit_on_yellow(front_gap_m):
+    engine = make_engine()
+    v = place_vehicle(engine, "veh_g", LANE_ID, front_gap_m + CAR_HALF, 0.0)
+    force_signal(engine, LANE_ID, "YELLOW")
+    assert engine._signal_speed_factor(v) == 0.0
+    assert v.committed_intersection_id is None
+
+
+def test_moving_vehicle_at_the_line_still_commits_on_yellow():
+    engine = make_engine()
+    v = place_vehicle(engine, "veh_h", LANE_ID, 1.0 + CAR_HALF, 8.0)
+    force_signal(engine, LANE_ID, "YELLOW")
+    assert engine._signal_speed_factor(v) == 1.0
+    assert v.committed_intersection_id is not None

@@ -1,0 +1,22 @@
+{
+ "engine": "current",
+ "seed": 1234,
+ "vehicles": 120,
+ "pedestrians": 60,
+ "seconds": 180.0,
+ "longest_standstill_s": 73.8,
+ "longest_standstill_vehicle": "vehicle_0034",
+ "longest_standstill_lane": "lane_satama_2",
+ "spells_over_30s": 85,
+ "spells_over_60s": 6,
+ "vehicle_time_share_in_spells_over_30s": 0.1506,
+ "standing_over_60s_at_end": [],
+ "vehicle_km": 61.72,
+ "mean_speed_mps": 2.857,
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 15,
+ "red_light_violations": 0,
+ "ped_under_yields": 0,
+ "engine_longest_stall_time_s": 34.8
+}

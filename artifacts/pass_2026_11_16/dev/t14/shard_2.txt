@@ -1,0 +1,11 @@
+FILES: test_pedestrian_conflict.py test_no_teleportation.py test_stress_invariants.py
+........................F....                                            [100%]
+================================== FAILURES ===================================
+________________ test_arc_release_never_lands_on_a_pedestrian _________________
+tests\test_no_teleportation.py:195: in test_arc_release_never_lands_on_a_pedestrian
+    f"{v.id} released its turn arc onto {ped.id} "
+E   AssertionError: setup: no stalled arc reached, so nothing was tested
+E   assert 0 > 0
+=========================== short test summary info ===========================
+FAILED tests/test_no_teleportation.py::test_arc_release_never_lands_on_a_pedestrian
+1 failed, 28 passed in 2879.10s (0:47:59)

@@ -1,0 +1,7 @@
+red_light {'peak_decel_mps2': 4.37, 'largest_one_tick_drop_mps': 0.073, 'crawl_s': 0.35, 'at_rest_s': 9.9, 'front_bumper_to_stop_line_m': 2.5, 'final_speed_mps': 0.0, 'red_light_violations': 0, 'collisions': 0}
+queue {'peak_decel_mps2': 3.91, 'largest_one_tick_drop_mps': 0.065, 'crawl_s': 0.37, 'at_rest_s': 9.05, 'front_bumper_to_stop_line_m': 12.0, 'final_speed_mps': 0.0, 'red_light_violations': 0, 'collisions': 0, 'gap_to_leader_m': 5.0}
+yellow_20m {'peak_decel_mps2': 4.88, 'largest_one_tick_drop_mps': 0.081, 'crawl_s': 0.3, 'at_rest_s': 7.57, 'front_bumper_to_stop_line_m': 2.5, 'final_speed_mps': 0.0, 'red_light_violations': 0, 'collisions': 0, 'yellow_at_s': 4.34999999999999}
+yellow_14m {'peak_decel_mps2': 0.0, 'largest_one_tick_drop_mps': 0.0, 'crawl_s': None, 'at_rest_s': None, 'front_bumper_to_stop_line_m': -86.25, 'final_speed_mps': 11.0, 'red_light_violations': 0, 'collisions': 0, 'yellow_at_s': 4.899999999999988}
+green_platoon {'bumper_gaps_m_after_12s': [21.7, 20.62, 19.54], 'speeds_mps': [11.0, 10.67, 10.24, 9.73], 'largest_one_tick_drop_mps': 0.042}
+junction_held {'peak_decel_mps2': 5.9, 'largest_one_tick_drop_mps': 0.098, 'crawl_s': 0.35, 'at_rest_s': 9.92, 'front_bumper_to_stop_line_m': 2.58, 'final_speed_mps': 0.0, 'red_light_violations': 0, 'collisions': 0}
+discharge {'standing_gaps_m_before_green': 5.0, 'front_crosses_line_s_after_green': [1.4, 3.87, 7.1, 10.8, 13.32, 16.83], 'headways_s': [2.47, 3.23, 3.7, 2.52, 3.51], 'largest_one_tick_drop_mps': 0.043, 'collisions': 0, 'red_light_violations': 0}

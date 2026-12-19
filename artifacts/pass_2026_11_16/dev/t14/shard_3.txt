@@ -1,0 +1,21 @@
+FILES: test_ai_engine_integration.py test_v2x_causality.py test_crossing_clearance.py
+.......................F......                                           [100%]
+================================== FAILURES ===================================
+_____________ test_no_vehicle_rests_on_a_crossing_indefinitely[2] _____________
+tests\test_crossing_clearance.py:125: in test_no_vehicle_rests_on_a_crossing_indefinitely
+    assert worst[0] < 12.0, (
+E   AssertionError: vehicle_0011 stood still on a pedestrian crossing for 13.1s
+E   assert 13.133333333332587 < 12.0
+---------------------------- Captured stdout call -----------------------------
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+=========================== short test summary info ===========================
+FAILED tests/test_crossing_clearance.py::test_no_vehicle_rests_on_a_crossing_indefinitely[2]
+1 failed, 29 passed in 1514.81s (0:25:14)

@@ -1,0 +1,102 @@
+{
+ "engine": "current",
+ "seed": 1234,
+ "vehicles": 70,
+ "pedestrians": 40,
+ "seconds": 620.0,
+ "wall_s": 6254.7,
+ "tick_rate_hz": 5.9,
+ "average_speed_mps": 3.814,
+ "stopped_fraction": 0.378,
+ "max_vehicle_stall_s": 80.18,
+ "max_vehicle_stall_id": "vehicle_0034",
+ "vehicles_stalled_over_60s_at_end": 0,
+ "arcs_completed": 675,
+ "independent_overlap_pairs": 0,
+ "independent_overlap_ticks": 0,
+ "teleports_gt_2m": 0,
+ "teleport_samples": [],
+ "heading_snaps_gt_10deg": 0,
+ "snap_samples": [],
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 27,
+ "red_light_violations": 0,
+ "ped_under_yields": 0,
+ "ped_detector_errors": 0,
+ "turn_arc_stall_releases": 0,
+ "turn_arc_stall_rollbacks": 4,
+ "turn_arc_last_resort_releases": 0,
+ "turn_arc_stall_reverse_ticks": 146,
+ "turn_arc_stall_pedestrian_wait_ticks": 3238,
+ "refused_turn_hold_expiries": 1,
+ "emergency_vehicles": {
+  "vehicle_0070": {
+   "dispatched": 120.02,
+   "stopped_s": 3.93,
+   "longest_stop_s": 3.93,
+   "gone": 158.85
+  },
+  "vehicle_0071": {
+   "dispatched": 360.0,
+   "stopped_s": 10.7,
+   "longest_stop_s": 6.18,
+   "gone": 407.65
+  }
+ },
+ "missions": [
+  {
+   "vehicle_id": "vehicle_0070",
+   "state": "CLEARED",
+   "dispatched_time": 120.02,
+   "arrived_time": 138.2,
+   "cleared_time": 158.85,
+   "eta_s": null,
+   "distance_m": null
+  },
+  {
+   "vehicle_id": "vehicle_0071",
+   "state": "CLEARED",
+   "dispatched_time": 360.0,
+   "arrived_time": 396.97,
+   "cleared_time": 407.65,
+   "eta_s": null,
+   "distance_m": null
+  }
+ ],
+ "emergency_observer": {
+  "stops_necessary": 3,
+  "stops_unnecessary": 0,
+  "max_stall_s": 6.02,
+  "model": "a stop is necessary only if a pedestrian (detector path projection, standing or walking on, 8.0 m), a non-green signal (30.0 m), a vehicle on the path (10.0 m, 1.5 m gap), an occupied junction or a stationary vehicle in its exit lane is present at the tick it stops; the engine's own cause is recorded, never used"
+ },
+ "vehicles_ever_in_yield": 9,
+ "vehicles_ever_pulled_aside_gt_0_3m": 6,
+ "realism": {
+  "lateral_maneuvers_started": {
+   "pull_aside": 11,
+   "corridor": 19,
+   "corridor_return": 2,
+   "return": 10
+  },
+  "lateral_maneuvers_completed": {
+   "corridor": 4,
+   "pull_aside": 11,
+   "corridor_return": 2,
+   "return": 9
+  },
+  "lateral_maneuver_refusals": {},
+  "emergency_yield_episodes": 11,
+  "emergency_yield_cleared": 11,
+  "emergency_yield_expired": 0,
+  "stationary_corridor_prep_ticks": 37,
+  "emergency_crossing_passable_releases": 166,
+  "brake_overrides": 306,
+  "turn_arc_stall_rollbacks": 4,
+  "turn_entry_yields": 890,
+  "refused_turn_arc_holds": 31,
+  "vehicles_pulled_aside_now": 0,
+  "vehicles_in_emergency_yield_now": 0
+ },
+ "preemption_log_len": 3
+}

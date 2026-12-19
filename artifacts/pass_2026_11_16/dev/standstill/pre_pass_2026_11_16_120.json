@@ -1,0 +1,22 @@
+{
+ "engine": "pre_pass_2026_11_16",
+ "seed": 1234,
+ "vehicles": 120,
+ "pedestrians": 60,
+ "seconds": 180.0,
+ "longest_standstill_s": 62.4,
+ "longest_standstill_vehicle": "vehicle_0015",
+ "longest_standstill_lane": "lane_hameen_1",
+ "spells_over_30s": 15,
+ "spells_over_60s": 1,
+ "vehicle_time_share_in_spells_over_30s": 0.0259,
+ "standing_over_60s_at_end": [],
+ "vehicle_km": 55.53,
+ "mean_speed_mps": 2.571,
+ "vv_collisions": 0,
+ "vp_collisions": 0,
+ "near_misses": 34,
+ "red_light_violations": 0,
+ "ped_under_yields": 0,
+ "engine_longest_stall_time_s": 14.9
+}

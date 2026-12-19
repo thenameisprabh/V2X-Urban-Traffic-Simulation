@@ -349,7 +349,7 @@ def summarize_bins(records, info):
             s[1] += weight
 
     def profile(cells, reducer):
-        out = {dt_: [None] * 24 for dt_ in DAY_TYPES}
+        out: dict[str, list[float | None]] = {dt_: [None] * 24 for dt_ in DAY_TYPES}
         buckets = {dt_: [[] for _ in range(24)] for dt_ in DAY_TYPES}
         for (date_key, hour), value in cells.items():
             v = reducer(date_key, hour, value)

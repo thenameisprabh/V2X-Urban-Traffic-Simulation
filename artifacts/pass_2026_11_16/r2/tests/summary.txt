@@ -1,0 +1,12 @@
+shard 0: exit 1, 14.2 min, 11 files: 1 failed, 193 passed, 4 warnings in 848.01s (0:14:08)
+   FAILED tests/test_driving_realism.py::test_live_traffic_arc_stalls_recover_without_a_pose_jump
+shard 1: exit 1, 147.8 min, 12 files: 4 failed, 157 passed, 4 warnings in 8867.14s (2:27:47)
+   FAILED tests/test_pedestrian_hazard.py::test_emergency_7_blocked_by_a_stopped_vehicle_waits_behind_it
+   FAILED tests/test_v2x_causality.py::test_eva_causes_a_recorded_yield_with_real_speeds
+   FAILED tests/test_stress_invariants.py::test_no_permanent_deadlock_under_load[70-40]
+   FAILED tests/test_stress_invariants.py::test_no_permanent_deadlock_under_load[120-60]
+shard 2: exit 1, 41.2 min, 12 files: 1 failed, 195 passed, 4 warnings in 2468.68s (0:41:08)
+   FAILED tests/test_no_teleportation.py::test_arc_release_never_lands_on_a_pedestrian
+shard 3: exit 1, 133.8 min, 11 files: 1 failed, 209 passed, 5 warnings in 8029.46s (2:13:49)
+   FAILED tests/test_crossing_clearance.py::test_no_vehicle_rests_on_a_crossing_indefinitely[2]
+shard 4: exit 0, 110.9 min, 11 files: 201 passed, 1 skipped, 4 warnings in 6654.16s (1:50:54)

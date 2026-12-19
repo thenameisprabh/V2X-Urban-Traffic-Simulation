@@ -1,0 +1,3 @@
+FILES: test_pedestrian_hazard.py
+..................                                                       [100%]
+18 passed in 177.94s (0:02:57)

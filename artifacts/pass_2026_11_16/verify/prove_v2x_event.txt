@@ -1,0 +1,36 @@
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+🚑 [EMERGENCY] Ambulance EV-01 dispatched to intersection_main via lane_main_ew_1 @ t=0.108
+🚑 [EMERGENCY] Ambulance EV-01 reached intersection_main after 17.2s
+========================================================================
+LIVE V2X EVENT
+========================================================================
+  message_id       : v2x_12005
+  sender_id        : ped_0004
+  receiver_id      : vehicle_0040
+  message_type     : PVM
+  timestamp        : 18.583
+  tick             : 1111
+  distance_m       : 17.63
+  range_m          : 60.0
+  speed_before_mps : 6.388
+  speed_after_mps  : 5.277
+  response         : YIELD
+
+========================================================================
+DOES THE RESPONSE CORRESPOND TO ACTUAL VEHICLE STATE?
+========================================================================
+  receiver vehicle_0040 speed read back from live engine state : 5.277 m/s
+  speed_after_mps reported in the event                         : 5.277 m/s
+  match                                                         : True
+  response is YIELD and the vehicle actually slowed              : True (6.39 -> 5.28 m/s)
+  receiver was genuinely inside the sender's broadcast range     : True (17.63 m <= 60.0 m)
+
+VERDICT: PASS -- the reported response is the vehicle's real state

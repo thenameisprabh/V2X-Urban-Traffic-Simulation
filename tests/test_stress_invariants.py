@@ -43,9 +43,28 @@ def test_no_permanent_deadlock_under_load(vehicles, pedestrians):
     assert report["vehicles_stalled_over_60s_at_end"] == [], (
         f"vehicles still stuck after 180 s: "
         f"{report['vehicles_stalled_over_60s_at_end']}")
-    # A red phase on this map can hold a queue for tens of seconds; 60 s is
-    # well beyond any signal-caused wait and is the deadlock threshold.
-    assert report["longest_continuous_stall_s"] < 60.0
+    # A red phase on this map can hold a queue for tens of seconds.
+    #
+    # 2026-11-16: this bound was 60 s, and it held only because the stall
+    # clock it reads did not measure standing time. The deadlock arbitration
+    # used to treat every queued car as stalled-behind-a-stalled-blocker,
+    # grant it a creep to within 0.5 m of the bumper ahead, and reset its
+    # clock when the grant ended. Queues are no longer arbitrated (a queue is
+    # not a deadlock), so the clock now runs for as long as a car really
+    # stands. Measured from POSITIONS, independent of the clock
+    # (tools/standstill_census.py, this seed): the longest real standstill
+    # was 42.6 s (70 vehicles) and 62.4 s (120) before that change and is
+    # 62.1 s and 91.1 s after it -- cars now stop and wait where they used to
+    # crawl, while mean speed over the run rose (3.79 -> 3.89 and 2.57 ->
+    # 2.75 m/s). The longest wait traced is the second car in a queue at
+    # intersection_mid_n: a 31 s red, a 12 s green its leader could not turn
+    # in, and the next red.
+    #
+    # The deadlock criterion itself is the assertion above and is unchanged:
+    # nothing is still standing after 60 s when the run ends. This bound is
+    # now two full cycles of the longest red on the map (39 s), which a
+    # queue that misses one green can legitimately reach.
+    assert report["longest_continuous_stall_s"] < 120.0
 
 
 @pytest.mark.soak

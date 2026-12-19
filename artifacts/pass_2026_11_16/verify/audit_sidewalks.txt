@@ -1,0 +1,211 @@
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+====================================================================================================
+PER-SIDEWALK AUDIT
+====================================================================================================
+
+sidewalk_main_ns_a   length=1060.0 m
+   road-overlap regions (t) : [(0.3349, 0.3453), (0.5132, 0.5245), (0.5991, 0.6094), (0.8377, 0.8472), (0.8623, 0.8726)]
+   connected crosswalks     : ['crosswalk_midblock_00', 'crosswalk_main_ns', 'crosswalk_midblock_02', 'crosswalk_north_ns', 'crosswalk_midblock_04', 'crosswalk_far_north_ns']
+   endpoint t=0 [193.5, -160.0]      ok (footway)  nearest lane lane_main_ns_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [193.5, 900.0]       ok (footway)  nearest lane lane_main_ns_1 d=4.00m (half-width 1.75)
+
+sidewalk_main_ns_b   length=1060.0 m
+   road-overlap regions (t) : [(0.3349, 0.3453), (0.5057, 0.517), (0.5991, 0.6094), (0.8377, 0.8472), (0.8623, 0.8726)]
+   connected crosswalks     : ['crosswalk_midblock_00', 'crosswalk_main_ns', 'crosswalk_midblock_02', 'crosswalk_north_ns', 'crosswalk_midblock_04', 'crosswalk_far_north_ns']
+   endpoint t=0 [206.5, -160.0]      ok (footway)  nearest lane lane_main_ns_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [206.5, 900.0]       ok (footway)  nearest lane lane_main_ns_2 d=4.00m (half-width 1.75)
+
+sidewalk_main_ew_a   length=990.0 m
+   road-overlap regions (t) : [(0.3586, 0.3697), (0.6313, 0.6424), (0.9253, 0.9364)]
+   connected crosswalks     : ['crosswalk_midblock_01', 'crosswalk_main_ew', 'crosswalk_midblock_03', 'crosswalk_east_ew', 'crosswalk_midblock_05', 'crosswalk_far_east_ew']
+   endpoint t=0 [-160.0, 206.5]      ok (footway)  nearest lane lane_main_ew_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [830.0, 206.5]       ok (footway)  nearest lane lane_main_ew_1 d=4.00m (half-width 1.75)
+
+sidewalk_main_ew_b   length=990.0 m
+   road-overlap regions (t) : [(0.3586, 0.3697), (0.6313, 0.6424), (0.9232, 0.9343)]
+   connected crosswalks     : ['crosswalk_midblock_01', 'crosswalk_main_ew', 'crosswalk_midblock_03', 'crosswalk_east_ew', 'crosswalk_midblock_05', 'crosswalk_far_east_ew']
+   endpoint t=0 [-160.0, 193.5]      ok (footway)  nearest lane lane_main_ew_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [830.0, 193.5]       ok (footway)  nearest lane lane_main_ew_2 d=4.00m (half-width 1.75)
+
+sidewalk_aleksanterinkatu_a   length=434.0 m
+   road-overlap regions (t) : [(0.3802, 0.4055), (0.682, 0.7074)]
+   connected crosswalks     : ['crosswalk_lansi_a_ew', 'crosswalk_north_ew', 'crosswalk_midblock_06', 'crosswalk_mid_n_ew', 'crosswalk_midblock_07', 'crosswalk_corner_ne_ew']
+   endpoint t=0 [30.0, 486.5]        ok (footway)  nearest lane lane_aleks_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [464.0, 486.5]       ok (footway)  nearest lane lane_hallitus_2 d=3.50m (half-width 1.75)
+
+sidewalk_aleksanterinkatu_b   length=410.0 m
+   road-overlap regions (t) : [(0.3439, 0.3707), (0.6585, 0.6854)]
+   connected crosswalks     : ['crosswalk_lansi_a_ew', 'crosswalk_north_ew', 'crosswalk_midblock_06', 'crosswalk_mid_n_ew', 'crosswalk_midblock_07', 'crosswalk_corner_ne_ew']
+   endpoint t=0 [54.0, 473.5]        ok (footway)  nearest lane lane_lansikatu_1 d=3.47m (half-width 1.75)
+   endpoint t=1 [464.0, 473.5]       ok (footway)  nearest lane lane_hallitus_2 d=3.50m (half-width 1.75)
+
+sidewalk_hallituskatu_a   length=554.0 m
+   road-overlap regions (t) : [(0.4621, 0.4819), (0.713, 0.7329)]
+   connected crosswalks     : ['crosswalk_pohjois_a_ns', 'crosswalk_corner_ne_ns', 'crosswalk_midblock_08', 'crosswalk_mid_e_ns', 'crosswalk_midblock_09', 'crosswalk_east_ns', 'crosswalk_etelakatu_a_ns']
+   endpoint t=0 [476.5, 600.0]       ok (footway)  nearest lane lane_hallitus_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [476.5, 46.0]        ok (footway)  nearest lane lane_etelakatu_1 d=3.50m (half-width 1.75)
+
+sidewalk_hallituskatu_b   length=556.0 m
+   road-overlap regions (t) : [(0.1996, 0.2194), (0.7032, 0.723)]
+   connected crosswalks     : ['crosswalk_pohjois_a_ns', 'crosswalk_corner_ne_ns', 'crosswalk_midblock_08', 'crosswalk_mid_e_ns', 'crosswalk_midblock_09', 'crosswalk_east_ns', 'crosswalk_etelakatu_a_ns']
+   endpoint t=0 [463.5, 596.0]       ok (footway)  nearest lane lane_pohjoiskuja_1 d=3.72m (half-width 1.75)
+   endpoint t=1 [463.5, 40.0]        ok (footway)  nearest lane lane_hallitus_2 d=4.00m (half-width 1.75)
+
+sidewalk_torikatu_a   length=126.4 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_mid_e_ew', 'crosswalk_ita_a_ew']
+   endpoint t=0 [477.14, 345.24]     ok (footway)  nearest lane lane_torikatu_1 d=3.99m (half-width 1.75)
+   endpoint t=1 [601.23, 321.38]     ok (footway)  nearest lane lane_itakatu_1 d=3.43m (half-width 1.75)
+
+sidewalk_torikatu_b   length=124.4 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_mid_e_ew', 'crosswalk_ita_a_ew']
+   endpoint t=0 [476.65, 332.11]     ok (footway)  nearest lane lane_torikatu_2 d=3.99m (half-width 1.75)
+   endpoint t=1 [598.77, 308.62]     ok (footway)  nearest lane lane_torikatu_2 d=3.99m (half-width 1.75)
+
+sidewalk_puistokatu_a   length=165.4 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_mid_n_ns', 'crosswalk_pohjois_b_ns']
+   endpoint t=0 [324.32, 486.79]     ok (footway)  nearest lane lane_puisto_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [345.55, 650.83]     ok (footway)  nearest lane lane_puisto_1 d=4.00m (half-width 1.75)
+
+sidewalk_puistokatu_b   length=155.4 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_mid_n_ns', 'crosswalk_pohjois_b_ns']
+   endpoint t=0 [337.48, 487.12]     ok (footway)  nearest lane lane_puisto_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [357.42, 641.22]     ok (footway)  nearest lane lane_pohjoiskuja_1 d=3.47m (half-width 1.75)
+
+sidewalk_satamakatu_a   length=146.9 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_lansi_b_ns']
+   endpoint t=0 [335.19, 472.81]     ok (footway)  nearest lane lane_satama_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [306.37, 328.73]     ok (footway)  nearest lane lane_satama_1 d=4.00m (half-width 1.75)
+
+sidewalk_satamakatu_b   length=136.9 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_lansi_b_ns']
+   endpoint t=0 [322.05, 473.38]     ok (footway)  nearest lane lane_satama_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [295.21, 339.16]     ok (footway)  nearest lane lane_lansikatu_1 d=3.18m (half-width 1.75)
+
+sidewalk_kauppakatu_a   length=78.5 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_far_north_ew']
+   endpoint t=0 [193.3, 752.13]      ok (footway)  nearest lane lane_kauppa_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [116.11, 737.65]     ok (footway)  nearest lane lane_kauppa_1 d=4.00m (half-width 1.75)
+
+sidewalk_kauppakatu_b   length=156.8 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_far_north_ew', 'crosswalk_etela_a_ew']
+   endpoint t=0 [192.88, 765.28]     ok (footway)  nearest lane lane_kauppa_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [38.8, 736.39]       ok (footway)  nearest lane lane_kauppa_2 d=4.00m (half-width 1.75)
+
+sidewalk_yliopistonkatu_a   length=165.8 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_midblock_10', 'crosswalk_etela_b_ew']
+   endpoint t=0 [206.91, 765.55]     ok (footway)  nearest lane lane_yliop_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [370.95, 741.43]     ok (footway)  nearest lane lane_yliop_1 d=4.00m (half-width 1.75)
+
+sidewalk_yliopistonkatu_b   length=83.3 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_midblock_10']
+   endpoint t=0 [207.0, 752.4]       ok (footway)  nearest lane lane_yliop_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [289.42, 740.28]     ok (footway)  nearest lane lane_etelakaari_1 d=4.00m (half-width 1.75)
+
+sidewalk_puutarhakatu_a   length=156.8 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_far_east_ns', 'crosswalk_etelakatu_b_ns']
+   endpoint t=0 [765.28, 192.88]     ok (footway)  nearest lane lane_puutarha_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [736.39, 38.8]       ok (footway)  nearest lane lane_puutarha_1 d=4.00m (half-width 1.75)
+
+sidewalk_puutarhakatu_b   length=149.7 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_far_east_ns', 'crosswalk_etelakatu_b_ns']
+   endpoint t=0 [752.13, 193.3]      ok (footway)  nearest lane lane_puutarha_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [724.53, 46.13]      ok (footway)  nearest lane lane_etelakatu_1 d=3.63m (half-width 1.75)
+
+sidewalk_hameenkatu_a   length=147.7 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_ita_b_ns']
+   endpoint t=0 [754.72, 207.12]     ok (footway)  nearest lane lane_hameen_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [781.94, 352.32]     ok (footway)  nearest lane lane_itakatu_2 d=3.12m (half-width 1.75)
+
+sidewalk_hameenkatu_b   length=154.8 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_ita_b_ns']
+   endpoint t=0 [767.87, 206.7]      ok (footway)  nearest lane lane_hameen_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [796.39, 358.8]      ok (footway)  nearest lane lane_hameen_2 d=4.00m (half-width 1.75)
+
+sidewalk_lansikatu_a   length=276.8 m
+   road-overlap regions (t) : [(0.5833, 0.6268)]
+   connected crosswalks     : ['crosswalk_lansi_b_ew']
+   endpoint t=0 [54.2, 473.99]       ok (footway)  nearest lane lane_aleks_2 d=3.51m (half-width 1.75)
+   endpoint t=1 [296.15, 339.57]     ok (footway)  nearest lane lane_satama_2 d=3.16m (half-width 1.75)
+
+sidewalk_lansikatu_b   length=308.9 m
+   road-overlap regions (t) : [(0.6234, 0.6623)]
+   connected crosswalks     : ['crosswalk_lansi_b_ew']
+   endpoint t=0 [26.84, 474.32]      ok (footway)  nearest lane lane_lansikatu_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [296.84, 324.32]     ok (footway)  nearest lane lane_lansikatu_2 d=4.00m (half-width 1.75)
+
+sidewalk_etelakaari_a   length=173.3 m
+   road-overlap regions (t) : [(0.4566, 0.5145)]
+   connected crosswalks     : ['crosswalk_midblock_11']
+   endpoint t=0 [116.11, 737.65]     ok (footway)  nearest lane lane_kauppa_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [289.42, 740.28]     ok (footway)  nearest lane lane_etelakaari_1 d=4.00m (half-width 1.75)
+
+sidewalk_etelakaari_b   length=330.0 m
+   road-overlap regions (t) : [(0.4697, 0.503)]
+   connected crosswalks     : ['crosswalk_etela_a_ew', 'crosswalk_midblock_11', 'crosswalk_etela_b_ew']
+   endpoint t=0 [40.1, 723.5]        ok (footway)  nearest lane lane_etelakaari_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [370.1, 728.5]       ok (footway)  nearest lane lane_etelakaari_2 d=4.00m (half-width 1.75)
+
+sidewalk_etelakatu_a   length=248.0 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_etelakatu_a_ew', 'crosswalk_etelakatu_b_ew']
+   endpoint t=0 [477.0, 46.5]        ok (footway)  nearest lane lane_etelakatu_1 d=4.00m (half-width 1.75)
+   endpoint t=1 [725.0, 46.5]        ok (footway)  nearest lane lane_puutarha_2 d=3.61m (half-width 1.75)
+
+sidewalk_etelakatu_b   length=260.0 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_etelakatu_a_ew', 'crosswalk_etelakatu_b_ew']
+   endpoint t=0 [470.0, 33.5]        ok (footway)  nearest lane lane_etelakatu_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [730.0, 33.5]        ok (footway)  nearest lane lane_etelakatu_2 d=4.00m (half-width 1.75)
+
+sidewalk_pohjoiskuja_a   length=116.1 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_pohjois_a_ew', 'crosswalk_pohjois_b_ew']
+   endpoint t=0 [463.77, 595.58]     ok (footway)  nearest lane lane_hallitus_2 d=3.73m (half-width 1.75)
+   endpoint t=1 [356.83, 640.89]     ok (footway)  nearest lane lane_puisto_2 d=3.46m (half-width 1.75)
+
+sidewalk_pohjoiskuja_b   length=128.2 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_pohjois_a_ew', 'crosswalk_pohjois_b_ew']
+   endpoint t=0 [472.54, 605.98]     ok (footway)  nearest lane lane_pohjoiskuja_2 d=4.00m (half-width 1.75)
+   endpoint t=1 [354.54, 655.98]     ok (footway)  nearest lane lane_pohjoiskuja_2 d=4.00m (half-width 1.75)
+
+sidewalk_itakatu_a   length=195.3 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_ita_b_ew']
+   endpoint t=0 [598.5, 321.33]      ok (footway)  nearest lane lane_torikatu_1 d=3.43m (half-width 1.75)
+   endpoint t=1 [788.5, 366.33]      ok (footway)  nearest lane lane_itakatu_1 d=4.01m (half-width 1.75)
+
+sidewalk_itakatu_b   length=186.2 m
+   road-overlap regions (t) : none
+   connected crosswalks     : ['crosswalk_ita_b_ew']
+   endpoint t=0 [601.5, 308.67]      ok (footway)  nearest lane lane_itakatu_2 d=4.01m (half-width 1.75)
+   endpoint t=1 [782.73, 351.59]     ok (footway)  nearest lane lane_hameen_1 d=3.09m (half-width 1.75)
+
+====================================================================================================
+TERMINUS-IN-CARRIAGEWAY DEFECTS: 0 across 0 sidewalks (of 32)
+====================================================================================================
+
+INTERIOR overlaps (footway crossing a side street mid-polyline): 28
+   of which longer than 20 m (parallel drift, not a crossing): 0

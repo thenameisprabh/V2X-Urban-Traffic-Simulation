@@ -1,0 +1,6 @@
+shard 0: exit 0, 2.7 min, 1 files: 37 passed in 162.58s (0:02:42)
+shard 1: exit 0, 3.0 min, 1 files: 18 passed in 177.94s (0:02:57)
+shard 2: exit 1, 48.0 min, 3 files: 1 failed, 28 passed in 2879.10s (0:47:59)
+   FAILED tests/test_no_teleportation.py::test_arc_release_never_lands_on_a_pedestrian
+shard 3: exit 1, 25.3 min, 3 files: 1 failed, 29 passed in 1514.81s (0:25:14)
+   FAILED tests/test_crossing_clearance.py::test_no_vehicle_rests_on_a_crossing_indefinitely[2]

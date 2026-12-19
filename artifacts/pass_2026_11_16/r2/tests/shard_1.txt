@@ -1,0 +1,82 @@
+FILES: test_pedestrian_hazard.py test_pedestrians.py test_metrics.py test_emergency_exit_corridor.py test_ai_scenario.py test_lidar_perception.py test_ica_conflict.py test_v2x_causality.py test_v2x_behaviour_change.py test_emergency_mission.py test_stress_invariants.py test_state_payload.py
+..............F......................................................... [ 44%]
+.........................................................F.............. [ 89%]
+..........FF.....                                                        [100%]
+================================== FAILURES ===================================
+________ test_emergency_7_blocked_by_a_stopped_vehicle_waits_behind_it ________
+tests\test_pedestrian_hazard.py:617: in test_emergency_7_blocked_by_a_stopped_vehicle_waits_behind_it
+    assert scene.engine._vehicle_speed_mps(ev) < EMERGENCY_BLOCKED_SPEED_MPS
+E   assert 2.52 < 0.1
+E    +  where 2.52 = _vehicle_speed_mps(Vehicle(subject, lane=lane_main_ns_1, pos=0.08))
+E    +    where _vehicle_speed_mps = <src.simulation_engine.SimulationEngine object at 0x000001D8AD4CE490>._vehicle_speed_mps
+E    +      where <src.simulation_engine.SimulationEngine object at 0x000001D8AD4CE490> = <test_pedestrian_hazard.Scene object at 0x000001D8AF4BF110>.engine
+______________ test_eva_causes_a_recorded_yield_with_real_speeds ______________
+tests\test_v2x_causality.py:83: in test_eva_causes_a_recorded_yield_with_real_speeds
+    assert speed_after == pytest.approx(speed_before * EVA_YIELD_FACTOR, rel=0.02)
+E   assert 11.958333333333332 == 4.199999999999999 ± 0.084
+E     
+E     comparison failed
+E     Obtained: 11.958333333333332
+E     Expected: 4.199999999999999 ± 0.084
+---------------------------- Captured stdout call -----------------------------
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+________________ test_no_permanent_deadlock_under_load[70-40] _________________
+tests\test_stress_invariants.py:43: in test_no_permanent_deadlock_under_load
+    assert report["vehicles_stalled_over_60s_at_end"] == [], (
+E   AssertionError: vehicles still stuck after 180 s: [['vehicle_0004', 67.1], ['vehicle_0011', 72.3], ['vehicle_0030', 78.0]]
+E   assert [['vehicle_00..._0030', 78.0]] == []
+E     
+E     Left contains 3 more items, first extra item: ['vehicle_0004', 67.1]
+E     Use -v to get more diff
+________________ test_no_permanent_deadlock_under_load[120-60] ________________
+tests\test_stress_invariants.py:43: in test_no_permanent_deadlock_under_load
+    assert report["vehicles_stalled_over_60s_at_end"] == [], (
+E   AssertionError: vehicles still stuck after 180 s: [['vehicle_0004', 74.3], ['vehicle_0030', 98.9], ['vehicle_0037', 124.3], ['vehicle_0038', 80.7], ['vehicle_0077', 69.5]]
+E   assert [['vehicle_00..._0077', 69.5]] == []
+E     
+E     Left contains 5 more items, first extra item: ['vehicle_0004', 74.3]
+E     Use -v to get more diff
+============================== warnings summary ===============================
+server.py:187
+  F:\Projects\keskustori-v2x\server.py:187: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv\Lib\site-packages\fastapi\applications.py:4723
+.venv\Lib\site-packages\fastapi\applications.py:4723
+  F:\Projects\keskustori-v2x\.venv\Lib\site-packages\fastapi\applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:303
+  F:\Projects\keskustori-v2x\server.py:303: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_pedestrian_hazard.py::test_emergency_7_blocked_by_a_stopped_vehicle_waits_behind_it
+FAILED tests/test_v2x_causality.py::test_eva_causes_a_recorded_yield_with_real_speeds
+FAILED tests/test_stress_invariants.py::test_no_permanent_deadlock_under_load[70-40]
+FAILED tests/test_stress_invariants.py::test_no_permanent_deadlock_under_load[120-60]
+4 failed, 157 passed, 4 warnings in 8867.14s (2:27:47)

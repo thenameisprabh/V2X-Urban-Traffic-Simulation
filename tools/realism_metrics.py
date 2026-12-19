@@ -52,9 +52,12 @@ def load_engine(which):
         se = importlib.import_module("src.simulation_engine")
         rn = importlib.import_module("src.road_network")
         return se, rn
-    tmp = tempfile.mkdtemp(prefix="realism_")
+    tmp = tempfile.mkdtemp(prefix="realism_", dir=os.environ.get("KESKUSTORI_TMP") or None)
     pkg = os.path.join(tmp, "srcvariant")
-    shutil.copytree(os.path.join(ROOT, "src"), pkg,
+    # A snapshot that carries a whole src/ tree (2026-11-16 onwards) is used
+    # as it is; older ones hold single files laid over the current tree.
+    whole = os.path.join(ROOT, "attic", which, "src")
+    shutil.copytree(whole if os.path.isdir(whole) else os.path.join(ROOT, "src"), pkg,
                     ignore=shutil.ignore_patterns("__pycache__"))
     for name, dest in (("simulation_engine.py", "simulation_engine.py"),
                        ("intersection_manager.py", "intersection_manager.py"),

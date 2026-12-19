@@ -296,6 +296,8 @@ def run_scene(name, seed):
     recs, paths = {}, {}
     conflict_pairs = {}
     open_conflicts = set()
+    open_followers = set()
+    followers_together = set()
     group_flips = 0
     last_group = None
     deadlock_episodes = 0
@@ -372,14 +374,26 @@ def run_scene(name, seed):
 
         # Conflicting occupancy of the box (independent geometry).
         now_open = set()
+        now_followers = set()
         for i, a in enumerate(in_box):
             for b in in_box[i + 1:]:
+                if recs[a].lane0 == recs[b].lane0:
+                    # Same approach: one follows the other in (2026-11-16,
+                    # the entry gate now lets a moving leader's follower
+                    # through). A following relation, not crossing paths --
+                    # counted on its own so it stays visible.
+                    pair = tuple(sorted((a, b)))
+                    if pair not in open_followers:
+                        followers_together.add(pair)
+                    now_followers.add(pair)
+                    continue
                 if _paths_conflict(paths[a], paths[b]):
                     pair = tuple(sorted((a, b)))
                     now_open.add(pair)
                     if pair not in open_conflicts:
                         conflict_pairs[pair] = conflict_pairs.get(pair, 0) + 1
         open_conflicts = now_open
+        open_followers = now_followers
 
         # EV-vs-EV deadlock, judged from outside: every EV still due at the
         # junction stationary at once. Counted at two lengths -- 10 s (also
@@ -452,6 +466,7 @@ def run_scene(name, seed):
         "all_evs_stopped_10s": all_stopped_episodes,
         "deadlock_groups_with_ev": len(engine_groups),
         "conflicts": sum(conflict_pairs.values()),
+        "same_approach_pairs_in_box": len(followers_together),
         "conflict_pairs": {f"{a}+{b}": n for (a, b), n in conflict_pairs.items()},
         "collisions_vv": e.collision_count_vehicle_vehicle,
         "collisions_vp": e.collision_count_vehicle_pedestrian,

@@ -752,6 +752,7 @@ DEFAULT_SPEED_LIMIT_KMH = 40.0
 # vehicles out of a head-on standoff that should never have been created.
 MAX_TURN_ANGLE_DEG = 100.0
 
+
 TURN_ARC_DISTANCE_M = 12.0
 
 # How far short of its stop line a vehicle whose turn was refused, on a lane
@@ -1360,6 +1361,115 @@ VEHICLE_STATIONARY_SPEED_EPS = 1e-6
 # smoothed tick, so stall and deadlock detection see it start moving at
 # exactly the tick it was released, as before.
 VEHICLE_MAX_ACCEL_MPS2 = 2.6
+
+# ── Braking profile (2026-11-16) ─────────────────────────────────────────
+#
+# MEASURED before this block existed (tools/kinematics_census.py, seed 7,
+# 70 vehicles / 40 pedestrians, 120 s): 21 % of braking episodes peaked above
+# 9 m/s^2 (beyond what a road tyre can do), the single worst tick was
+# 747 m/s^2 (12.5 m/s to rest in one 16.7 ms tick), and the median stop
+# spent 6.0 s crawling below 1 m/s on its way down.
+#
+# Both come from the SHAPE of the old speed ramps, not from when they stop
+# a vehicle. Every rule that brings a vehicle to rest at a point -- a red
+# light, the car in front, a pedestrian on the zebra, a held junction --
+# commanded `free speed x (gap - stop_gap) / zone`: proportional to the
+# distance left. A proportional ramp brakes hardest at its onset (v0^2/zone:
+# 4.4 m/s^2 at 11 m/s for the 27.5 m signal ramp, more for the short ones)
+# and then approaches its stop point exponentially, never arriving. And
+# because it scales FREE speed, a vehicle already slow sees no ramp at all
+# until the last metre or two.
+#
+# _stop_room_factor replaces that shape, and only the shape:
+#
+#   * with enough room, the allowed speed is the constant-deceleration
+#     envelope sqrt(2 a room) at SERVICE_BRAKE_DECEL_MPS2 -- an ordinary
+#     service stop that ends when the room does;
+#   * a vehicle already above that envelope (the light has just changed, a
+#     pedestrian has just stepped out) brakes at exactly the constant rate
+#     that brings it to rest in the room it has, v^2 / (2 room), instead of
+#     dropping onto the envelope in one tick;
+#   * if that rate would exceed FULL_BRAKE_DECEL_MPS2 the vehicle cannot
+#     physically stop in the room. The command is then the envelope at
+#     FULL_BRAKE_DECEL_MPS2, applied at once, exactly as every braking
+#     command always has been -- the one remaining unphysical case, kept
+#     because the alternative is to let the vehicle travel into the thing it
+#     is stopping for. It is counted (brake_overrides).
+#
+# What does NOT change: where each rule brings a vehicle to rest (the same
+# stop gap, to STOP_ROOM_GUARD_M), that a decrease in the commanded speed is
+# applied in full on the tick it is made (_accel_limited_speed still only
+# limits increases), and every hard stop-line / landing / footprint check.
+# The command is never softer than the room requires.
+#
+# 2.5 m/s^2: comfortable service braking (AASHTO's 3.4 m/s^2 is the design
+# value for an unexpected stop; drivers approaching a signal they can see
+# use 2-3). 8.0 m/s^2: full braking on dry asphalt.
+SERVICE_BRAKE_DECEL_MPS2 = 2.5
+FULL_BRAKE_DECEL_MPS2 = 8.0
+# The envelope is aimed this far short of the stop point, so that the last
+# envelope's last float-sized step cannot carry the vehicle past it. The
+# command is also capped at room / tick, so the final tick lands the vehicle
+# on its stop point at under 0.09 m/s (60 Hz) rather than snapping it there.
+STOP_ROOM_GUARD_M = 0.0005
+# Time headway kept behind a MOVING leader, on top of the standstill gap
+# (FOLLOWING_HARD_STOP_GAP_M): desired gap = standstill gap + headway x own
+# speed. 1.7 s is inside the 1.5-2.0 s observed in urban car-following, and
+# is the headway at which a follower at this map's free speeds reaches a
+# junction's entry gate just as its leader leaves the box (28 m centre to
+# centre at 11 m/s), so a platoon on green is not stopped at every junction.
+FOLLOWING_TIME_HEADWAY_S = 1.7
+# A vehicle looks this much further than its own service-stop distance for a
+# junction it would be held at (_gate_approach_factor).
+GATE_APPROACH_MARGIN_M = 3.0
+# The vehicle that entered a junction from this vehicle's own lane just ahead
+# of it does not hold it at the entry gate while moving at least this fast
+# (_gate_occupants).
+GATE_PLATOON_MIN_SPEED_MPS = 2.0
+# A vehicle about to turn looks for straight-through traffic it must give
+# way to from this far short of its line (front bumper): a service stop from
+# the fastest corner speed (TURN_MAX_SPEED_MPS) with room to spare.
+TURN_ENTRY_THROUGH_LOOKAHEAD_M = 18.0
+# Speed at which a vehicle whose turn was just refused rolls back up to its
+# line to try again.
+REFUSED_TURN_RETRY_MPS = 0.15
+# Below this speed, with its front bumper still short of the line, a vehicle
+# meeting a yellow is standing, not approaching: it does not commit.
+YELLOW_STANDING_SPEED_MPS = 0.5
+# A vehicle that must give way with its nose already past its waiting point
+# comes to rest with its centre at least this far short of the line.
+TURN_YIELD_LATE_MARGIN_M = 0.3
+# Bumper-to-bumper gap a vehicle stops at behind a stationary leader on its
+# own lane: FOLLOWING_HARD_STOP_GAP_M, as it always nominally was.
+#
+# But no queue ever actually stood at it. MEASURED (tools/brake_profile.py
+# `queue`, before this pass): a car stopped 5.0 m behind one waiting at a red
+# light, and 4 s later the deadlock arbitration, which counted any stationary
+# leader as a stalled blocker, granted it a creep; it rolled forward in four
+# steps to 0.56 m from the bumper ahead. Every red-light queue ended that
+# way, inside the engine's own near-miss distance (1.0 m), which is where the
+# "normal following" near-misses of the 2026-10-23 census came from. The
+# arbitration no longer treats a queue as a deadlock (_resolve_deadlocks), so
+# the gap a queue is told to keep is now the gap it keeps.
+#
+# 5 m is roomier than a real queue (2-2.5 m). A 2.5 m gap was tried in this
+# pass and withdrawn: a queued car pulling aside for an ambulance needs
+# forward room to move sideways (_plan_pull_aside: 3.75 m of travel for
+# 0.65 m at LATERAL_MAX_YAW_DEG), and at 2.5 m it had 0.7 m. Measured
+# (multi_ev_census `dispatch_traffic`, seed 42): a car reached only 0.38 m
+# aside and the fourth ambulance stood beside it for the rest of the run.
+# Tried a second time with partial pull-asides refused outright: the same
+# scene still lost its fourth ambulance, and the tighter queues bought
+# nothing (stress run, 120 vehicles: 85 standstills over 30 s against 81).
+QUEUE_STANDSTILL_GAP_M = FOLLOWING_HARD_STOP_GAP_M
+# Front bumper to the near edge of a crossing's band when held by the
+# crossing entry gate: the resting point of a vehicle yielding to a pedestrian
+# there (PED_VEHICLE_STOP_DISTANCE_M to the crossing's centreline, less the
+# band's half depth), so both stop in the same place.
+CROSSING_GATE_STOP_GAP_M = 4.0
+# Braking rate at which a vehicle comes down to an ICA yield speed. Firmer
+# than a service stop: the conflict it answers is at most ICA_MAX_TTC_S away.
+ICA_YIELD_DECEL_MPS2 = 3.5
 
 # The vehicle-side mirror of PEDESTRIAN_CROSS_STALL_S: how long (s) the
 # pedestrian-yield factor (_pedestrian_speed_factor /
@@ -2347,6 +2457,7 @@ class SimulationEngine:
         """Advance simulation by one tick."""
         self.tick += 1
         self.time += dt
+        self._tick_dt = dt
         # Drop last tick's pose memos -- see _resolve_vehicle_pose /
         # _pedestrian_world_pos. Entries are keyed by the full input set, so
         # this is a memory bound, not a correctness requirement.
@@ -2921,6 +3032,13 @@ class SimulationEngine:
                 # Absent from the dict = no conflict = 1.0, same pattern as
                 # eva_factor/signal_factor/following_factor above.
                 ica_factor = ica_yield_factors.get(vehicle.id, 1.0)
+                # Both are "slow to this fraction of free speed", not "stop
+                # before that point": reached at a braking rate rather than
+                # in one tick (see _slow_to_factor).
+                ica_factor = self._slow_to_factor(
+                    vehicle, ica_factor, ICA_YIELD_DECEL_MPS2)
+                eva_factor = self._slow_to_factor(
+                    vehicle, eva_factor, SERVICE_BRAKE_DECEL_MPS2)
 
                 # ── Phase 13: pedestrian yield response ──────────────────
                 # Slows/stops for a pedestrian waiting at or crossing the
@@ -3027,6 +3145,20 @@ class SimulationEngine:
                 if getattr(vehicle, 'type', None) == 'emergency':
                     gate_factor = min(gate_factor,
                                       self._ev_arbiter_entry_factor(vehicle))
+                # A turn refused at the line is retried when the vehicle next
+                # reaches the line, REFUSED_TURN_HOLD_M away. Left to pull
+                # away freely it reached 0.5 m/s in that 5 cm and was stopped
+                # dead again, five times a second (measured: 230 ticks above
+                # 3.5 m/s^2 in 120 s). It now rolls back up at a crawl
+                # instead.
+                refused = getattr(vehicle, 'refused_turn_hold', None)
+                if (refused is not None and vehicle.turn_arc is None
+                        and refused[0] == vehicle.lane_id
+                        and self.time - refused[3] <= 1.0):
+                    free_ = self._free_speed_mps(vehicle)
+                    if free_ > 1e-6:
+                        gate_factor = min(gate_factor,
+                                          REFUSED_TURN_RETRY_MPS / free_)
 
                 # The vehicle-clearance group is one physical question
                 # ("is my path physically occupied?") answered by four
@@ -3570,8 +3702,7 @@ class SimulationEngine:
                        self._stopping_distance_m(vehicle) + SIGNAL_FRONT_BUMPER_GAP_M)
         if front_gap >= approach:
             return 1.0
-        factor = (front_gap - SIGNAL_FRONT_BUMPER_GAP_M) / (approach - SIGNAL_FRONT_BUMPER_GAP_M)
-        return 0.0 if factor <= CLEARANCE_STOP_EPSILON else max(0.0, min(1.0, factor))
+        return self._stop_room_factor(vehicle, front_gap - SIGNAL_FRONT_BUMPER_GAP_M)
 
     def _emergency_exit_lane_ahead(self, emergency):
         """
@@ -3789,6 +3920,10 @@ class SimulationEngine:
         # (_emergency_crossing_blocker).
         self.stationary_corridor_prep_ticks = 0
         self.emergency_crossing_passable_releases = 0
+        # Braking commands applied at once because the vehicle could not stop
+        # in the room it had at FULL_BRAKE_DECEL_MPS2 (_stop_room_factor).
+        self.brake_overrides = 0
+        self._tick_dt = 1.0 / 60.0
         self._lane_order = {}
         self._corridor_bounds = {}
         self._emergency_passing = {}
@@ -3804,6 +3939,7 @@ class SimulationEngine:
             "emergency_yield_expired": self.emergency_yield_expired,
             "stationary_corridor_prep_ticks": self.stationary_corridor_prep_ticks,
             "emergency_crossing_passable_releases": self.emergency_crossing_passable_releases,
+            "brake_overrides": self.brake_overrides,
             "turn_arc_stall_rollbacks": self.turn_arc_stall_rollbacks,
             "turn_entry_yields": self.turn_entry_yields,
             "refused_turn_arc_holds": self.refused_turn_arc_holds,
@@ -3867,14 +4003,20 @@ class SimulationEngine:
             v_turn = geom.get('v_turn')
             if v_turn is not None:
                 front = max(0.0, dist_m - self._vehicle_dimensions(vehicle)[0] / 2.0)
-                v_allow = vk.approach_speed_limit(v_turn, front, TURN_APPROACH_DECEL_MPS2)
-                best = min(best, v_allow / free_mps)
+                # Down to the corner speed by the corner. A turn that only
+                # becomes known close in (the route is chosen at the junction)
+                # is braked for at the rate the distance left needs, not
+                # dropped onto the approach curve in one tick.
+                best = min(best, self._stop_room_factor(
+                    vehicle, front, target_mps=v_turn,
+                    decel=TURN_APPROACH_DECEL_MPS2))
         elif self.road_network.get_upcoming_stop(vehicle.lane_id, vehicle.position) is None:
             # Running to the end of the lane: _recycle_vehicle turns it round.
             to_end = (1.0 - vehicle.position) * road_length - self._vehicle_dimensions(vehicle)[0] / 2.0
             if to_end < reach:
-                v_allow = vk.approach_speed_limit(UTURN_SPEED_MPS, to_end, TURN_APPROACH_DECEL_MPS2)
-                best = min(best, v_allow / free_mps)
+                best = min(best, self._stop_room_factor(
+                    vehicle, max(0.0, to_end), target_mps=UTURN_SPEED_MPS,
+                    decel=TURN_APPROACH_DECEL_MPS2))
         return max(1e-3, min(1.0, best))
 
     def _turn_entry_yield_factor(self, vehicle, road_length, dt):
@@ -3973,12 +4115,31 @@ class SimulationEngine:
                 continue        # this one arrives first: the other gives way
             g = o_turn[1]
             paths.append((o, arc_samples(g["arc"], g["lut"], g["arc_len"])))
-        if not paths:
+        # Gap acceptance, seen from the approach (2026-11-16): the vehicles
+        # driving STRAIGHT through that the commit check
+        # (_turn_arc_is_clear / _through_traffic_paths) would refuse this turn
+        # for. Without this the refusal came only AT the line -- a car arrived
+        # at corner speed and was stopped dead (8 of the 30 one-tick speed
+        # steps left in a 60 s census). The same projection as the commit
+        # check, taken from where everyone is now; it only matters inside this
+        # vehicle's own braking distance, where "now" is all but "then".
+        through = []
+        if dist_m - length / 2.0 <= TURN_ENTRY_THROUGH_LOOKAHEAD_M:
+            through = self._through_traffic_paths(
+                vehicle, {'start_t': 0.0, 'end_t': 0.0,
+                          'length_m': geom["arc_len"],
+                          'from_lane': vehicle.lane_id}, junction)
+        if not paths and not through:
             vehicle._turn_yield_since = None
             return 1.0
         mine = arc_samples(geom["arc"], geom["lut"], geom["arc_len"])
         conflict = False
-        for o, pts in paths:
+        for op, oh, olen, owid in through:
+            if any(self._rect_rect_gap(mp, mh, length, width, op, oh, olen, owid)
+                   < TURN_ARC_SWEEP_CLEARANCE_M for mp, mh in mine):
+                conflict = True
+                break
+        for o, pts in (() if conflict else paths):
             olen, owid = self._vehicle_dimensions(o)
             for op, oh in pts:
                 for mp, mh in mine:
@@ -4002,10 +4163,11 @@ class SimulationEngine:
             return 1.0
         front_gap = dist_m - length / 2.0
         if front_gap <= SIGNAL_FRONT_BUMPER_GAP_M:
-            return 0.0
-        span = TURN_ENTRY_YIELD_LOOKAHEAD_M - SIGNAL_FRONT_BUMPER_GAP_M
-        factor = (front_gap - SIGNAL_FRONT_BUMPER_GAP_M) / span
-        return 0.0 if factor <= CLEARANCE_STOP_EPSILON else max(0.0, min(1.0, factor))
+            # Already past the point it would have waited at: brake to rest
+            # before its centre reaches the line (where the turn would be
+            # committed), rather than stop in one tick.
+            return self._brake_to_rest_factor(vehicle, dist_m - TURN_YIELD_LATE_MARGIN_M)
+        return self._stop_room_factor(vehicle, front_gap - SIGNAL_FRONT_BUMPER_GAP_M)
 
     def _planned_turn_indicator(self, vehicle, road_length):
         """'LEFT'/'RIGHT' if this vehicle is close enough to a junction it will
@@ -4881,6 +5043,111 @@ class SimulationEngine:
 
         vehicle.smoothed_speed_mps = result_mps
         return result_mps / length
+
+    def _free_speed_mps(self, vehicle):
+        """The speed (m/s) this vehicle travels at with every factor at 1.0."""
+        lane = self.road_network.get_lane(vehicle.lane_id)
+        road = self.road_network.get_road(lane.road_id) if lane else None
+        length = self.road_network.get_road_length(road) if road else 0.0
+        return (abs(vehicle.base_speed) * (length or 0.0)
+                * self.weather.desired_speed_factor)
+
+    def _slow_to_factor(self, vehicle, factor, decel):
+        """
+        A rule that asks for a SPEED (a fraction of free speed), not for a
+        stop before a point -- an emergency-vehicle yield, an ICA yield,
+        caution near a waiting pedestrian -- reached at
+        `decel` instead of in one tick. Measured before this existed: an ICA
+        yield took a car from 10.8 to 8.2 m/s in a single tick (157 m/s^2).
+
+        Nothing that stops a vehicle short of something is softened here:
+        every such rule goes through _stop_room_factor, whose command is
+        never gentler than the room requires. Returns `factor` unchanged
+        when it is not below the vehicle's current speed.
+        """
+        if factor >= 1.0:
+            return factor
+        free = self._free_speed_mps(vehicle)
+        if free <= 1e-6:
+            return factor
+        dt = getattr(self, '_tick_dt', 0.0) or (1.0 / 60.0)
+        eased = (abs(self._vehicle_speed_mps(vehicle)) - decel * dt) / free
+        return min(1.0, max(factor, eased))
+
+    def _brake_to_rest_factor(self, vehicle, room_m):
+        """
+        For a hold that has just come into force on a vehicle already inside
+        the place it would have stopped at: full braking to rest within
+        `room_m`, NEVER speeding up -- a vehicle standing still stays still,
+        which is what tells this apart from _stop_room_factor (whose envelope
+        lets a slow vehicle roll forward to the stop point). If the vehicle
+        cannot stop in the room at FULL_BRAKE_DECEL_MPS2, or there is none,
+        the hold is applied at once, as every such hold always was.
+        """
+        speed = abs(self._vehicle_speed_mps(vehicle))
+        free = self._free_speed_mps(vehicle)
+        if (room_m <= 0.0 or free <= 1e-6 or speed <= 0.0
+                or speed * speed / (2.0 * room_m) > FULL_BRAKE_DECEL_MPS2):
+            return 0.0
+        eased = (speed - FULL_BRAKE_DECEL_MPS2 * self._tick_dt) / free
+        return eased if eased > CLEARANCE_STOP_EPSILON else 0.0
+
+    def _stop_room_factor(self, vehicle, room_m, target_mps=0.0,
+                          decel=SERVICE_BRAKE_DECEL_MPS2, comfort_room_m=None):
+        """
+        Speed factor (0.0-1.0) that brings this vehicle down to `target_mps`
+        within `room_m` metres -- to rest, by default. See the BRAKING PROFILE
+        block beside SERVICE_BRAKE_DECEL_MPS2 for the three regimes and for
+        what this does and does not change.
+
+        `room_m` is the PHYSICAL room: the distance to the point the rule has
+        always stopped the vehicle at. `comfort_room_m`, when given, is a
+        shorter room the vehicle would prefer to keep (a time headway behind
+        a moving leader); the comfortable envelope is built on it, and it may
+        be negative (too close: drop back). The physical room alone decides
+        how hard the vehicle must brake.
+
+        Returns exactly 0.0 when there is no room left, so the callers'
+        "a hold is a factor of exactly 0.0" convention is kept.
+        """
+        if target_mps <= 0.0 and room_m <= STOP_ROOM_GUARD_M:
+            return 0.0
+        free = self._free_speed_mps(vehicle)
+        if free <= 1e-6:
+            return 1.0
+        room = max(0.0, room_m - STOP_ROOM_GUARD_M)
+        soft = room if comfort_room_m is None else min(
+            room, comfort_room_m - STOP_ROOM_GUARD_M)
+        target_sq = target_mps * target_mps
+        allowed = math.sqrt(max(0.0, target_sq + 2.0 * decel * soft))
+        speed = abs(self._vehicle_speed_mps(vehicle))
+        if speed > allowed:
+            dt = getattr(self, '_tick_dt', 0.0) or (1.0 / 60.0)
+            needed = ((speed * speed - target_sq) / (2.0 * room)
+                      if room > 1e-9 else float('inf'))
+            if needed > FULL_BRAKE_DECEL_MPS2:
+                # Cannot stop in the room it has at any real braking rate:
+                # the command is applied at once (see the block comment).
+                limit = math.sqrt(target_sq + 2.0 * FULL_BRAKE_DECEL_MPS2 * room)
+                if speed - limit > FULL_BRAKE_DECEL_MPS2 * dt:
+                    self.brake_overrides = getattr(self, 'brake_overrides', 0) + 1
+                allowed = max(allowed, min(limit, speed))
+            else:
+                # Brake at the constant rate that uses the room it has, and
+                # never more gently than a service stop.
+                allowed = max(allowed, speed - max(needed, decel) * dt)
+        if target_mps <= 0.0:
+            # Whatever the tick length, one tick at the commanded speed must
+            # not carry the vehicle past the point it is stopping at (at
+            # 60 Hz this never binds above the guard distance; at the coarse
+            # ticks the compliance tests use, it is what keeps the envelope
+            # itself from overshooting).
+            dt = getattr(self, '_tick_dt', 0.0) or (1.0 / 60.0)
+            allowed = min(allowed, room / dt)
+        factor = allowed / free
+        if factor <= CLEARANCE_STOP_EPSILON:
+            return 0.0
+        return min(1.0, factor)
 
     def _vehicle_pos_by_id(self, vehicle_id):
         """
@@ -6567,12 +6834,50 @@ class SimulationEngine:
         signal_state = self.intersection_manager.get_signal_state(intersection_id, group)
 
         if signal_state == 'GREEN':
+            vehicle.signal_stop_decision = None
             return 1.0
+        # The stop-or-go decision is taken ONCE, when the vehicle first meets
+        # this yellow inside its approach distance, and kept (2026-11-16).
+        #
+        # It used to be re-taken every tick. That was harmless while braking
+        # was a proportional ramp, which shed speed far faster than the
+        # stopping model assumes. With a constant-rate stop the vehicle is, by
+        # construction, always just able to stop -- which the stopping model
+        # (reaction time + margin on top of the braking distance) reads as
+        # "cannot stop safely" a few metres from the line. Measured
+        # (tools/brake_profile.py, yellow at 20 m): the car braked from 11 to
+        # 4.9 m/s, was then declared committed 6 m out, and accelerated
+        # through. A driver who has chosen to stop, and can, stops.
+        #
+        # The decision itself: go if it cannot stop safely from the speed it
+        # is travelling -- the dilemma zone -- and stop otherwise. The zone
+        # is the DRY stopping distance (17.0 m at 11 m/s, reached 1.5 s into
+        # a 4 s yellow), no longer capped at YELLOW_COMMIT_DISTANCE_M: under
+        # the cap a car 10-17 m out at 11 m/s was ordered to stop at up to
+        # 8 m/s^2. Inside YELLOW_COMMIT_DISTANCE_M the rule is exactly what
+        # it was, weather-scaled stopping distance included.
         if (signal_state == 'YELLOW'
-                and front_gap_m <= YELLOW_COMMIT_DISTANCE_M
-                and not self._can_stop_safely(vehicle, front_gap_m)):
-            vehicle.committed_intersection_id = intersection_id
-            return 1.0
+                and getattr(vehicle, 'signal_stop_decision', None) != intersection_id):
+            wet = self._stopping_distance_m(vehicle)
+            dry = wet / max(self.weather.signal_approach_factor, 1e-9)
+            # A vehicle STANDING short of the line has nothing to stop from:
+            # it stays. The stopping distance carries a fixed 2.5 m margin,
+            # so without this a car at rest with its bumper inside that
+            # margin "could not stop safely", committed, and drove in when
+            # whatever was holding it let go -- by then on red. Traced
+            # (seed 2, 50 / 25, vehicle_0011): held at its line by the entry
+            # gate through the whole yellow, released 0.2 s into the red,
+            # entered, and stood on crosswalk_east_ew for 13.1 s in front of
+            # a pedestrian who had the green. Pre-existing; it did not need
+            # this pass's changes to happen, only their timing to be seen.
+            standing = (abs(self._vehicle_speed_mps(vehicle)) < YELLOW_STANDING_SPEED_MPS
+                        and front_gap_m > 0.0)
+            if not standing and (
+                    (front_gap_m <= YELLOW_COMMIT_DISTANCE_M and wet > front_gap_m)
+                    or dry > front_gap_m):
+                vehicle.committed_intersection_id = intersection_id
+                return 1.0
+        vehicle.signal_stop_decision = intersection_id
 
         # RED, or YELLOW-but-not-yet-committed: slow to a stop, front
         # bumper short of the line by SIGNAL_FRONT_BUMPER_GAP_M -- or, for a
@@ -6583,23 +6888,14 @@ class SimulationEngine:
         if front_gap_m <= stop_gap:
             return 0.0
 
-        span = approach_distance - stop_gap
-        factor = (front_gap_m - stop_gap) / span
-        # The ramp is proportional to the gap it is closing, so a vehicle
-        # following it approaches the line exponentially and never arrives:
-        # measured at intersection_main, vehicle_0022 sat 14 micrometres
-        # short of its stop point with a factor of 5.09e-07. That is a
-        # stop in every physical sense -- and the engine counted it as one
-        # (base_speed x factor <= VEHICLE_STATIONARY_SPEED_EPS, so its
-        # stall_time grew) -- but a signal factor that is not exactly 0.0
-        # is not recognised as a signal hold, so the progress invariant
-        # reported a vehicle stopped with no blocker, and the deadlock
-        # arbitration saw a red-light queue as an unexplained stall. The
-        # clearance factors already settle this with CLEARANCE_STOP_EPSILON;
-        # the signal ramp now follows the same convention.
-        if factor <= CLEARANCE_STOP_EPSILON:
-            return 0.0
-        return max(0.0, min(1.0, factor))
+        # A service stop that ends at the stop gap (see SERVICE_BRAKE_DECEL_
+        # MPS2). The ramp this replaces was proportional to the gap it was
+        # closing, so a vehicle approached its line exponentially and never
+        # arrived (measured at intersection_main: vehicle_0022 14 micrometres
+        # short of its stop point with a factor of 5.09e-07). A signal hold
+        # is still a factor of exactly 0.0 -- the progress invariant and the
+        # deadlock arbitration recognise nothing else as one.
+        return self._stop_room_factor(vehicle, front_gap_m - stop_gap)
 
     def _can_stop_safely(self, vehicle, front_gap_m):
         """
@@ -6706,23 +7002,50 @@ class SimulationEngine:
         center_gap_m = (leader.position - vehicle.position) * road_length
         gap_m = center_gap_m - (leader_length / 2.0) - (follower_length / 2.0)
 
-        hard_stop_gap = self._wx_following_hard_stop_gap_m()
-        slowdown_zone = self._wx_following_slowdown_zone_m()
-        if self._yield_creeping(vehicle) and abs(self._vehicle_speed_mps(leader)) < 2.0:
+        # Standstill gap behind a same-lane leader (QUEUE_STANDSTILL_GAP_M).
+        # FOLLOWING_HARD_STOP_GAP_M still governs the footprint-gap rules
+        # (_turn_clearance_factor), which measure something else.
+        hard_stop_gap = (QUEUE_STANDSTILL_GAP_M
+                         * self.weather.following_gap_factor)
+        creeping = (self._yield_creeping(vehicle)
+                    and abs(self._vehicle_speed_mps(leader)) < 2.0)
+        if creeping:
             # Pulling aside for an emergency vehicle in a stopped queue: a car
             # cannot move sideways without rolling forwards, so it may close
             # up to YIELD_CREEP_MIN_GAP_M behind the stationary car ahead (its
             # speed is capped at YIELD_CREEP_SPEED_MPS by the yield factor).
             hard_stop_gap = min(hard_stop_gap, YIELD_CREEP_MIN_GAP_M)
-            slowdown_zone = min(slowdown_zone, YIELD_CREEP_MIN_GAP_M + 3.0)
+        headway_s = FOLLOWING_TIME_HEADWAY_S * self.weather.following_gap_factor
+        if creeping:
+            headway_s = 0.0
         if gap_m <= hard_stop_gap:
             self._note_blocker(vehicle.id, leader.id, gap_m)
             return 0.0
-        if gap_m >= slowdown_zone:
-            return 1.0
-
-        span = slowdown_zone - hard_stop_gap
-        factor = max(0.0, min(1.0, (gap_m - hard_stop_gap) / span))
+        # Car-following (2026-11-16). The ramp this replaces scaled FREE speed
+        # by the gap alone: at an 18 m gap a follower was held to half its
+        # free speed whatever the leader was doing, so no vehicle could keep
+        # up with the one in front, and behind a stopped one it crawled the
+        # last metres (see SERVICE_BRAKE_DECEL_MPS2 for the measurements).
+        # Now: the speed from which this vehicle can still come down to the
+        # LEADER's speed, at a service rate, inside the gap it wants to keep
+        # -- the standstill gap plus FOLLOWING_TIME_HEADWAY_S of its own
+        # speed. Behind a stopped leader that is a service stop ending at the
+        # same standstill gap as before. The leader's speed is credited only
+        # in what the follower AIMS for: if the leader stops dead, the
+        # physical room (gap minus standstill gap) decides the braking on the
+        # next tick, and the command is still applied in full.
+        #
+        # The headway is taken on the SLOWER of the two speeds: behind a
+        # stopped leader there is nothing to keep a time gap from, and a
+        # headway on the follower's own speed there would bring the
+        # exponential crawl straight back (speed proportional to the room
+        # left, time constant = the headway).
+        own_mps = abs(self._vehicle_speed_mps(vehicle))
+        leader_mps = abs(self._vehicle_speed_mps(leader))
+        factor = self._stop_room_factor(
+            vehicle, gap_m - hard_stop_gap, target_mps=leader_mps,
+            comfort_room_m=(gap_m - hard_stop_gap
+                            - headway_s * min(own_mps, leader_mps)))
         if factor <= CLEARANCE_STOP_EPSILON:
             self._note_blocker(vehicle.id, leader.id, gap_m)
             return 0.0
@@ -6821,6 +7144,20 @@ class SimulationEngine:
             return 1.0
 
         cos_h, sin_h = math.cos(heading), math.sin(heading)
+        # Approach band (2026-11-16): beyond the gate itself, a vehicle still
+        # far enough out to make a service stop eases off for a junction that
+        # it would be held at -- see _gate_approach_factor. Only for the
+        # junction its own lane leads to; the gate proper stays geometric.
+        approach_factor = 1.0
+        own_mps = abs(self._vehicle_speed_mps(vehicle))
+        approach_reach = 0.0
+        ahead_id = None
+        if True:
+            ahead = self.road_network.get_upcoming_stop(vehicle.lane_id, vehicle.position)
+            if ahead is not None:
+                ahead_id = ahead[0]
+                approach_reach = (own_mps * own_mps / (2.0 * SERVICE_BRAKE_DECEL_MPS2)
+                                  + GATE_APPROACH_MARGIN_M)
         for intersection in getattr(self.road_network, 'intersections', []):
             ipos = getattr(intersection, 'position', None)
             if not ipos:
@@ -6828,6 +7165,11 @@ class SimulationEngine:
             dx, dz = ipos[0] - pos[0], ipos[1] - pos[1]
             dist = math.hypot(dx, dz)
             if dist > INTERSECTION_ENTRY_LOOKAHEAD_M:
+                if (intersection.id == ahead_id
+                        and dist <= INTERSECTION_ENTRY_LOOKAHEAD_M + approach_reach
+                        and dx * cos_h + dz * sin_h > 0):
+                    approach_factor = min(approach_factor, self._gate_approach_factor(
+                        vehicle, intersection, dist, own_mps))
                 continue
             if dist <= INTERSECTION_ZONE_RADIUS_M:
                 continue  # already inside this box — must be free to leave
@@ -6836,7 +7178,7 @@ class SimulationEngine:
                 continue  # box is behind it; it is on its way out
 
             occupants = self._intersection_occupants.get(intersection.id) or set()
-            others = occupants - {vehicle.id}
+            others = self._gate_occupants(vehicle, intersection, occupants)
 
             # Exit-room rule: hold unless there is somewhere to BE on the
             # far side. Checked before the occupancy test and independently
@@ -6947,7 +7289,156 @@ class SimulationEngine:
 
         release()
         self._exit_block_holds.pop(vehicle.id, None)
-        return 1.0
+        return approach_factor
+
+    def _gate_occupants(self, vehicle, intersection, occupants):
+        """
+        The vehicles in `intersection`'s box that hold `vehicle` at its entry
+        gate: everyone in it but the vehicle itself -- and but the vehicle
+        AHEAD OF IT FROM ITS OWN APPROACH while that one is moving on
+        (2026-11-16).
+
+        MEASURED before this exemption (tools/brake_profile.py `discharge`):
+        six cars queued at a red line crossed it 1.4, 6.0, 12.0, 17.2, 21.8 and
+        27.8 s after green -- one car every 5.3 s, about 680 vehicles an hour,
+        where a real signalised lane discharges one every 2-2.5 s. The gate
+        let one vehicle into the box at a time, so each car waited for the one
+        ahead to drive the whole 20 m box before it could cross its own line.
+
+        The gate exists for vehicles on CROSSING paths, which meet in the
+        middle of the box where no speed factor can separate them. The
+        vehicle that entered from this vehicle's own lane just ahead of it is
+        not that: it came from where this one is, and it is the vehicle this
+        one is already kept behind -- by _following_speed_factor while it
+        drives straight on (it stays the same-lane leader through the
+        junction), by _turn_clearance_factor while it turns. A turn this
+        vehicle wants to make behind it is still refused until its own arc is
+        clear of that vehicle (_turn_entry_yield_factor, _turn_arc_is_clear).
+        So it is left out, on conditions that keep the rest of the rule:
+
+          * it entered from this vehicle's lane, ahead of it (driving
+            straight on that lane, or on a turn arc that began on it);
+          * it is MOVING (GATE_PLATOON_MIN_SPEED_MPS). The moment it stops or
+            crawls in the box it counts again, and this vehicle is held
+            outside as before;
+          * the exit-room rule is untouched: stationary traffic beyond the
+            box still holds this vehicle at its line.
+        """
+        others = set(occupants) - {vehicle.id}
+        if not others:
+            return others
+        # The lane this vehicle entered (or is entering) the junction from.
+        # Once it has committed a turn its lane_id is already the outgoing
+        # lane, and without this it lost the exemption on that tick: measured
+        # in the `discharge` scene as a car stopped from 5.2 m/s in one tick,
+        # 0.1 m into its arc, for the leader it had been following in.
+        own_arc = vehicle.turn_arc
+        if own_arc is None:
+            origin = vehicle.lane_id
+        elif own_arc.get('intersection_id') == intersection.id:
+            origin = own_arc.get('from_lane')
+        else:
+            return others
+        by_id = getattr(self, '_vehicle_by_id', None) or {}
+        for oid in list(others):
+            other = by_id.get(oid)
+            if other is None:
+                continue
+            arc = other.turn_arc
+            if arc is None:
+                ahead = (other.lane_id == origin
+                         and (own_arc is not None
+                              or other.position > vehicle.position))
+            else:
+                # A turn through this junction that began on that lane, or a
+                # U-turn off its end (the follower of a vehicle turning round
+                # at a dead end was stopped from 4-5 m/s in one tick there).
+                ahead = (arc.get('from_lane') == origin
+                         and (arc.get('intersection_id') == intersection.id
+                              or arc.get('turn') == 'UTURN'))
+            if ahead and abs(self._vehicle_speed_mps(other)) >= GATE_PLATOON_MIN_SPEED_MPS:
+                others.discard(oid)
+        return others
+
+    def _gate_approach_factor(self, vehicle, intersection, dist, own_mps):
+        """
+        Speed factor for a vehicle APPROACHING the entry gate of a junction
+        that would hold it if it were there now. The gate itself
+        (_intersection_entry_factor) is all-or-nothing and applies inside
+        INTERSECTION_ENTRY_LOOKAHEAD_M: a vehicle arriving at speed while the
+        box was occupied was stopped from that speed in one tick (the largest
+        single cause of one-tick speed steps in the 2026-11-16 baseline). A
+        driver sees the junction is not free from further back and eases off.
+
+          * exit blocked by stationary traffic, or a stationary vehicle in the
+            box: a service stop ending where the gate begins;
+          * only MOVING vehicles in the box: hold the speed that arrives at
+            the gate as the last of them leaves (each occupant's own heading
+            and speed, with 10 % + 0.2 s of margin). Nothing if it would
+            arrive later than that anyway.
+
+        Read-only: no hold timer, blocker note or counter is touched here, so
+        every backstop of the gate proper is exactly as it was. It can only
+        slow a vehicle, and only while the gate condition is true.
+        """
+        room = dist - INTERSECTION_ENTRY_LOOKAHEAD_M
+        ignored = self.emergency_exit_beside_ignored
+        last = self.emergency_exit_beside_last
+        blocked_exit = self._intersection_exit_blocked(vehicle, intersection)
+        if blocked_exit:
+            by_id = getattr(self, '_vehicle_by_id', None) or {}
+            if (EMERGENCY_EXIT_CORRIDOR_ONLY
+                    and getattr(vehicle, 'type', None) == 'emergency'):
+                blocked_exit = self._emergency_exit_corridor_blocker(
+                    vehicle, intersection, blocked_exit)
+            elif (EMERGENCY_BLOCKER_BESIDE_EXIT_IGNORED
+                    and getattr(by_id.get(blocked_exit[0]), 'type', None) == 'emergency'):
+                blocked_exit = self._emergency_exit_corridor_blocker(
+                    vehicle, intersection, blocked_exit)
+            self.emergency_exit_beside_ignored = ignored
+            self.emergency_exit_beside_last = last
+        if blocked_exit:
+            return self._stop_room_factor(vehicle, room)
+        others = self._gate_occupants(
+            vehicle, intersection,
+            self._intersection_occupants.get(intersection.id) or set())
+        if not others:
+            return 1.0
+        by_id = getattr(self, '_vehicle_by_id', None) or {}
+        speeds = getattr(self, '_vehicle_speed_index', None) or {}
+        ipos = intersection.position
+        clear_s = 0.0
+        for oid in others:
+            other = by_id.get(oid)
+            o_mps = abs(speeds.get(oid, 0.0))
+            if other is None or o_mps < 1.0:
+                return self._stop_room_factor(vehicle, room)
+            opos, oheading = self._resolve_vehicle_pose(other)
+            if opos is None:
+                return self._stop_room_factor(vehicle, room)
+            px, pz = opos[0] - ipos[0], opos[1] - ipos[1]
+            along = px * math.cos(oheading) + pz * math.sin(oheading)
+            disc = along * along - (px * px + pz * pz) + INTERSECTION_ZONE_RADIUS_M ** 2
+            leave_m = max(0.0, -along + math.sqrt(max(0.0, disc)))
+            clear_s = max(clear_s, leave_m / o_mps)
+        clear_s = clear_s * 1.1 + 0.2
+        free = self._free_speed_mps(vehicle)
+        if free <= 1e-6:
+            return 1.0
+        # The steady speed that arrives exactly as the box clears. It is a
+        # speed LIMIT, not a switch: below it the vehicle may speed up to it,
+        # above it the vehicle sheds the excess at the constant rate that
+        # gets it there on time (twice the excess over the time left), so
+        # the command has no step at the boundary.
+        cruise_mps = room / clear_s
+        if own_mps <= cruise_mps:
+            return min(1.0, cruise_mps / free)
+        if cruise_mps < own_mps / 2.0:
+            return self._stop_room_factor(vehicle, room)   # it must all but stop
+        rate = 2.0 * (own_mps - cruise_mps) / clear_s
+        if rate > FULL_BRAKE_DECEL_MPS2:
+            return self._stop_room_factor(vehicle, room)
+        return min(1.0, max(cruise_mps, own_mps - rate * self._tick_dt) / free)
 
     def _crossing_band_state(self, vehicle) -> Any:
         """
@@ -7059,10 +7550,18 @@ class SimulationEngine:
         if other is None or other.speed > VEHICLE_STATIONARY_SPEED_EPS:
             release()
             return 1.0   # it is moving out of the way by itself
-        held = self._crossing_gate_holds.get(vehicle.id, 0.0) + dt
-        self._crossing_gate_holds[vehicle.id] = held
-        if held >= CROSSING_GATE_MAX_HOLD_S:
+        if self._crossing_gate_holds.get(vehicle.id, 0.0) >= CROSSING_GATE_MAX_HOLD_S:
             return 1.0   # backstop; every geometric clearance check still applies
+        # Hold short of the band, where a vehicle yielding to a pedestrian on
+        # this crossing also stops -- reached with a service stop
+        # (2026-11-16). The gate used to return 0.0 wherever the vehicle was
+        # when it first applied, up to CROSSING_ENTRY_LOOKAHEAD_M back: a
+        # vehicle at speed stopped in one tick, 20 m short of the zebra.
+        factor = self._stop_room_factor(vehicle, front_gap - CROSSING_GATE_STOP_GAP_M)
+        if factor > 0.0:
+            return factor   # still rolling up: the hold clock runs at rest
+        self._crossing_gate_holds[vehicle.id] = (
+            self._crossing_gate_holds.get(vehicle.id, 0.0) + dt)
         self._note_blocker(vehicle.id, blocker_id, gap_m)
         return 0.0
 
@@ -7446,6 +7945,65 @@ class SimulationEngine:
         # a pedestrian), and every one of its blockers is itself stalled.
         # If even one blocker is still moving, this vehicle's own blocker
         # will clear on its own and there is nothing to arbitrate.
+        # A QUEUE is not a deadlock (2026-11-16). A vehicle whose only
+        # blockers are the vehicles ahead of it on its own lane is following
+        # them, and creeping up to the bumper in front resolves nothing: the
+        # wedge, if there is one, is at the head of the queue. Such a vehicle
+        # used to qualify (its blocker is stalled too), was granted a creep,
+        # and closed to 0.5 m on the vehicle ahead -- every red-light queue
+        # did; see QUEUE_STANDSTILL_GAP_M. A first version of this exclusion
+        # covered only queues whose head was held by a signal, pedestrian or
+        # gate; the others still packed to 0.4 m and then could not move
+        # until the vehicle ahead had opened the full standstill gap
+        # (measured, stress run 70/40 seed 1234: five cars on lane_satama_2
+        # stalled 54-78 s). Anything held across a junction, or on or by a
+        # turn arc, is arbitrated exactly as before.
+        #
+        # One exception: an EMERGENCY vehicle behind a vehicle that has
+        # pulled over FOR IT. That vehicle is waiting for the emergency
+        # vehicle to pass, so the two do hold each other, and the emergency
+        # vehicle's way out is sideways, past it (measured while writing
+        # this: an ambulance stood beside a car that had got only 0.38 m
+        # aside, each waiting for the other, for the rest of the run).
+        def queued(vid):
+            v = by_id.get(vid)
+            sources = self._blocking_sources.get(vid) or {}
+            if not sources or v is None or v.turn_arc is not None:
+                return False
+            emergency = getattr(v, 'type', None) == 'emergency'
+            for b in sources:
+                o = by_id.get(b)
+                if o is None:
+                    return False
+                # The vehicle ahead that has started its turn OUT OF THIS
+                # LANE is still the vehicle ahead (2026-11-25). It used to
+                # count as "held by a turn arc", so its follower was
+                # arbitrated and crept up to it: measured, seed 42 70/40,
+                # vehicle_0041 committed its turn at intersection_mid_n, was
+                # stopped on the arc by a pedestrian and rolled back, and
+                # meanwhile vehicle_0005 behind it closed from 5.0 m to
+                # 0.45 m -- then stood there 60 s while 0041's turn was
+                # refused. Creeping resolves nothing and crowds the very
+                # space the stalled turner's rollback and reverse need.
+                arc = o.turn_arc
+                if arc is not None:
+                    if arc.get('from_lane') != v.lane_id:
+                        return False
+                elif o.lane_id != v.lane_id or o.position <= v.position:
+                    return False
+                # ... pulled over for it, that is -- it has actually moved
+                # aside. A vehicle that could not (a bus filling the lane) is
+                # simply in front, and the emergency vehicle waits behind it
+                # like anyone else. Before this pass it did not: once its
+                # asymptotic approach finally counted as a stall (about 18 s
+                # in), the creep grant took it past the bus with 0.2 m to
+                # spare, under PASS_LATERAL_CLEARANCE_M.
+                yielding = getattr(o, 'emergency_yield', None) or {}
+                if (emergency and yielding.get('ev_id') == vid
+                        and getattr(o, 'lateral_offset', 0.0) >= 0.15):
+                    return False
+            return True
+
         members = {}
         for vid in stalled:
             if by_id.get(vid) is not None and by_id[vid].creep_claim:
@@ -7456,6 +8014,8 @@ class SimulationEngine:
             if not sources:
                 continue
             if any(b not in stalled for b in sources):
+                continue
+            if queued(vid):
                 continue
             members[vid] = sources
 
@@ -7747,13 +8307,38 @@ class SimulationEngine:
                 vehicle_pos, vehicle_heading, length, width,
                 other_pos, other_heading, other_length, other_width,
             )
-            if gap_m <= FOLLOWING_HARD_STOP_GAP_M:
+            other_mps = abs((getattr(self, '_vehicle_speed_index', None) or {})
+                            .get(other_id, 0.0))
+            if gap_m <= QUEUE_STANDSTILL_GAP_M:
                 factor = 0.0
+            elif gap_m <= FOLLOWING_HARD_STOP_GAP_M:
+                # Inside the hard-stop gap of a turning vehicle, but no
+                # closer than a queue stands: hold if it is standing (as
+                # always), otherwise go no faster than it is going. A car
+                # queued QUEUE_STANDSTILL_GAP_M behind a leader is inside
+                # this gap the moment that leader commits its turn; ordering
+                # it to a dead stop then (measured: 1.3 m/s to 0 in one
+                # tick, every turning leader) kept nothing apart that
+                # matching the leader's speed does not -- the gap cannot
+                # close while this vehicle is no faster than the one ahead.
+                free_mps = self._free_speed_mps(vehicle)
+                factor = (min(1.0, other_mps / free_mps) if free_mps > 1e-6 else 0.0)
             elif gap_m >= FOLLOWING_SLOWDOWN_ZONE_M:
                 factor = 1.0
             else:
-                span = FOLLOWING_SLOWDOWN_ZONE_M - FOLLOWING_HARD_STOP_GAP_M
-                factor = max(0.0, min(1.0, (gap_m - FOLLOWING_HARD_STOP_GAP_M) / span))
+                # A following relationship: come down to the turning
+                # vehicle's own speed inside the gap, keeping the same time
+                # headway as behind a same-lane leader. Measured before this
+                # (2026-11-16): the moment a leader 5.3 m ahead committed its
+                # turn at 3 m/s, the follower -- matched to it until then by
+                # the same-lane rule -- was ordered from 3.0 to 1.2 m/s in one
+                # tick, because this rule aimed at a standstill.
+                room = gap_m - FOLLOWING_HARD_STOP_GAP_M
+                own_mps = abs(self._vehicle_speed_mps(vehicle))
+                factor = self._stop_room_factor(
+                    vehicle, room, target_mps=other_mps,
+                    comfort_room_m=room - (FOLLOWING_TIME_HEADWAY_S
+                                           * min(own_mps, other_mps)))
             if factor <= CLEARANCE_STOP_EPSILON:
                 factor = 0.0
                 self._note_blocker(vehicle.id, other_id, gap_m)
@@ -7845,8 +8430,8 @@ class SimulationEngine:
             elif gap_m >= TURN_SELF_SLOWDOWN_ZONE_M:
                 factor = 1.0
             else:
-                span = TURN_SELF_SLOWDOWN_ZONE_M - TURN_SELF_HARD_STOP_GAP_M
-                factor = max(0.0, min(1.0, (gap_m - TURN_SELF_HARD_STOP_GAP_M) / span))
+                factor = self._stop_room_factor(
+                    vehicle, gap_m - TURN_SELF_HARD_STOP_GAP_M)
             if factor <= CLEARANCE_STOP_EPSILON:
                 factor = 0.0
                 self._note_blocker(vehicle.id, other_id, gap_m)
@@ -7905,6 +8490,14 @@ class SimulationEngine:
             elif gap_m >= TURN_PEDESTRIAN_SLOWDOWN_ZONE_M:
                 factor = 1.0
             else:
+                # Left as the proportional ramp it always was (2026-11-16):
+                # this is a body-to-body proximity guard in every direction
+                # over 0.8-4 m, not a stop before a point on the vehicle's
+                # path, so "room to brake in" does not describe it. A
+                # constant-rate version was tried and let the vehicle roll at
+                # 0.1-0.5 m/s where the ramp holds it under 0.05 m/s, which
+                # the independent detector counts as moving, hard
+                # over-yields (7 ticks, seed 1234).
                 span = (TURN_PEDESTRIAN_SLOWDOWN_ZONE_M
                         - TURN_PEDESTRIAN_HARD_STOP_GAP_M)
                 factor = max(0.0, min(
@@ -8028,8 +8621,8 @@ class SimulationEngine:
             elif gap_m >= CROSS_TRAFFIC_SLOWDOWN_ZONE_M:
                 factor = 1.0
             else:
-                span = CROSS_TRAFFIC_SLOWDOWN_ZONE_M - CROSS_TRAFFIC_HARD_STOP_GAP_M
-                factor = max(0.0, min(1.0, (gap_m - CROSS_TRAFFIC_HARD_STOP_GAP_M) / span))
+                factor = self._stop_room_factor(
+                    vehicle, gap_m - CROSS_TRAFFIC_HARD_STOP_GAP_M)
             if factor <= CLEARANCE_STOP_EPSILON:
                 factor = 0.0
                 self._note_blocker(vehicle.id, other_id, gap_m)
@@ -8942,9 +9535,13 @@ class SimulationEngine:
 
         if blocking:
             if dist_m <= PED_VEHICLE_STOP_DISTANCE_M:
+                # Inside the distance it would have stopped at (the
+                # pedestrian stepped out late): stopped at once, as always.
+                # A braked stop was tried here in the 2026-11-16 pass and
+                # withdrawn -- it let a car come to rest with its nose on the
+                # band (seed 2, 50 / 25: 13.1 s standing on crosswalk_east_ew).
                 return 0.0
-            span = PED_VEHICLE_SLOW_DISTANCE_M - PED_VEHICLE_STOP_DISTANCE_M
-            return max(0.0, min(1.0, (dist_m - PED_VEHICLE_STOP_DISTANCE_M) / span))
+            return self._stop_room_factor(vehicle, dist_m - PED_VEHICLE_STOP_DISTANCE_M)
         if approaching and self._pedestrian_release_imminent(crosswalk_id):
             if dist_m <= 0.0:
                 # Front bumper is already at/through the line -- this
@@ -8960,10 +9557,15 @@ class SimulationEngine:
                 # PED_APPROACH_CAUTION_FACTOR speed). Clear the box instead.
                 return 1.0
             if dist_m <= PED_VEHICLE_STOP_DISTANCE_M:
-                return PED_APPROACH_CAUTION_FACTOR
+                return self._slow_to_factor(vehicle, PED_APPROACH_CAUTION_FACTOR,
+                                            PED_HAZARD_DECEL_MPS2)
             span = PED_VEHICLE_SLOW_DISTANCE_M - PED_VEHICLE_STOP_DISTANCE_M
             ramp = (dist_m - PED_VEHICLE_STOP_DISTANCE_M) / span
-            return PED_APPROACH_CAUTION_FACTOR + (1.0 - PED_APPROACH_CAUTION_FACTOR) * max(0.0, min(1.0, ramp))
+            return self._slow_to_factor(
+                vehicle,
+                PED_APPROACH_CAUTION_FACTOR
+                + (1.0 - PED_APPROACH_CAUTION_FACTOR) * max(0.0, min(1.0, ramp)),
+                PED_HAZARD_DECEL_MPS2)
         return 1.0
 
     def _pedestrian_release_imminent(self, crosswalk_id):
@@ -9067,8 +9669,7 @@ class SimulationEngine:
             return 1.0
         if blocking_dist <= PED_VEHICLE_STOP_DISTANCE_M:
             return 0.0
-        span = PED_VEHICLE_SLOW_DISTANCE_M - PED_VEHICLE_STOP_DISTANCE_M
-        return max(0.0, min(1.0, (blocking_dist - PED_VEHICLE_STOP_DISTANCE_M) / span))
+        return self._stop_room_factor(vehicle, blocking_dist - PED_VEHICLE_STOP_DISTANCE_M)
 
     # ── Pedestrian hazard on the predicted path (K1) ──────────────────
 
@@ -10361,6 +10962,7 @@ class SimulationEngine:
             'start_t': vehicle.position,
             'end_t':   end_t,
             'intersection_id': None,
+            'from_lane': old_lane.id,
             # Right-hand traffic: a U-turn swings across to the left.
             'turn': 'UTURN',
         })
@@ -11210,6 +11812,15 @@ class SimulationEngine:
                 continue
             up = rn.get_upcoming_stop(other.lane_id, other.position)
             if up is not None and up[0] == junction_id:
+                if other.lane_id == arc.get('from_lane'):
+                    # Still short of the line on the lane this vehicle is
+                    # turning OUT of: it is behind this vehicle, following
+                    # it, and cannot reach the arc before this vehicle has
+                    # left it. Projecting it "through" refused the turn for
+                    # the turning vehicle's own follower (2026-11-16,
+                    # `discharge`: a left-turner stopped dead at its line
+                    # from 4.2 m/s because the car behind it was moving).
+                    continue
                 if self._select_outgoing_lane(junction, other.lane_id, other.id) != other.lane_id:
                     continue       # it will turn: its own commit check handles it
             else:

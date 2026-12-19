@@ -1,0 +1,35 @@
+FILES: test_signal_compliance_hard.py test_ai_decision_safety.py test_sidewalk_termini_and_signal_plans.py test_perception_lidar.py test_emergency_priority.py test_signal_compliance_detector.py test_geometry_and_lifecycle.py test_intersection_progression.py test_no_teleportation.py test_braking_profile.py test_turn_commit_interlock.py test_state_payload.py
+........................................................................ [ 39%]
+...................................................................s.... [ 78%]
+........................................                                 [100%]
+============================== warnings summary ===============================
+server.py:187
+  F:\Projects\keskustori-v2x\server.py:187: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv\Lib\site-packages\fastapi\applications.py:4723
+.venv\Lib\site-packages\fastapi\applications.py:4723
+  F:\Projects\keskustori-v2x\.venv\Lib\site-packages\fastapi\applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:303
+  F:\Projects\keskustori-v2x\server.py:303: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+183 passed, 1 skipped, 4 warnings in 4375.82s (1:12:55)

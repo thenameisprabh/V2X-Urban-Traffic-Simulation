@@ -2276,6 +2276,10 @@ def _apply_traffic_bins(record, body):
              "notes": cal.get("notes", [])}, status_code=400)
 
     engine = simulation_engine
+    if engine is None:
+        return JSONResponse({"status": "error", "code": "not_ready",
+                             "message": "Simulation engine not initialised"},
+                            status_code=503)
     previous = engine.traffic_snapshot().get("turn_weights")
     try:
         engine.set_turn_weights(turns)

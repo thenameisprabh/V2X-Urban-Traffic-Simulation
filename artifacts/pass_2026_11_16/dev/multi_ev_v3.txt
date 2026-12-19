@@ -1,0 +1,18 @@
+scene              seed  pass r2e_mean r2e_max wait_max   clear s10 dl cf vv vp    res   norm flips
+perpendicular        42  2/2      11.3    16.1      6.0    18.2   0  0  0  0  0   21.4      -     1
+three                42  3/3      13.0    16.1      6.0    18.2   0  0  0  0  0   21.4      -     1
+four                 42  4/4      11.3    16.1      6.0    18.2   0  0  0  0  0   21.4      -     3
+four_turning         42  4/4      19.4    29.8     19.6    31.9   0  0  0  0  0   15.5      -     2
+opposing_straight    42  2/2      16.1    16.1      6.1    18.2   0  0  0  0  0   21.4      -     0
+opposing_left        42  2/2      19.1    22.0     12.0    24.1   0  0  0  0  0   15.5      -     1
+same_approach        42  2/2      18.4    20.6      6.1    22.8   0  0  0  0  0   16.8      -     0
+mixed_queues         42  4/4      36.5    55.9     20.5    58.5   0  0  0  0  0    1.2    0.6     1
+pedestrians          42  3/3      12.3    16.1      7.8    18.2   0  0  0  0  0   21.4      -     1
+waves                42  6/6      16.9    26.1     11.8    32.0   0  1  0  0  0   11.9      -     1
+sequential           42  3/3      12.9    16.1      8.5    18.2   0  0  0  0  0   21.4      -     1
+dispatch_traffic     42  3/4      15.0    16.1      0.0       -   0  0  0  0  0      -      -     0
+dispatch_traffic      7  3/4      15.7    16.3      0.0       -   0  0  0  0  0      -      -     0
+dispatch_traffic   1234  3/4      15.3    16.4      0.0       -   0  0  0  0  0      -      -     0
+dispatch_traffic   2024  3/4      14.6    17.8      0.0       -   0  0  0  0  0      -      -     0
+dispatch_traffic      5  3/4      15.0    15.9      0.0       -   0  0  0  0  0      -      -     0
+wrote artifacts/pass_2026_11_16/dev/multi_ev_v3.json

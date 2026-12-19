@@ -1,0 +1,44 @@
+FILES: test_driving_realism.py test_pedestrian_conflict.py test_lidar_import_workflow.py test_ai_engine_integration.py test_lidar_environment.py test_ai_openai.py test_signal_stopline.py test_perception_tracking.py test_lidar_io.py test_lidar_api.py test_v2x_causal_chains.py
+.........................F.............................................. [ 37%]
+........................................................................ [ 74%]
+..................................................                       [100%]
+================================== FAILURES ===================================
+__________ test_live_traffic_arc_stalls_recover_without_a_pose_jump ___________
+tests\test_driving_realism.py:536: in test_live_traffic_arc_stalls_recover_without_a_pose_jump
+    assert e.turn_arc_stall_pedestrian_wait_ticks > 0     # the case was reached
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert 0 > 0
+E    +  where 0 = <src.simulation_engine.SimulationEngine object at 0x0000016D18985590>.turn_arc_stall_pedestrian_wait_ticks
+============================== warnings summary ===============================
+server.py:187
+  F:\Projects\keskustori-v2x\server.py:187: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv\Lib\site-packages\fastapi\applications.py:4723
+.venv\Lib\site-packages\fastapi\applications.py:4723
+  F:\Projects\keskustori-v2x\.venv\Lib\site-packages\fastapi\applications.py:4723: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+server.py:303
+  F:\Projects\keskustori-v2x\server.py:303: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("shutdown")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_driving_realism.py::test_live_traffic_arc_stalls_recover_without_a_pose_jump
+1 failed, 193 passed, 4 warnings in 848.01s (0:14:08)

@@ -1,0 +1,3 @@
+FILES: test_ai_openrouter.py test_v2x_channel.py test_ai_live_readiness.py test_multi_emergency_arbitration.py test_lidar_import_api.py test_pedestrian_routes.py test_experiments.py test_v2x_causality.py test_no_teleportation.py test_emergency_preemption.py test_stress_invariants.py test_state_payload.py
+.....................................................E.................. [ 40%]
+.....................................................

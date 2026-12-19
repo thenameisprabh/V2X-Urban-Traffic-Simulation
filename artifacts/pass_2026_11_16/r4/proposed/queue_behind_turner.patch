@@ -1,0 +1,28 @@
+--- a/src/simulation_engine.py
++++ b/src/simulation_engine.py
+@@ -7973,8 +7973,23 @@
+             emergency = getattr(v, 'type', None) == 'emergency'
+             for b in sources:
+                 o = by_id.get(b)
+-                if (o is None or o.lane_id != v.lane_id
+-                        or o.position <= v.position or o.turn_arc is not None):
++                if o is None:
++                    return False
++                # The vehicle ahead that has started its turn OUT OF THIS
++                # LANE is still the vehicle ahead (2026-11-25). It used to
++                # count as "held by a turn arc", so its follower was
++                # arbitrated and crept up to it: measured, seed 42 70/40,
++                # vehicle_0041 committed its turn at intersection_mid_n, was
++                # stopped on the arc by a pedestrian and rolled back, and
++                # meanwhile vehicle_0005 behind it closed from 5.0 m to
++                # 0.45 m -- then stood there 60 s while 0041's turn was
++                # refused. Creeping resolves nothing and crowds the very
++                # space the stalled turner's rollback and reverse need.
++                arc = o.turn_arc
++                if arc is not None:
++                    if arc.get('from_lane') != v.lane_id:
++                        return False
++                elif o.lane_id != v.lane_id or o.position <= v.position:
+                     return False
+                 # ... pulled over for it, that is -- it has actually moved
+                 # aside. A vehicle that could not (a bus filling the lane) is

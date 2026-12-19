@@ -1,0 +1,2046 @@
+[
+ {
+  "scene": "perpendicular",
+  "seed": 42,
+  "sim_end": 63.2,
+  "evs": 2,
+  "passed": 2,
+  "request_to_entry_mean_s": 11.317,
+  "request_to_entry_max_s": 16.117,
+  "wait_total_s": 5.95,
+  "wait_max_s": 5.95,
+  "clear_s": 18.167,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": null,
+  "resume_s": 21.4,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 1,
+  "preemption_episodes": 2,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    7.02,
+    "YELLOW:NS"
+   ],
+   [
+    11.03,
+    "RED:ALLRED"
+   ],
+   [
+    13.55,
+    "GREEN:EW"
+   ],
+   [
+    39.57,
+    "YELLOW:EW"
+   ],
+   [
+    43.58,
+    "RED:ALLRED"
+   ],
+   [
+    46.1,
+    "GREEN:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_2",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 5.95,
+    "max_wait_s": 5.95,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb_1",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 0.017,
+    "entered": 6.533,
+    "exited": 7.733,
+    "request_to_entry_s": 6.517,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   }
+  ]
+ },
+ {
+  "scene": "three",
+  "seed": 42,
+  "sim_end": 63.2,
+  "evs": 3,
+  "passed": 3,
+  "request_to_entry_mean_s": 12.956,
+  "request_to_entry_max_s": 16.117,
+  "wait_total_s": 11.65,
+  "wait_max_s": 5.95,
+  "clear_s": 18.167,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": 2.8,
+  "resume_s": 21.4,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 1,
+  "preemption_episodes": 2,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    7.02,
+    "YELLOW:NS"
+   ],
+   [
+    11.03,
+    "RED:ALLRED"
+   ],
+   [
+    13.55,
+    "GREEN:EW"
+   ],
+   [
+    39.57,
+    "YELLOW:EW"
+   ],
+   [
+    43.58,
+    "RED:ALLRED"
+   ],
+   [
+    46.1,
+    "GREEN:NS"
+   ],
+   [
+    59.52,
+    "YELLOW:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_2",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 5.95,
+    "max_wait_s": 5.95,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb_1",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ew_2",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 5.7,
+    "max_wait_s": 5.7,
+    "stops": 1
+   },
+   {
+    "vehicle": "evc_0",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 0.017,
+    "entered": 6.65,
+    "exited": 7.867,
+    "request_to_entry_s": 6.633,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   }
+  ]
+ },
+ {
+  "scene": "four",
+  "seed": 42,
+  "sim_end": 63.2,
+  "evs": 4,
+  "passed": 4,
+  "request_to_entry_mean_s": 11.346,
+  "request_to_entry_max_s": 16.117,
+  "wait_total_s": 11.85,
+  "wait_max_s": 5.95,
+  "clear_s": 18.167,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": 2.8,
+  "resume_s": 21.4,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 3,
+  "preemption_episodes": 3,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    7.02,
+    "YELLOW:NS"
+   ],
+   [
+    11.03,
+    "RED:ALLRED"
+   ],
+   [
+    13.55,
+    "GREEN:EW"
+   ],
+   [
+    39.57,
+    "YELLOW:EW"
+   ],
+   [
+    43.58,
+    "RED:ALLRED"
+   ],
+   [
+    46.1,
+    "GREEN:NS"
+   ],
+   [
+    61.5,
+    "YELLOW:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_2",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 5.95,
+    "max_wait_s": 5.95,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb_1",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 0.017,
+    "entered": 6.567,
+    "exited": 7.767,
+    "request_to_entry_s": 6.55,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "evc_0",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ew_2",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 5.9,
+    "max_wait_s": 5.9,
+    "stops": 1
+   },
+   {
+    "vehicle": "evd_2",
+    "lane": "lane_main_ns_2",
+    "out": "lane_main_ns_2",
+    "first_request": 0.017,
+    "entered": 6.617,
+    "exited": 7.833,
+    "request_to_entry_s": 6.6,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   }
+  ]
+ },
+ {
+  "scene": "four_turning",
+  "seed": 42,
+  "sim_end": 76.9,
+  "evs": 4,
+  "passed": 4,
+  "request_to_entry_mean_s": 19.354,
+  "request_to_entry_max_s": 29.833,
+  "wait_total_s": 35.583,
+  "wait_max_s": 19.6,
+  "clear_s": 31.867,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": 2.8,
+  "resume_s": 15.5,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 2,
+  "preemption_episodes": 2,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    14.82,
+    "YELLOW:NS"
+   ],
+   [
+    18.83,
+    "RED:ALLRED"
+   ],
+   [
+    21.35,
+    "GREEN:EW"
+   ],
+   [
+    47.37,
+    "YELLOW:EW"
+   ],
+   [
+    51.38,
+    "RED:ALLRED"
+   ],
+   [
+    53.9,
+    "GREEN:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_1",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ns_2",
+    "first_request": 0.017,
+    "entered": 23.933,
+    "exited": 26.75,
+    "request_to_entry_s": 23.917,
+    "wait_s": 12.683,
+    "max_wait_s": 12.683,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb_2",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 8.7,
+    "exited": 11.517,
+    "request_to_entry_s": 8.683,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "evc_0",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ew_2",
+    "first_request": 0.017,
+    "entered": 29.85,
+    "exited": 31.883,
+    "request_to_entry_s": 29.833,
+    "wait_s": 19.6,
+    "max_wait_s": 19.6,
+    "stops": 1
+   },
+   {
+    "vehicle": "evd_0",
+    "lane": "lane_main_ns_2",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 15.0,
+    "exited": 16.95,
+    "request_to_entry_s": 14.983,
+    "wait_s": 3.3,
+    "max_wait_s": 3.3,
+    "stops": 1
+   }
+  ]
+ },
+ {
+  "scene": "opposing_straight",
+  "seed": 42,
+  "sim_end": 63.2,
+  "evs": 2,
+  "passed": 2,
+  "request_to_entry_mean_s": 16.117,
+  "request_to_entry_max_s": 16.117,
+  "wait_total_s": 12.2,
+  "wait_max_s": 6.1,
+  "clear_s": 18.167,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": 2.8,
+  "resume_s": 21.4,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 0,
+  "preemption_episodes": 1,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    7.02,
+    "YELLOW:NS"
+   ],
+   [
+    11.03,
+    "RED:ALLRED"
+   ],
+   [
+    13.55,
+    "GREEN:EW"
+   ],
+   [
+    39.57,
+    "YELLOW:EW"
+   ],
+   [
+    43.58,
+    "RED:ALLRED"
+   ],
+   [
+    46.1,
+    "GREEN:NS"
+   ],
+   [
+    59.52,
+    "YELLOW:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_2",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 6.1,
+    "max_wait_s": 6.1,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb_1",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ew_2",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 6.1,
+    "max_wait_s": 6.1,
+    "stops": 1
+   }
+  ]
+ },
+ {
+  "scene": "opposing_left",
+  "seed": 42,
+  "sim_end": 69.1,
+  "evs": 2,
+  "passed": 2,
+  "request_to_entry_mean_s": 19.067,
+  "request_to_entry_max_s": 22.017,
+  "wait_total_s": 16.883,
+  "wait_max_s": 12.0,
+  "clear_s": 24.067,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": null,
+  "resume_s": 15.5,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 1,
+  "preemption_episodes": 1,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    7.02,
+    "YELLOW:NS"
+   ],
+   [
+    11.03,
+    "RED:ALLRED"
+   ],
+   [
+    13.55,
+    "GREEN:EW"
+   ],
+   [
+    39.57,
+    "YELLOW:EW"
+   ],
+   [
+    43.58,
+    "RED:ALLRED"
+   ],
+   [
+    46.1,
+    "GREEN:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_1",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ns_2",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.95,
+    "request_to_entry_s": 16.117,
+    "wait_s": 4.883,
+    "max_wait_s": 4.883,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb_1",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ew_2",
+    "first_request": 0.017,
+    "entered": 22.033,
+    "exited": 24.083,
+    "request_to_entry_s": 22.017,
+    "wait_s": 12.0,
+    "max_wait_s": 12.0,
+    "stops": 1
+   }
+  ]
+ },
+ {
+  "scene": "same_approach",
+  "seed": 42,
+  "sim_end": 67.817,
+  "evs": 2,
+  "passed": 2,
+  "request_to_entry_mean_s": 18.383,
+  "request_to_entry_max_s": 20.65,
+  "wait_total_s": 10.083,
+  "wait_max_s": 6.1,
+  "clear_s": 22.783,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": null,
+  "resume_s": 16.783,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 0,
+  "preemption_episodes": 1,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    7.02,
+    "YELLOW:NS"
+   ],
+   [
+    11.03,
+    "RED:ALLRED"
+   ],
+   [
+    13.55,
+    "GREEN:EW"
+   ],
+   [
+    39.57,
+    "YELLOW:EW"
+   ],
+   [
+    43.58,
+    "RED:ALLRED"
+   ],
+   [
+    46.1,
+    "GREEN:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_2",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 6.1,
+    "max_wait_s": 6.1,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb_1",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 20.667,
+    "exited": 22.8,
+    "request_to_entry_s": 20.65,
+    "wait_s": 3.983,
+    "max_wait_s": 3.367,
+    "stops": 2
+   }
+  ]
+ },
+ {
+  "scene": "mixed_queues",
+  "seed": 42,
+  "sim_end": 59.7,
+  "evs": 4,
+  "passed": 4,
+  "request_to_entry_mean_s": 36.483,
+  "request_to_entry_max_s": 55.9,
+  "wait_total_s": 79.483,
+  "wait_max_s": 20.517,
+  "clear_s": 58.45,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 9,
+  "min_separation_m": 0.602,
+  "resume_s": 1.233,
+  "normal_resume_s": 0.633,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 1,
+  "preemption_episodes": 2,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    27.13,
+    "YELLOW:NS"
+   ],
+   [
+    31.15,
+    "RED:ALLRED"
+   ],
+   [
+    33.67,
+    "GREEN:EW"
+   ],
+   [
+    59.68,
+    "YELLOW:EW"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_2",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 41.35,
+    "exited": 44.133,
+    "request_to_entry_s": 41.333,
+    "wait_s": 24.767,
+    "max_wait_s": 20.517,
+    "stops": 2
+   },
+   {
+    "vehicle": "evb_2",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 21.067,
+    "exited": 24.433,
+    "request_to_entry_s": 21.05,
+    "wait_s": 7.7,
+    "max_wait_s": 3.583,
+    "stops": 3
+   },
+   {
+    "vehicle": "evc_2",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ns_2",
+    "first_request": 0.017,
+    "entered": 55.917,
+    "exited": 58.467,
+    "request_to_entry_s": 55.9,
+    "wait_s": 37.917,
+    "max_wait_s": 19.267,
+    "stops": 5
+   },
+   {
+    "vehicle": "evd_2",
+    "lane": "lane_main_ns_2",
+    "out": "lane_main_ns_2",
+    "first_request": 0.017,
+    "entered": 27.667,
+    "exited": 29.717,
+    "request_to_entry_s": 27.65,
+    "wait_s": 9.1,
+    "max_wait_s": 9.1,
+    "stops": 1
+   }
+  ]
+ },
+ {
+  "scene": "pedestrians",
+  "seed": 42,
+  "sim_end": 63.2,
+  "evs": 3,
+  "passed": 3,
+  "request_to_entry_mean_s": 12.328,
+  "request_to_entry_max_s": 16.117,
+  "wait_total_s": 15.35,
+  "wait_max_s": 7.833,
+  "clear_s": 18.167,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": 2.235,
+  "resume_s": 21.4,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 1,
+  "preemption_episodes": 2,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    7.02,
+    "YELLOW:NS"
+   ],
+   [
+    11.03,
+    "RED:ALLRED"
+   ],
+   [
+    13.55,
+    "GREEN:EW"
+   ],
+   [
+    39.57,
+    "YELLOW:EW"
+   ],
+   [
+    43.58,
+    "RED:ALLRED"
+   ],
+   [
+    46.1,
+    "GREEN:NS"
+   ],
+   [
+    59.52,
+    "YELLOW:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_2",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 7.833,
+    "max_wait_s": 7.833,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb_1",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 0.017,
+    "entered": 4.767,
+    "exited": 6.033,
+    "request_to_entry_s": 4.75,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "evc_0",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ew_2",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 7.517,
+    "max_wait_s": 7.517,
+    "stops": 1
+   }
+  ]
+ },
+ {
+  "scene": "waves",
+  "seed": 42,
+  "sim_end": 77.033,
+  "evs": 6,
+  "passed": 6,
+  "request_to_entry_mean_s": 16.878,
+  "request_to_entry_max_s": 26.05,
+  "wait_total_s": 20.5,
+  "wait_max_s": 11.8,
+  "clear_s": 32.0,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 1,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": 1.343,
+  "resume_s": 11.95,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 1,
+  "preemption_episodes": 2,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    11.4,
+    "YELLOW:NS"
+   ],
+   [
+    15.42,
+    "RED:ALLRED"
+   ],
+   [
+    17.93,
+    "GREEN:EW"
+   ],
+   [
+    43.95,
+    "YELLOW:EW"
+   ],
+   [
+    47.97,
+    "RED:ALLRED"
+   ],
+   [
+    50.48,
+    "GREEN:NS"
+   ],
+   [
+    76.5,
+    "YELLOW:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva0_2",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 20.733,
+    "exited": 22.783,
+    "request_to_entry_s": 20.717,
+    "wait_s": 11.8,
+    "max_wait_s": 11.8,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb0_1",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 0.017,
+    "entered": 5.467,
+    "exited": 6.683,
+    "request_to_entry_s": 5.45,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "eva1_1",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 25.267,
+    "exited": 27.4,
+    "request_to_entry_s": 25.25,
+    "wait_s": 6.617,
+    "max_wait_s": 6.0,
+    "stops": 2
+   },
+   {
+    "vehicle": "evb1_0",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 0.017,
+    "entered": 11.1,
+    "exited": 12.317,
+    "request_to_entry_s": 11.083,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "eva2_0",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 3.833,
+    "entered": 29.883,
+    "exited": 32.017,
+    "request_to_entry_s": 26.05,
+    "wait_s": 2.083,
+    "max_wait_s": 1.417,
+    "stops": 2
+   },
+   {
+    "vehicle": "evb2_2",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 4.017,
+    "entered": 16.733,
+    "exited": 17.95,
+    "request_to_entry_s": 12.717,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   }
+  ]
+ },
+ {
+  "scene": "sequential",
+  "seed": 42,
+  "sim_end": 63.2,
+  "evs": 3,
+  "passed": 3,
+  "request_to_entry_mean_s": 12.917,
+  "request_to_entry_max_s": 16.117,
+  "wait_total_s": 11.917,
+  "wait_max_s": 8.467,
+  "clear_s": 18.167,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 0,
+  "min_separation_m": 2.8,
+  "resume_s": 21.4,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 1,
+  "preemption_episodes": 2,
+  "phases": [
+   [
+    0.02,
+    "GREEN:NS"
+   ],
+   [
+    7.02,
+    "YELLOW:NS"
+   ],
+   [
+    11.03,
+    "RED:ALLRED"
+   ],
+   [
+    13.55,
+    "GREEN:EW"
+   ],
+   [
+    39.57,
+    "YELLOW:EW"
+   ],
+   [
+    43.58,
+    "RED:ALLRED"
+   ],
+   [
+    46.1,
+    "GREEN:NS"
+   ],
+   [
+    59.52,
+    "YELLOW:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "eva_2",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 8.467,
+    "max_wait_s": 8.467,
+    "stops": 1
+   },
+   {
+    "vehicle": "evb_1",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 0.017,
+    "entered": 6.533,
+    "exited": 7.733,
+    "request_to_entry_s": 6.517,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "evc_0",
+    "lane": "lane_main_ew_2",
+    "out": "lane_main_ew_2",
+    "first_request": 0.017,
+    "entered": 16.133,
+    "exited": 18.183,
+    "request_to_entry_s": 16.117,
+    "wait_s": 3.45,
+    "max_wait_s": 3.45,
+    "stops": 1
+   }
+  ]
+ },
+ {
+  "scene": "dispatch_traffic",
+  "seed": 42,
+  "sim_end": 250.0,
+  "evs": 4,
+  "passed": 3,
+  "request_to_entry_mean_s": 15.011,
+  "request_to_entry_max_s": 16.05,
+  "wait_total_s": 0.0,
+  "wait_max_s": 0.0,
+  "clear_s": null,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 6,
+  "min_separation_m": 0.216,
+  "resume_s": null,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 0,
+  "preemption_episodes": 5,
+  "phases": [
+   [
+    10.02,
+    "GREEN:NS"
+   ],
+   [
+    14.77,
+    "YELLOW:NS"
+   ],
+   [
+    18.78,
+    "RED:ALLRED"
+   ],
+   [
+    21.3,
+    "GREEN:EW"
+   ],
+   [
+    47.32,
+    "YELLOW:EW"
+   ],
+   [
+    51.33,
+    "RED:ALLRED"
+   ],
+   [
+    53.85,
+    "GREEN:NS"
+   ],
+   [
+    60.87,
+    "YELLOW:NS"
+   ],
+   [
+    64.88,
+    "RED:ALLRED"
+   ],
+   [
+    67.4,
+    "GREEN:EW"
+   ],
+   [
+    93.42,
+    "YELLOW:EW"
+   ],
+   [
+    97.43,
+    "RED:ALLRED"
+   ],
+   [
+    99.95,
+    "GREEN:NS"
+   ],
+   [
+    106.97,
+    "YELLOW:NS"
+   ],
+   [
+    110.98,
+    "RED:ALLRED"
+   ],
+   [
+    113.5,
+    "GREEN:EW"
+   ],
+   [
+    139.52,
+    "YELLOW:EW"
+   ],
+   [
+    143.53,
+    "RED:ALLRED"
+   ],
+   [
+    146.05,
+    "GREEN:NS"
+   ],
+   [
+    153.07,
+    "YELLOW:NS"
+   ],
+   [
+    157.08,
+    "RED:ALLRED"
+   ],
+   [
+    159.6,
+    "GREEN:EW"
+   ],
+   [
+    185.62,
+    "YELLOW:EW"
+   ],
+   [
+    189.63,
+    "RED:ALLRED"
+   ],
+   [
+    192.15,
+    "GREEN:NS"
+   ],
+   [
+    199.17,
+    "YELLOW:NS"
+   ],
+   [
+    203.18,
+    "RED:ALLRED"
+   ],
+   [
+    205.7,
+    "GREEN:EW"
+   ],
+   [
+    231.72,
+    "YELLOW:EW"
+   ],
+   [
+    235.73,
+    "RED:ALLRED"
+   ],
+   [
+    238.25,
+    "GREEN:NS"
+   ],
+   [
+    245.27,
+    "YELLOW:NS"
+   ],
+   [
+    249.28,
+    "RED:ALLRED"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "vehicle_0040",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 14.267,
+    "entered": 28.467,
+    "exited": 30.4,
+    "request_to_entry_s": 14.2,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0041",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 16.7,
+    "entered": 31.483,
+    "exited": 33.1,
+    "request_to_entry_s": 14.783,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0042",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 19.2,
+    "entered": 35.25,
+    "exited": 37.617,
+    "request_to_entry_s": 16.05,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0043",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 21.683,
+    "entered": null,
+    "exited": null,
+    "request_to_entry_s": null,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   }
+  ]
+ },
+ {
+  "scene": "dispatch_traffic",
+  "seed": 7,
+  "sim_end": 250.0,
+  "evs": 4,
+  "passed": 3,
+  "request_to_entry_mean_s": 15.717,
+  "request_to_entry_max_s": 16.283,
+  "wait_total_s": 0.0,
+  "wait_max_s": 0.0,
+  "clear_s": null,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 5,
+  "min_separation_m": 0.679,
+  "resume_s": null,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 0,
+  "preemption_episodes": 1,
+  "phases": [
+   [
+    10.02,
+    "GREEN:NS"
+   ],
+   [
+    38.72,
+    "YELLOW:NS"
+   ],
+   [
+    42.73,
+    "RED:ALLRED"
+   ],
+   [
+    45.25,
+    "GREEN:EW"
+   ],
+   [
+    71.27,
+    "YELLOW:EW"
+   ],
+   [
+    75.28,
+    "RED:ALLRED"
+   ],
+   [
+    77.8,
+    "GREEN:NS"
+   ],
+   [
+    103.82,
+    "YELLOW:NS"
+   ],
+   [
+    107.83,
+    "RED:ALLRED"
+   ],
+   [
+    110.35,
+    "GREEN:EW"
+   ],
+   [
+    136.37,
+    "YELLOW:EW"
+   ],
+   [
+    140.38,
+    "RED:ALLRED"
+   ],
+   [
+    142.9,
+    "GREEN:NS"
+   ],
+   [
+    168.92,
+    "YELLOW:NS"
+   ],
+   [
+    172.93,
+    "RED:ALLRED"
+   ],
+   [
+    175.45,
+    "GREEN:EW"
+   ],
+   [
+    201.47,
+    "YELLOW:EW"
+   ],
+   [
+    205.48,
+    "RED:ALLRED"
+   ],
+   [
+    208.0,
+    "GREEN:NS"
+   ],
+   [
+    234.02,
+    "YELLOW:NS"
+   ],
+   [
+    238.03,
+    "RED:ALLRED"
+   ],
+   [
+    240.55,
+    "GREEN:EW"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "vehicle_0040",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 17.517,
+    "entered": 32.683,
+    "exited": 34.767,
+    "request_to_entry_s": 15.167,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0041",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 20.2,
+    "entered": 35.9,
+    "exited": 37.583,
+    "request_to_entry_s": 15.7,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0042",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 22.983,
+    "entered": 39.267,
+    "exited": 42.35,
+    "request_to_entry_s": 16.283,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0043",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": null,
+    "entered": null,
+    "exited": null,
+    "request_to_entry_s": null,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   }
+  ]
+ },
+ {
+  "scene": "dispatch_traffic",
+  "seed": 1234,
+  "sim_end": 250.0,
+  "evs": 4,
+  "passed": 3,
+  "request_to_entry_mean_s": 15.333,
+  "request_to_entry_max_s": 16.45,
+  "wait_total_s": 0.0,
+  "wait_max_s": 0.0,
+  "clear_s": null,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 6,
+  "min_separation_m": 0.421,
+  "resume_s": null,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 0,
+  "preemption_episodes": 5,
+  "phases": [
+   [
+    10.02,
+    "GREEN:NS"
+   ],
+   [
+    36.08,
+    "YELLOW:NS"
+   ],
+   [
+    40.1,
+    "RED:ALLRED"
+   ],
+   [
+    42.62,
+    "GREEN:EW"
+   ],
+   [
+    49.63,
+    "YELLOW:EW"
+   ],
+   [
+    53.65,
+    "RED:ALLRED"
+   ],
+   [
+    56.17,
+    "GREEN:NS"
+   ],
+   [
+    82.18,
+    "YELLOW:NS"
+   ],
+   [
+    86.2,
+    "RED:ALLRED"
+   ],
+   [
+    88.72,
+    "GREEN:EW"
+   ],
+   [
+    95.73,
+    "YELLOW:EW"
+   ],
+   [
+    99.75,
+    "RED:ALLRED"
+   ],
+   [
+    102.27,
+    "GREEN:NS"
+   ],
+   [
+    128.28,
+    "YELLOW:NS"
+   ],
+   [
+    132.3,
+    "RED:ALLRED"
+   ],
+   [
+    134.82,
+    "GREEN:EW"
+   ],
+   [
+    141.83,
+    "YELLOW:EW"
+   ],
+   [
+    145.85,
+    "RED:ALLRED"
+   ],
+   [
+    148.37,
+    "GREEN:NS"
+   ],
+   [
+    174.38,
+    "YELLOW:NS"
+   ],
+   [
+    178.4,
+    "RED:ALLRED"
+   ],
+   [
+    180.92,
+    "GREEN:EW"
+   ],
+   [
+    187.93,
+    "YELLOW:EW"
+   ],
+   [
+    191.95,
+    "RED:ALLRED"
+   ],
+   [
+    194.47,
+    "GREEN:NS"
+   ],
+   [
+    220.48,
+    "YELLOW:NS"
+   ],
+   [
+    224.5,
+    "RED:ALLRED"
+   ],
+   [
+    227.02,
+    "GREEN:EW"
+   ],
+   [
+    234.03,
+    "YELLOW:EW"
+   ],
+   [
+    238.05,
+    "RED:ALLRED"
+   ],
+   [
+    240.57,
+    "GREEN:NS"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "vehicle_0040",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 15.833,
+    "entered": 30.0,
+    "exited": 32.083,
+    "request_to_entry_s": 14.167,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0041",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 17.8,
+    "entered": 33.183,
+    "exited": 34.833,
+    "request_to_entry_s": 15.383,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0042",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 20.2,
+    "entered": 36.65,
+    "exited": 39.733,
+    "request_to_entry_s": 16.45,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0043",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 22.733,
+    "entered": null,
+    "exited": null,
+    "request_to_entry_s": null,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   }
+  ]
+ },
+ {
+  "scene": "dispatch_traffic",
+  "seed": 2024,
+  "sim_end": 250.0,
+  "evs": 4,
+  "passed": 3,
+  "request_to_entry_mean_s": 14.589,
+  "request_to_entry_max_s": 17.817,
+  "wait_total_s": 0.0,
+  "wait_max_s": 0.0,
+  "clear_s": null,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 5,
+  "min_separation_m": 0.208,
+  "resume_s": null,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 0,
+  "preemption_episodes": 2,
+  "phases": [
+   [
+    10.02,
+    "GREEN:NS"
+   ],
+   [
+    40.38,
+    "YELLOW:NS"
+   ],
+   [
+    44.4,
+    "RED:ALLRED"
+   ],
+   [
+    46.92,
+    "GREEN:EW"
+   ],
+   [
+    72.93,
+    "YELLOW:EW"
+   ],
+   [
+    76.95,
+    "RED:ALLRED"
+   ],
+   [
+    79.47,
+    "GREEN:NS"
+   ],
+   [
+    105.48,
+    "YELLOW:NS"
+   ],
+   [
+    109.5,
+    "RED:ALLRED"
+   ],
+   [
+    112.02,
+    "GREEN:EW"
+   ],
+   [
+    138.03,
+    "YELLOW:EW"
+   ],
+   [
+    142.05,
+    "RED:ALLRED"
+   ],
+   [
+    144.57,
+    "GREEN:NS"
+   ],
+   [
+    170.58,
+    "YELLOW:NS"
+   ],
+   [
+    174.6,
+    "RED:ALLRED"
+   ],
+   [
+    177.12,
+    "GREEN:EW"
+   ],
+   [
+    203.13,
+    "YELLOW:EW"
+   ],
+   [
+    207.15,
+    "RED:ALLRED"
+   ],
+   [
+    209.67,
+    "GREEN:NS"
+   ],
+   [
+    235.68,
+    "YELLOW:NS"
+   ],
+   [
+    239.7,
+    "RED:ALLRED"
+   ],
+   [
+    242.22,
+    "GREEN:EW"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "vehicle_0040",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 15.4,
+    "entered": 30.6,
+    "exited": 32.55,
+    "request_to_entry_s": 15.2,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0041",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 17.533,
+    "entered": 35.35,
+    "exited": 36.65,
+    "request_to_entry_s": 17.817,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0042",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": 30.133,
+    "entered": 40.883,
+    "exited": 43.7,
+    "request_to_entry_s": 10.75,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0043",
+    "lane": "lane_main_ns_1",
+    "out": "lane_main_ns_1",
+    "first_request": null,
+    "entered": null,
+    "exited": null,
+    "request_to_entry_s": null,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   }
+  ]
+ },
+ {
+  "scene": "dispatch_traffic",
+  "seed": 5,
+  "sim_end": 250.0,
+  "evs": 4,
+  "passed": 3,
+  "request_to_entry_mean_s": 15.0,
+  "request_to_entry_max_s": 15.933,
+  "wait_total_s": 0.0,
+  "wait_max_s": 0.0,
+  "clear_s": null,
+  "deadlocks_outside": 0,
+  "all_evs_stopped_10s": 0,
+  "deadlock_groups_with_ev": 0,
+  "conflicts": 0,
+  "conflict_pairs": {},
+  "collisions_vv": 0,
+  "collisions_vp": 0,
+  "near_miss": 8,
+  "min_separation_m": 0.594,
+  "resume_s": null,
+  "normal_resume_s": null,
+  "red_entries": 0,
+  "ped_under_yields": 0,
+  "group_flips": 0,
+  "preemption_episodes": 5,
+  "phases": [
+   [
+    10.02,
+    "GREEN:NS"
+   ],
+   [
+    14.53,
+    "YELLOW:NS"
+   ],
+   [
+    18.55,
+    "RED:ALLRED"
+   ],
+   [
+    21.07,
+    "GREEN:EW"
+   ],
+   [
+    47.08,
+    "YELLOW:EW"
+   ],
+   [
+    51.1,
+    "RED:ALLRED"
+   ],
+   [
+    53.62,
+    "GREEN:NS"
+   ],
+   [
+    60.63,
+    "YELLOW:NS"
+   ],
+   [
+    64.65,
+    "RED:ALLRED"
+   ],
+   [
+    67.17,
+    "GREEN:EW"
+   ],
+   [
+    93.18,
+    "YELLOW:EW"
+   ],
+   [
+    97.2,
+    "RED:ALLRED"
+   ],
+   [
+    99.72,
+    "GREEN:NS"
+   ],
+   [
+    106.73,
+    "YELLOW:NS"
+   ],
+   [
+    110.75,
+    "RED:ALLRED"
+   ],
+   [
+    113.27,
+    "GREEN:EW"
+   ],
+   [
+    139.28,
+    "YELLOW:EW"
+   ],
+   [
+    143.3,
+    "RED:ALLRED"
+   ],
+   [
+    145.82,
+    "GREEN:NS"
+   ],
+   [
+    152.83,
+    "YELLOW:NS"
+   ],
+   [
+    156.85,
+    "RED:ALLRED"
+   ],
+   [
+    159.37,
+    "GREEN:EW"
+   ],
+   [
+    185.38,
+    "YELLOW:EW"
+   ],
+   [
+    189.4,
+    "RED:ALLRED"
+   ],
+   [
+    191.92,
+    "GREEN:NS"
+   ],
+   [
+    198.93,
+    "YELLOW:NS"
+   ],
+   [
+    202.95,
+    "RED:ALLRED"
+   ],
+   [
+    205.47,
+    "GREEN:EW"
+   ],
+   [
+    231.48,
+    "YELLOW:EW"
+   ],
+   [
+    235.5,
+    "RED:ALLRED"
+   ],
+   [
+    238.02,
+    "GREEN:NS"
+   ],
+   [
+    245.03,
+    "YELLOW:NS"
+   ],
+   [
+    249.05,
+    "RED:ALLRED"
+   ]
+  ],
+  "records": [
+   {
+    "vehicle": "vehicle_0040",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 14.033,
+    "entered": 28.217,
+    "exited": 30.15,
+    "request_to_entry_s": 14.183,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0041",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 16.367,
+    "entered": 31.25,
+    "exited": 32.9,
+    "request_to_entry_s": 14.883,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0042",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 19.05,
+    "entered": 34.983,
+    "exited": 37.117,
+    "request_to_entry_s": 15.933,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   },
+   {
+    "vehicle": "vehicle_0043",
+    "lane": "lane_main_ew_1",
+    "out": "lane_main_ew_1",
+    "first_request": 21.333,
+    "entered": null,
+    "exited": null,
+    "request_to_entry_s": null,
+    "wait_s": 0.0,
+    "max_wait_s": 0.0,
+    "stops": 0
+   }
+  ]
+ }
+]

@@ -1,0 +1,112 @@
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+map: F:\Projects\keskustori-v2x\data\maps\keskustori.json
+sidewalks: 32   crossings: 44
+
+--- SIDEWALKS ---
+sidewalk_main_ns_a           1060.0 m  in-road [11.0, 12.0, 11.0, 10.0, 11.0] crossings 6  OK
+sidewalk_main_ns_b           1060.0 m  in-road [11.0, 12.0, 11.0, 10.0, 11.0] crossings 6  OK
+sidewalk_main_ew_a            990.0 m  in-road [11.0, 11.0, 11.0]     crossings 6  OK
+sidewalk_main_ew_b            990.0 m  in-road [11.0, 11.0, 11.0]     crossings 6  OK
+sidewalk_aleksanterinkatu_a   434.0 m  in-road [11.0, 11.0]           crossings 6  OK
+sidewalk_aleksanterinkatu_b   410.0 m  in-road [11.0, 11.0]           crossings 6  OK
+sidewalk_hallituskatu_a       554.0 m  in-road [11.0, 11.0]           crossings 7  OK
+sidewalk_hallituskatu_b       556.0 m  in-road [11.0, 11.0]           crossings 7  OK
+sidewalk_torikatu_a           126.4 m  in-road []                     crossings 2  OK
+sidewalk_torikatu_b           124.4 m  in-road []                     crossings 2  OK
+sidewalk_puistokatu_a         165.4 m  in-road []                     crossings 2  OK
+sidewalk_puistokatu_b         155.4 m  in-road []                     crossings 2  OK
+sidewalk_satamakatu_a         146.9 m  in-road []                     crossings 1  OK
+sidewalk_satamakatu_b         136.9 m  in-road []                     crossings 1  OK
+sidewalk_kauppakatu_a          78.5 m  in-road []                     crossings 1  OK
+sidewalk_kauppakatu_b         156.8 m  in-road []                     crossings 2  OK
+sidewalk_yliopistonkatu_a     165.8 m  in-road []                     crossings 2  OK
+sidewalk_yliopistonkatu_b      83.3 m  in-road []                     crossings 1  OK
+sidewalk_puutarhakatu_a       156.8 m  in-road []                     crossings 2  OK
+sidewalk_puutarhakatu_b       149.7 m  in-road []                     crossings 2  OK
+sidewalk_hameenkatu_a         147.7 m  in-road []                     crossings 1  OK
+sidewalk_hameenkatu_b         154.8 m  in-road []                     crossings 1  OK
+sidewalk_lansikatu_a          276.8 m  in-road [12.0]                 crossings 1  OK
+sidewalk_lansikatu_b          308.9 m  in-road [12.0]                 crossings 1  OK
+sidewalk_etelakaari_a         173.3 m  in-road [10.0]                 crossings 1  OK
+sidewalk_etelakaari_b         330.0 m  in-road [11.0]                 crossings 3  OK
+sidewalk_etelakatu_a          248.0 m  in-road []                     crossings 2  OK
+sidewalk_etelakatu_b          260.0 m  in-road []                     crossings 2  OK
+sidewalk_pohjoiskuja_a        116.1 m  in-road []                     crossings 2  OK
+sidewalk_pohjoiskuja_b        128.2 m  in-road []                     crossings 2  OK
+sidewalk_itakatu_a            195.3 m  in-road []                     crossings 1  OK
+sidewalk_itakatu_b            186.2 m  in-road []                     crossings 1  OK
+longest transversal (side-street mouth) on any sidewalk: 12.0 m
+
+--- CROSSINGS ---
+crosswalk_main_ns            sidewalk_main_ns_a          <-> sidewalk_main_ns_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_main_ew            sidewalk_main_ew_a          <-> sidewalk_main_ew_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_north_ns           sidewalk_main_ns_a          <-> sidewalk_main_ns_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_north_ew           sidewalk_aleksanterinkatu_a <-> sidewalk_aleksanterinkatu_b span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_east_ns            sidewalk_hallituskatu_a     <-> sidewalk_hallituskatu_b     span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_east_ew            sidewalk_main_ew_a          <-> sidewalk_main_ew_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_far_north_ns       sidewalk_main_ns_a          <-> sidewalk_main_ns_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_far_north_ew       sidewalk_kauppakatu_a       <-> sidewalk_kauppakatu_b       span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_far_east_ns        sidewalk_puutarhakatu_a     <-> sidewalk_puutarhakatu_b     span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_far_east_ew        sidewalk_main_ew_a          <-> sidewalk_main_ew_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_corner_ne_ns       sidewalk_hallituskatu_a     <-> sidewalk_hallituskatu_b     span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_corner_ne_ew       sidewalk_aleksanterinkatu_a <-> sidewalk_aleksanterinkatu_b span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_mid_e_ns           sidewalk_hallituskatu_a     <-> sidewalk_hallituskatu_b     span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_mid_e_ew           sidewalk_torikatu_a         <-> sidewalk_torikatu_b         span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_mid_n_ns           sidewalk_puistokatu_a       <-> sidewalk_puistokatu_b       span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_mid_n_ew           sidewalk_aleksanterinkatu_a <-> sidewalk_aleksanterinkatu_b span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_lansi_a_ew         sidewalk_aleksanterinkatu_a <-> sidewalk_aleksanterinkatu_b span  19.1 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_lansi_b_ns         sidewalk_satamakatu_a       <-> sidewalk_satamakatu_b       span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_lansi_b_ew         sidewalk_lansikatu_a        <-> sidewalk_lansikatu_b        span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_etela_a_ew         sidewalk_etelakaari_b       <-> sidewalk_kauppakatu_b       span  14.6 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_etela_b_ew         sidewalk_yliopistonkatu_a   <-> sidewalk_etelakaari_b       span  14.6 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_etelakatu_a_ns     sidewalk_hallituskatu_a     <-> sidewalk_hallituskatu_b     span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_etelakatu_a_ew     sidewalk_etelakatu_a        <-> sidewalk_etelakatu_b        span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_etelakatu_b_ns     sidewalk_puutarhakatu_a     <-> sidewalk_puutarhakatu_b     span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_etelakatu_b_ew     sidewalk_etelakatu_a        <-> sidewalk_etelakatu_b        span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_pohjois_a_ns       sidewalk_hallituskatu_a     <-> sidewalk_hallituskatu_b     span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_pohjois_a_ew       sidewalk_pohjoiskuja_a      <-> sidewalk_pohjoiskuja_b      span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_pohjois_b_ns       sidewalk_puistokatu_a       <-> sidewalk_puistokatu_b       span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_pohjois_b_ew       sidewalk_pohjoiskuja_a      <-> sidewalk_pohjoiskuja_b      span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_ita_a_ew           sidewalk_torikatu_a         <-> sidewalk_torikatu_b         span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_ita_b_ns           sidewalk_hameenkatu_a       <-> sidewalk_hameenkatu_b       span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_ita_b_ew           sidewalk_itakatu_a          <-> sidewalk_itakatu_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_00        sidewalk_main_ns_a          <-> sidewalk_main_ns_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_01        sidewalk_main_ew_a          <-> sidewalk_main_ew_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_02        sidewalk_main_ns_a          <-> sidewalk_main_ns_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_03        sidewalk_main_ew_a          <-> sidewalk_main_ew_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_04        sidewalk_main_ns_a          <-> sidewalk_main_ns_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_05        sidewalk_main_ew_a          <-> sidewalk_main_ew_b          span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_06        sidewalk_aleksanterinkatu_a <-> sidewalk_aleksanterinkatu_b span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_07        sidewalk_aleksanterinkatu_a <-> sidewalk_aleksanterinkatu_b span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_08        sidewalk_hallituskatu_a     <-> sidewalk_hallituskatu_b     span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_09        sidewalk_hallituskatu_a     <-> sidewalk_hallituskatu_b     span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_10        sidewalk_yliopistonkatu_a   <-> sidewalk_yliopistonkatu_b   span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+crosswalk_midblock_11        sidewalk_etelakaari_a       <-> sidewalk_etelakaari_b       span  13.0 m  straddles=True  kerb_in_lane=[False, False]
+attached: 44/44
+
+--- CONNECTIVITY (sidewalks = nodes, crossings = edges) ---
+components: 14  sizes: [6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+   isolated component: ['sidewalk_main_ns_a', 'sidewalk_main_ns_b']
+   isolated component: ['sidewalk_main_ew_a', 'sidewalk_main_ew_b']
+   isolated component: ['sidewalk_aleksanterinkatu_a', 'sidewalk_aleksanterinkatu_b']
+   isolated component: ['sidewalk_hallituskatu_a', 'sidewalk_hallituskatu_b']
+   isolated component: ['sidewalk_torikatu_a', 'sidewalk_torikatu_b']
+   isolated component: ['sidewalk_puistokatu_a', 'sidewalk_puistokatu_b']
+   isolated component: ['sidewalk_satamakatu_a', 'sidewalk_satamakatu_b']
+   isolated component: ['sidewalk_puutarhakatu_a', 'sidewalk_puutarhakatu_b']
+   isolated component: ['sidewalk_hameenkatu_a', 'sidewalk_hameenkatu_b']
+   isolated component: ['sidewalk_lansikatu_a', 'sidewalk_lansikatu_b']
+   isolated component: ['sidewalk_etelakatu_a', 'sidewalk_etelakatu_b']
+   isolated component: ['sidewalk_pohjoiskuja_a', 'sidewalk_pohjoiskuja_b']
+   isolated component: ['sidewalk_itakatu_a', 'sidewalk_itakatu_b']
+
+========================================================================
+PROBLEMS: 0

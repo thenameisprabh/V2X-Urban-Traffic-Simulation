@@ -1,0 +1,73 @@
+{
+ "mode": "patched_until:60",
+ "ev": "vehicle_0071",
+ "stopped_s": 26.27,
+ "arrival_s": [
+  48.22,
+  48.22
+ ],
+ "missions": [
+  {
+   "vehicle_id": "vehicle_0071",
+   "label": "Ambulance EV-01",
+   "kind": "ambulance",
+   "target_id": "intersection_main",
+   "target_pos": [
+    200,
+    200
+   ],
+   "state": "AT_SCENE",
+   "dispatched_time": 360.0,
+   "arrived_time": 408.22,
+   "cleared_time": null,
+   "closest_distance_m": 16.7,
+   "preempted_intersections": [
+    "intersection_east",
+    "intersection_main"
+   ],
+   "current_distance_m": 16.7,
+   "current_speed_mps": 2.21,
+   "eta_s": null,
+   "eta_method": "straight-line distance / current speed (estimate)",
+   "vehicles_yielding": 10,
+   "outcome": null,
+   "arrived": true,
+   "dispatch_to_arrival_s": 48.22,
+   "no_progress_s": 0.0,
+   "max_no_progress_s": 11.55,
+   "watchdog_trips": 0,
+   "no_progress": false
+  },
+  {
+   "vehicle_id": "vehicle_0071",
+   "label": "Ambulance EV-01",
+   "kind": "ambulance",
+   "target_id": "intersection_main",
+   "target_pos": [
+    200,
+    200
+   ],
+   "state": "AT_SCENE",
+   "dispatched_time": 360.0,
+   "arrived_time": 408.22,
+   "cleared_time": null,
+   "closest_distance_m": 16.7,
+   "preempted_intersections": [
+    "intersection_east",
+    "intersection_main"
+   ],
+   "current_distance_m": 16.7,
+   "current_speed_mps": 2.21,
+   "eta_s": null,
+   "eta_method": "straight-line distance / current speed (estimate)",
+   "vehicles_yielding": 10,
+   "outcome": null,
+   "arrived": true,
+   "dispatch_to_arrival_s": 48.22,
+   "no_progress_s": 0.0,
+   "max_no_progress_s": 11.55,
+   "watchdog_trips": 0,
+   "no_progress": false
+  }
+ ]
+}

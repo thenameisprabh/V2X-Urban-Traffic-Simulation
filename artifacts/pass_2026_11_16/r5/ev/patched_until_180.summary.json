@@ -1,0 +1,41 @@
+{
+ "mode": "patched_until:180",
+ "ev": "vehicle_0071",
+ "stopped_s": 16.77,
+ "arrival_s": [
+  43.53
+ ],
+ "missions": [
+  {
+   "vehicle_id": "vehicle_0071",
+   "label": "Ambulance EV-01",
+   "kind": "ambulance",
+   "target_id": "intersection_main",
+   "target_pos": [
+    200,
+    200
+   ],
+   "state": "CLEARED",
+   "dispatched_time": 360.0,
+   "arrived_time": 403.53,
+   "cleared_time": 414.32,
+   "closest_distance_m": 2.5,
+   "preempted_intersections": [
+    "intersection_east",
+    "intersection_main"
+   ],
+   "current_distance_m": 130.1,
+   "current_speed_mps": 14.49,
+   "eta_s": null,
+   "eta_method": "straight-line distance / current speed (estimate)",
+   "vehicles_yielding": 4,
+   "outcome": "arrived",
+   "arrived": true,
+   "dispatch_to_arrival_s": 43.53,
+   "no_progress_s": 0.02,
+   "max_no_progress_s": 11.53,
+   "watchdog_trips": 0,
+   "no_progress": false
+  }
+ ]
+}

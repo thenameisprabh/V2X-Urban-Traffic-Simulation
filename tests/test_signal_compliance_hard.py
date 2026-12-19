@@ -197,8 +197,18 @@ def test_enforcement_does_not_depend_on_the_ramp_alone():
 
     If this ever starts passing with `holds == 0`, the guard has stopped
     being reachable and this test is no longer testing what it claims.
+
+    2026-11-16: the speed model is taken out of the picture explicitly. The
+    braking profile that replaced the proportional ramp brings even this
+    vehicle (90 m/s, one-second ticks) to rest short of the line by itself,
+    so "a speed so extreme the onset cannot save it" no longer exists and
+    the guard was not reached (holds == 0 -- exactly the condition the
+    paragraph above warns about). With the signal rule switched off the
+    guard is the ONLY thing between the vehicle and the line, which is the
+    claim this test makes.
     """
     approach = Approach(speed_mps=90.0, gap_m=60.0)
+    approach.engine._signal_speed_factor = lambda vehicle: 1.0
     approach.run(30, dt=1.0)
     assert approach.engine.stop_line_guard_holds >= 1
     assert not approach.crossed()

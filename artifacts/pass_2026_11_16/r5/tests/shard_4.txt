@@ -1,0 +1,5 @@
+FILES: test_signal_compliance_hard.py test_ai_decision_safety.py test_sidewalk_termini_and_signal_plans.py test_perception_lidar.py test_emergency_priority.py test_signal_compliance_detector.py test_geometry_and_lifecycle.py test_intersection_progression.py test_perception_tracking.py test_lidar_io.py test_scenario_population.py test_emergency_observer.py
+........................................................................ [ 34%]
+...................................................................s.... [ 68%]
+..................................................................       [100%]
+209 passed, 1 skipped in 4192.62s (1:09:52)

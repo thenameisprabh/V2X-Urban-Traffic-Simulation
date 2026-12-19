@@ -1,0 +1,65 @@
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+🚦 IntersectionManager initialized with 18 intersections
+🎮 SimulationEngine initialized
+   📍 Road Network: 16 roads, 32 lanes
+   🚦 Intersections: 18
+   📍 Spawn Points: 23
+config: 40 vehicles / 25 pedestrians / seed 1234 / 180 s
+crossings started (WAITING -> CROSSING)          : 51
+crossings completed to the opposite sidewalk     : 50
+vehicle/pedestrian collisions                    : 0
+maximum pedestrian WAITING time                  : 17.7 s
+wait-cap (60 s) activations                  : 0
+SIDEWALK/WAITING samples on a carriageway        : 6264 (WAITING: 0, SIDEWALK through a junction mouth: 6264)
+samples on the repaired island sidewalks         : 5639
+samples inside the four removed drift stretches (by state):
+   kauppakatu_a (62 m)        {}   sidewalk/waiting: 0
+   yliopistonkatu_b (65 m)    {}   sidewalk/waiting: 0
+   etelakaari_a west (62 m)   {}   sidewalk/waiting: 0
+   etelakaari_a east (65 m)   {}   sidewalk/waiting: 0
+
+=== CROSSING 1: ped_0018 ===
+   t (s)     state        x        z  onRoad  prog  sidewalk / crosswalk / vehicles yielding
+   76.40  SIDEWALK   320.00   486.50      no  0.00  sidewalk_aleksanterinkatu_a | yields: -
+   81.27  SIDEWALK   326.57   486.50     YES  0.00  sidewalk_aleksanterinkatu_a | yields: vehicle_0023
+   83.88  SIDEWALK   330.10   486.50      no  0.00  sidewalk_aleksanterinkatu_a | yields: vehicle_0023,vehicle_0034
+   85.00  SIDEWALK   331.61   486.50     YES  0.00  sidewalk_aleksanterinkatu_a | yields: vehicle_0034
+   87.62  SIDEWALK   335.14   486.50      no  0.00  sidewalk_aleksanterinkatu_a | yields: vehicle_0034
+  135.30   WAITING   400.00   486.50      no  0.00  crosswalk_midblock_07 | yields: -
+  136.82  CROSSING   400.00   486.50      no  0.00  crosswalk_midblock_07 | yields: -
+  138.78  CROSSING   400.00   484.24     YES  0.17  crosswalk_midblock_07 | yields: vehicle_0005
+  141.05  CROSSING   400.00   481.63     YES  0.37  crosswalk_midblock_07 | yields: vehicle_0005
+  141.83  CROSSING   400.00   480.73      no  0.44  crosswalk_midblock_07 | yields: vehicle_0005
+  143.13  CROSSING   400.00   479.24     YES  0.56  crosswalk_midblock_07 | yields: vehicle_0005
+  145.42  CROSSING   400.00   476.61     YES  0.76  crosswalk_midblock_07 | yields: vehicle_0005
+  146.17  CROSSING   400.00   475.75      no  0.83  crosswalk_midblock_07 | yields: vehicle_0005
+  148.13  SIDEWALK   400.00   473.50      no  0.00  sidewalk_aleksanterinkatu_b | yields: -
+
+=== CROSSING 2: ped_0016 ===
+   t (s)     state        x        z  onRoad  prog  sidewalk / crosswalk / vehicles yielding
+    0.02  SIDEWALK   493.66   328.83      no  0.00  sidewalk_torikatu_b | yields: -
+   11.02   WAITING   478.59   331.73      no  0.00  crosswalk_mid_e_ew | yields: vehicle_0002
+   14.08  CROSSING   478.59   331.73      no  0.00  crosswalk_mid_e_ew | yields: vehicle_0002
+   16.05  CROSSING   479.02   333.95     YES  0.17  crosswalk_mid_e_ew | yields: vehicle_0002,vehicle_0039
+   18.32  CROSSING   479.51   336.51     YES  0.38  crosswalk_mid_e_ew | yields: vehicle_0002,vehicle_0039
+   19.08  CROSSING   479.68   337.38      no  0.44  crosswalk_mid_e_ew | yields: vehicle_0002,vehicle_0039
+   20.40  CROSSING   479.96   338.86     YES  0.56  crosswalk_mid_e_ew | yields: vehicle_0002,vehicle_0039
+   22.67  CROSSING   480.46   341.42     YES  0.76  crosswalk_mid_e_ew | yields: vehicle_0002,vehicle_0039
+   23.43  CROSSING   480.62   342.29      no  0.83  crosswalk_mid_e_ew | yields: vehicle_0002,vehicle_0039
+   25.40  SIDEWALK   481.05   344.49      no  0.00  sidewalk_torikatu_a | yields: -
+
+=== CROSSING 3: ped_0005 ===
+   t (s)     state        x        z  onRoad  prog  sidewalk / crosswalk / vehicles yielding
+    0.02  SIDEWALK   367.42   486.50      no  0.00  sidewalk_aleksanterinkatu_a | yields: -
+   23.78   WAITING   400.00   486.50      no  0.00  crosswalk_midblock_07 | yields: vehicle_0032
+   25.30  CROSSING   400.00   486.50      no  0.00  crosswalk_midblock_07 | yields: vehicle_0032
+   27.27  CROSSING   400.00   484.24     YES  0.17  crosswalk_midblock_07 | yields: vehicle_0032
+   29.53  CROSSING   400.00   481.63     YES  0.37  crosswalk_midblock_07 | yields: vehicle_0032
+   30.32  CROSSING   400.00   480.73      no  0.44  crosswalk_midblock_07 | yields: vehicle_0032
+   31.62  CROSSING   400.00   479.24     YES  0.56  crosswalk_midblock_07 | yields: vehicle_0032
+   33.90  CROSSING   400.00   476.61     YES  0.76  crosswalk_midblock_07 | yields: vehicle_0032
+   34.65  CROSSING   400.00   475.75      no  0.83  crosswalk_midblock_07 | yields: vehicle_0032
+   36.62  SIDEWALK   400.00   473.50      no  0.00  sidewalk_aleksanterinkatu_b | yields: -

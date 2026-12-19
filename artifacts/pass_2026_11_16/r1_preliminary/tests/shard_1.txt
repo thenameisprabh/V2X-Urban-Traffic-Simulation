@@ -1,0 +1,3 @@
+FILES: test_pedestrian_hazard.py test_pedestrians.py test_metrics.py test_emergency_exit_corridor.py test_ai_scenario.py test_ai_openai.py test_intersection_progression.py test_perception_tracking.py test_signal_stopline.py test_ai_provider_live_path.py test_v2x_causal_chains.py
+..............F......................................................... [ 45%]
+..........................................

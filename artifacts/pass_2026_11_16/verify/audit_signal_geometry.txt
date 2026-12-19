@@ -1,0 +1,182 @@
+   ✅ Loaded 16 roads
+   ✅ Loaded 32 lanes
+   ✅ Loaded 18 intersections
+   ✅ Loaded 23 spawn points
+intersection               arms axes  detail
+========================================================================================================
+intersection_main             2    2  2 MOVEMENTS   phases=[('NS', 'GREEN', 26), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('EW', 'GREEN', 26), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_main_ew', 'road_main_ns']
+                                     lane_main_ns_1       travel=  90.0 deg   axis= 90.0
+                                     lane_main_ns_2       travel= 270.0 deg   axis= 90.0
+                                     lane_main_ew_1       travel=   0.0 deg   axis=  0.0
+                                     lane_main_ew_2       travel= 180.0 deg   axis=  0.0
+                                     axis clusters=[[90.0, 90.0], [0.0, 0.0]]
+                                     crosswalks=['crosswalk_main_ns', 'crosswalk_main_ew'] groups=['EW', 'NS']
+
+intersection_north            2    2  2 MOVEMENTS   phases=[('NS', 'GREEN', 24), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('EW', 'GREEN', 16), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_aleksanterinkatu', 'road_main_ns']
+                                     lane_main_ns_1       travel=  90.0 deg   axis= 90.0
+                                     lane_main_ns_2       travel= 270.0 deg   axis= 90.0
+                                     lane_aleks_1         travel=   0.0 deg   axis=  0.0
+                                     lane_aleks_2         travel= 180.0 deg   axis=  0.0
+                                     axis clusters=[[90.0, 90.0], [0.0, 0.0]]
+                                     crosswalks=['crosswalk_north_ns', 'crosswalk_north_ew'] groups=['EW', 'NS']
+
+intersection_east             2    2  2 MOVEMENTS   phases=[('EW', 'GREEN', 24), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('NS', 'GREEN', 16), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_hallituskatu', 'road_main_ew']
+                                     lane_main_ew_1       travel=   0.0 deg   axis=  0.0
+                                     lane_main_ew_2       travel= 180.0 deg   axis=  0.0
+                                     lane_hallitus_1      travel= 270.0 deg   axis= 90.0
+                                     lane_hallitus_2      travel=  90.0 deg   axis= 90.0
+                                     axis clusters=[[0.0, 0.0], [90.0, 90.0]]
+                                     crosswalks=['crosswalk_east_ns', 'crosswalk_east_ew'] groups=['EW', 'NS']
+
+intersection_far_north        3    2  2 MOVEMENTS   phases=[('NS', 'GREEN', 22), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('EW', 'GREEN', 14), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_kauppakatu', 'road_main_ns', 'road_yliopistonkatu']
+                                     lane_main_ns_1       travel=  90.0 deg   axis= 90.0
+                                     lane_main_ns_2       travel= 270.0 deg   axis= 90.0
+                                     lane_kauppa_1        travel= 190.6 deg   axis= 10.6
+                                     lane_kauppa_2        travel=  10.6 deg   axis= 10.6
+                                     lane_yliop_1         travel= 351.6 deg   axis=171.6
+                                     lane_yliop_2         travel= 171.6 deg   axis=171.6
+                                     axis clusters=[[90.0, 90.0], [10.6, 10.6, 171.6, 171.6]]
+                                     crosswalks=['crosswalk_far_north_ns', 'crosswalk_far_north_ew'] groups=['EW', 'NS']
+
+intersection_far_east         3    2  2 MOVEMENTS   phases=[('EW', 'GREEN', 22), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('NS', 'GREEN', 14), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_hameenkatu', 'road_main_ew', 'road_puutarhakatu']
+                                     lane_main_ew_1       travel=   0.0 deg   axis=  0.0
+                                     lane_main_ew_2       travel= 180.0 deg   axis=  0.0
+                                     lane_puutarha_1      travel= 259.4 deg   axis= 79.4
+                                     lane_puutarha_2      travel=  79.4 deg   axis= 79.4
+                                     lane_hameen_1        travel=  79.4 deg   axis= 79.4
+                                     lane_hameen_2        travel= 259.4 deg   axis= 79.4
+                                     axis clusters=[[0.0, 0.0], [79.4, 79.4, 79.4, 79.4]]
+                                     crosswalks=['crosswalk_far_east_ns', 'crosswalk_far_east_ew'] groups=['EW', 'NS']
+
+intersection_corner_ne        2    2  2 MOVEMENTS   phases=[('NS', 'GREEN', 18), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('EW', 'GREEN', 12), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_aleksanterinkatu', 'road_hallituskatu']
+                                     lane_hallitus_1      travel= 270.0 deg   axis= 90.0
+                                     lane_hallitus_2      travel=  90.0 deg   axis= 90.0
+                                     lane_aleks_1         travel=   0.0 deg   axis=  0.0
+                                     lane_aleks_2         travel= 180.0 deg   axis=  0.0
+                                     axis clusters=[[90.0, 90.0], [0.0, 0.0]]
+                                     crosswalks=['crosswalk_corner_ne_ns', 'crosswalk_corner_ne_ew'] groups=['EW', 'NS']
+
+intersection_mid_e            2    2  2 MOVEMENTS   phases=[('NS', 'GREEN', 18), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('EW', 'GREEN', 12), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_hallituskatu', 'road_torikatu']
+                                     lane_hallitus_1      travel= 270.0 deg   axis= 90.0
+                                     lane_hallitus_2      travel=  90.0 deg   axis= 90.0
+                                     lane_torikatu_1      travel= 349.1 deg   axis=169.1
+                                     lane_torikatu_2      travel= 169.1 deg   axis=169.1
+                                     axis clusters=[[90.0, 90.0], [169.1, 169.1]]
+                                     crosswalks=['crosswalk_mid_e_ns', 'crosswalk_mid_e_ew'] groups=['EW', 'NS']
+
+intersection_mid_n            3    2  2 MOVEMENTS   phases=[('EW', 'GREEN', 18), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('NS', 'GREEN', 12), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_aleksanterinkatu', 'road_puistokatu', 'road_satamakatu']
+                                     lane_aleks_1         travel=   0.0 deg   axis=  0.0
+                                     lane_aleks_2         travel= 180.0 deg   axis=  0.0
+                                     lane_puisto_1        travel=  82.6 deg   axis= 82.6
+                                     lane_puisto_2        travel= 262.6 deg   axis= 82.6
+                                     lane_satama_1        travel= 258.7 deg   axis= 78.7
+                                     lane_satama_2        travel=  78.7 deg   axis= 78.7
+                                     axis clusters=[[0.0, 0.0], [82.6, 82.6, 78.7, 78.7]]
+                                     crosswalks=['crosswalk_mid_n_ns', 'crosswalk_mid_n_ew'] groups=['EW', 'NS']
+
+intersection_lansi_a          2    1  SINGLE MOVEMENT   phases=[('EW', 'GREEN', 26), ('EW', 'YELLOW', 4), ('PED', 'RED', 18)]
+                                     roads=['road_aleksanterinkatu', 'road_lansikatu']
+                                     lane_aleks_1         travel=   0.0 deg   axis=  0.0
+                                     lane_aleks_2         travel= 180.0 deg   axis=  0.0
+                                     lane_lansikatu_1     travel= 330.9 deg   axis=150.9
+                                     lane_lansikatu_2     travel= 150.9 deg   axis=150.9
+                                     axis clusters=[[0.0, 0.0, 150.9, 150.9]]
+                                     crosswalks=['crosswalk_lansi_a_ew'] groups=['EW']
+
+intersection_lansi_b          2    2  2 MOVEMENTS   phases=[('NS', 'GREEN', 18), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('EW', 'GREEN', 12), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_lansikatu', 'road_satamakatu']
+                                     lane_satama_1        travel= 258.7 deg   axis= 78.7
+                                     lane_satama_2        travel=  78.7 deg   axis= 78.7
+                                     lane_lansikatu_1     travel= 330.9 deg   axis=150.9
+                                     lane_lansikatu_2     travel= 150.9 deg   axis=150.9
+                                     axis clusters=[[78.7, 78.7], [150.9, 150.9]]
+                                     crosswalks=['crosswalk_lansi_b_ns', 'crosswalk_lansi_b_ew'] groups=['EW', 'NS']
+
+intersection_etela_a          2    1  SINGLE MOVEMENT   phases=[('EW', 'GREEN', 26), ('EW', 'YELLOW', 4), ('PED', 'RED', 18)]
+                                     roads=['road_etelakaari', 'road_kauppakatu']
+                                     lane_kauppa_1        travel= 190.6 deg   axis= 10.6
+                                     lane_kauppa_2        travel=  10.6 deg   axis= 10.6
+                                     lane_etelakaari_1    travel=   0.9 deg   axis=  0.9
+                                     lane_etelakaari_2    travel= 180.9 deg   axis=  0.9
+                                     axis clusters=[[10.6, 10.6, 0.9, 0.9]]
+                                     crosswalks=['crosswalk_etela_a_ew'] groups=['EW']
+
+intersection_etela_b          2    1  SINGLE MOVEMENT   phases=[('EW', 'GREEN', 26), ('EW', 'YELLOW', 4), ('PED', 'RED', 18)]
+                                     roads=['road_etelakaari', 'road_yliopistonkatu']
+                                     lane_yliop_1         travel= 351.6 deg   axis=171.6
+                                     lane_yliop_2         travel= 171.6 deg   axis=171.6
+                                     lane_etelakaari_1    travel=   0.9 deg   axis=  0.9
+                                     lane_etelakaari_2    travel= 180.9 deg   axis=  0.9
+                                     axis clusters=[[171.6, 171.6, 0.9, 0.9]]
+                                     crosswalks=['crosswalk_etela_b_ew'] groups=['EW']
+
+intersection_etelakatu_a      2    2  2 MOVEMENTS   phases=[('NS', 'GREEN', 18), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('EW', 'GREEN', 12), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_etelakatu', 'road_hallituskatu']
+                                     lane_hallitus_1      travel= 270.0 deg   axis= 90.0
+                                     lane_hallitus_2      travel=  90.0 deg   axis= 90.0
+                                     lane_etelakatu_1     travel=   0.0 deg   axis=  0.0
+                                     lane_etelakatu_2     travel= 180.0 deg   axis=  0.0
+                                     axis clusters=[[90.0, 90.0], [0.0, 0.0]]
+                                     crosswalks=['crosswalk_etelakatu_a_ns', 'crosswalk_etelakatu_a_ew'] groups=['EW', 'NS']
+
+intersection_etelakatu_b      2    2  2 MOVEMENTS   phases=[('NS', 'GREEN', 18), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('EW', 'GREEN', 12), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_etelakatu', 'road_puutarhakatu']
+                                     lane_puutarha_1      travel= 259.4 deg   axis= 79.4
+                                     lane_puutarha_2      travel=  79.4 deg   axis= 79.4
+                                     lane_etelakatu_1     travel=   0.0 deg   axis=  0.0
+                                     lane_etelakatu_2     travel= 180.0 deg   axis=  0.0
+                                     axis clusters=[[79.4, 79.4], [0.0, 0.0]]
+                                     crosswalks=['crosswalk_etelakatu_b_ns', 'crosswalk_etelakatu_b_ew'] groups=['EW', 'NS']
+
+intersection_pohjois_a        2    2  2 MOVEMENTS   phases=[('NS', 'GREEN', 18), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('EW', 'GREEN', 12), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_hallituskatu', 'road_pohjoiskuja']
+                                     lane_hallitus_1      travel= 270.0 deg   axis= 90.0
+                                     lane_hallitus_2      travel=  90.0 deg   axis= 90.0
+                                     lane_pohjoiskuja_1   travel= 157.0 deg   axis=157.0
+                                     lane_pohjoiskuja_2   travel= 337.0 deg   axis=157.0
+                                     axis clusters=[[90.0, 90.0], [157.0, 157.0]]
+                                     crosswalks=['crosswalk_pohjois_a_ns', 'crosswalk_pohjois_a_ew'] groups=['EW', 'NS']
+
+intersection_pohjois_b        2    2  2 MOVEMENTS   phases=[('NS', 'GREEN', 18), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('EW', 'GREEN', 12), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_pohjoiskuja', 'road_puistokatu']
+                                     lane_puisto_1        travel=  82.6 deg   axis= 82.6
+                                     lane_puisto_2        travel= 262.6 deg   axis= 82.6
+                                     lane_pohjoiskuja_1   travel= 157.0 deg   axis=157.0
+                                     lane_pohjoiskuja_2   travel= 337.0 deg   axis=157.0
+                                     axis clusters=[[82.6, 82.6], [157.0, 157.0]]
+                                     crosswalks=['crosswalk_pohjois_b_ns', 'crosswalk_pohjois_b_ew'] groups=['EW', 'NS']
+
+intersection_ita_a            2    1  SINGLE MOVEMENT   phases=[('EW', 'GREEN', 26), ('EW', 'YELLOW', 4), ('PED', 'RED', 18)]
+                                     roads=['road_itakatu', 'road_torikatu']
+                                     lane_torikatu_1      travel= 349.1 deg   axis=169.1
+                                     lane_torikatu_2      travel= 169.1 deg   axis=169.1
+                                     lane_itakatu_1       travel=  13.3 deg   axis= 13.3
+                                     lane_itakatu_2       travel= 193.3 deg   axis= 13.3
+                                     axis clusters=[[169.1, 169.1, 13.3, 13.3]]
+                                     crosswalks=['crosswalk_ita_a_ew'] groups=['EW']
+
+intersection_ita_b            2    2  2 MOVEMENTS   phases=[('NS', 'GREEN', 18), ('NS', 'YELLOW', 4), ('ALLRED', 'RED', 2), ('EW', 'GREEN', 12), ('EW', 'YELLOW', 4), ('ALLRED', 'RED', 2)]
+                                     roads=['road_hameenkatu', 'road_itakatu']
+                                     lane_hameen_1        travel=  79.4 deg   axis= 79.4
+                                     lane_hameen_2        travel= 259.4 deg   axis= 79.4
+                                     lane_itakatu_1       travel=  13.3 deg   axis= 13.3
+                                     lane_itakatu_2       travel= 193.3 deg   axis= 13.3
+                                     axis clusters=[[79.4, 79.4], [13.3, 13.3]]
+                                     crosswalks=['crosswalk_ita_b_ns', 'crosswalk_ita_b_ew'] groups=['EW', 'NS']
+
+========================================================================================================
+nodes with a STARVED crosswalk group: 0 / 18
+
+nodes with exactly ONE genuine movement axis: 4
+   intersection_lansi_a       arms=2 crosswalk-groups=['EW']
+   intersection_etela_a       arms=2 crosswalk-groups=['EW']
+   intersection_etela_b       arms=2 crosswalk-groups=['EW']
+   intersection_ita_a         arms=2 crosswalk-groups=['EW']
